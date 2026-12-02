@@ -7,6 +7,7 @@ import RichTitle from "@/components/RichTitle";
 import ShowroomArrivals from "@/components/ShowroomArrivals";
 import PageHero from "@/components/PageHero";
 import { HERO_ART, HOME_DOORS, HOME_HERO } from "@/content/heroes";
+import { FOUNDED } from "@/content/settings";
 import { archivoItalic } from "@/app/fonts/archivo-italic";
 import { getBrands, getPage, getSettings } from "@/lib/sanity";
 import { socialMeta } from "@/lib/seo";
@@ -32,7 +33,7 @@ export default async function Home() {
       {/* HERO (TS-5055): cinematic, full bleed, feeling first. The proof line (TS-4999) carries on in the lead. */}
       <PageHero
         id="home-h1"
-        kicker={`${HOME_HERO.kicker} ${s.founded}`}
+        kicker={`${HOME_HERO.kicker} ${FOUNDED}`}
         title={<RichTitle t={HOME_HERO.title} />}
         lead={HOME_HERO.lead}
         art={HERO_ART["/"]}
@@ -40,7 +41,7 @@ export default async function Home() {
           <ul className="cine-facts wrap" aria-label="Showroom at a glance">
             <li><b>{s.hours[0]?.days.replace("Tuesday – Saturday", "Tue to Sat")}</b>{s.hours[0]?.time}</li>
             <li><b><a href={`tel:${s.phoneTel}`}>{s.phoneDisplay}</a></b>Call or visit</li>
-            <li><b>Since {s.founded}</b>Family-owned</li>
+            <li><b>Since {FOUNDED}</b>Family-owned</li>
             <li><b>Official</b>Cal Spas dealer</li>
           </ul>
         }

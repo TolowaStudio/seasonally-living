@@ -56,7 +56,7 @@ export const opensOnPhoto = (path: string) =>
  * the Studio's home document gets a cinematic hero field.
  */
 export const HOME_HERO = {
-  kicker: "The Wenatchee Valley · Family-owned since",
+  kicker: "Wenatchee Valley · Since",
   title: { before: "Evenings worth ", emphasis: "coming home to." },
   lead:
     "Fire in the stove, warm water on the deck, the hills going violet. For more than forty years we've helped valley homes get there: stoves and venting done right, and Cal Spas hot tubs, installed by our own crew.",
