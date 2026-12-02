@@ -1,7 +1,7 @@
 import { getImageProps } from "next/image";
 import type { HeroArt } from "@/content/heroes";
 import { CLOUDINARY_BASE } from "@/lib/cloudinary";
-import { heroSrc, isLocalHero } from "@/lib/hero-src";
+import { heroSrc, isLocalHero, pickHero } from "@/lib/hero-src";
 
 // Same URLs as src/lib/cloudinary-loader.ts, which is a client module and so can't run inside getImageProps here.
 const loader = ({ src, width, quality }: { src: string; width: number; quality?: number }) =>
@@ -43,12 +43,10 @@ export default function PageHero({
   /** Kept for older call sites; the cinematic hero no longer shows a caption chip. */
   caption?: string;
 }) {
-  const wide = art?.image ?? image;
-  const label = art?.alt ?? alt ?? "";
+  const { wide, phone: phoneSrc, label, objectPosition } = pickHero(art, image, alt, position);
   const common = { alt: label, fill: true, priority: true, quality: 82, loader } as const;
   const desk = wide ? getImageProps({ ...common, src: wide, sizes: "100vw" }).props : null;
-  const phone = art?.phone ? getImageProps({ ...common, src: art.phone, sizes: "100vw" }).props : null;
-  const objectPosition = art?.position ?? (art ? "center" : position);
+  const phone = phoneSrc ? getImageProps({ ...common, src: phoneSrc, sizes: "100vw" }).props : null;
 
   return (
     <section className={`cine-hero cine-${size}`} aria-labelledby={id}>

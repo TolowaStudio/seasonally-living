@@ -14,3 +14,18 @@ export function heroSrc(src: string, width: number): string {
   const w = HERO_WIDTHS.find((x) => x >= Math.min(width, max)) ?? max;
   return `${src}-${w}.webp`;
 }
+
+/** Which photograph a hero shows: coded art (src/content/heroes.ts) wins over the page's own (Sanity) image. */
+export function pickHero(
+  art: { image: string; phone?: string; alt: string; position?: string } | undefined,
+  image: string | undefined,
+  alt: string | undefined,
+  position: string,
+) {
+  return {
+    wide: art?.image ?? image,
+    phone: art?.phone,
+    label: art?.alt ?? alt ?? "",
+    objectPosition: art?.position ?? (art ? "center" : position),
+  };
+}
