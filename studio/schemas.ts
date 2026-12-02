@@ -95,6 +95,9 @@ export const schemaTypes = [
       str("facebookReviewUrl", "Facebook recommendations URL (usually the page URL + /reviews)"),
       strings("sameAs", "Other listings (Google profile, BBB, Yelp) for search engines"),
       obj("geo", "Showroom coordinates", [defineField({ name: "lat", type: "number" }), defineField({ name: "lng", type: "number" })]),
+      txt("preOwnedArrivals", "Pre-owned: how often trade-ins arrive (shown when the floor is empty; keep it true)"),
+      str("heroHeadline", "Homepage hero headline (blank = the proof line)"),
+      txt("heroSubline", "Homepage hero subline"),
       defineField({
         name: "navGroups",
         title: "Navigation groups (first group leads the menu)",

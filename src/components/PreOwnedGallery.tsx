@@ -1,11 +1,15 @@
 import Link from "next/link";
-import Icon from "./Icon";
 import PreOwnedAlertForm from "./PreOwnedAlertForm";
 import PreOwnedBrowser from "./PreOwnedBrowser";
+import PreOwnedSellForm from "./PreOwnedSellForm";
 import PreOwnedSold from "./PreOwnedSold";
 import { getPreOwnedSpas, getSettings } from "@/lib/sanity";
 
-/** The /pre-owned floor: filterable gallery, recently found homes, arrival alerts and the sell/trade-in prompt. */
+/**
+ * The /pre-owned floor: filterable gallery, recently found homes, arrival alerts and the sell/trade-in prompt.
+ * Empty floor (TS-4998): never a blank grid. It shows how often tubs come in, the arrival alert and the
+ * sell/trade-in form side by side, so an empty week still captures both buyers and supply.
+ */
 export default async function PreOwnedGallery() {
   const [spas, settings] = await Promise.all([getPreOwnedSpas(), getSettings()]);
   return (
@@ -15,15 +19,28 @@ export default async function PreOwnedGallery() {
           <span className="kicker">On the floor</span>
           <h2 className="h-xl" style={{ marginTop: 18 }}>What&apos;s here right now.</h2>
           <p className="body-muted" style={{ marginTop: 12, maxWidth: "56ch" }}>
-            Every used tub we have, with its price. Open any spa for photos and details, then call{" "}
-            <a href={`tel:${settings.phoneTel}`} style={{ color: "var(--clay)", fontWeight: 600 }}>{settings.phoneDisplay}</a> to purchase.
+            Every used tub we have, with its price posted. Open any spa for photos and details, then call{" "}
+            <a href={`tel:${settings.phoneTel}`} style={{ color: "var(--clay)", fontWeight: 600 }}>{settings.phoneDisplay}</a> or stop in to buy it.
           </p>
           {spas.length === 0 ? (
-            <div className="card" style={{ padding: 32, marginTop: 36, maxWidth: 640 }}>
-              <p className="lead">Nothing on the floor this week. Trade-ins come through the shop often. Tell us what you&apos;re after and we&apos;ll let you know.</p>
-              <a href="#alert" className="btn btn-primary" style={{ marginTop: 22 }}>
-                Tell me when one arrives <Icon name="arrow" size={16} />
-              </a>
+            <div className="po-empty" style={{ marginTop: 28 }}>
+              <p className="lead" style={{ maxWidth: "60ch" }}>
+                Nothing on the floor this week. {settings.preOwnedArrivals}
+              </p>
+              <div className="grid-2" style={{ marginTop: 28, alignItems: "start", gap: "clamp(20px, 3vw, 32px)" }}>
+                <div className="card" id="alert" style={{ padding: "clamp(24px, 4vw, 36px)", scrollMarginTop: "var(--nav-h)" }}>
+                  <span className="kicker">Buying</span>
+                  <h3 className="h-md" style={{ marginTop: 12 }}>Hear about the next one first.</h3>
+                  <p className="body-muted" style={{ marginTop: 8, marginBottom: 20 }}>Tell us the size you want. We&apos;ll email you when a tub like it is on the floor, with its price.</p>
+                  <PreOwnedAlertForm />
+                </div>
+                <div className="card" id="sell" style={{ padding: "clamp(24px, 4vw, 36px)", scrollMarginTop: "var(--nav-h)" }}>
+                  <span className="kicker">Selling</span>
+                  <h3 className="h-md" style={{ marginTop: 12 }}>Have a tub you&apos;re done with?</h3>
+                  <p className="body-muted" style={{ marginTop: 8, marginBottom: 20 }}>Sell it or trade it toward another spa. We give you a straight number and haul the old one away.</p>
+                  <PreOwnedSellForm />
+                </div>
+              </div>
             </div>
           ) : (
             <div style={{ marginTop: 28 }}>
@@ -35,7 +52,7 @@ export default async function PreOwnedGallery() {
 
       <PreOwnedSold />
 
-      <section className="section-sm bg-bone" id="alert" style={{ scrollMarginTop: "var(--nav-h)" }}>
+      {spas.length > 0 && <section className="section-sm bg-bone" id="alert" style={{ scrollMarginTop: "var(--nav-h)" }}>
         <div className="wrap split" style={{ alignItems: "start" }}>
           <div>
             <span className="kicker">Don&apos;t see the right one?</span>
@@ -52,7 +69,7 @@ export default async function PreOwnedGallery() {
             <PreOwnedAlertForm />
           </div>
         </div>
-      </section>
+      </section>}
     </>
   );
 }

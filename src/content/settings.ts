@@ -37,6 +37,10 @@ export const SETTINGS: SiteSettings = {
   sameAs: [],
   // Geocoded from 1407 Maiden Ln, Wenatchee (OpenStreetMap, 2026-11-12). TODO-confirm against the Google pin.
   geo: { lat: 47.453, lng: -120.3357 },
+  // TODO-confirm (TS-4998): Susan or Cam to put the real cadence here in the Studio (e.g. "two or three a month").
+  preOwnedArrivals: "Trade-ins reach the floor as customers upgrade, and each one goes through our shop first. Most are spoken for within days, so the alert list hears first.",
+  heroHeadline: "",
+  heroSubline: "",
   navGroups: [
     {
       label: "Water",

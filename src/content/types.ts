@@ -112,6 +112,11 @@ export type SiteSettings = {
   sameAs?: string[];
   /** Showroom coordinates for LocalBusiness geo. */
   geo?: { lat: number; lng: number };
+  /** One honest line on how often trade-ins reach the floor, shown when the pre-owned floor is empty (TS-4998). */
+  preOwnedArrivals?: string;
+  /** Homepage hero headline and subline (TS-4999). The proof line ships by default; swap here without a deploy. */
+  heroHeadline?: string;
+  heroSubline?: string;
   navGroups: NavGroup[];
   navLinks: NavLink[];
 };

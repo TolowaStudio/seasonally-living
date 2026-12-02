@@ -37,7 +37,12 @@ const samples = [
   "Spring 2027 install slots are limited. Getting on the list now holds your place in the design queue.",
   "Trade-ins, inspected in our shop. Call for prices. Every spa is wet-tested.",
   "Every price is posted; call to purchase.",
+  "Pre-owned spas move fast, especially in winter. Call or stop in for prices; the list is the best way to see new arrivals first.",
 ];
+assert.equal(
+  rewrite("Pre-owned spas move fast, especially in winter. Call or stop in for prices; the list is the best way to see new arrivals first."),
+  "Pre-owned spas move fast, especially in winter. Every price is posted here, and the arrival alert is the best way to see new tubs first.",
+);
 for (const s of samples) assert.deepEqual(violations(rewrite(s)), [], `rewrite left a claim in: ${rewrite(s)}`);
 assert.equal(rewrite("Family-owned since 1979."), "Family-owned since 1978.");
 assert.equal(rewrite("Spring 2027 install slots are limited. Getting on the list now holds your place in the design queue."), "");
