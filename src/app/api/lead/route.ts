@@ -166,8 +166,10 @@ export async function POST(req: NextRequest) {
     }
     const m = confirmRequestEmail({ name: name || undefined, interests, confirmUrl: link, guideTitle: guide?.title });
     const sent = await sendMail({ to: email!, subject: m.subject, text: m.text, html: m.html });
-    pending = sent.ok || !!sent.skipped;
-    return sent.ok || !!sent.skipped;
+    // A skipped send only counts as sent in local dev (it is logged there). In production it means no mail key.
+    const ok = sent.ok || (!!sent.skipped && !isProd);
+    pending = ok;
+    return ok;
   }
 
   // A note signup sends the confirmation first, so a failed send (and the person's retry) can't pile duplicate staff emails.
