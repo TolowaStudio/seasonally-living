@@ -19,8 +19,10 @@ type Obj = { id: string; nameSingular: string; fields?: Field[] };
 
 const res = await fetch(`${base}/rest/metadata/objects`, { headers });
 if (!res.ok) throw new Error(`objects: ${res.status} ${await res.text()}`);
-const json = (await res.json()) as { data?: { objects?: Obj[] } };
-const obj = json.data?.objects?.find((o) => o.nameSingular === "seasonallyLivingLead");
+// Twenty versions differ: the list is either data.objects or data itself.
+const json = (await res.json()) as { data?: { objects?: Obj[] } | Obj[] };
+const objects: Obj[] = Array.isArray(json.data) ? json.data : (json.data?.objects ?? []);
+const obj = objects.find((o) => o.nameSingular === "seasonallyLivingLead");
 if (!obj) throw new Error("seasonallyLivingLead object not found");
 const have = new Set((obj.fields ?? []).map((f) => f.name));
 
