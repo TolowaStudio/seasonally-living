@@ -2,7 +2,7 @@
 // (object seasonallyLivingLead, API plural seasonallyLivingLeads) BEFORE any email is sent, so a mail outage
 // can't lose a lead. No imports, so scripts/check-lead-store.ts can test it under plain node.
 //
-// Runtime env (server only, Secret Manager -> Cloud Run; never in the repo):
+// Runtime env (server only, Phase -> Cloud Run env at deploy; never in the repo):
 //   TWENTY_API_URL   e.g. https://crm.example.com (no trailing slash; the REST API lives under /rest)
 //   TWENTY_API_KEY   a Twenty API key with write access to seasonallyLivingLeads
 //
