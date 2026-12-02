@@ -73,7 +73,35 @@ JSON
 policy "seasonally-living: lead form error" 'metric.type=\"logging.googleapis.com/user/seasonally-living-lead-errors\" AND resource.type=\"cloud_run_revision\"' 0 0s
 policy "seasonally-living: lead not saved in Twenty" 'metric.type=\"logging.googleapis.com/user/seasonally-living-lead-store-errors\" AND resource.type=\"cloud_run_revision\"' 0 0s
 policy "seasonally-living: 5xx responses" "metric.type=\\\"run.googleapis.com/request_count\\\" AND resource.type=\\\"cloud_run_revision\\\" AND resource.label.service_name=\\\"$SERVICE\\\" AND metric.label.response_code_class=\\\"5xx\\\"" 2 300s
-policy "seasonally-living: site down" 'metric.type=\"monitoring.googleapis.com/uptime_check/check_passed\" AND resource.type=\"uptime_url\"' 1 300s ALIGN_NEXT_OLDER
+# Site down: check_passed is a boolean per checker region. Count the regions whose latest result is false, per
+# check, and alert when more than one region fails (one region alone is usually a network blip). This is the
+# same shape as Cloud Monitoring's own uptime alert; a plain "check_passed > 1" can never fire.
+down=$(mktemp)
+cat > "$down" <<JSON
+{
+  "displayName": "seasonally-living: site down",
+  "combiner": "OR",
+  "notificationChannels": ["$CHANNEL"],
+  "conditions": [{
+    "displayName": "seasonally-living: site down",
+    "conditionThreshold": {
+      "filter": "metric.type=\"monitoring.googleapis.com/uptime_check/check_passed\" AND resource.type=\"uptime_url\" AND resource.label.host=\"$HOST\"",
+      "comparison": "COMPARISON_GT",
+      "thresholdValue": 1,
+      "duration": "60s",
+      "aggregations": [{
+        "alignmentPeriod": "1200s",
+        "perSeriesAligner": "ALIGN_NEXT_OLDER",
+        "crossSeriesReducer": "REDUCE_COUNT_FALSE",
+        "groupByFields": ["metric.label.check_id"]
+      }]
+    }
+  }],
+  "alertStrategy": { "autoClose": "86400s" }
+}
+JSON
+echo "  (policy file: $down)"
+run gcloud alpha monitoring policies create --project="$PROJECT" --policy-from-file="$down"
 
 echo
 echo "Test alert: submit the visit form on $HOST with no BREVO/TWENTY secrets on a test revision, or run:"
