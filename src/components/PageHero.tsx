@@ -1,10 +1,11 @@
 import { getImageProps } from "next/image";
 import type { HeroArt } from "@/content/heroes";
 import { CLOUDINARY_BASE } from "@/lib/cloudinary";
+import { heroSrc, isLocalHero } from "@/lib/hero-src";
 
 // Same URLs as src/lib/cloudinary-loader.ts, which is a client module and so can't run inside getImageProps here.
 const loader = ({ src, width, quality }: { src: string; width: number; quality?: number }) =>
-  /^https?:\/\//.test(src) ? src : `${CLOUDINARY_BASE}/f_auto,${quality ? `q_${quality}` : "q_auto"},c_limit,w_${width}/${src.replace(/^\//, "")}`;
+  /^https?:\/\//.test(src) ? src : isLocalHero(src) ? heroSrc(src, width) : `${CLOUDINARY_BASE}/f_auto,${quality ? `q_${quality}` : "q_auto"},c_limit,w_${width}/${src.replace(/^\//, "")}`;
 
 /**
  * Cinematic page hero (TS-5055): a full-bleed photograph from edge to edge under a transparent header, with the

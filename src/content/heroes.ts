@@ -2,8 +2,8 @@
 //
 // Set in code on purpose: Sanity page documents carry older hero images (some of them stock shot far from
 // central Washington), and this art must win over them until a Studio field takes it over.
-// Every image here was generated with scripts/generate-heroes.mjs (prompts in that file) and lives in
-// Cloudinary under seasonally-living/hero/. They show the kind of home and evening we want to invite people
+// Every image here was generated with scripts/generate-heroes.mjs (prompts in that file) and ships in
+// public/hero/, sized by scripts/hero-sizes.mjs. They show the kind of home and evening we want to invite people
 // into; alt text never presents them as a real customer's home or a real install.
 
 export type HeroArt = {
@@ -17,7 +17,7 @@ export type HeroArt = {
   phonePosition?: string;
 };
 
-const H = "seasonally-living/hero/";
+const H = "/hero/";
 const art = (slug: string, alt: string, position?: string, phonePosition?: string): HeroArt => ({
   image: H + slug,
   phone: H + slug + "-phone",
