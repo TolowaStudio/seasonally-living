@@ -1,0 +1,25 @@
+# Cloud Build for the Cloud Run image (TS-4981). NEXT_PUBLIC_* values are baked in at build time.
+#   gcloud builds submit --project=tolowa-studio --region=us-west1 --config=cloudbuild.yaml \
+#     --substitutions=_TAG=$(git rev-parse --short HEAD),_GA4_ID=G-XXXX,_POSTHOG_KEY=phc_xxx
+substitutions:
+  _IMAGE: us-west1-docker.pkg.dev/tolowa-studio/cloud-run-source-deploy/seasonally-living
+  _TAG: manual
+  _SITE_URL: https://www.seasonallyliving.com
+  _NOINDEX: "0"
+  _GA4_ID: ""
+  _POSTHOG_KEY: ""
+  _POSTHOG_HOST: https://us.i.posthog.com
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_IMAGE}:${_TAG}
+      - --build-arg=NEXT_PUBLIC_SITE_URL=${_SITE_URL}
+      - --build-arg=NEXT_PUBLIC_NOINDEX=${_NOINDEX}
+      - --build-arg=NEXT_PUBLIC_GA4_ID=${_GA4_ID}
+      - --build-arg=NEXT_PUBLIC_POSTHOG_KEY=${_POSTHOG_KEY}
+      - --build-arg=NEXT_PUBLIC_POSTHOG_HOST=${_POSTHOG_HOST}
+      - .
+images:
+  - ${_IMAGE}:${_TAG}

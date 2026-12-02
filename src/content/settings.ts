@@ -39,7 +39,7 @@ export const SETTINGS: SiteSettings = {
   geo: { lat: 47.453, lng: -120.3357 },
   // TODO-confirm (TS-4998): Susan or Cam to put the real cadence here in the Studio (e.g. "two or three a month").
   contentSectionsLive: false,
-  preOwnedArrivals: "Trade-ins reach the floor as customers upgrade, and each one goes through our shop first. Most are spoken for within days, so the alert list hears first.",
+  preOwnedArrivals: "Trade-ins reach the floor as customers upgrade, and each one goes through our shop first. Get on the alert list and we will tell you when the right one arrives.",
   navGroups: [
     {
       label: "Water",

@@ -33,4 +33,4 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy
 
-This site runs on Google Cloud Run (`Dockerfile`, project `tolowa-studio`, region `us-west1`). Vercel is retired and prohibited; do not add `vercel.json` or `.vercel/` (CI enforces this).
+This site runs on Google Cloud Run (`Dockerfile`, project `tolowa-studio`, region `us-west1`). **Runbook: [docs/deploy.md](docs/deploy.md)** (build args, secrets, deploy command, post-deploy checks, rollback, mail DNS, custom domain and TLS, analytics, monitoring). Vercel is retired and prohibited; do not add `vercel.json` or `.vercel/` (CI enforces this).
