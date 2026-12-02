@@ -76,6 +76,6 @@ policy "seasonally-living: 5xx responses" "metric.type=\\\"run.googleapis.com/re
 policy "seasonally-living: site down" 'metric.type=\"monitoring.googleapis.com/uptime_check/check_passed\" AND resource.type=\"uptime_url\"' 1 300s ALIGN_NEXT_OLDER
 
 echo
-echo "Test alert: submit the visit form on $HOST with no RESEND/TWENTY secrets on a test revision, or run:"
+echo "Test alert: submit the visit form on $HOST with no BREVO/TWENTY secrets on a test revision, or run:"
 echo "  gcloud logging write seasonally-living-test '{\"event\":\"lead.error\",\"code\":\"test\"}' --payload-type=json --project=$PROJECT"
 echo "(the metric filter is scoped to the Cloud Run service, so for the end-to-end test use the service itself)."

@@ -17,7 +17,7 @@ const apply = process.argv.includes("--apply");
 if (apply && !token) throw new Error("--apply needs SANITY_TOKEN (write access to project 83r23z7t)");
 
 type Doc = { _id: string; _type: string; [k: string]: unknown };
-type Change = { path: string; from: string; to: string };
+type Change = { path: string; from: string; to: string; stillBanned: string[] };
 
 /** Walks a document and returns every string field the rules change, with a Sanity patch path. */
 export function changesIn(doc: Doc): Change[] {
@@ -26,7 +26,7 @@ export function changesIn(doc: Doc): Change[] {
     if (typeof v === "string") {
       if (violations(v).length) {
         const to = rewrite(v);
-        if (to !== v) out.push({ path, from: v, to });
+        if (to !== v) out.push({ path, from: v, to, stillBanned: violations(to) });
       }
     } else if (Array.isArray(v)) {
       v.forEach((x, i) => visit(x, x && typeof x === "object" && "_key" in x ? `${path}[_key=="${(x as { _key: string })._key}"]` : `${path}[${i}]`));
@@ -52,15 +52,20 @@ async function main() {
     const set: Record<string, unknown> = Object.fromEntries(changes.map((c) => [c.path, c.to]));
     if ((doc._id === "siteSettings" || doc._id === "drafts.siteSettings") && doc.founded !== undefined && doc.founded !== FOUNDED) {
       set.founded = FOUNDED;
-      changes.push({ path: "founded", from: String(doc.founded), to: String(FOUNDED) });
+      changes.push({ path: "founded", from: String(doc.founded), to: String(FOUNDED), stillBanned: [] });
     }
     if (!changes.length) continue;
     console.log(`\n${doc._id} (${doc._type})`);
-    for (const c of changes) console.log(`  ${c.path}\n    - ${c.from}\n    + ${c.to || "(sentence removed)"}`);
+    for (const c of changes) {
+      console.log(`  ${c.path}\n    - ${c.from}\n    + ${c.to || "(sentence removed)"}`);
+      if (c.stillBanned.length) console.log(`    ! still banned after rewrite: ${c.stillBanned.join(", ")} (fix this one by hand in Studio)`);
+    }
     mutations.push({ patch: { id: doc._id, set } });
   }
 
   console.log(`\n${mutations.length} document(s) to change out of ${docs.length} read.`);
+  const leftover = mutations.length ? docs.flatMap((d) => changesIn(d)).filter((c) => c.stillBanned.length).length : 0;
+  if (leftover) console.log(`${leftover} field(s) still need a hand edit after the rewrite (marked "!").`);
   if (!apply) return console.log("Dry run. Re-run with SANITY_TOKEN=... and --apply to write.");
   if (!mutations.length) return;
   const w = await fetch(`${API}/mutate/${DATASET}?returnIds=true`, {

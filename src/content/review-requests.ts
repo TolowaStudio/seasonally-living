@@ -1,5 +1,5 @@
 // Day-7 review request: email and SMS templates. CODE ONLY: nothing here sends anything.
-// Wiring (n8n or Resend, one send per buyer 7 days after delivery) is a separate, approved step. See TOL-2909.
+// Wiring (n8n or Brevo, one send per buyer 7 days after delivery) is a separate, approved step. See TOL-2909.
 //
 // Rules these templates follow (Google's review policy and the FTC's 2024 consumer-review rule):
 //  - Every buyer gets the same request, happy or not. Never filter, never ask "how was it?" first and only send

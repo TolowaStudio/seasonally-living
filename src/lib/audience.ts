@@ -1,8 +1,9 @@
 // Audience provider adapter: where confirmed note subscribers live.
 //
 //   AudienceProvider            the interface the rest of the site talks to
-//   ResendAudience              Resend Audiences/Contacts, active when RESEND_API_KEY + RESEND_AUDIENCE_ID are set
-//   LogOnlyAudience             default when those are unset: logs a structured line and stores nothing.
+//   KitAudience                 Kit (newsletter list), active when KIT_API_KEY is set (KIT_TAG_ID optional)
+//   BrevoAudience               Brevo contacts list, for AUDIENCE_PROVIDER=brevo with BREVO_API_KEY + BREVO_LIST_ID
+//   LogOnlyAudience             default when none is set: logs a structured line and stores nothing.
 //                               The staff email still goes out, so nobody is lost.
 //   GhostAudience (stub)        Ghost is a pending money decision (TOL-2896). Documented below, not wired.
 //
@@ -43,45 +44,90 @@ class LogOnlyAudience implements AudienceProvider {
   }
 }
 
-/**
- * Resend Audiences. The contact holds email, first name and the unsubscribed flag. Resend contacts
- * carry no interest tags in an audience, so interests, consent text and timestamps are recorded in the
- * structured log and the staff email. Per-interest sending needs either one audience per interest or
- * Resend global-contact properties (follow-up; do not create audiences before Jeramey's OK).
- */
-class ResendAudience implements AudienceProvider {
-  readonly name = "resend";
-  constructor(private key: string, private audienceId: string) {}
+type Call = { ok: boolean; status?: number; json?: unknown; error?: string };
 
-  private async call(method: string, path: string, body: unknown): Promise<AudienceResult> {
-    try {
-      const res = await fetch(`https://api.resend.com/audiences/${encodeURIComponent(this.audienceId)}/contacts${path}`, {
-        method,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.key}` },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!res.ok) {
-        const error = redact(await res.text());
-        console.error("audience: resend error", res.status, error);
-        return { ok: false, provider: this.name, error: `resend ${res.status}` };
-      }
-      return { ok: true, provider: this.name };
-    } catch (err) {
-      return { ok: false, provider: this.name, error: err instanceof Error ? err.message : "request failed" };
+async function call(provider: string, url: string, method: string, headers: Record<string, string>, body?: unknown): Promise<Call> {
+  try {
+    const res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json", Accept: "application/json", ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(10000),
+    });
+    const text = await res.text();
+    if (!res.ok) {
+      console.error(`audience: ${provider} error`, res.status, redact(text));
+      return { ok: false, status: res.status, error: `${provider} ${res.status}` };
     }
+    let json: unknown;
+    try {
+      json = text ? JSON.parse(text) : undefined;
+    } catch {
+      json = undefined;
+    }
+    return { ok: true, status: res.status, json };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "request failed" };
+  }
+}
+
+/**
+ * Kit (the newsletter list; Jake's mail stack is Brevo + Kit since 2026-12-02). Kit API v4, X-Kit-Api-Key.
+ * We run our own double opt-in, so the subscriber is created already active. KIT_TAG_ID (optional) tags every
+ * website signup so a Kit segment can target them; interests and consent are in the structured log and staff email.
+ */
+class KitAudience implements AudienceProvider {
+  readonly name = "kit";
+  private base = "https://api.kit.com/v4";
+  constructor(private key: string, private tagId?: string) {}
+  private h() {
+    return { "X-Kit-Api-Key": this.key };
   }
 
-  async subscribe(s: Subscriber) {
-    const r = await this.call("POST", "", { email: s.email, first_name: s.name || undefined, unsubscribed: false });
-    console.log(JSON.stringify({ event: "audience.subscribe", provider: this.name, ok: r.ok, who: await tagOf(s.email), interests: s.interests, source: s.source, guide: s.guide, consentVersion: s.consentVersion, consentAt: s.consentAt, confirmedAt: s.confirmedAt }));
-    return r;
+  async subscribe(s: Subscriber): Promise<AudienceResult> {
+    const r = await call(this.name, `${this.base}/subscribers`, "POST", this.h(), { email_address: s.email, first_name: s.name || undefined, state: "active" });
+    let ok = r.ok;
+    if (ok && this.tagId) {
+      const t = await call(this.name, `${this.base}/tags/${encodeURIComponent(this.tagId)}/subscribers`, "POST", this.h(), { email_address: s.email });
+      ok = t.ok;
+    }
+    console.log(JSON.stringify({ event: "audience.subscribe", provider: this.name, ok, who: await tagOf(s.email), interests: s.interests, source: s.source, guide: s.guide, consentVersion: s.consentVersion, consentAt: s.consentAt, confirmedAt: s.confirmedAt }));
+    return ok ? { ok, provider: this.name } : { ok, provider: this.name, error: r.error ?? "tag failed" };
   }
-  async unsubscribe(email: string) {
-    // Resend accepts an email address in place of the contact id.
-    const r = await this.call("PATCH", `/${encodeURIComponent(email)}`, { unsubscribed: true });
+
+  async unsubscribe(email: string): Promise<AudienceResult> {
+    const found = await call(this.name, `${this.base}/subscribers?email_address=${encodeURIComponent(email)}`, "GET", this.h());
+    const id = (found.json as { subscribers?: { id?: number | string }[] } | undefined)?.subscribers?.[0]?.id;
+    // Not on the list at all counts as unsubscribed.
+    const r = !found.ok ? found : id === undefined ? { ok: true } : await call(this.name, `${this.base}/subscribers/${id}/unsubscribe`, "POST", this.h(), {});
     console.log(JSON.stringify({ event: "audience.unsubscribe", provider: this.name, ok: r.ok, who: await tagOf(email) }));
-    return r;
+    return r.ok ? { ok: true, provider: this.name } : { ok: false, provider: this.name, error: (r as Call).error };
+  }
+}
+
+/**
+ * Brevo contacts list, for a domain whose list lives in Brevo instead of Kit (AUDIENCE_PROVIDER=brevo, BREVO_LIST_ID).
+ * Unsubscribe removes the contact from that list only.
+ */
+class BrevoAudience implements AudienceProvider {
+  readonly name = "brevo";
+  private base = "https://api.brevo.com/v3/contacts";
+  constructor(private key: string, private listId: number) {}
+  private h() {
+    return { "api-key": this.key };
+  }
+
+  async subscribe(s: Subscriber): Promise<AudienceResult> {
+    const r = await call(this.name, this.base, "POST", this.h(), { email: s.email, attributes: s.name ? { FIRSTNAME: s.name } : undefined, listIds: [this.listId], updateEnabled: true });
+    console.log(JSON.stringify({ event: "audience.subscribe", provider: this.name, ok: r.ok, who: await tagOf(s.email), interests: s.interests, source: s.source, guide: s.guide, consentVersion: s.consentVersion, consentAt: s.consentAt, confirmedAt: s.confirmedAt }));
+    return r.ok ? { ok: true, provider: this.name } : { ok: false, provider: this.name, error: r.error };
+  }
+
+  async unsubscribe(email: string): Promise<AudienceResult> {
+    const r = await call(this.name, `${this.base}/${encodeURIComponent(email)}`, "PUT", this.h(), { unlinkListIds: [this.listId] });
+    const ok = r.ok || r.status === 404; // not a contact = not on the list
+    console.log(JSON.stringify({ event: "audience.unsubscribe", provider: this.name, ok, who: await tagOf(email) }));
+    return ok ? { ok: true, provider: this.name } : { ok: false, provider: this.name, error: r.error };
   }
 }
 
@@ -92,7 +138,7 @@ class ResendAudience implements AudienceProvider {
  *   body: { members: [{ email, name, labels: interests.map(i => ({ name: i })), subscribed: true,
  *           newsletters: [{ id }], note: `consent ${consentVersion} ${consentAt}` }] }
  *   unsubscribe: PUT /members/{id}/ with { newsletters: [] }
- * Ghost labels would give the per-interest segmentation Resend audiences lack.
+ * Ghost labels would give per-interest segmentation.
  * Select it with AUDIENCE_PROVIDER=ghost once implemented; until then this only logs.
  */
 class GhostAudience implements AudienceProvider {
@@ -107,9 +153,12 @@ class GhostAudience implements AudienceProvider {
 }
 
 export function getAudience(): AudienceProvider {
-  if (process.env.AUDIENCE_PROVIDER === "ghost") return new GhostAudience();
-  const key = process.env.RESEND_API_KEY;
-  const audience = process.env.RESEND_AUDIENCE_ID;
-  if (key && audience) return new ResendAudience(key, audience);
+  const provider = process.env.AUDIENCE_PROVIDER?.trim().toLowerCase();
+  if (provider === "ghost") return new GhostAudience();
+  const brevoKey = process.env.BREVO_API_KEY?.trim();
+  const brevoList = Number(process.env.BREVO_LIST_ID);
+  if (provider === "brevo" && brevoKey && brevoList > 0) return new BrevoAudience(brevoKey, brevoList);
+  const kitKey = process.env.KIT_API_KEY?.trim();
+  if (provider !== "brevo" && kitKey) return new KitAudience(kitKey, process.env.KIT_TAG_ID?.trim() || undefined);
   return new LogOnlyAudience();
 }

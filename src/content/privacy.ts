@@ -34,7 +34,7 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
   {
     title: "Who handles the data for us",
     body: [
-      "Our website host (Google Cloud), email service (Resend), content system (Sanity) and image host (Cloudinary) process data on our behalf to run the site. Google, Meta and PostHog act as described above, and only if you accept.",
+      "Our website host (Google Cloud), email services (Brevo and Kit), content system (Sanity) and image host (Cloudinary) process data on our behalf to run the site. Google, Meta and PostHog act as described above, and only if you accept.",
     ],
   },
   {

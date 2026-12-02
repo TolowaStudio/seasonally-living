@@ -140,7 +140,7 @@ export const schemaTypes = [
       obj("hotTubs", "Section 2: Cal Spas hot tubs + pre-owned", [str("kicker"), str("title"), txt("body"), strings("bullets"), img(), str("alt"), str("cta"), str("preOwnedTitle"), txt("preOwnedBody"), str("preOwnedCta")]),
       obj("more", "More from the shop", [str("kicker"), str("title"), list("items", "Cards", [href(), str("kicker"), req("title"), txt("body"), img()])]),
       obj("lines", "Product lines (not shown since TS-4999)", [str("kicker"), str("title"), txt("lead"), list("items", "Cards", [href(), str("kicker"), req("title"), txt("body"), img()])]),
-      obj("stuv", "Stûv feature (not shown since TS-4996)", [str("kicker"), str("title"), txt("body"), list("models", "Models", [str("name"), str("body")], "name"), img(), str("alt"), str("cta"), str("secondaryCta")]),
+      obj("stuv", "Stûv feature (not shown since TS-4999)", [str("kicker"), str("title"), txt("body"), list("models", "Models", [str("name"), str("body")], "name"), img(), str("alt"), str("cta"), str("secondaryCta")]),
       obj("venting", "Venting band", [str("kicker"), str("title"), txt("body"), str("cta"), list("cards", "Cards", [str("icon"), str("title"), txt("body")])]),
       obj("seasons", "Four seasons", [str("kicker"), str("title"), str("credit", "Photo credit line"), list("items", "Seasons", [str("name"), str("lead"), txt("note"), str("image", "Image (Cloudinary public ID)"), str("alt", "Image description (alt text)")], "name")]),
       obj("showroom", "Showroom", [str("kicker"), str("title"), txt("body"), img(), str("alt"), str("cta")]),

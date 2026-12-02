@@ -2,6 +2,8 @@
 
 Service `seasonally-living`, GCP project `tolowa-studio`, region `us-west1`. Canonical host **https://www.seasonallyliving.com**; the bare domain 301s to www in `src/proxy.ts` (nowhere else). DNS is at **bunny.net**; mail is **Google Workspace** (never touch MX, SPF, DKIM or DMARC for Workspace).
 
+Mail is **Brevo** (transactional) and **Kit** (newsletter list), per Jake on 2026-12-02; Resend is retired. Hosting uses Google's free **Cloud Run domain mapping** (Jake, 2026-12-02), no load balancer. API keys live in **Phase**; copy them into Secret Manager.
+
 Tickets: TS-4974 (mail), TS-4975 (www), TS-4979 (domain and TLS), TS-4980 (analytics), TS-4981 (this runbook), TS-4982 (cutover, **needs Jake's go-ahead**).
 
 ---
@@ -26,14 +28,15 @@ Tickets: TS-4974 (mail), TS-4975 (www), TS-4979 (domain and TLS), TS-4980 (analy
 
 | Env var | Secret Manager name | Needed for |
 | --- | --- | --- |
-| `RESEND_API_KEY` | `seasonally-living-resend-api-key` (exists; preview used Klarity's key, replace with a key for the seasonallyliving.com domain) | staff and confirmation email (TS-4974) |
-| `RESEND_AUDIENCE_ID` | `seasonally-living-resend-audience-id` | note list after double opt-in |
+| `BREVO_API_KEY` | `seasonally-living-brevo-api-key` (value in Phase) | staff and confirmation email (TS-4974) |
+| `KIT_API_KEY` | `seasonally-living-kit-api-key` (value in Phase) | note list after double opt-in |
+| `KIT_TAG_ID` | plain env, optional | tags website signups in Kit |
 | `NOTE_SIGNING_SECRET` | `seasonally-living-note-signing-secret` | note confirm / unsubscribe links. 32+ random bytes |
 | `TWENTY_API_URL` | `seasonally-living-twenty-api-url` | lead store of record (TS-4997) |
 | `TWENTY_API_KEY` | `seasonally-living-twenty-api-key` | lead store of record (TS-4997) |
 | `LEAD_FROM_EMAIL` | plain env: `Seasonally Living <noreply@seasonallyliving.com>` | sender (the preview used noreply@tolowastudio.com) |
 | `LEAD_TO_EMAIL` | plain env: `sales@seasonallyliving.com` | staff inbox (the preview sent to Jake) |
-| `TRUSTED_PROXY_HOPS` | plain env: `1` behind the load balancer, `0` on a domain mapping | rate-limit client IP |
+| `TRUSTED_PROXY_HOPS` | plain env: `0` (Cloud Run serves directly through the domain mapping) | rate-limit client IP |
 | `CONTENT_APPROVE_SECRET`, `SANITY_WRITE_TOKEN` | existing | content engine (dark at launch) |
 
 Create a missing secret (value from stdin, never on the command line):
@@ -58,10 +61,11 @@ IMAGE=us-west1-docker.pkg.dev/tolowa-studio/cloud-run-source-deploy/seasonally-l
 gcloud builds submit --project=tolowa-studio --region=us-west1 --config=cloudbuild.yaml \
   --substitutions=_TAG=$TAG,_GA4_ID="$GA4_ID",_POSTHOG_KEY="$POSTHOG_KEY"
 
-# HOPS=0 while Cloud Run serves directly (run.app or a domain mapping); 1 once the load balancer is in front.
+# HOPS=0: Cloud Run serves directly (run.app or the domain mapping); there is no load balancer.
+HOPS=0
 gcloud run deploy seasonally-living --project=tolowa-studio --region=us-west1 --image="$IMAGE" \
   --service-account=seasonally-living-runtime@tolowa-studio.iam.gserviceaccount.com \
-  --set-secrets=RESEND_API_KEY=seasonally-living-resend-api-key:latest,RESEND_AUDIENCE_ID=seasonally-living-resend-audience-id:latest,NOTE_SIGNING_SECRET=seasonally-living-note-signing-secret:latest,TWENTY_API_URL=seasonally-living-twenty-api-url:latest,TWENTY_API_KEY=seasonally-living-twenty-api-key:latest \
+  --set-secrets=BREVO_API_KEY=seasonally-living-brevo-api-key:latest,KIT_API_KEY=seasonally-living-kit-api-key:latest,NOTE_SIGNING_SECRET=seasonally-living-note-signing-secret:latest,TWENTY_API_URL=seasonally-living-twenty-api-url:latest,TWENTY_API_KEY=seasonally-living-twenty-api-key:latest \
   --set-env-vars=LEAD_FROM_EMAIL="Seasonally Living <noreply@seasonallyliving.com>",LEAD_TO_EMAIL=sales@seasonallyliving.com,TRUSTED_PROXY_HOPS=$HOPS \
   --min-instances=0 --max-instances=4 --allow-unauthenticated
 ```
@@ -112,76 +116,50 @@ TTL is 300 from T-2 days, so the old site is back within about five minutes. Squ
 
 ## 5. Mail from seasonallyliving.com (TS-4974)
 
-**Provider: Resend** (Jeramey's decision register, 2026-10-18; Resend is also the note list). PR #39 (Postmark) is recommended for close.
+**Providers: Brevo for transactional mail, Kit for the newsletter list** (Jake, 2026-12-02). Resend is retired and PR #39 (Postmark) is closed. The site sends through Brevo's API (`src/lib/mail.ts`) and adds confirmed note subscribers to Kit (`src/lib/audience.ts`). A domain whose list lives in Brevo instead can set `AUDIENCE_PROVIDER=brevo` and `BREVO_LIST_ID`.
 
-1. Resend dashboard > Domains > Add `seasonallyliving.com`, region us-east-1. Use the **`send` subdomain** for the return path (Resend's default), so the root SPF record that Google Workspace uses is never edited.
-2. Add at bunny.net exactly the records Resend shows. They are typically:
-   - `TXT resend._domainkey` = `p=...` (DKIM)
-   - `MX send` = `feedback-smtp.us-east-1.amazonses.com` priority 10
-   - `TXT send` = `v=spf1 include:amazonses.com ~all`
-   These are new names and do not touch the apex MX, SPF, `google._domainkey` or `_dmarc`. **Adding them is still a live DNS change: Jake's go-ahead first.**
-3. Wait for Resend to show Verified. Create an API key scoped to sending from this domain; store it as `seasonally-living-resend-api-key` (new version).
-4. Set `LEAD_FROM_EMAIL` and `LEAD_TO_EMAIL` as above, deploy, run the form checks in section 3.
-
-DMARC: if `_dmarc` is `p=quarantine` or `p=reject`, Resend's DKIM aligns on the root domain, so mail passes; no change needed.
+1. Brevo > Senders, Domains & Dedicated IPs > Domains > Add `seasonallyliving.com`, choose manual DNS setup.
+2. Add at bunny.net exactly the records Brevo shows. They are typically:
+   - `TXT @` = `brevo-code:...` (ownership; a new TXT value next to the existing SPF, which is **not** edited)
+   - `CNAME brevo1._domainkey` and `CNAME brevo2._domainkey` -> `b1/b2.seasonallyliving-com.dkim.brevo.com` (DKIM)
+   - `_dmarc`: Brevo only needs one to exist. Keep the existing Workspace record; add `v=DMARC1; p=none; rua=mailto:...` only if there is none.
+   These are new names and do not touch the apex MX, SPF or `google._domainkey`. **Adding them is still a live DNS change: Jake's go-ahead first.**
+3. Wait for Brevo to show Authenticated. Add `noreply@seasonallyliving.com` as a sender. Put the Brevo API key (from Phase) in Secret Manager as `seasonally-living-brevo-api-key`.
+4. Kit: put the Kit v4 API key (from Phase) in Secret Manager as `seasonally-living-kit-api-key`. If newsletters will be sent from Kit as seasonallyliving.com, authenticate the domain in Kit too (Kit shows its own CNAMEs; same go-ahead rule).
+5. Set `LEAD_FROM_EMAIL` and `LEAD_TO_EMAIL` as above, deploy, run the form checks in section 3. `/api/health` shows `"mail":true` once `BREVO_API_KEY` is set.
 
 ---
 
 ## 6. Custom domain and TLS (TS-4979)
 
-**Recommended: a global external Application Load Balancer with a Certificate Manager certificate authorized by DNS.**
+**Cloud Run domain mapping (free; Jake's choice, 2026-12-02).** No load balancer.
 
-Why: the certificate is issued **before** cutover (DNS authorization works while the domain still points at Squarespace), so there is no 15 to 60 minute HTTPS gap at the switch. A Cloud Run domain mapping only issues its certificate after DNS points at Google, which leaves visitors on a certificate error for that window. Cost: about $18 a month for the forwarding rule. If that is not worth it, the domain mapping works at $0; do the cutover at the quietest hour and accept the gap. **Jake picks.**
+Trade-off to plan around: the mapping's certificate is only issued after DNS points at Google, so HTTPS can show a certificate error for roughly 15 to 60 minutes after the switch. Do the cutover at the quietest hour (early morning, a weekday), with TTL already at 300.
 
-### Load balancer setup (no live DNS change until the last step)
+### Ahead of cutover (no live DNS change)
 
 ```bash
 P=tolowa-studio
-gcloud certificate-manager dns-authorizations create sl-www --domain=www.seasonallyliving.com --project=$P
-gcloud certificate-manager dns-authorizations create sl-apex --domain=seasonallyliving.com --project=$P
-gcloud certificate-manager dns-authorizations describe sl-www --project=$P --format='value(dnsResourceRecord)'
-gcloud certificate-manager dns-authorizations describe sl-apex --project=$P --format='value(dnsResourceRecord)'
-# -> two CNAMEs like _acme-challenge.www.seasonallyliving.com -> <id>.authorize.certificatemanager.goog.
-#    Add both at bunny.net ahead of time (new names; they don't change how the site resolves).
-
-gcloud certificate-manager certificates create sl-cert --domains=www.seasonallyliving.com,seasonallyliving.com \
-  --dns-authorizations=sl-www,sl-apex --project=$P
-gcloud certificate-manager maps create sl-map --project=$P
-gcloud certificate-manager maps entries create sl-www --map=sl-map --hostname=www.seasonallyliving.com --certificates=sl-cert --project=$P
-gcloud certificate-manager maps entries create sl-apex --map=sl-map --hostname=seasonallyliving.com --certificates=sl-cert --project=$P
-
-gcloud compute network-endpoint-groups create sl-neg --region=us-west1 --network-endpoint-type=serverless --cloud-run-service=seasonally-living --project=$P
-gcloud compute backend-services create sl-backend --global --load-balancing-scheme=EXTERNAL_MANAGED --project=$P
-gcloud compute backend-services add-backend sl-backend --global --network-endpoint-group=sl-neg --network-endpoint-group-region=us-west1 --project=$P
-gcloud compute url-maps create sl-urlmap --default-service=sl-backend --global --project=$P
-gcloud compute target-https-proxies create sl-https --url-map=sl-urlmap --certificate-map=sl-map --global --project=$P
-gcloud compute addresses create sl-ip --global --ip-version=IPV4 --project=$P
-gcloud compute forwarding-rules create sl-https-rule --global --load-balancing-scheme=EXTERNAL_MANAGED \
-  --address=sl-ip --target-https-proxy=sl-https --ports=443 --project=$P
-# HTTP -> HTTPS
-gcloud compute url-maps import sl-http-redirect --global --project=$P --source=/dev/stdin <<'YAML'
-name: sl-http-redirect
-defaultUrlRedirect: { httpsRedirect: true, redirectResponseCode: MOVED_PERMANENTLY_DEFAULT }
-YAML
-gcloud compute target-http-proxies create sl-http --url-map=sl-http-redirect --global --project=$P
-gcloud compute forwarding-rules create sl-http-rule --global --load-balancing-scheme=EXTERNAL_MANAGED --address=sl-ip --target-http-proxy=sl-http --ports=80 --project=$P
-
-gcloud compute addresses describe sl-ip --global --project=$P --format='value(address)'   # LB_IP
-gcloud certificate-manager certificates describe sl-cert --project=$P --format='value(managed.state)'  # wait for ACTIVE
+# The deploying account must be a verified owner of the domain in Search Console (once; it gives a TXT record).
+gcloud domains list-user-verified --project=$P
+gcloud beta run domain-mappings create --service=seasonally-living --domain=www.seasonallyliving.com --region=us-west1 --project=$P
+gcloud beta run domain-mappings create --service=seasonally-living --domain=seasonallyliving.com --region=us-west1 --project=$P
+gcloud beta run domain-mappings describe --domain=www.seasonallyliving.com --region=us-west1 --project=$P --format='yaml(status.resourceRecords)'
+gcloud beta run domain-mappings describe --domain=seasonallyliving.com --region=us-west1 --project=$P --format='yaml(status.resourceRecords)'
 ```
 
-Then restrict the service to the load balancer: `gcloud run services update seasonally-living --ingress=internal-and-cloud-load-balancing` (after cutover, so run.app checks still work before it) and set `TRUSTED_PROXY_HOPS=1`.
+Both hosts map to the same service; the app 301s the bare domain to www (`src/proxy.ts`). The describe output lists the records to add at cutover (normally the ones in the table below). The Search Console TXT is a new value and doesn't change how the site resolves, but it is still a DNS edit: Jake's go-ahead.
 
 ### Cutover-day records at bunny.net (TS-4982, Jake's go-ahead)
 
 | Name | Type | Before | After |
 | --- | --- | --- | --- |
-| `@` (apex) | A | 198.185.159.144, 198.185.159.145, 198.49.23.145 | `LB_IP` (only) |
-| `www` | CNAME -> A | ext-sq.squarespace.com | delete the CNAME, add A `LB_IP` |
-| `_acme-challenge.www`, `_acme-challenge` | CNAME | (added ahead) | unchanged |
-| MX, SPF, `google._domainkey`, `_dmarc`, Resend records | | | **unchanged** |
+| `@` (apex) | A | 198.185.159.144, 198.185.159.145, 198.49.23.145 | 216.239.32.21, 216.239.34.21, 216.239.36.21, 216.239.38.21 |
+| `@` (apex) | AAAA | (none) | 2001:4860:4802:32::15, 2001:4860:4802:34::15, 2001:4860:4802:36::15, 2001:4860:4802:38::15 |
+| `www` | CNAME | ext-sq.squarespace.com | ghs.googlehosted.com. |
+| MX, SPF, `google._domainkey`, `_dmarc`, Brevo and Kit records | | | **unchanged** |
 
-The bare domain reaches the app and is 301'd to www by `src/proxy.ts`, keeping path and query. Nothing else redirects.
+Use the values the describe command prints if they differ from this table. Then watch `gcloud beta run domain-mappings describe ... --format='value(status.conditions)'` until the certificate is Ready, and run section 3.
 
 T-2 days: export the bunny.net zone and save it with the ticket; drop apex and www TTL to 300.
 

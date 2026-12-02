@@ -44,7 +44,7 @@ const label = (id: string) => (id === FEEDBACK_INTEREST ? "Private feedback for 
 export async function POST(req: NextRequest) {
   const isProd = process.env.NODE_ENV === "production";
   if (isProd && !mailConfigured() && !leadStoreConfigured()) {
-    console.error(JSON.stringify({ event: "lead.error", code: "not_configured", note: "neither RESEND_API_KEY nor TWENTY_API_URL/TWENTY_API_KEY is set" }));
+    console.error(JSON.stringify({ event: "lead.error", code: "not_configured", note: "neither BREVO_API_KEY nor TWENTY_API_URL/TWENTY_API_KEY is set" }));
     return fail(503, "not_configured", "The form is temporarily unavailable. Please call (509) 667-8833.");
   }
   if (isProd && !mailConfigured()) console.error(JSON.stringify({ event: "lead.error", code: "mail_not_configured" }));
