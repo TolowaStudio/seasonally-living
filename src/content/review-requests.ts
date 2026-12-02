@@ -15,7 +15,7 @@ export type ReviewRequestInput = {
   firstName?: string;
   /** What they bought, in plain words, e.g. "hot tub", "Stûv stove", "spa chemicals". Optional. */
   purchase?: string;
-  /** Absolute URL of the review landing page, e.g. https://seasonallyliving.com/review */
+  /** Absolute URL of the review landing page, e.g. https://www.seasonallyliving.com/review */
   reviewUrl: string;
   /** Shop phone for the footer, e.g. (509) 667-8833 */
   phoneDisplay: string;

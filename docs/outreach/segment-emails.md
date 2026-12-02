@@ -31,7 +31,7 @@ Segment rules need purchase year and product from the Lightspeed export (TOL-289
 | `{{product_year}}` | Lightspeed purchase year (A and C) |
 | `{{product}}` | "hot tub", "swim spa", "stove", "fireplace" or "insert" |
 | `{{unsubscribe_url}}` | One-click unsubscribe link from the sending tool (TOL-2896). Required in every email |
-| `{{note_signup_url}}` | `https://seasonallyliving.com/note?utm_source=cam-email&utm_medium=email&utm_campaign=wave-N-everyone`, with N set per wave |
+| `{{note_signup_url}}` | `https://www.seasonallyliving.com/note?utm_source=cam-email&utm_medium=email&utm_campaign=wave-N-everyone`, with N set per wave |
 
 Attribution: every link to seasonallyliving.com carries `utm_campaign=wave-N-<segment>` so the site tags it `LIST_WAVE` under `docs/crm/source-standard.md`. Do not use `utm_source=ghost` or `note` (that would tag it `GHOST_SEGMENT`).
 
