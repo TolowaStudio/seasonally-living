@@ -31,7 +31,7 @@ export const BRANDS: BrandContent[] = [
       },
       {
         "title": "Installed and vented by our crew",
-        "body": "We size the venting to the model and install it ourselves, the way we have since 1979."
+        "body": "We size the venting to the model and install it ourselves, the way we always have."
       }
     ],
     "sections": [

@@ -1,5 +1,6 @@
 import type { Hero } from "./types";
 import { IMG } from "./pages";
+import { FOUNDED } from "./settings";
 
 // Service-area pages (/areas/[town]). Written to be useful to someone in that town: what is different about
 // living or building there, which of our lines it points to, and what to ask. Not templated doorway pages;
@@ -36,11 +37,11 @@ export const AREAS: AreaContent[] = [
     label: "Wenatchee",
     title: "Hot Tubs, Fireplaces & Pools in Wenatchee",
     description:
-      "Seasonally Living, 1407 Maiden Ln next to Home Depot: Cal Spas hot tubs and swim spas, pools, Stûv fireplaces and venting in Wenatchee since 1979.",
+      `Seasonally Living, 1407 Maiden Ln next to Home Depot: Cal Spas hot tubs and swim spas, pools, Stûv fireplaces and venting in Wenatchee since ${FOUNDED}.`,
     hero: {
       kicker: "Serving Wenatchee",
       title: { before: "Your neighbors in ", emphasis: "Wenatchee." },
-      lead: "The showroom is on Maiden Lane, next to Home Depot. Family-owned by Cam and Susan McNeill, and in this valley since 1979, first as Chim Chimney Fireplace & Masonry.",
+      lead: `The showroom is on Maiden Lane, next to Home Depot. Family-owned by Cam and Susan McNeill, and in this valley since ${FOUNDED}, first as Chim Chimney Fireplace & Masonry.`,
       image: IMG.localValley,
       alt: "The Wenatchee Valley seen from above on a clear day",
       position: "center 60%",
@@ -109,7 +110,7 @@ export const AREAS: AreaContent[] = [
     hero: {
       kicker: "Serving Leavenworth",
       title: { before: "For cabins, second homes and ", emphasis: "snowy Leavenworth winters." },
-      lead: "About 22 miles up the valley from our showroom. Hot tubs for the deck, stoves for the cabin, and a crew that has been installing and venting stoves in this valley since 1979.",
+      lead: `About 22 miles up the valley from our showroom. Hot tubs for the deck, stoves for the cabin, and a crew that has been installing and venting stoves in this valley since ${FOUNDED}.`,
       image: IMG.localSnowPeaks,
       alt: "Snow-covered peaks above a mountain valley near Leavenworth",
     },
@@ -117,7 +118,7 @@ export const AREAS: AreaContent[] = [
     paragraphs: [
       "Leavenworth is a different winter than Wenatchee. There is more snow, the nights are colder, and many of the homes are cabins and second homes that aren't lived in all week. That changes what we recommend.",
       "A hot tub on a Leavenworth deck is a winter tub: you want it easy to get to in the snow and to keep warm. If the house sits empty between trips, tell us how often you're there. A tub that's used on weekends needs a plan for keeping the water clean and the equipment protected from freezing between visits, and we'll walk you through it. We also plan around the delivery: the route, the access and where the tub will be placed on a sloped or snowy lot.",
-      "For heat, a wood stove is the classic cabin fire, and it's our heritage: we started in 1979 as a chimney and fireplace business. We design the venting so the stove draws properly and meets code in a house that might sit through a hard winter. A gas or electric insert is worth a look if you want instant heat the moment you arrive, or if wood is off limits when a burn ban is called.",
+      `For heat, a wood stove is the classic cabin fire, and it's our heritage: we started in ${FOUNDED} as a chimney and fireplace business. We design the venting so the stove draws properly and meets code in a house that might sit through a hard winter. A gas or electric insert is worth a look if you want instant heat the moment you arrive, or if wood is off limits when a burn ban is called.`,
     ],
     lines: [
       { href: "/hot-tubs", title: "Hot tubs", body: "Winter soaking for the deck, with delivery and setup planned for snow and slope." },
@@ -184,7 +185,7 @@ export const AREAS: AreaContent[] = [
     distance: "Cashmere is about 10 miles up the valley from the Wenatchee showroom.",
     paragraphs: [
       "Cashmere has a lot of older houses, and older houses often have older fireplaces. A masonry fireplace that looked fine for years can be drafty, smoky or just not worth the wood. An insert is often the answer: it turns the old opening into an efficient fire, using the chimney you already have.",
-      "That's where our history helps. We started in 1979 as Chim Chimney Fireplace & Masonry, and venting is still the heart of the business. Before we recommend an insert, we look at the venting that's already in your house. A venting inspection is also a good idea before you buy or sell, or before the first fire of the season.",
+      `That's where our history helps. We started in ${FOUNDED} as Chim Chimney Fireplace & Masonry, and venting is still the heart of the business. Before we recommend an insert, we look at the venting that's already in your house. A venting inspection is also a good idea before you buy or sell, or before the first fire of the season.`,
       "Out in the orchards and on the larger lots around town, a hot tub on the patio is hard to beat in winter. Try one in the showroom and bring us a photo of your patio. We'll talk about where it fits and what the delivery will look like.",
     ],
     lines: [

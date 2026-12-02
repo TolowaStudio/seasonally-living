@@ -1,6 +1,7 @@
 // Shared, true-or-placeholder content for the design comps (TOL-3347).
 // Facts come from src/content (settings, pages, about). Anything not yet confirmed is labelled Placeholder.
 import { IMG } from "@/content/pages";
+import { FOUNDED } from "@/content/settings";
 
 export type V = "a" | "b" | "c";
 
@@ -15,7 +16,7 @@ export const COMPS: Record<V, { letter: string; name: string; line: string; rati
     letter: "B",
     name: "The family shop",
     line: "Warm and editorial. Cam & Susan, 47 years, craft and service first.",
-    rationale: "Most human. Turns \"family-owned since 1979\" into the reason to buy. Best against big-box and online.",
+    rationale: `Most human. Turns "family-owned since ${FOUNDED}" into the reason to buy. Best against big-box and online.`,
   },
   c: {
     letter: "C",
@@ -56,13 +57,13 @@ export const POOL_STEPS = [
 ];
 
 export const STORY = [
-  { year: "1979", title: "Chim Chimney begins", body: "Cam and Susan McNeill start Chim Chimney Fireplace and Masonry in Wenatchee." },
+  { year: String(FOUNDED), title: "Chim Chimney begins", body: "Cam and Susan McNeill start Chim Chimney Fireplace and Masonry in Wenatchee." },
   { year: "1995", title: "The showroom opens", body: "So neighbors can see a fire burning and sit in a hot tub before they decide." },
   { year: "2024", title: "Fire and water", body: "The business is simplified to what it does best: stoves, venting, spas and pools." },
   { year: "Today", title: "Seasonally Living", body: "Seasonally Living by Chim Chimney, next door to Home Depot. Still a family business." },
 ];
 
-export const CREDENTIALS = ["Family-owned since 1979", "Showroom since 1995", "Official Cal Spas dealer", "Pools installed by our own crew"];
+export const CREDENTIALS = [`Family-owned since ${FOUNDED}`, "Showroom since 1995", "Official Cal Spas dealer", "Pools installed by our own crew"];
 
 export const TUB_TYPES = [
   { tag: "Couples", name: "Compact tubs", seats: "2 to 4 seats", body: "Easy to place on a deck or patio, quick to heat.", image: IMG.csEscape, pos: "62% 50%" },

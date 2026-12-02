@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Arrivals, CompShell, CtaPair, Photo, Proof } from "./shared";
 import { LINES, PHOTO, POOL_STEPS, SWIM_MODELS, TUB_TYPES, WHY_HERE } from "./data";
 import { getBrands, getSettings } from "@/lib/sanity";
+import { FOUNDED } from "@/content/settings";
 
 /** Direction C: Modern showroom. Crisp, pale, product-forward, shoppable. */
 
@@ -32,7 +33,7 @@ export async function CHome() {
           <div className="cmp-c-facts">
             <div><b>Tue to Sat</b>10 to 4</div>
             <div><b>{s.phoneDisplay}</b>Call or visit</div>
-            <div><b>Since 1979</b>Family-owned</div>
+            <div><b>Since {FOUNDED}</b>Family-owned</div>
             <div><b>Official</b>Cal Spas dealer</div>
           </div>
         </div>
@@ -67,7 +68,7 @@ export async function CHome() {
       <section className="cmp-sec" aria-labelledby="c-hearth">
         <div className="cmp-wrap">
           <div className="cmp-sechead">
-            <div><p className="cmp-eyebrow">Hearth &amp; venting</p><h2 id="c-hearth" className="cmp-h2">From the showroom floor.</h2><p className="cmp-lead">Four lines, each installed and vented by our crew. Venting has been our trade since 1979.</p></div>
+            <div><p className="cmp-eyebrow">Hearth &amp; venting</p><h2 id="c-hearth" className="cmp-h2">From the showroom floor.</h2><p className="cmp-lead">Four lines, each installed and vented by our crew. Venting has been our trade since {FOUNDED}.</p></div>
             <Link href="/fireplaces" className="cmp-more">All hearth lines <span aria-hidden>→</span></Link>
           </div>
           <ul className="cmp-c-grid" style={{ listStyle: "none" }}>
@@ -87,7 +88,7 @@ export async function CHome() {
         <div>
           <p className="cmp-eyebrow">Swimming pools · A project, not a product</p>
           <h2 className="cmp-h2" style={{ maxWidth: "14ch" }}>Plan in winter. Swim by summer.</h2>
-          <p className="cmp-lead">Installed by our own crew, from first consult to first swim. Spring 2027 install slots are limited.</p>
+          <p className="cmp-lead">Installed by our own crew, from first consult to first swim. Winter is when the planning happens.</p>
           <div className="cmp-c-bar" aria-hidden><i /><i /><i /><i /></div>
           <div className="cmp-c-bar-l" aria-hidden><span>Consult</span><span>Permit</span><span>Install</span><span>Swim</span></div>
           <div style={{ marginTop: 28 }}><Link href="/pools" className="btn btn-primary">Join the spring install list</Link></div>

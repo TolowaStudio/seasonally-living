@@ -7,6 +7,7 @@
 import { bookingUrl, renderEmail } from "./render";
 import { sendMail, type MailResult } from "@/lib/mail";
 import { oneClickUnsubscribeUrl } from "@/lib/note-links";
+import { FOUNDED } from "@/content/settings";
 
 export const WELCOME_DAYS = [0, 4, 10] as const;
 
@@ -73,9 +74,9 @@ export const WELCOME: Record<string, [Step, Step, Step]> = {
     },
     {
       subject: "Venting is the heart of the trade",
-      preheader: "We started as Chim Chimney in 1979.",
+      preheader: `We started as Chim Chimney in ${FOUNDED}.`,
       heading: "Why we care so much about the pipe",
-      paragraphs: ["We started as Chim Chimney in 1979, and venting is still the heart of what we do. A stove burns only as well as its venting, so we design it, install it and inspect it ourselves, sized to the appliance and installed to code."],
+      paragraphs: [`We started as Chim Chimney in ${FOUNDED}, and venting is still the heart of what we do. A stove burns only as well as its venting, so we design it, install it and inspect it ourselves, sized to the appliance and installed to code.`],
       cta: "Talk to us about your venting",
     },
     {

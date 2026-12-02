@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Arrivals, CompShell, CtaPair, Photo, Proof, Reveal } from "./shared";
 import { PHOTO, POOL_STEPS, SWIM_MODELS, TUB_TYPES, WHY_HERE } from "./data";
+import { FOUNDED } from "@/content/settings";
 
 /** Direction A: Four seasons resort. Cinematic, dark, full-bleed. */
 
@@ -42,7 +43,7 @@ export async function AHome() {
         <div className="cmp-a-bg"><Photo src={PHOTO.hotTubSnow} alt="A hot tub steaming in a snowy forest" pos="50% 60%" eager sizes="100vw" /></div>
         <div className="cmp-a-scrim" aria-hidden />
         <div className="cmp-wrap cmp-a-hero-in">
-          <p className="cmp-eyebrow" style={{ color: "var(--clay-soft)", marginBottom: 22 }}>Wenatchee · Family-owned since 1979</p>
+          <p className="cmp-eyebrow" style={{ color: "var(--clay-soft)", marginBottom: 22 }}>Wenatchee · Family-owned since {FOUNDED}</p>
           <h1 id="a-h1" className="cmp-a-h1">Your home resort, <em>all four seasons.</em></h1>
           <p className="cmp-a-sub">Soak, swim and fire. Cal Spas hot tubs and swim spas, pools installed by our own crew, and Stûv stoves with the venting done right, from one North Central Washington showroom.</p>
           <CtaPair light />
@@ -86,7 +87,7 @@ export async function AHome() {
         <div className="cmp-wrap">
           <p className="cmp-eyebrow">Swimming pools · A project, not a product</p>
           <h2 id="a-pools" className="cmp-h2" style={{ maxWidth: "16ch" }}>Plan in winter. Swim by summer.</h2>
-          <p className="cmp-lead">Pools are installed by our own crew, from the first consult to the first swim. Spring 2027 install slots are limited; getting on the list now holds your place in the design queue.</p>
+          <p className="cmp-lead">Pools are installed by our own crew, from the first consult to the first swim. Winter is when the planning happens.</p>
           <ol className="cmp-a-timeline">
             {POOL_STEPS.map((s) => (
               <li key={s.title}><small>{s.when}</small><h3>{s.title}</h3><p>{s.body}</p></li>
@@ -100,7 +101,7 @@ export async function AHome() {
         image={PHOTO.poolBlueHour} alt="A modern home with a swimming pool at blue hour" pos="50% 55%"
         links={[{ href: "/spa-care", label: "Pool & spa chemicals" }, { href: "/pre-owned/sell", label: "Sell or trade in your tub" }]} />
 
-      <Chapter n="04" season="Fall" right title="Burn prep, before the first cold night." body="We started as Chim Chimney in 1979 and venting is still the heart of the trade. We design and install the venting for every stove and insert we sell, and inspect the venting you already have."
+      <Chapter n="04" season="Fall" right title="Burn prep, before the first cold night." body={`We started as Chim Chimney in ${FOUNDED} and venting is still the heart of the trade. We design and install the venting for every stove and insert we sell, and inspect the venting you already have.`}
         image={PHOTO.stoveLiving} alt="A freestanding wood stove in a bright, modern living room" pos="50% 50%"
         links={[{ href: "/fireplaces/stuv", label: "Stûv" }, { href: "/fireplaces/kuma", label: "Kuma" }, { href: "/fireplaces/morso", label: "Morsø" }, { href: "/fireplaces/napoleon", label: "Napoleon gas & electric" }, { href: "/service", label: "Venting design and inspections" }]} />
 

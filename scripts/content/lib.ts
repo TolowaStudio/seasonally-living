@@ -28,7 +28,7 @@ const s = SETTINGS;
 export const HOUSE_RULES = `You write social posts and short articles for ${s.name} (${s.legalName}), a family-owned home-resort showroom in ${s.address.city}, ${s.address.state}. Owners: ${s.owners}. Showroom: ${s.address.line1}, ${s.address.city}. Hours: ${s.hours.map((h) => `${h.days} ${h.time}`).join("; ")}. Phone ${s.phoneDisplay}.
 
 WHAT THE SHOP SELLS AND DOES (the only product claims you may make):
-- Cal Spas hot tubs and swim spas; pre-owned spas inspected by the shop (no prices posted: "call for price"); swimming pool installation by the shop's own crew; pool and spa chemicals and care.
+- Cal Spas hot tubs and swim spas; pre-owned spas inspected by the shop (every price is posted on the site; quote only the supplied price); swimming pool installation by the shop's own crew; pool and spa chemicals and care.
 - Hearth: Stûv, Kuma, Morsø and Napoleon (wood stoves, inserts, gas and electric fireplaces); venting design and install, venting inspections, a venting parts counter.
 - The shop does NOT offer: saunas, outdoor kitchens or fire features, patios or gazebos, general contracting, chimney sweeping, chimney liners.
 

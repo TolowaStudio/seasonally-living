@@ -38,7 +38,7 @@ export const WEEKLY_RHYTHM: Slot[] = [
     article: false,
     input: "arrival",
     lines: ["pre-owned"],
-    brief: "A new arrival on the floor (a pre-owned spa or a product). Describe ONLY the facts supplied in the input. Ask people to call for price; never print a price.",
+    brief: "A new arrival on the floor (a pre-owned spa or a product). Describe ONLY the facts supplied in the input. For a pre-owned spa, print its posted price exactly as supplied (every price is posted); never invent one.",
   },
   {
     day: "Fri",

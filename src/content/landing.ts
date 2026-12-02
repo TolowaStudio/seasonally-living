@@ -1,5 +1,6 @@
 import { IMG } from "./pages";
 import type { Item, RichTitle, Seo } from "./types";
+import { FOUNDED } from "./settings";
 
 // Campaign landing pages (/lp/[campaign]). Code defaults; a Sanity "landingPage" document with id
 // "landingPage-<slug>" overrides any field. Claims here are limited to what the rest of the site already
@@ -66,7 +67,7 @@ export const LANDING_PAGES: LandingContent[] = [
       { title: "Clean and simple", body: "No ash, no wood to haul and stack. Heat where you spend your evenings." },
       { title: "Burn-ban friendly", body: "When air quality bans stop wood burning, gas and electric keep the room warm." },
     ] },
-    feature: { kicker: "Installed by our crew", title: "Venting done right.", body: "A gas insert needs proper venting and a clean install. Venting has been our trade since 1979, when we started as Chim Chimney.", bullets: ["Venting designed for the appliance", "Inserts fitted to existing masonry", "See gas, electric and Stûv side by side in the showroom"], image: IMG.electricMantel, alt: "A fireplace insert set in a white mantel" },
+    feature: { kicker: "Installed by our crew", title: "Venting done right.", body: `A gas insert needs proper venting and a clean install. Venting has been our trade since ${FOUNDED}, when we started as Chim Chimney.`, bullets: ["Venting designed for the appliance", "Inserts fitted to existing masonry", "See gas, electric and Stûv side by side in the showroom"], image: IMG.electricMantel, alt: "A fireplace insert set in a white mantel" },
     form: { title: "Book a fireplace consult", lead: "Send a photo of your fireplace if you have one. We'll call or email within one business day." },
   }),
   lp({
@@ -77,7 +78,7 @@ export const LANDING_PAGES: LandingContent[] = [
     points: { title: "A fire you can actually watch.", items: [
       { title: "Designed to be seen", body: "Wide windows on every model, frameless glass on the Stûv 21, and a Stûv 30 that turns to face the room." },
       { title: "Clean-burning", body: "Most Stûv stoves and inserts are EPA certified for North America. We'll show you which fits your home." },
-      { title: "Vented by our crew", body: "Venting and clearances sized to the stove, installed by the people who've done it since 1979." },
+      { title: "Vented by our crew", body: `Venting and clearances sized to the stove, installed by the people who've done it since ${FOUNDED}.` },
     ] },
     feature: { kicker: "See them burning", title: "Compare in the showroom.", body: "Stoves, inserts and fireplaces from Stûv, Kuma and Morsø, and gas and electric inserts too. Bring the room dimensions and a photo and we'll give you a straight answer.", bullets: ["Stûv s[16], s[30C] and s[21] families", "Wood, gas and electric side by side", "Venting design and install"], image: IMG.stoveMinimal, alt: "A modern wood stove burning in a bright living room" },
     form: { title: "Book a stove consult", lead: "Tell us about the room and any existing fireplace. We'll call or email within one business day." },
@@ -86,9 +87,9 @@ export const LANDING_PAGES: LandingContent[] = [
     slug: "pool-planning-2027",
     seo: { title: "Pool Installation: Spring 2027 Waitlist", description: "Join the spring 2027 pool install list. In-ground pools installed by Seasonally Living's own crew in Wenatchee and North Central Washington." },
     interest: "pool",
-    hero: { kicker: "Pools · Spring 2027 installs", title: { before: "Your pool, ", emphasis: "installed by our crew." }, lead: "Spring 2027 install slots are limited. Join the list now to hold your place in the design queue. Design consults start as the season opens.", image: IMG.poolBlueHour, alt: "Modern home with a pool at blue hour", cta: "Join the spring install list" },
+    hero: { kicker: "Pools · Spring 2027 installs", title: { before: "Your pool, ", emphasis: "installed by our crew." }, lead: "Winter is when pools get designed and permitted. Join the list and we'll start with a site visit.", image: IMG.poolBlueHour, alt: "Modern home with a pool at blue hour", cta: "Join the spring install list" },
     points: { title: "Plan in winter. Install in spring.", items: [
-      { title: "Join the list", body: "Tell us about the site and what you want. That holds your place in the design queue." },
+      { title: "Join the list", body: "Tell us about the site and what you want. We'll set up a site visit and a design consult." },
       { title: "Design and permits", body: "Layout, equipment and permits are planned before the ground thaws." },
       { title: "Install", body: "Our own crew installs the pool and the surround from spring into summer." },
     ] },
