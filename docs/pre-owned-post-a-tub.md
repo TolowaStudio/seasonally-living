@@ -38,7 +38,7 @@ Then the **certified checklist**: tick only what was actually done on this unit.
 
 **Do not fill** Acquisition cost or Reconditioning cost while the dataset is public: those fields can be read from the Sanity API even though the site never shows them. Keep them in Lightspeed until intake moves to a private dataset.
 
-Publish. The page is live within about a minute at `/pre-owned/<slug>`, and anyone on the arrival alert list who asked for that size hears about it.
+Publish. The page is live within about a minute at `/pre-owned/<slug>`. Then work the arrival-alert leads in Twenty (form type `PRE_OWNED_ALERT`) that asked for that size: a call or email from us is the alert.
 
 ## 3. When it sells
 
