@@ -6,6 +6,7 @@
 //  4. No desert / red-rock / Southwest wording in alt text or prompts, and the prompts forbid it.
 //  5. Every shipped frame has a prompt in scripts/generate-heroes.mjs, so the art is reproducible.
 //  6. The coded homepage copy follows the claims rules (scripts/claims.ts).
+//  7. Fade-in (.reveal) content ends up visible.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -88,4 +89,10 @@ const copy = [HOME_HERO.kicker, HOME_HERO.title.before, HOME_HERO.title.emphasis
 for (const line of copy) assert.deepEqual(violations(line), [], `claims: ${line}`);
 assert.doesNotMatch(HOME_HERO.lead, /servic/i, "hot tub service is referred out; the hero mustn't claim servicing");
 
-console.log(`check-heroes: ${Object.keys(ROUTES).length} routes, ${frames.size} frames, all widths present; ok`);
+
+// 7. Fade-in content becomes visible: the "in" rule must beat the html.js hiding rule (blank /fireplaces grids, 2026-12-02).
+const css = read("src/app/globals.css");
+assert.match(css, /html\.js \.reveal\.in[^{]*\{[^}]*opacity:\s*1/, "globals.css: html.js .reveal.in must set opacity 1");
+assert.match(css, /prefers-reduced-motion[\s\S]*?html\.js \.reveal\b[^{]*\{[^}]*opacity:\s*1/, "reduced motion must show .reveal under html.js");
+
+console.log(`check-heroes: ${Object.keys(ROUTES).length} routes, ${frames.size} frames, all widths present, fade-ins visible; ok`);

@@ -399,10 +399,11 @@ h1, h2, h3, h4 {
    boot script), so no-JS visitors see the content instead of a permanent blank. */
 .reveal { transition: opacity .7s var(--ease), transform .7s var(--ease); }
 html.js .reveal { opacity: 0; transform: translateY(22px); }
-.reveal.in { opacity: 1; transform: none; }
+/* html.js .reveal.in must match the hiding rule's specificity, or revealed content stays at opacity 0. */
+html.js .reveal.in, .reveal.in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
+  .reveal, html.js .reveal { opacity: 1; transform: none; transition: none; }
   * { scroll-behavior: auto !important; }
 }
 
