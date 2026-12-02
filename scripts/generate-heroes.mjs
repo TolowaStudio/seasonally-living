@@ -24,21 +24,24 @@ const PREFERRED = ["gemini-3-pro-image-preview", "imagen-4.0-ultra-generate-001"
 const LOOK =
   "Photorealistic architectural photograph, shot on a full-frame camera with a 35mm lens, natural colour grade, " +
   "soft cinematic contrast, fine film grain, true-to-life materials. North Central Washington, the Wenatchee Valley: " +
-  "dry basalt cliffs and sagebrush hills, rows of apple and pear orchards, the wide Columbia River, the Cascade foothills " +
+  "dark brown-grey columnar basalt cliffs (never red rock, never sandstone, not a desert canyon) and tan, sage-green sagebrush hills, rows of apple and pear orchards, the wide Columbia River, the Cascade foothills " +
   "beyond. Evening light. No people unless stated, no text, no logos, no watermarks, no brand names, no signage.";
 
 const HEROES = [
   {
     slug: "home",
     scene:
-      "Wide establishing shot at dusk of a gorgeous custom mountain-modern home perched on a gentle orchard slope above the Columbia River. " +
-      "Warm cedar siding, black steel window frames, a standing-seam metal roof, a tall stone chimney. Floor-to-ceiling windows glow amber; " +
-      "inside, a modern wood-burning fireplace is lit and its firelight spills across the room. On a generous cedar deck in the foreground " +
-      "a square hot tub steams softly, its water lit a gentle blue-white. Rows of apple trees step down the hill below; the river shines " +
-      "with the last light; basalt hills and Saddle Rock-like cliffs glow rose and violet in alpenglow. Calm, inviting, aspirational, quiet.",
+      "Wide establishing shot at blue hour of a gorgeous custom mountain-modern home on a gentle slope above the Columbia River in " +
+      "Wenatchee, Washington. Warm cedar siding, black steel window frames, a standing-seam metal roof, a tall stone chimney. " +
+      "Floor-to-ceiling windows glow amber; inside, a modern wood-burning fireplace is lit and its firelight spills across the room. " +
+      "On a generous cedar deck in the foreground a square hot tub steams softly in the cool air, its water lit a gentle blue-white. " +
+      "Rows of apple trees run down the hill to the wide, calm river. Across the water rise rounded tan and olive hills of dry grass " +
+      "and sagebrush, capped by dark brown basalt rimrock like Saddle Rock, with a faint line of snow on the distant Cascade " +
+      "foothills. Cool blue-violet sky with the last soft peach glow on the horizon. The rock is dark basalt brown and grey, not " +
+      "red, orange or pink; the land reads as the Pacific Northwest's dry east side, not the desert Southwest. Calm, inviting, quiet.",
     phone:
-      "Vertical composition: the hot tub steaming on the cedar deck in the lower third, the glowing windows and fireplace of the home above it, " +
-      "a slice of orchard hillside and the river valley in alpenglow at the top.",
+      "Vertical composition: the glowing windows and fireplace of the home in the upper middle, the steaming hot tub on the " +
+      "cedar deck in the middle, orchard rows and the river valley with brown basalt rimrock across the top.",
   },
   {
     slug: "fireplaces",
