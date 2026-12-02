@@ -40,6 +40,11 @@ const nextConfig: NextConfig = {
       { source: "/pool-spa-care", destination: "/spa-care", permanent: true },
       { source: "/our-story", destination: "/about", permanent: true },
       { source: "/cart", destination: "/visit", permanent: true },
+      // The last four Squarespace sitemap URLs (TS-4976). Targets are proposals for Jake to confirm on the PR.
+      { source: "/home", destination: "/", permanent: true },
+      { source: "/gallery", destination: "/about", permanent: true },
+      { source: "/shop", destination: "/pre-owned", permanent: true },
+      { source: "/seasonally-living-remodel-sale", destination: "/pre-owned", permanent: true },
       // Editors: the content studio is hosted by Sanity.
       { source: "/studio", destination: "https://seasonally-living.sanity.studio/", permanent: false },
     ];
