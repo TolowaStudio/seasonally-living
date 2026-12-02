@@ -25,7 +25,7 @@ const LOOK =
   "Photorealistic architectural photograph, shot on a full-frame camera with a 35mm lens, natural colour grade, " +
   "soft cinematic contrast, fine film grain, true-to-life materials. North Central Washington, the Wenatchee Valley: " +
   "dark brown-grey columnar basalt cliffs (never red rock, never sandstone, not a desert canyon) and tan, sage-green sagebrush hills, rows of apple and pear orchards, the wide Columbia River, the Cascade foothills " +
-  "beyond. Evening light. No people unless stated, no text, no logos, no watermarks, no brand names, no signage.";
+  "beyond. Evening light. One single continuous photograph, never a collage, split screen, panels or borders. No people unless stated, no text, no logos, no watermarks, no brand names, no signage.";
 
 const HEROES = [
   {

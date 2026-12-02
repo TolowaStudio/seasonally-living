@@ -59,7 +59,7 @@ export const HOME_HERO = {
   kicker: "The Wenatchee Valley · Family-owned since",
   title: { before: "Evenings worth ", emphasis: "coming home to." },
   lead:
-    "Fire in the stove, warm water waiting on the deck, the hills going violet. For more than forty years we've helped homes across the valley get there: stoves and inserts with the venting done right, and Cal Spas hot tubs, chosen with you in our Wenatchee showroom and installed by our own crew.",
+    "Fire in the stove, warm water on the deck, the hills going violet. For more than forty years we've helped valley homes get there: stoves and venting done right, and Cal Spas hot tubs, installed by our own crew.",
 } as const;
 
 /** The three ways in, under the homepage hero: fire, water, and pre-owned. */
