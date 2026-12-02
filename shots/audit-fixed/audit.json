@@ -1,0 +1,722 @@
+{
+ "crawled": 25,
+ "discovered": 25,
+ "results": {
+  "/": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/hot-tubs": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/swim-spas": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/pre-owned": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/pools": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/spa-care": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/fireplaces": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 8,
+    "revealNotInBeforeScroll": 8,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 8,
+    "revealNotInBeforeScroll": 8,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/fireplaces/stuv": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 3,
+    "revealNotInBeforeScroll": 3,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 3,
+    "revealNotInBeforeScroll": 3,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/fireplaces/kuma": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 3,
+    "revealNotInBeforeScroll": 3,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 3,
+    "revealNotInBeforeScroll": 3,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/fireplaces/morso": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 3,
+    "revealNotInBeforeScroll": 3,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 3,
+    "revealNotInBeforeScroll": 3,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/fireplaces/napoleon": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 3,
+    "revealNotInBeforeScroll": 3,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 3,
+    "revealNotInBeforeScroll": 3,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/fireplaces/gas-electric": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/hearth-supplies": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/service": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/builders": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/about": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/visit": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=670 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=658 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/note": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [],
+    "faded": []
+   }
+  },
+  "/areas": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [],
+    "faded": []
+   }
+  },
+  "/areas/wenatchee": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/areas/east-wenatchee": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/areas/leavenworth": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/areas/chelan": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/areas/cashmere": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=900 y=0"
+    ],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [
+     "div.cine-scrim h=844 y=0"
+    ],
+    "faded": []
+   }
+  },
+  "/privacy": {
+   "desktop": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [],
+    "faded": []
+   },
+   "phone": {
+    "status": 200,
+    "revealTotal": 0,
+    "revealNotInBeforeScroll": 0,
+    "revealNotInAfterScroll": 0,
+    "revealNotOpaqueAfterScroll": 0,
+    "consoleErrs": [],
+    "brokenImgs": [],
+    "empty": [],
+    "faded": []
+   }
+  }
+ },
+ "dead": [],
+ "linkStatus": {
+  "/": 200,
+  "/hot-tubs": 200,
+  "/swim-spas": 200,
+  "/pre-owned": 200,
+  "/pools": 200,
+  "/spa-care": 200,
+  "/fireplaces": 200,
+  "/fireplaces/stuv": 200,
+  "/fireplaces/kuma": 200,
+  "/fireplaces/morso": 200,
+  "/fireplaces/napoleon": 200,
+  "/fireplaces/gas-electric": 200,
+  "/hearth-supplies": 200,
+  "/service": 200,
+  "/builders": 200,
+  "/about": 200,
+  "/visit": 200,
+  "/note": 200,
+  "/areas": 200,
+  "/areas/wenatchee": 200,
+  "/areas/east-wenatchee": 200,
+  "/areas/leavenworth": 200,
+  "/areas/chelan": 200,
+  "/areas/cashmere": 200,
+  "/privacy": 200
+ }
+}
