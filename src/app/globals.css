@@ -949,3 +949,6 @@ header.over-photo .nav-book:hover { background: #fff; color: #131313; }
 .sh-line .ph img { transition: transform 1.1s var(--ease); } .sh-line:hover .ph img { transform: scale(1.05); }
 .sh-prod .ph img { transition: transform .6s var(--ease); } .sh-prod a:hover .ph img { transform: scale(1.04); }
 .sh-split .ph-cell { min-height: 520px; }
+/* Over the photograph, the "you are here" accent is firelight, not teal; the white dropdown keeps teal. */
+header.over-photo { --clay: var(--glow); }
+header.over-photo .nav-dd-panel { --clay: #0b5d6b; }
