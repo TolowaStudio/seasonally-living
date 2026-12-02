@@ -1,37 +1,77 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
+import type { HeroArt } from "@/content/heroes";
+import { CLOUDINARY_BASE } from "@/lib/cloudinary";
 
-/** Showroom page hero (comp C): type on the left, the photograph on the right. Text always sits on a pale ground, so it never depends on a scrim. */
+// Same URLs as src/lib/cloudinary-loader.ts, which is a client module and so can't run inside getImageProps here.
+const loader = ({ src, width, quality }: { src: string; width: number; quality?: number }) =>
+  /^https?:\/\//.test(src) ? src : `${CLOUDINARY_BASE}/f_auto,${quality ? `q_${quality}` : "q_auto"},c_limit,w_${width}/${src.replace(/^\//, "")}`;
+
+/**
+ * Cinematic page hero (TS-5055): a full-bleed photograph from edge to edge under a transparent header, with the
+ * type set low on a soft scrim so it reads on any frame. Phones get their own 9:16 crop through <picture>, so the
+ * subject survives the narrow screen instead of being cut out of a 16:9 frame.
+ *
+ * `art` (src/content/heroes.ts) wins over the page's own image; pages without art fall back to `image`.
+ */
 export default function PageHero({
   kicker,
   title,
   lead,
   image,
   alt,
+  art,
   children,
   position = "center",
-  caption,
+  size = "full",
+  footer,
+  id,
 }: {
   kicker: string;
   title: React.ReactNode;
   lead?: string;
-  image: string;
-  alt: string;
+  image?: string;
+  alt?: string;
+  art?: HeroArt;
   children?: React.ReactNode;
   position?: string;
+  /** full: the whole first screen. tall: about two thirds, for pages whose task sits right below (Visit). */
+  size?: "full" | "tall";
+  /** Optional band along the bottom edge (the homepage's hours, phone and founding year). */
+  footer?: React.ReactNode;
+  id?: string;
+  /** Kept for older call sites; the cinematic hero no longer shows a caption chip. */
   caption?: string;
 }) {
+  const wide = art?.image ?? image;
+  const label = art?.alt ?? alt ?? "";
+  const common = { alt: label, fill: true, priority: true, quality: 82, loader } as const;
+  const desk = wide ? getImageProps({ ...common, src: wide, sizes: "100vw" }).props : null;
+  const phone = art?.phone ? getImageProps({ ...common, src: art.phone, sizes: "100vw" }).props : null;
+  const objectPosition = art?.position ?? (art ? "center" : position);
+
   return (
-    <section className="sh-hero">
-      <div className="sh-hero-t">
-        <span className="kicker">{kicker}</span>
-        <h1>{title}</h1>
-        {lead && <p className="lead">{lead}</p>}
-        {children && <div className="sh-hero-actions">{children}</div>}
+    <section className={`cine-hero cine-${size}`} aria-labelledby={id}>
+      <div className="cine-media">
+        {desk && (
+          <picture>
+            {phone && <source media="(max-width: 760px)" srcSet={phone.srcSet} sizes="100vw" />}
+            {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from getImageProps */}
+            <img
+              {...desk}
+              className="cine-img"
+              style={{ ...desk.style, objectFit: "cover", objectPosition, ["--pos-phone" as string]: art?.phonePosition ?? "center" }}
+            />
+          </picture>
+        )}
       </div>
-      <div className="sh-hero-p">
-        <Image src={image} alt={alt} fill loading="eager" fetchPriority="high" sizes="(max-width: 1000px) 100vw, 58vw" style={{ objectFit: "cover", objectPosition: position }} />
-        {caption && <span className="sh-cap">{caption}</span>}
+      <div className="cine-scrim" aria-hidden="true" />
+      <div className="cine-body wrap">
+        <span className="kicker cine-kicker">{kicker}</span>
+        <h1 id={id}>{title}</h1>
+        {lead && <p className="cine-lead">{lead}</p>}
+        {children && <div className="cine-actions">{children}</div>}
       </div>
+      {footer && <div className="cine-foot">{footer}</div>}
     </section>
   );
 }

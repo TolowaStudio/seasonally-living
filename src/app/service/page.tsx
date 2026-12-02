@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import PageHero from "@/components/PageHero";
+import { HERO_ART } from "@/content/heroes";
 import SectionHead from "@/components/SectionHead";
 import CtaBand from "@/components/CtaBand";
 import RelatedLines from "@/components/RelatedLines";
@@ -25,9 +26,9 @@ export default async function ServicePage() {
   return (
     <main>
       <Crumbs path="/service" />
-      <PageHero kicker={c.hero.kicker} title={<RichTitle t={c.hero.title} />} lead={c.hero.lead} image={c.hero.image} alt={c.hero.alt} position={c.hero.position}>
+      <PageHero kicker={c.hero.kicker} title={<RichTitle t={c.hero.title} />} lead={c.hero.lead} image={c.hero.image} alt={c.hero.alt} position={c.hero.position} art={HERO_ART["/service"]}>
         <Link href={book} className="btn btn-primary btn-lg">{c.hero.cta} <Icon name="arrow" size={18} /></Link>
-        <Link href="/hearth-supplies" className="btn btn-lg" style={{ background: "rgba(247,242,234,0.12)", color: "#fff", border: "1px solid rgba(247,242,234,0.32)" }}>{c.hero.secondaryCta}</Link>
+        <Link href="/hearth-supplies" className="btn btn-lg btn-glass">{c.hero.secondaryCta}</Link>
       </PageHero>
       <section className="section">
         <div className="wrap">

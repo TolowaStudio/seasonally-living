@@ -5,9 +5,10 @@ import Icon from "@/components/Icon";
 import CtaBand from "@/components/CtaBand";
 import RichTitle from "@/components/RichTitle";
 import ShowroomArrivals from "@/components/ShowroomArrivals";
+import PageHero from "@/components/PageHero";
+import { HERO_ART, HOME_DOORS, HOME_HERO } from "@/content/heroes";
 import { archivoItalic } from "@/app/fonts/archivo-italic";
 import { getBrands, getPage, getSettings } from "@/lib/sanity";
-import { IMG } from "@/content/pages";
 import { socialMeta } from "@/lib/seo";
 import { addressOf } from "@/lib/site";
 import type { HomeContent } from "@/content/types";
@@ -17,7 +18,7 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const c = await getPage<HomeContent>("/");
-  return { title: { absolute: c.seo.title }, description: c.seo.description, ...socialMeta({ fullTitle: c.seo.title, description: c.seo.description, path: "/", ogKey: "home", ogAlt: c.hero.alt }) };
+  return { title: { absolute: c.seo.title }, description: c.seo.description, ...socialMeta({ fullTitle: c.seo.title, description: c.seo.description, path: "/", ogKey: "home", ogAlt: HERO_ART["/"].alt }) };
 }
 
 export default async function Home() {
@@ -26,41 +27,42 @@ export default async function Home() {
   // lead brand, until its dealer terms are in writing (TS-4996).
   const ordered = [...brands].sort((a, b) => Number(a.slug === "stuv") - Number(b.slug === "stuv"));
   const products = ordered.flatMap((b) => b.sections.flatMap((sec) => sec.models).filter((m) => m.image).slice(0, 2).map((m) => ({ brand: b.name, slug: b.slug, cat: b.categories[0], ...m })));
-  const proof = c.hero.line !== "lifestyle";
   return (
     <main className={archivoItalic.variable}>
-      {/* HERO: proof line by default (TS-4999); hearth, hot tubs and pre-owned tiles */}
-      <section className="sh-hero" aria-labelledby="home-h1">
-        <div className="sh-hero-t">
-          <span className="kicker">{c.hero.credential}</span>
-          <h1 id="home-h1"><RichTitle t={proof ? c.hero.proofTitle : c.hero.title} /></h1>
-          <p className="lead">{proof ? c.hero.proofLead : c.hero.lead}</p>
-          <div className="sh-hero-actions">
-            <Link href="/visit#book" className="btn btn-primary btn-lg">{c.hero.cta}</Link>
-            <Link href={c.hero.secondaryHref} className="btn btn-outline btn-lg">{c.hero.secondaryCta}</Link>
-          </div>
-          <div className="sh-hero-facts">
-            <div><b>{s.hours[0]?.days.replace("Tuesday – Saturday", "Tue to Sat")}</b>{s.hours[0]?.time}</div>
-            <div><b>{s.phoneDisplay}</b>Call or visit</div>
-            <div><b>Since {s.founded}</b>Family-owned</div>
-            <div><b>Official</b>Cal Spas dealer</div>
-          </div>
-        </div>
-        <div className="sh-hero-grid">
-          <Link href={c.hero.secondaryHref} className="sh-tile wide">
-            <Image src={c.hero.image} alt={c.hero.alt} fill loading="eager" fetchPriority="high" sizes="(max-width: 1000px) 100vw, 58vw" style={{ objectPosition: c.hero.position || "center" }} />
-            <span className="sh-cap"><i>01</i>{c.hero.caption}</span>
+      {/* HERO (TS-5055): cinematic, full bleed, feeling first. The proof line (TS-4999) carries on in the lead. */}
+      <PageHero
+        id="home-h1"
+        kicker={`${HOME_HERO.kicker} ${s.founded}`}
+        title={<RichTitle t={HOME_HERO.title} />}
+        lead={HOME_HERO.lead}
+        art={HERO_ART["/"]}
+        footer={
+          <ul className="cine-facts wrap" aria-label="Showroom at a glance">
+            <li><b>{s.hours[0]?.days.replace("Tuesday – Saturday", "Tue to Sat")}</b>{s.hours[0]?.time}</li>
+            <li><b><a href={`tel:${s.phoneTel}`}>{s.phoneDisplay}</a></b>Call or visit</li>
+            <li><b>Since {s.founded}</b>Family-owned</li>
+            <li><b>Official</b>Cal Spas dealer</li>
+          </ul>
+        }
+      >
+        <Link href="/visit#book" className="btn btn-primary btn-lg">{c.hero.cta} <Icon name="arrow" size={18} /></Link>
+        <Link href="#ways-in" className="btn btn-lg btn-glass">Explore fire &amp; water</Link>
+      </PageHero>
+
+      {/* THREE WAYS IN: fire, water, pre-owned, each a doorway into its section */}
+      <nav id="ways-in" className="doors" aria-label="Fire, water and pre-owned">
+        {HOME_DOORS.map((d) => (
+          <Link key={d.href} href={d.href} className="door">
+            <Image src={d.art.image} alt="" fill sizes="(max-width: 760px) 100vw, 34vw" />
+            <span className="door-t">
+              <i>{d.kicker}</i>
+              <b>{d.title}</b>
+              <span>{d.body}</span>
+              <span className="door-go">Step inside <Icon name="arrow" size={16} /></span>
+            </span>
           </Link>
-          <Link href={c.hearth.ctaHref} className="sh-tile pack">
-            <Image src={IMG.stoveLiving} alt="A wood stove with its flue pipe rising up a tiled wall" fill sizes="(max-width: 1000px) 50vw, 29vw" />
-            <span className="sh-cap"><i>02</i>Stoves &amp; venting</span>
-          </Link>
-          <Link href="/pre-owned" className="sh-tile pack">
-            <Image src={IMG.csPlatinumCourtyard} alt="A hot tub in a courtyard" fill sizes="(max-width: 1000px) 50vw, 29vw" />
-            <span className="sh-cap"><i>03</i>Pre-owned spas</span>
-          </Link>
-        </div>
-      </section>
+        ))}
+      </nav>
 
       {/* 1. HEARTH & VENTING: the moat */}
       <section className="section" aria-labelledby="hearth-h">
@@ -132,7 +134,7 @@ export default async function Home() {
           </Link>
         </div>
         <div className="ph-cell">
-          <Image src={c.hotTubs.image} alt={c.hotTubs.alt} fill sizes="(max-width: 1000px) 100vw, 50vw" style={{ objectFit: "cover" }} />
+          <Image src={HERO_ART["/hot-tubs"].image} alt={HERO_ART["/hot-tubs"].alt} fill sizes="(max-width: 1000px) 100vw, 50vw" style={{ objectFit: "cover" }} />
         </div>
       </section>
 
