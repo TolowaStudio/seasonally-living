@@ -1,4 +1,5 @@
 import type { AboutContent, FireplacesContent, HomeContent, LineContent, ServiceContent, SimpleContent, PageContent } from "./types";
+import { FOUNDED } from "./settings";
 
 // Default copy for every page. It seeds Sanity (scripts/seed-sanity.ts) and is the fallback
 // if Sanity is unreachable. Edit live copy in the Studio, not here.
@@ -61,6 +62,42 @@ export const HOME: HomeContent = {
     cta: "Book a showroom visit",
     secondaryCta: "See Cal Spas hot tubs",
     secondaryHref: "/hot-tubs",
+    // TS-4999: the proof line ships by default. Set "line" to "lifestyle" in the Studio to use title + lead above.
+    line: "proof",
+    proofTitle: { before: "Forty years installing and servicing ", emphasis: "what we sell", after: " in this valley." },
+    proofLead: `Stoves, inserts and the venting behind them, and Cal Spas hot tubs. Chosen with you in our Wenatchee showroom, installed by our own crew. Family-owned since ${FOUNDED}.`,
+  },
+  hearth: {
+    kicker: "Fire · Hearth & venting",
+    title: "Stoves and inserts, with the venting done right.",
+    body: "Wood stoves and inserts from Kuma, Morsø and Stûv, and gas and electric from Napoleon. A stove only burns as well as its venting, so we size it, install it and inspect it ourselves.",
+    cta: "See fireplaces & stoves",
+    ctaHref: "/fireplaces",
+    secondaryCta: "Venting service",
+    secondaryHref: "/service",
+  },
+  hotTubs: {
+    kicker: "Water · Cal Spas hot tubs",
+    title: "Sit in one before you buy it.",
+    body: "We're an official Cal Spas dealer, with tubs on the showroom floor. We deliver and set up every tub we sell, and we're a phone call away for water care and service after the sale.",
+    bullets: ["Try one in the showroom", "Delivered and set up by our crew", "Water care and supplies at the counter"],
+    image: IMG.csMountain,
+    alt: "A Cal Spas hot tub on a stone patio with mountains behind",
+    cta: "See Cal Spas hot tubs",
+    preOwnedTitle: "Pre-owned spas, every price posted.",
+    preOwnedBody: "Trade-ins inspected and repaired in our own shop. Browse what's on the floor, or sell us the tub you're done with.",
+    preOwnedCta: "See pre-owned spas",
+  },
+  more: {
+    kicker: "More from the shop",
+    title: "Pools, swim spas and what keeps them running.",
+    items: [
+      { href: "/pools", kicker: "Swim", title: "Swimming pools", body: "Installed by our own crew, with the surround that finishes it. Plan in winter, swim in summer.", image: IMG.poolBlueHour },
+      { href: "/swim-spas", kicker: "Swim", title: "Swim spas", body: "Cal Spas Swim Pro and Swim Pro X: swim, train and soak all year in the backyard.", image: IMG.csSwimPro },
+      { href: "/spa-care", kicker: "Care", title: "Pool & spa chemicals", body: "Water care, filters and supplies at the showroom counter. Call ahead and we'll have it ready.", image: IMG.water },
+      { href: "/hearth-supplies", kicker: "Fire", title: "Hearth & venting supplies", body: "Venting parts, mantels, screens and stove care on the shelf.", image: IMG.mantelBrick },
+      { href: "/builders", kicker: "Trade", title: "Builders & remodelers", body: "Fire and water for the houses you build, supplied and installed by one local crew.", image: IMG.gasLinear },
+    ],
   },
   stuv: {
     kicker: "This winter's fire",
@@ -79,7 +116,7 @@ export const HOME: HomeContent = {
   venting: {
     kicker: "Venting",
     title: "A stove is only as good as its venting.",
-    body: "We started as Chim Chimney in 1979, and venting is still the heart of the trade. We design and install the venting for every stove and insert we sell, inspect the venting you already have, and keep one of the region's largest venting parts counters.",
+    body: `We started as Chim Chimney in ${FOUNDED}, and venting is still the heart of the trade. We design and install the venting for every stove and insert we sell, inspect the venting you already have, and keep a venting parts counter stocked with the common pipe, caps and fittings.`,
     cta: "Book a venting consult",
     cards: [
       { icon: "shield", title: "Sized and installed to code", body: "Venting and clearances matched to the appliance." },
@@ -98,7 +135,7 @@ export const HOME: HomeContent = {
       { href: "/spa-care", kicker: "Care", title: "Pool & spa chemicals", body: "Water care, filters and supplies at the showroom counter. Call ahead and we'll have it ready.", image: IMG.water },
       { href: "/fireplaces", kicker: "Fire", title: "Wood stoves & fireplaces", body: "Stûv, Kuma and Morsø stoves and inserts, installed and vented by our crew.", image: IMG.stoveLiving },
       { href: "/fireplaces/gas-electric", kicker: "Fire", title: "Gas & electric inserts", body: "Turn an old fireplace into clean, instant heat. No ash, and warm on burn-ban days.", image: IMG.gasLinear },
-      { href: "/service", kicker: "Fire", title: "Venting", body: "Venting design and install, and venting inspections, since 1979.", image: IMG.flames },
+      { href: "/service", kicker: "Fire", title: "Venting", body: `Venting design and install, and venting inspections, since ${FOUNDED}.`, image: IMG.flames },
       { href: "/hearth-supplies", kicker: "Fire", title: "Hearth & venting supplies", body: "Venting parts, mantels, screens and stove care on the shelf.", image: IMG.mantelBrick },
     ],
   },
@@ -172,8 +209,8 @@ export const LINES: LineContent[] = [
     pageId: "/pre-owned",
     seo: { title: "Pre-owned Hot Tubs", description: "Pre-owned hot tubs in Wenatchee, inspected and repaired by the Seasonally Living shop. Get on the list to see arrivals first." },
     interest: "pre-owned",
-    hero: { kicker: "Pre-owned spas", title: { before: "A great tub, ", emphasis: "for less." }, lead: "Every trade-in comes back through our own shop. It's inspected, repaired and cleaned before it goes on the floor. Browse what's here now and ask about any spa.", image: IMG.hotTubSnow, alt: "A hot tub in a snowy forest", cta: "Ask about a spa" },
-    points: { kicker: "How it works", title: "From trade-in to your backyard.", lead: "Pre-owned spas move fast, especially in winter. Call or stop in for prices; the list is the best way to see new arrivals first.", items: [
+    hero: { kicker: "Pre-owned spas", title: { before: "A great tub, ", emphasis: "for less." }, lead: "Every trade-in comes back through our own shop. It's inspected, repaired and cleaned before it goes on the floor. Browse what's here now, with every price posted.", image: IMG.hotTubSnow, alt: "A hot tub in a snowy forest", cta: "Ask about a spa" },
+    points: { kicker: "How it works", title: "From trade-in to your backyard.", lead: "Pre-owned spas move fast, especially in winter. Every price is posted here, and the arrival alert is the best way to see new tubs first.", items: [
       { title: "Inspected", body: "Our techs check pumps, heater, controls, jets and shell before anything is listed." },
       { title: "Repaired and cleaned", body: "Worn parts replaced, lines flushed and the tub cleaned and sanitized." },
       { title: "Delivered", body: "We deliver and set it up the same way we do a new tub." },
@@ -201,7 +238,7 @@ export const LINES: LineContent[] = [
     seo: { title: "Swimming Pool Installation", description: "In-ground swimming pool installation by Seasonally Living's own crew in Wenatchee and North Central Washington. Plan this winter for spring 2027 installs." },
     interest: "pool",
     hero: { kicker: "Pools · Spring 2027 installs", title: { before: "Your pool, ", emphasis: "installed by our crew." }, lead: "We install swimming pools with our own crew, from the first consult to the first swim, along with the decking and surround that finish the space. Winter is when the planning happens, so installation can start when the ground thaws.", image: IMG.poolBlueHour, alt: "Modern home with a pool at blue hour", cta: "Join the spring install list" },
-    points: { kicker: "How an install works", title: "Plan in winter. Install in spring.", lead: "Spring 2027 install slots are limited. Getting on the list now holds your place in the design queue.", items: [
+    points: { kicker: "How an install works", title: "Plan in winter. Install in spring.", lead: "Winter is when the design and permits happen, so the dig can start once the ground allows. Getting on the list now starts that conversation.", items: [
       { title: "Design consult", body: "We talk budget, site, timeline and how you'll use it, with the crew who'll install it." },
       { title: "Plan and permit", body: "Layout, equipment and permits handled over the winter." },
       { title: "Install", body: "Our crew installs the pool and its surround from spring into summer, with a clear schedule from day one." },
@@ -234,15 +271,15 @@ export const LINES: LineContent[] = [
       { tag: "Electric", name: "Electric inserts", body: "Slip an electric insert into an existing fireplace opening: a realistic flame and heat on demand, with no venting needed." },
       { tag: "Gas & electric", name: "Fireplaces", body: "Built-in and plug-in fireplaces for a new wall, a remodel or a room with no fireplace at all." },
     ] },
-    feature: { kicker: "Installed by our crew", title: "Venting done right.", body: "A gas insert needs proper venting and a clean install. Venting has been our trade since 1979.", bullets: ["Venting designed for the appliance", "Inserts fitted to existing masonry", "Mantels and surrounds from our hearth shop"], image: IMG.electricMantel, alt: "A fireplace insert set in a white mantel" },
+    feature: { kicker: "Installed by our crew", title: "Venting done right.", body: `A gas insert needs proper venting and a clean install. Venting has been our trade since ${FOUNDED}.`, bullets: ["Venting designed for the appliance", "Inserts fitted to existing masonry", "Mantels and surrounds from our hearth shop"], image: IMG.electricMantel, alt: "A fireplace insert set in a white mantel" },
     magnet: { title: "Get the burn-ban-ready fireplace guide.", body: "Wood, gas or electric: what works on which days, and what it costs to run." },
     closing: { title: "See them burning.", body: "Compare gas, electric and Stûv wood side by side in the showroom.", cta: "Book a fireplace consult" },
   }),
   line({
     pageId: "/hearth-supplies",
-    seo: { title: "Hearth Products & Venting Supplies", description: "Venting pipe and parts, mantels, screens, stove paint, gaskets and cleaners in Wenatchee, with venting design from the crew that has done it since 1979." },
+    seo: { title: "Hearth Products & Venting Supplies", description: `Venting pipe and parts, mantels, screens, stove paint, gaskets and cleaners in Wenatchee, with venting design from the crew that has done it since ${FOUNDED}.` },
     interest: "venting",
-    hero: { kicker: "Fire · Hearth & venting supplies", title: { before: "The region's ", emphasis: "venting counter." }, lead: "One of the largest selections of venting and parts in the region, plus mantels, screens and the maintenance essentials that keep a stove or fireplace looking and working right.", image: IMG.mantelBrick, alt: "A white brick fireplace with a mantel", cta: "Get help with venting" },
+    hero: { kicker: "Fire · Hearth & venting supplies", title: { before: "The valley's ", emphasis: "venting counter." }, lead: "Venting pipe, caps, fittings and parts on the shelf, plus mantels, screens and the maintenance essentials that keep a stove or fireplace looking and working right.", image: IMG.mantelBrick, alt: "A white brick fireplace with a mantel", cta: "Get help with venting" },
     points: { kicker: "On the shelves", title: "Parts, finish and know-how.", lead: "Whether you're a homeowner or a contractor, come in with a question and leave with the right part.", items: [
       { title: "Venting & parts", body: "Pipe, caps and fittings, with help designing the system for your appliance." },
       { title: "Mantels & screens", body: "Non-combustible and handcrafted wood mantels, and decorative screens to finish the hearth." },
@@ -256,9 +293,9 @@ export const LINES: LineContent[] = [
     seo: { title: "For Builders & Remodelers: Hearth and Spa Supply", description: "Stûv stoves, gas and electric inserts, venting and Cal Spas hot tubs for builders and remodelers around Wenatchee, supplied and installed by one local crew." },
     interest: "builder",
     hero: { kicker: "For builders & remodelers", title: { before: "You build the house. ", emphasis: "We bring the fire and the water." }, lead: "We supply and install what goes inside: Stûv stoves, fireplaces and inserts, the venting behind them, and Cal Spas hot tubs and swim spas, from Wenatchee to Chelan and Leavenworth.", image: IMG.gasLinear, alt: "A modern linear fireplace in a bright room with big windows", cta: "Talk trade with us" },
-    points: { kicker: "Why builders use us", title: "Less coordination, fewer callbacks.", lead: "We've been installing stoves, fireplaces and venting in this valley since 1979.", items: [
+    points: { kicker: "Why builders use us", title: "Less coordination, fewer callbacks.", lead: `We've been installing stoves, fireplaces and venting in this valley since ${FOUNDED}.`, items: [
       { title: "Supply and install", body: "Stûv stoves, fireplaces and gas and electric inserts, with the venting, installed by our crew on your schedule." },
-      { title: "Parts on the shelf", body: "One of the largest venting selections in the region, so jobs don't wait on parts." },
+      { title: "Parts on the shelf", body: "Common venting pipe and fittings on the shelf at the counter, so most jobs don't wait on an order." },
       { title: "Spas for spec homes and rentals", body: "Cal Spas hot tubs and swim spas, delivered and set up for spec homes, rentals and second homes." },
     ] },
     feature: { kicker: "Trade program", title: "A dedicated contact for your projects.", body: "Tell us about your projects and we'll set you up with a contact, our trade terms, and a quarterly update on new products.", bullets: ["Ask about trade terms", "Install scheduling with our crew", "Showroom visits with your clients"], image: IMG.electricMantel, alt: "A fireplace insert set in a white mantel" },
@@ -299,8 +336,8 @@ export const FIREPLACES: FireplacesContent = {
 export const SERVICE: ServiceContent = {
   _type: "servicePage",
   pageId: "/service",
-  seo: { title: "Stove & Fireplace Venting", description: "Venting design, installation and inspections plus a parts counter for stoves, inserts and fireplaces in Wenatchee, from the crew behind Chim Chimney since 1979." },
-  hero: { kicker: "Venting & service", title: { before: "Venting, ", emphasis: "done right." }, lead: "We started as Chim Chimney in 1979, and venting is still the heart of the trade. A stove or insert burns only as well as its venting, so we design it, install it and inspect it ourselves.", image: IMG.stoveLiving, alt: "A wood stove with its flue pipe rising up a tiled wall", position: "center 70%", cta: "Request service", secondaryCta: "Venting parts & supplies" },
+  seo: { title: "Stove & Fireplace Venting", description: `Venting design, installation and inspections plus a parts counter for stoves, inserts and fireplaces in Wenatchee, from the crew behind Chim Chimney since ${FOUNDED}.` },
+  hero: { kicker: "Venting & service", title: { before: "Venting, ", emphasis: "done right." }, lead: `We started as Chim Chimney in ${FOUNDED}, and venting is still the heart of the trade. A stove or insert burns only as well as its venting, so we design it, install it and inspect it ourselves.`, image: IMG.stoveLiving, alt: "A wood stove with its flue pipe rising up a tiled wall", position: "center 70%", cta: "Request service", secondaryCta: "Venting parts & supplies" },
   services: { kicker: "What we do", title: "Service for every season.", items: [
     { icon: "ruler", title: "Venting design & install", body: "New venting for stoves, inserts and fireplaces, sized to the appliance and installed to code." },
     { icon: "shield", title: "Venting inspections", body: "A clear look at your existing venting before you buy, sell, add an insert or light the first fire of the season." },
@@ -315,13 +352,13 @@ export const SERVICE: ServiceContent = {
 export const ABOUT: AboutContent = {
   _type: "aboutPage",
   pageId: "/about",
-  seo: { title: "Our Story: Cam & Susan McNeill", description: "Family-owned by Cam and Susan McNeill since 1979. Chim Chimney Fireplace and Masonry, now Seasonally Living by Chim Chimney, next to Home Depot in Wenatchee." },
-  hero: { kicker: "Our story", title: { before: "Family-owned ", emphasis: "since 1979." }, lead: "For more than forty years, the McNeill family has brought warmth and water to North Central Washington homes: stoves and inserts vented right, Cal Spas hot tubs and swim spas, and pools installed by our own crew.", image: IMG.localGreenValley, alt: "Green spring hills and a small farm in a mountain valley", cta: "Come meet us" },
+  seo: { title: "Our Story: Cam & Susan McNeill", description: `Family-owned by Cam and Susan McNeill since ${FOUNDED}. Chim Chimney Fireplace and Masonry, now Seasonally Living by Chim Chimney, next to Home Depot in Wenatchee.` },
+  hero: { kicker: "Our story", title: { before: "Family-owned ", emphasis: `since ${FOUNDED}.` }, lead: "For more than forty years, the McNeill family has brought warmth and water to North Central Washington homes: stoves and inserts vented right, Cal Spas hot tubs and swim spas, and pools installed by our own crew.", image: IMG.localGreenValley, alt: "Green spring hills and a small farm in a mountain valley", cta: "Come meet us" },
   owners: {
     kicker: "Cam & Susan McNeill",
     title: "Forty-seven years in one valley.",
     paragraphs: [
-      "Cam and Susan McNeill started Chim Chimney Fireplace and Masonry in Wenatchee in 1979. In 1995 they opened the showroom, so neighbors could see a fire burning and sit in a hot tub before they decided.",
+      `Cam and Susan McNeill started Chim Chimney Fireplace and Masonry in Wenatchee in ${FOUNDED}. In 1995 they opened the showroom, so neighbors could see a fire burning and sit in a hot tub before they decided.`,
       "The name on the door is now Seasonally Living by Chim Chimney. The way they work hasn't changed: help people choose well, install it with their own crew, and be here to service it for as long as it runs.",
       "It is still a family business, and the family is still here. Come by the showroom next to Home Depot and say hello.",
     ],
@@ -330,7 +367,7 @@ export const ABOUT: AboutContent = {
     caption: "Cam, Susan and the McNeill family",
   },
   timeline: { kicker: "Our short story", title: "From chimneys to the home resort.", items: [
-    { year: "1979", title: "Chim Chimney begins", body: "Cam and Susan McNeill start Chim Chimney Fireplace and Masonry." },
+    { year: `${FOUNDED}`, title: "Chim Chimney begins", body: "Cam and Susan McNeill start Chim Chimney Fireplace and Masonry." },
     { year: "1995", title: "The showroom opens", body: "The retail store opens so customers can see fireplaces and spas in person." },
     { year: "2024", title: "Focused on what we do best", body: "We simplified the business to focus on fire and water: stoves, venting, spas and pools." },
     { year: "Today", title: "Seasonally Living", body: "Doing business as Seasonally Living by Chim Chimney, next door to Home Depot." },

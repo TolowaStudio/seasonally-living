@@ -14,7 +14,7 @@ import { SANITY_DATASET, SANITY_PROJECT_ID } from "@/lib/sanity";
 // It flips status on the post only (draft -> approved / scheduled) and records who and when. Channel
 // links live in postState documents n8n owns; this route never touches them. It posts nothing. It refuses
 // a post that still has "check with Cam or Susan" items, unfilled [[ADD]] placeholders, or no text.
-// Treat the secret like a password: long and random, in GCP Secret Manager / the Cloud Run env only.
+// Treat the secret like a password: long and random, in Phase / the Cloud Run env only.
 
 const API = `https://${SANITY_PROJECT_ID}.api.sanity.io/v2025-01-01/data`;
 // Imported drafts are "post-<slug>"; posts created in the Studio get generated ids. Never a "drafts." id.

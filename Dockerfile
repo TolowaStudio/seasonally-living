@@ -5,6 +5,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# Canonical origin for canonicals, sitemap, robots, OG and email links (TS-4975). www is the live host.
+ARG NEXT_PUBLIC_SITE_URL=https://www.seasonallyliving.com
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_SHOW_COMPS=0
 ARG NEXT_PUBLIC_NOINDEX=0
 ENV NEXT_PUBLIC_SHOW_COMPS=$NEXT_PUBLIC_SHOW_COMPS NEXT_PUBLIC_NOINDEX=$NEXT_PUBLIC_NOINDEX
@@ -35,6 +38,8 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=8080 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
+# TS-5174: boot.mjs loads the runtime secrets from Phase (PHASE_SERVICE_TOKEN + PHASE_SECRET_MAP), then starts server.js.
+COPY --from=build --chown=node:node /app/docker/boot.mjs /app/docker/phase-secrets.mjs ./
 USER node
 EXPOSE 8080
-CMD ["node", "server.js"]
+CMD ["node", "boot.mjs"]

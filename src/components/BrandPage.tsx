@@ -50,7 +50,7 @@ export default function BrandPage({ b, others }: { b: BrandContent; others: Bran
     <main>
       <PageHero kicker={`Fireplaces & stoves · ${b.name} · ${b.origin}`} title={<RichTitle t={b.tagline} />} lead={b.summary} image={b.heroImage} alt={b.heroAlt} position={b.heroPosition}>
         <Link href={book} className="btn btn-primary btn-lg">See {b.name} in the showroom <Icon name="arrow" size={18} /></Link>
-        <Link href="#range" className="btn btn-lg" style={{ background: "rgba(247,242,234,0.12)", color: "#fff", border: "1px solid rgba(247,242,234,0.32)" }}>The {b.name} range</Link>
+        <Link href="#range" className="btn btn-lg btn-glass">The {b.name} range</Link>
       </PageHero>
 
       <section className="section-sm">

@@ -1,4 +1,5 @@
 import { SETTINGS } from "@/content/settings";
+import { CANONICAL_ORIGIN } from "./hosts";
 import type { NavGroup, NavLink, SiteSettings } from "@/content/types";
 
 export type { NavGroup, NavLink };
@@ -14,9 +15,10 @@ export const mapsUrlOf = (s: Pick<SiteSettings, "address" | "legalName">) =>
 export const addressBlock = addressOf(SETTINGS);
 export const mapsUrl = mapsUrlOf(SETTINGS);
 
+/** Absolute origin for canonicals, sitemap, OG and email links. Defaults to www (TS-4975), so a missing build arg can't flip it to the bare domain. */
 export function getSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  return explicit ? explicit.replace(/\/$/, "") : "https://seasonallyliving.com";
+  return explicit ? explicit.replace(/\/$/, "") : CANONICAL_ORIGIN;
 }
 
 /** Every page reachable from the nav plus the note page. */

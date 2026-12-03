@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { FEEDBACK_INTEREST, INTERESTS, INTEREST_IDS, LEAD_INTEREST_IDS } from "@/lib/interests";
 import { cleanAttribution, describeTouch } from "@/lib/attribution";
 import { cleanEmail, multiLine, oneLine, tagOf } from "@/lib/text";
+import { FEEDBACK_PHONE_LIMIT, FEEDBACK_PHONE_WINDOW_MS, feedbackPhoneKey } from "@/lib/lead-guards";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { mailConfigured, sendMail, staffRecipients } from "@/lib/mail";
 import { NOTE_CONSENT_TEXT, NOTE_CONSENT_VERSION } from "@/lib/note-consent";
@@ -10,8 +11,11 @@ import { signingAvailable } from "@/lib/tokens";
 import { confirmLink, linkBase } from "@/lib/note-links";
 import { confirmRequestEmail } from "@/emails/note-emails";
 import { getGuide, getPreOwnedSpa } from "@/lib/sanity";
+import { leadStoreConfigured, storeLead } from "@/lib/lead-store";
 
 // POST /api/lead: visit requests ("visit") and note / guide signups ("note").
+// Order (TS-4997): validate -> save to Twenty (store of record) -> email. The visitor sees success if either the
+// Twenty write or the staff email worked, and an error only if both failed.
 // Every error is { success: false, error, code }. A caller can never put a CR/LF or other control
 // character into a subject, header or reply-to: every reflected field goes through oneLine().
 
@@ -39,10 +43,13 @@ const label = (id: string) => (id === FEEDBACK_INTEREST ? "Private feedback for 
 
 export async function POST(req: NextRequest) {
   const isProd = process.env.NODE_ENV === "production";
-  if (!mailConfigured() && isProd) {
-    console.error(JSON.stringify({ event: "lead.error", code: "mail_not_configured" }));
-    return fail(503, "not_configured", "Email is not configured");
+  if (isProd && !mailConfigured() && !leadStoreConfigured()) {
+    console.error(JSON.stringify({ event: "lead.error", code: "not_configured", note: "neither BREVO_API_KEY nor TWENTY_API_URL/TWENTY_API_KEY is set" }));
+    return fail(503, "not_configured", "The form is temporarily unavailable. Please call (509) 667-8833.");
   }
+  // Twenty still saves the lead, so this is a degraded mode, not a lead error: warn instead of tripping the
+  // lead-error alert on every submission. /api/health reports the missing mail key (complete:false).
+  if (isProd && !mailConfigured()) console.warn(JSON.stringify({ event: "lead.mail_skipped", code: "mail_not_configured" }));
 
   const ip = clientIp(req.headers);
   const byIp = rateLimit(`ip:${ip}`, 8, 10 * 60_000);
@@ -70,8 +77,17 @@ export async function POST(req: NextRequest) {
   const feedback = kind === "visit" && d.interest === FEEDBACK_INTEREST;
   if (feedback) {
     if (oneLine(d.email, 254) && !email) return fail(400, "bad_email", "That email doesn't look right");
-    if (!email && !oneLine(d.phone, 40)) return fail(400, "missing_contact", "Please add an email or phone so Cam can reply");
+    const phone = oneLine(d.phone, 40);
+    if (!email && !phone) return fail(400, "missing_contact", "Please add an email or phone so Cam can reply");
     if (!multiLine(d.message, 2000)) return fail(400, "missing_message", "Please tell us what happened");
+    if (!email && phone) {
+      const byPhone = rateLimit(feedbackPhoneKey(phone), FEEDBACK_PHONE_LIMIT, FEEDBACK_PHONE_WINDOW_MS);
+      if (!byPhone.ok) {
+        return fail(429, "rate_limited", "That number was just used. Please wait a few minutes or call (509) 667-8833.", {
+          "Retry-After": String(byPhone.retryAfter),
+        });
+      }
+    }
   } else {
     if (!email) return fail(400, "bad_email", "Please enter a valid email");
     if (kind === "visit" && !name) return fail(400, "missing_name", "Please add your name");
@@ -106,6 +122,13 @@ export async function POST(req: NextRequest) {
   const rid = randomUUID().slice(0, 8);
   const base = linkBase(req.nextUrl.origin);
 
+  // Store of record first, so a mail outage can't lose the lead.
+  const message = multiLine(d.message, 2000);
+  const stored = await storeLead({
+    kind, feedback, interests, name, email, phone: oneLine(d.phone, 40), message, when: oneLine(d.when, 120), unit,
+    guide: guide?.slug, source, origin: base, optIn, attribution, rid, submittedAt: new Date(),
+  });
+
   const subject = feedback ? `Private feedback for Cam${name ? ` from ${name}` : ""}` : kind === "visit" ? `Visit request: ${name} (${tags})${unit ? ` - ${unit}` : ""}` : `Note signup (unconfirmed): ${email} (${tags})${guide ? ` - ${guide.title}` : ""}`;
   const text = [
     feedback
@@ -125,8 +148,9 @@ export async function POST(req: NextRequest) {
     `First touch: ${describeTouch(attribution.first)}`,
     `Last touch: ${describeTouch(attribution.last)}`,
     `Ref: ${rid}`,
+    `CRM: ${stored.ok ? `saved in Twenty${stored.id ? ` (${stored.id})` : ""}` : "NOT saved in Twenty. Please add it by hand."}`,
     "",
-    kind === "visit" ? `Message:\n${multiLine(d.message, 2000) || "(none)"}` : "",
+    kind === "visit" ? `Message:\n${message || "(none)"}` : "",
   ]
     .filter((l, i, all) => l !== "" || all[i - 1] !== "")
     .join("\n");
@@ -144,15 +168,29 @@ export async function POST(req: NextRequest) {
     }
     const m = confirmRequestEmail({ name: name || undefined, interests, confirmUrl: link, guideTitle: guide?.title });
     const sent = await sendMail({ to: email!, subject: m.subject, text: m.text, html: m.html });
-    pending = sent.ok || !!sent.skipped;
-    return sent.ok || !!sent.skipped;
+    // A skipped send only counts as sent in local dev (it is logged there). In production it means no mail key.
+    const ok = sent.ok || (!!sent.skipped && !isProd);
+    pending = ok;
+    return ok;
   }
 
   // A note signup sends the confirmation first, so a failed send (and the person's retry) can't pile duplicate staff emails.
   // A visit request always reaches staff first: the confirmation is a bonus.
-  if (kind === "note" && !(await sendConfirmation())) return fail(502, "confirm_failed", "We couldn't send the confirmation email. Please try again.");
-  const staff = await sendMail({ to: staffRecipients(), subject, text, replyTo: email ?? undefined });
-  if (!staff.ok && !staff.skipped) return fail(502, "delivery_failed", "Delivery failed");
+  // If it can't go out but the signup is saved in Twenty, the visitor still gets success (pending: false) and staff follow up.
+  let confirmFailed = false;
+  if (kind === "note" && !(await sendConfirmation())) {
+    if (!stored.ok) return fail(502, "confirm_failed", "We couldn't send the confirmation email. Please try again.");
+    confirmFailed = true;
+  }
+  const staff = await sendMail({ to: staffRecipients(), subject: confirmFailed ? `${subject} [confirmation email failed]` : subject, text, replyTo: email ?? undefined });
+  const devSkip = !!staff.skipped && !isProd;
+  if (!staff.ok && !devSkip) {
+    console.error(JSON.stringify({ event: "lead.mail_error", rid, status: staff.status, stored: stored.ok }));
+    if (!stored.ok) {
+      console.error(JSON.stringify({ event: "lead.error", rid, code: "lost", note: "Twenty write and staff email both failed" }));
+      return fail(502, "delivery_failed", "We couldn't send that. Please call (509) 667-8833.");
+    }
+  }
   if (kind === "visit") await sendConfirmation();
 
   console.log(JSON.stringify({
@@ -168,8 +206,9 @@ export async function POST(req: NextRequest) {
     who: email ? await tagOf(email) : undefined,
     emailDomain: email ? email.split("@")[1] : undefined,
     attribution,
-    staffMail: staff.ok ? "sent" : "dev-log",
+    staffMail: staff.ok ? "sent" : devSkip ? "dev-log" : "failed",
+    crm: stored.ok ? stored.mode : stored.skipped ? "not-configured" : "failed",
   }));
 
-  return NextResponse.json({ success: true, pending });
+  return NextResponse.json({ success: true, pending, ...(confirmFailed ? { confirmFailed: true } : {}) });
 }

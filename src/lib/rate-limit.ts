@@ -1,6 +1,6 @@
 // Small in-memory sliding-window limiter. Cloud Run may run several instances, so this is a
 // best-effort brake against floods and form bots, not a hard quota. Per-IP, per-email and global
-// caps together keep a single noisy client from burning the Resend allowance.
+// caps together keep a single noisy client from burning the Brevo sending allowance.
 
 const hits = new Map<string, number[]>();
 const MAX_KEYS = 5000;

@@ -1,5 +1,6 @@
 import type { Hero } from "./types";
 import { IMG } from "./pages";
+import { FOUNDED } from "./settings";
 
 // Service-area pages (/areas/[town]). Written to be useful to someone in that town: what is different about
 // living or building there, which of our lines it points to, and what to ask. Not templated doorway pages;
@@ -8,6 +9,7 @@ import { IMG } from "./pages";
 
 export type AreaFaq = { q: string; a: string };
 export type AreaContent = {
+  _type?: "serviceAreaPage";
   slug: string;
   /** Short name used in links: "Leavenworth" */
   name: string;
@@ -35,11 +37,11 @@ export const AREAS: AreaContent[] = [
     label: "Wenatchee",
     title: "Hot Tubs, Fireplaces & Pools in Wenatchee",
     description:
-      "Seasonally Living, 1407 Maiden Ln next to Home Depot: Cal Spas hot tubs and swim spas, pools, Stûv fireplaces and venting in Wenatchee since 1979.",
+      `Seasonally Living, 1407 Maiden Ln next to Home Depot: Cal Spas hot tubs and swim spas, pools, Stûv fireplaces and venting in Wenatchee since ${FOUNDED}.`,
     hero: {
       kicker: "Serving Wenatchee",
       title: { before: "Your neighbors in ", emphasis: "Wenatchee." },
-      lead: "The showroom is on Maiden Lane, next to Home Depot. Family-owned by Cam and Susan McNeill, and in this valley since 1979, first as Chim Chimney Fireplace & Masonry.",
+      lead: `The showroom is on Maiden Lane, next to Home Depot. Family-owned by Cam and Susan McNeill, and in this valley since ${FOUNDED}, first as Chim Chimney Fireplace & Masonry.`,
       image: IMG.localValley,
       alt: "The Wenatchee Valley seen from above on a clear day",
       position: "center 60%",
@@ -91,7 +93,7 @@ export const AREAS: AreaContent[] = [
       { href: "/service", title: "Venting & service", body: "Design, installation and inspections for stoves, inserts and fireplaces." },
     ],
     faqs: [
-      { q: "Do you deliver hot tubs and swim spas to East Wenatchee?", a: "Yes, East Wenatchee is part of our regular service area. Delivery and setup are scheduled when you buy; call us at (509) 667-8833 for timing." },
+      { q: "Do you deliver hot tubs and swim spas to East Wenatchee?", a: "Yes, East Wenatchee is part of our regular service area. Delivery and setup are scheduled when you buy; call us at {{phone}} for timing." },
       { q: "Who issues permits in East Wenatchee for a stove, pool or gas line?", a: "East Wenatchee is in Douglas County, so the office can differ from Wenatchee's. We'll point you to the right one for your address before work starts." },
       { q: "My East Wenatchee house has no chimney. Can I still have a fireplace?", a: "Usually, yes. Gas and electric fireplaces and many stoves can be vented through a wall or roof. We design the venting around your room and your appliance." },
     ],
@@ -108,7 +110,7 @@ export const AREAS: AreaContent[] = [
     hero: {
       kicker: "Serving Leavenworth",
       title: { before: "For cabins, second homes and ", emphasis: "snowy Leavenworth winters." },
-      lead: "About 22 miles up the valley from our showroom. Hot tubs for the deck, stoves for the cabin, and a crew that has been installing and venting stoves in this valley since 1979.",
+      lead: `About 22 miles up the valley from our showroom. Hot tubs for the deck, stoves for the cabin, and a crew that has been installing and venting stoves in this valley since ${FOUNDED}.`,
       image: IMG.localSnowPeaks,
       alt: "Snow-covered peaks above a mountain valley near Leavenworth",
     },
@@ -116,7 +118,7 @@ export const AREAS: AreaContent[] = [
     paragraphs: [
       "Leavenworth is a different winter than Wenatchee. There is more snow, the nights are colder, and many of the homes are cabins and second homes that aren't lived in all week. That changes what we recommend.",
       "A hot tub on a Leavenworth deck is a winter tub: you want it easy to get to in the snow and to keep warm. If the house sits empty between trips, tell us how often you're there. A tub that's used on weekends needs a plan for keeping the water clean and the equipment protected from freezing between visits, and we'll walk you through it. We also plan around the delivery: the route, the access and where the tub will be placed on a sloped or snowy lot.",
-      "For heat, a wood stove is the classic cabin fire, and it's our heritage: we started in 1979 as a chimney and fireplace business. We design the venting so the stove draws properly and meets code in a house that might sit through a hard winter. A gas or electric insert is worth a look if you want instant heat the moment you arrive, or if wood is off limits when a burn ban is called.",
+      `For heat, a wood stove is the classic cabin fire, and it's our heritage: we started in ${FOUNDED} as a chimney and fireplace business. We design the venting so the stove draws properly and meets code in a house that might sit through a hard winter. A gas or electric insert is worth a look if you want instant heat the moment you arrive, or if wood is off limits when a burn ban is called.`,
     ],
     lines: [
       { href: "/hot-tubs", title: "Hot tubs", body: "Winter soaking for the deck, with delivery and setup planned for snow and slope." },
@@ -159,7 +161,7 @@ export const AREAS: AreaContent[] = [
       { href: "/fireplaces", title: "Wood stoves & inserts", body: "Heat for the cold months, vented to code." },
     ],
     faqs: [
-      { q: "Do you serve Chelan and Manson?", a: "Yes. Chelan and Manson are in our service area. Call (509) 667-8833 and we'll go through delivery and scheduling for your address." },
+      { q: "Do you serve Chelan and Manson?", a: "Yes. Chelan and Manson are in our service area. Call {{phone}} and we'll go through delivery and scheduling for your address." },
       { q: "I only use my lake house part of the year. What should I buy?", a: "We'd start with how often you're there and what you want from it. A swim spa or hot tub can work with the right water-care and winter plan, and a stove or insert can make arrival easy." },
       { q: "Can your crew build a pool near Chelan?", a: "We install swimming pools with our own crew in North Central Washington. A site visit is the way to know what your lot allows; start with a consult over the winter." },
     ],
@@ -183,7 +185,7 @@ export const AREAS: AreaContent[] = [
     distance: "Cashmere is about 10 miles up the valley from the Wenatchee showroom.",
     paragraphs: [
       "Cashmere has a lot of older houses, and older houses often have older fireplaces. A masonry fireplace that looked fine for years can be drafty, smoky or just not worth the wood. An insert is often the answer: it turns the old opening into an efficient fire, using the chimney you already have.",
-      "That's where our history helps. We started in 1979 as Chim Chimney Fireplace & Masonry, and venting is still the heart of the business. Before we recommend an insert, we look at the venting that's already in your house. A venting inspection is also a good idea before you buy or sell, or before the first fire of the season.",
+      `That's where our history helps. We started in ${FOUNDED} as Chim Chimney Fireplace & Masonry, and venting is still the heart of the business. Before we recommend an insert, we look at the venting that's already in your house. A venting inspection is also a good idea before you buy or sell, or before the first fire of the season.`,
       "Out in the orchards and on the larger lots around town, a hot tub on the patio is hard to beat in winter. Try one in the showroom and bring us a photo of your patio. We'll talk about where it fits and what the delivery will look like.",
     ],
     lines: [
@@ -194,7 +196,7 @@ export const AREAS: AreaContent[] = [
     ],
     faqs: [
       { q: "Can I put an insert in my old Cashmere fireplace?", a: "Often you can. We start by looking at the fireplace and the venting that's already there, then recommend an insert that fits the opening and the flue." },
-      { q: "Do you do venting inspections in Cashmere?", a: "Yes. A venting inspection gives you a clear look at the system before you buy, sell, add an insert or light the first fire. Call (509) 667-8833 to set one up." },
+      { q: "Do you do venting inspections in Cashmere?", a: "Yes. A venting inspection gives you a clear look at the system before you buy, sell, add an insert or light the first fire. Call {{phone}} to set one up." },
       { q: "How far is the showroom from Cashmere?", a: "About 10 miles down the valley, in Wenatchee at 1407 Maiden Ln next to Home Depot." },
     ],
     interest: "venting",
@@ -202,4 +204,5 @@ export const AREAS: AreaContent[] = [
   },
 ];
 
-export const getArea = (slug: string) => AREAS.find((a) => a.slug === slug);
+/** Code fallback lookup (pages use getArea from @/lib/sanity). */
+export const getAreaDefault = (slug: string) => AREAS.find((a) => a.slug === slug);

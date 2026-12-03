@@ -126,7 +126,7 @@ function CompBar({ v }: { v: V }) {
 }
 
 /** Pre-owned arrivals. Real listings once the shop posts them; clearly-labelled placeholders until then. */
-export async function Arrivals({ v, title = "Just arrived", lead = "Trade-ins, inspected and repaired in our own shop. Every price is posted; call to purchase." }: { v: V; title?: string; lead?: string }) {
+export async function Arrivals({ v, title = "Just arrived", lead = "Trade-ins, inspected and repaired in our own shop. Every price is posted." }: { v: V; title?: string; lead?: string }) {
   const spas = (await getPreOwnedSpas()).slice(0, 4);
   return (
     <section className="cmp-sec cmp-arrivals" aria-labelledby={`arr-${v}`}>

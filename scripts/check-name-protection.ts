@@ -1,6 +1,6 @@
 // Run: node --experimental-strip-types scripts/check-name-protection.ts   (TOL-2907)
 // Protects the 40-year name and the one public story. Fails when:
-//   1. the public name stops being "Seasonally Living by Chim Chimney" (it is not a rebrand), or the 1979 history is dropped;
+//   1. the public name stops being "Seasonally Living by Chim Chimney" (it is not a rebrand), or the founding-year history (FOUNDED, src/content/settings.ts) is dropped;
 //   2. showroom hours are stated anywhere in src/ other than the single siteSettings source (the live Squarespace site
 //      says 10-4 in the footer and 10-5 on /contact: one source stops that coming back);
 //   3. a line the owners no longer carry (Cal Saunas, Cal Flame, outdoor kitchens, Marquis, River Pools, ATV swim spas)
@@ -120,7 +120,7 @@ const configText = readFileSync(join(root, "next.config.ts"), "utf8");
 // 1. The name is kept. This is not a rebrand.
 assert.equal(SETTINGS.name, "Seasonally Living", "public short name");
 assert.equal(SETTINGS.legalName, "Seasonally Living by Chim Chimney", "the 40-year name stays in the public name (TOL-2907: not a rebrand)");
-assert.equal(SETTINGS.founded, 1979, "the 1979 founding year is the 40-year story");
+assert.equal(SETTINGS.founded, 1978, "founding year is 1978 (TS-4996 assumption, src/content/settings.ts): the 40-plus-year story");
 assert.match(SETTINGS.owners, /McNeill/, "owners stay named");
 
 // 2. One hours source, and it is the one the owners confirmed (Tuesday-Saturday 10-4).

@@ -51,6 +51,15 @@ const heroFields = [
   str("cta", "Button label"),
 ];
 
+const areaHeroFields = [
+  str("kicker"),
+  defineField({ name: "title", type: "richTitle" }),
+  txt("lead"),
+  img(),
+  str("alt", "Image description (alt text)"),
+  str("position", "Image focus (CSS object-position, e.g. 'center 40%')"),
+];
+
 /** Optional Cloudinary image: blank is fine, but a value must look like a public ID. */
 const optImg = (name = "image", title = "Image") =>
   defineField({ name, title, type: "string", description: IMAGE_HELP, validation: (r) => r.regex(/^[a-z0-9][a-z0-9/_-]*$/i, { name: "Cloudinary public ID" }) });
@@ -87,6 +96,8 @@ export const schemaTypes = [
       str("facebookReviewUrl", "Facebook recommendations URL (usually the page URL + /reviews)"),
       strings("sameAs", "Other listings (Google profile, BBB, Yelp) for search engines"),
       obj("geo", "Showroom coordinates", [defineField({ name: "lat", type: "number" }), defineField({ name: "lng", type: "number" })]),
+      defineField({ name: "contentSectionsLive", title: "Journal and guides are live (in the nav and sitemap, indexable)", type: "boolean", initialValue: false, description: "Off at launch (TS-5000). Turn on once the content engine is publishing." }),
+      txt("preOwnedArrivals", "Pre-owned: how often trade-ins arrive (shown when the floor is empty; keep it true)"),
       defineField({
         name: "navGroups",
         title: "Navigation groups (first group leads the menu)",
@@ -110,9 +121,27 @@ export const schemaTypes = [
     fields: [
       pageId(),
       defineField({ name: "seo", type: "seo" }),
-      obj("hero", "Hero", [...heroFields, str("credential"), str("caption", "Photo caption"), str("secondaryCta", "Second button label"), href("secondaryHref", "Second button link")]),
-      obj("lines", "Product lines", [str("kicker"), str("title"), txt("lead"), list("items", "Cards", [href(), str("kicker"), req("title"), txt("body"), img()])]),
-      obj("stuv", "Stûv feature", [str("kicker"), str("title"), txt("body"), list("models", "Models", [str("name"), str("body")], "name"), img(), str("alt"), str("cta"), str("secondaryCta")]),
+      obj("hero", "Hero", [
+        ...heroFields,
+        str("credential"),
+        str("caption", "Photo caption"),
+        str("secondaryCta", "Second button label"),
+        href("secondaryHref", "Second button link"),
+        defineField({
+          name: "line",
+          title: "Which headline ships",
+          type: "string",
+          description: "Proof line (default) or the lifestyle title + lead above. Switch any time, no deploy.",
+          options: { list: [{ title: "Proof line", value: "proof" }, { title: "Lifestyle line (title + lead)", value: "lifestyle" }], layout: "radio" },
+        }),
+        obj("proofTitle", "Proof line headline", [str("before"), str("emphasis"), str("after")]),
+        txt("proofLead", "Proof line subline"),
+      ]),
+      obj("hearth", "Section 1: hearth & venting", [str("kicker"), str("title"), txt("body"), str("cta"), href("ctaHref", "Button link"), str("secondaryCta"), href("secondaryHref", "Second button link")]),
+      obj("hotTubs", "Section 2: Cal Spas hot tubs + pre-owned", [str("kicker"), str("title"), txt("body"), strings("bullets"), img(), str("alt"), str("cta"), str("preOwnedTitle"), txt("preOwnedBody"), str("preOwnedCta")]),
+      obj("more", "More from the shop", [str("kicker"), str("title"), list("items", "Cards", [href(), str("kicker"), req("title"), txt("body"), img()])]),
+      obj("lines", "Product lines (not shown since TS-4999)", [str("kicker"), str("title"), txt("lead"), list("items", "Cards", [href(), str("kicker"), req("title"), txt("body"), img()])]),
+      obj("stuv", "Stûv feature (not shown since TS-4999)", [str("kicker"), str("title"), txt("body"), list("models", "Models", [str("name"), str("body")], "name"), img(), str("alt"), str("cta"), str("secondaryCta")]),
       obj("venting", "Venting band", [str("kicker"), str("title"), txt("body"), str("cta"), list("cards", "Cards", [str("icon"), str("title"), txt("body")])]),
       obj("seasons", "Four seasons", [str("kicker"), str("title"), str("credit", "Photo credit line"), list("items", "Seasons", [str("name"), str("lead"), txt("note"), str("image", "Image (Cloudinary public ID)"), str("alt", "Image description (alt text)")], "name")]),
       obj("showroom", "Showroom", [str("kicker"), str("title"), txt("body"), img(), str("alt"), str("cta")]),
@@ -136,6 +165,51 @@ export const schemaTypes = [
       list("quickLinks", "Quick links", [req("label"), href()], "label"),
     ],
     preview: { select: { title: "seo.title", subtitle: "pageId" } },
+  }),
+  defineType({
+    name: "serviceAreaPage",
+    title: "Service area page",
+    type: "document",
+    description: "Local SEO town pages at /areas/<slug>. Document id must be areaPage-<slug>. Use {{phone}} in FAQ answers for the settings phone.",
+    fields: [
+      defineField({ name: "slug", title: "Town slug", type: "string", readOnly: true, description: "Route: /areas/<slug>" }),
+      req("name", "Short name"),
+      req("label", "Label in links"),
+      req("title", "Page title (before the site suffix)"),
+      txt("description", "Meta description"),
+      str("interest", "Visit-form interest tag", { readOnly: true }),
+      strings("serves", "Matches names in site settings service area"),
+      txt("distance", "One sentence on showroom distance"),
+      strings("paragraphs", "Body paragraphs"),
+      obj("hero", "Hero", areaHeroFields),
+      list(
+        "lines",
+        "Product lines",
+        [href(), req("title"), txt("body")],
+        "title",
+      ),
+      list("faqs", "FAQs", [req("q", "Question"), txt("a", "Answer")], "q"),
+    ],
+    preview: { select: { title: "label", subtitle: "slug" } },
+  }),
+  defineType({
+    name: "reviewPage",
+    title: "Review page",
+    type: "document",
+    description: "Post-purchase /review copy (QR and day-7 email). Document id: reviewPage.",
+    fields: [
+      defineField({ name: "seo", type: "seo" }),
+      obj("hero", "Hero", [
+        str("kicker"),
+        req("title", "Headline"),
+        txt("lead"),
+        txt("googlePlaceholderNote", "Extra line when Google link is still a Maps search"),
+        txt("policyNote", "Review policy note"),
+      ]),
+      obj("feedback", "Private feedback", [str("kicker"), req("title", "Headline"), txt("body")]),
+      obj("photo", "Family photo", [img(), str("alt", "Image description (alt text)")]),
+    ],
+    preview: { prepare: () => ({ title: "Review page (/review)" }) },
   }),
   defineType({
     name: "landingPage",

@@ -8,6 +8,7 @@ import CtaBand from "./CtaBand";
 import NoteForm from "./NoteForm";
 import RelatedLines from "./RelatedLines";
 import RichTitle from "./RichTitle";
+import { HERO_ART } from "@/content/heroes";
 import Crumbs from "./Crumbs";
 import { getPage } from "@/lib/sanity";
 import { SITE_TITLE_SUFFIX, socialMeta } from "@/lib/seo";
@@ -32,9 +33,9 @@ export default async function LinePage({ pageId, afterHero }: { pageId: string; 
   return (
     <main>
       <Crumbs path={pageId} />
-      <PageHero kicker={hero.kicker} title={<RichTitle t={hero.title} />} lead={hero.lead} image={hero.image} alt={hero.alt} position={hero.position}>
+      <PageHero kicker={hero.kicker} title={<RichTitle t={hero.title} />} lead={hero.lead} image={hero.image} alt={hero.alt} position={hero.position} art={HERO_ART[pageId]}>
         <Link href={book} className="btn btn-primary btn-lg">{hero.cta} <Icon name="arrow" size={18} /></Link>
-        <a href="#more" className="btn btn-lg" style={{ background: "rgba(247,242,234,0.12)", color: "#fff", border: "1px solid rgba(247,242,234,0.32)" }}>
+        <a href="#more" className="btn btn-lg btn-glass">
           Learn more
         </a>
       </PageHero>

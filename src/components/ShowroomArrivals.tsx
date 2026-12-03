@@ -4,7 +4,7 @@ import { formatPrice } from "@/lib/pre-owned-public";
 import { getPreOwnedSpas } from "@/lib/sanity";
 
 /** Pre-owned arrivals strip. Real listings only; with none posted it says so plainly and points to the list. Each tile shows the posted price. */
-export default async function ShowroomArrivals({ title = "Just arrived", lead = "Trade-ins, inspected and repaired in our own shop. Every price is posted; call to purchase." }: { title?: string; lead?: string }) {
+export default async function ShowroomArrivals({ title = "Just arrived", lead = "Trade-ins, inspected and repaired in our own shop. Every price is posted." }: { title?: string; lead?: string }) {
   const spas = (await getPreOwnedSpas()).slice(0, 4);
   return (
     <section className="section" aria-labelledby="arrivals-h">

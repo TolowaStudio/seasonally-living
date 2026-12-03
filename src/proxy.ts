@@ -1,13 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { hostDecision } from "@/lib/hosts";
 
-// Only the real domain may be indexed. The *.run.app preview and any other host
-// get X-Robots-Tag: noindex, so a preview can never compete with the live site.
-const INDEXABLE_HOSTS = new Set(["seasonallyliving.com", "www.seasonallyliving.com"]);
-
+// Host rules live in src/lib/hosts.ts (tested by scripts/check-hosts.ts).
 export function proxy(request: NextRequest) {
+  const d = hostDecision(request.headers.get("host") || "", request.nextUrl.pathname, request.nextUrl.search);
+  if ("redirect" in d) return NextResponse.redirect(d.redirect, 301);
+  if ("notFound" in d) {
+    return new NextResponse("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex, nofollow" } });
+  }
   const res = NextResponse.next();
-  const host = (request.headers.get("host") || "").split(":")[0].toLowerCase();
-  if (!INDEXABLE_HOSTS.has(host)) res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  if (d.noindex) res.headers.set("X-Robots-Tag", "noindex, nofollow");
   return res;
 }
 

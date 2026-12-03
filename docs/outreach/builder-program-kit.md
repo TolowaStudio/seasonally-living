@@ -100,7 +100,7 @@ Susan
 --
 Seasonally Living by Chim Chimney
 1407 Maiden Ln, Wenatchee, WA 98801 | (509) 667-8833
-Builders and trade: https://seasonallyliving.com/builders?utm_source=builder&utm_medium=email&utm_campaign=builder-quarterly
+Builders and trade: https://www.seasonallyliving.com/builders?utm_source=builder&utm_medium=email&utm_campaign=builder-quarterly
 Stop these emails: {{unsubscribe_url}}
 ```
 
