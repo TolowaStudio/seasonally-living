@@ -197,13 +197,18 @@ async function post(body: unknown): Promise<Response> {
   });
 }
 
-const idOf = async (res: Response): Promise<string | undefined> => {
+/** The new record's id from Twenty's create response. The lead is already saved, so a surprise shape only warns. */
+const idOf = async (res: Response, rid: string): Promise<string | undefined> => {
+  let id: unknown;
   try {
-    const j = (await res.json()) as { data?: Record<string, { id?: string } | undefined> };
-    return Object.values(j.data ?? {})[0]?.id;
+    const j = (await res.json()) as { data?: Record<string, { id?: unknown } | undefined> };
+    id = Object.values(j?.data ?? {})[0]?.id;
   } catch {
-    return undefined;
+    id = undefined;
   }
+  if (typeof id === "string" && id) return id;
+  console.warn(JSON.stringify({ event: "lead.store_id_missing", rid, note: "Twenty create response had no data.<object>.id" }));
+  return undefined;
 };
 
 /** Writes one lead. Never throws. Logs {"event":"lead.store_error"} on failure (TS-4978 alerts on it). */
@@ -214,12 +219,12 @@ export async function storeLead(i: LeadInput): Promise<StoreResult> {
   }
   try {
     const res = await post(fullRecord(i));
-    if (res.ok) return { ok: true, id: await idOf(res), mode: "full" };
+    if (res.ok) return { ok: true, id: await idOf(res, i.rid), mode: "full" };
     // 400 = usually an extended field the object doesn't have yet. Retry with the original fields only.
     if (res.status === 400) {
       console.warn(JSON.stringify({ event: "lead.store_degraded", rid: i.rid, status: 400, note: "run scripts/twenty-add-lead-fields.ts" }));
       const retry = await post(packedRecord(i));
-      if (retry.ok) return { ok: true, id: await idOf(retry), mode: "packed" };
+      if (retry.ok) return { ok: true, id: await idOf(retry, i.rid), mode: "packed" };
       console.error(JSON.stringify({ event: "lead.store_error", rid: i.rid, status: retry.status }));
       return { ok: false, status: retry.status };
     }

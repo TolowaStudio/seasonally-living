@@ -9,6 +9,7 @@
 //
 // Subscribe is only ever called AFTER the person clicks the signed double opt-in link.
 
+import { audienceChoice } from "./audience-config";
 import { redact } from "./mail";
 import { tagOf } from "./text";
 
@@ -152,13 +153,25 @@ class GhostAudience implements AudienceProvider {
   }
 }
 
+const reported = new Set<string>();
+/** A misconfigured provider used to fall back silently. Log each distinct reason once per process. */
+const configError = (note: string) => {
+  if (reported.has(note)) return;
+  reported.add(note);
+  console.error(JSON.stringify({ event: "audience.config_error", note }));
+};
+
 export function getAudience(): AudienceProvider {
-  const provider = process.env.AUDIENCE_PROVIDER?.trim().toLowerCase();
-  if (provider === "ghost") return new GhostAudience();
-  const brevoKey = process.env.BREVO_API_KEY?.trim();
-  const brevoList = Number(process.env.BREVO_LIST_ID);
-  if (provider === "brevo" && brevoKey && brevoList > 0) return new BrevoAudience(brevoKey, brevoList);
-  const kitKey = process.env.KIT_API_KEY?.trim();
-  if (provider !== "brevo" && kitKey) return new KitAudience(kitKey, process.env.KIT_TAG_ID?.trim() || undefined);
-  return new LogOnlyAudience();
+  const choice = audienceChoice(process.env);
+  choice.errors.forEach(configError);
+  switch (choice.kind) {
+    case "ghost":
+      return new GhostAudience();
+    case "brevo":
+      return new BrevoAudience(process.env.BREVO_API_KEY!.trim(), choice.brevoList!);
+    case "kit":
+      return new KitAudience(process.env.KIT_API_KEY!.trim(), process.env.KIT_TAG_ID?.trim() || undefined);
+    default:
+      return new LogOnlyAudience();
+  }
 }

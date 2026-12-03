@@ -24,25 +24,44 @@ Tickets: TS-4974 (mail), TS-4975 (www), TS-4979 (domain and TLS), TS-4980 (analy
 | `NEXT_PUBLIC_GOOGLE_ADS_ID`, `..._LABEL_*`, `NEXT_PUBLIC_META_PIXEL_ID` | empty at launch | Set when ads start (SL-17). |
 | `NEXT_PUBLIC_CONSENT_DEFAULT` | empty (= denied) | |
 
-### Runtime secrets (Phase -> Cloud Run env vars at deploy)
+### Runtime secrets (loaded from Phase when the container starts, TS-5174)
 
-`$PHASE_APP` below is the Phase app that holds Seasonally Living's keys (environment `production`). Names in Phase match the env var names.
+Secret values are **not** stored in the Cloud Run revision. Plain env vars on a revision can be read by anyone with
+`run.services.get` (`gcloud run services describe --format=json`), so the image starts through `docker/boot.mjs`. That
+script reads each secret from Phase over the REST API, puts it in the server process's env, drops the Phase token, and
+then starts `server.js`. It logs one `phase.boot` line listing **names** that loaded or are missing, never values. A key
+that fails to load is left unset, so `/api/health` shows that check as false.
 
-| Env var | Source | Needed for |
-| --- | --- | --- |
-| `BREVO_API_KEY` | Phase | staff and confirmation email (TS-4974) |
-| `KIT_API_KEY` | Phase | note list after double opt-in |
-| `KIT_TAG_ID` | plain env, optional | tags website signups in Kit |
-| `NOTE_SIGNING_SECRET` | Phase (32+ random bytes) | note confirm / unsubscribe links |
-| `TWENTY_API_URL`, `TWENTY_API_KEY` | Phase | lead store of record (TS-4997) |
-| `SANITY_WRITE_TOKEN`, `CONTENT_APPROVE_SECRET` | Phase | content engine (dark at launch) |
-| `LEAD_FROM_EMAIL` | plain env: `Seasonally Living <noreply@seasonallyliving.com>` | sender |
-| `LEAD_TO_EMAIL` | plain env: `sales@seasonallyliving.com` | staff inbox |
-| `TRUSTED_PROXY_HOPS` | plain env: `0` (Cloud Run serves directly through the domain mapping) | rate-limit client IP |
+The revision holds only two Phase settings:
 
-Add or rotate a secret in the Phase console (or `phase secrets create NAME --app "$PHASE_APP" --env production`, which prompts for the value), then redeploy.
+| Env var | What it is |
+| --- | --- |
+| `PHASE_SERVICE_TOKEN` | A **read-only** Phase service-account token that can read only the apps below. Revoking it in Phase cuts the site off from every key at once. Stored in Phase as `seasonally-living-boot-token` in the site's own app `seasonally-living` (Production), which holds only the keys below. |
+| `PHASE_SECRET_MAP` | JSON naming where each secret lives, with no values: `[{"name":"BREVO_API_KEY","app_id":"<uuid>","env":"Production","path":"/","key":"brevo-api-key"}, ...]` |
 
-The live service still mounts a few older values from Secret Manager (from before this rule). The deploy below replaces them with Phase values (`--clear-secrets`).
+Current map (Phase key names differ from the env var names):
+
+| Env var | Phase app / env / path | Phase key | Needed for |
+| --- | --- | --- | --- |
+| `BREVO_API_KEY` | seasonally-living / Production / `/` (copied from shop) | `brevo-api-key` | staff and confirmation email (TS-4974) |
+| `TWENTY_API_URL` | seasonally-living / Production / `/` (copied from shop) | `motion-twenty-crm-api-url` | lead store of record (TS-4997) |
+| `TWENTY_API_KEY` | seasonally-living / Production / `/` (copied from shop) | `motion-twenty-crm-api-token` | lead store of record |
+| `SANITY_WRITE_TOKEN` | seasonally-living / Production / `/` (copied from shop) | `seasonally-living-sanity-write-token` | content engine |
+| `NOTE_SIGNING_SECRET` | seasonally-living / Production / `/` (copied from gcp-tolowa-studio `/gcp`) | `seasonally-living-note-signing-secret` | note confirm / unsubscribe links |
+| `KIT_API_KEY`, `CONTENT_APPROVE_SECRET` | add when they exist in Phase (TS-5173) | | |
+
+Plain (non-secret) env, set on the revision:
+
+| Env var | Value |
+| --- | --- |
+| `LEAD_FROM_EMAIL` | `Seasonally Living <noreply@seasonallyliving.com>` (until Brevo verifies the domain, TS-5172: the verified Tolowa sender) |
+| `LEAD_TO_EMAIL` | `sales@seasonallyliving.com` |
+| `KIT_TAG_ID` | optional; tags website signups in Kit |
+| `TRUSTED_PROXY_HOPS` | `0` (Cloud Run serves directly through the domain mapping) |
+
+To rotate a key: change it in Phase, then start new instances (deploy the same image again, or any redeploy). No
+value is copied into Cloud Run. Never run `gcloud run services describe` with `--format=json` or `yaml` without filtering
+out env values.
 
 ---
 
@@ -59,27 +78,32 @@ gcloud builds submit --project=tolowa-studio --region=us-west1 --config=cloudbui
   --substitutions=_TAG=$TAG,_GA4_ID="$GA4_ID",_POSTHOG_KEY="$POSTHOG_KEY"
 
 # HOPS=0: Cloud Run serves directly (run.app or the domain mapping); there is no load balancer.
-# phase run puts the Phase secrets in the environment of this one command only; node writes them to a 0600 temp
-# file (JSON is valid YAML) so no value ever appears on a command line or in shell history.
-phase run --app "$PHASE_APP" --env production -- bash -c '
+# phase run puts the boot token in the environment of this one command only; node writes the env file (0600) so no
+# value appears on a command line or in shell history. --env-vars-file replaces ALL env vars, which is what removes any
+# older plain secret values from the revision. PHASE_SECRET_MAP holds no secrets; copy phase-secret-map.example.json to phase-secret-map.json and fill in the app ids (not secret).
+phase run --app seasonally-living --env production -- bash -c '
   set -euo pipefail
   f=$(mktemp); chmod 600 "$f"; trap "rm -f $f" EXIT
   node -e "
-    const keys = [\"BREVO_API_KEY\",\"KIT_API_KEY\",\"NOTE_SIGNING_SECRET\",\"TWENTY_API_URL\",\"TWENTY_API_KEY\",\"SANITY_WRITE_TOKEN\",\"CONTENT_APPROVE_SECRET\"];
+    const fs = require(\"fs\");
     const env = { LEAD_FROM_EMAIL: \"Seasonally Living <noreply@seasonallyliving.com>\", LEAD_TO_EMAIL: \"sales@seasonallyliving.com\", TRUSTED_PROXY_HOPS: \"0\" };
-    for (const k of keys) if (process.env[k]) env[k] = process.env[k];
+    env.PHASE_SERVICE_TOKEN = process.env[\"SEASONALLY-LIVING-BOOT-TOKEN\"] || process.env.SEASONALLY_LIVING_BOOT_TOKEN;
+    if (!env.PHASE_SERVICE_TOKEN) throw new Error(\"boot token missing from Phase\");
+    env.PHASE_SECRET_MAP = JSON.stringify(JSON.parse(fs.readFileSync(\"phase-secret-map.json\", \"utf8\")));
     process.stdout.write(JSON.stringify(env));
   " > "$f"
   gcloud run deploy seasonally-living --project=tolowa-studio --region=us-west1 --image="'"$IMAGE"'" \
     --service-account=seasonally-living-runtime@tolowa-studio.iam.gserviceaccount.com \
     --clear-secrets --env-vars-file="$f" \
-    --min-instances=0 --max-instances=4 --allow-unauthenticated
+    --min-instances=0 --max-instances=4 --allow-unauthenticated --no-traffic --tag=candidate
 '
 ```
 
 Plain `gcloud builds submit --tag` cannot pass build args, which is why `cloudbuild.yaml` exists. The Dockerfile default already makes `NEXT_PUBLIC_SITE_URL` www, so a forgotten arg can't flip the canonical host.
 
-To deploy without moving traffic (for a check first): add `--no-traffic --tag=candidate`, test `https://candidate---seasonally-living-<hash>.us-west1.run.app`, then `gcloud run services update-traffic seasonally-living --to-latest`.
+The deploy above never moves traffic. Check `https://candidate---seasonally-living-<hash>.us-west1.run.app/api/health`: it must say `"complete":true` and name the new revision. Check the revision's `phase.boot` log line too: `missing` and `mapErrors` must both be empty. Then pin traffic **by name**: `gcloud run services update-traffic seasonally-living --to-revisions=<new-revision>=100`.
+
+Cloud Run gotchas (2026-12-03): a revision deployed with `--no-traffic` and **no** tag never starts, so it never becomes "latest ready". Prefer pinning by name over `--to-latest`. To add a tag, use `update-traffic --update-tags`; `--set-tags` replaces every existing tag.
 
 ---
 
