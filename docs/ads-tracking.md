@@ -8,7 +8,7 @@ Everything is off until an env var is set. With none set: no tag script, no thir
 2. Set the `NEXT_PUBLIC_*` values from `.env.example` as Docker **build args** (they are inlined at build), rebuild, deploy.
 3. In Google Ads, create conversion actions (Lead = primary, Call = primary, others secondary/observation) and put each label in the matching `NEXT_PUBLIC_GOOGLE_ADS_LABEL_*`.
 4. In GA4, mark the six events below as key events.
-5. Optional: set `META_CAPI_TOKEN` (GCP Secret Manager) and wire `sendMetaLead` into `/api/lead`.
+5. Optional: set `META_CAPI_TOKEN` (Phase) and wire `sendMetaLead` into `/api/lead`.
 
 ## Loading and consent
 - Google (GA4, Ads): `gtag.js` loads `afterInteractive` in Consent Mode v2, default **denied** (override with `NEXT_PUBLIC_CONSENT_DEFAULT=granted`), `ads_data_redaction` and `url_passthrough` on. Choosing Accept sends `consent update`.

@@ -2,7 +2,7 @@
 
 Service `seasonally-living`, GCP project `tolowa-studio`, region `us-west1`. Canonical host **https://www.seasonallyliving.com**; the bare domain 301s to www in `src/proxy.ts` (nowhere else). DNS is at **bunny.net**; mail is **Google Workspace** (never touch MX, SPF, DKIM or DMARC for Workspace).
 
-Mail is **Brevo** (transactional) and **Kit** (newsletter list), per Jake on 2026-12-02; Resend is retired. Hosting uses Google's free **Cloud Run domain mapping** (Jake, 2026-12-02), no load balancer. API keys live in **Phase**; copy them into Secret Manager.
+Mail is **Brevo** (transactional) and **Kit** (newsletter list), per Jake on 2026-12-02; Resend is retired. Hosting uses Google's free **Cloud Run domain mapping** (Jake, 2026-12-02), no load balancer. Secrets live in **Phase** only (hosted phase.dev; Jake, 2026-12-02). Google Secret Manager is not used: secrets are injected from Phase at deploy time.
 
 Tickets: TS-4974 (mail), TS-4975 (www), TS-4979 (domain and TLS), TS-4980 (analytics), TS-4981 (this runbook), TS-4982 (cutover, **needs Jake's go-ahead**).
 
@@ -10,7 +10,7 @@ Tickets: TS-4974 (mail), TS-4975 (www), TS-4979 (domain and TLS), TS-4980 (analy
 
 ## 1. Build args and runtime secrets
 
-`NEXT_PUBLIC_*` values are baked in at **build** time, so they are Docker build args. Everything else is a **runtime** env var, mounted from Secret Manager. No value is ever committed.
+`NEXT_PUBLIC_*` values are baked in at **build** time, so they are Docker build args. Everything else is a **runtime** env var, injected from Phase when the service is deployed. No value is ever committed or typed on a command line.
 
 ### Build args (Dockerfile `ARG`)
 
@@ -24,28 +24,25 @@ Tickets: TS-4974 (mail), TS-4975 (www), TS-4979 (domain and TLS), TS-4980 (analy
 | `NEXT_PUBLIC_GOOGLE_ADS_ID`, `..._LABEL_*`, `NEXT_PUBLIC_META_PIXEL_ID` | empty at launch | Set when ads start (SL-17). |
 | `NEXT_PUBLIC_CONSENT_DEFAULT` | empty (= denied) | |
 
-### Runtime secrets (Secret Manager -> Cloud Run `--set-secrets`)
+### Runtime secrets (Phase -> Cloud Run env vars at deploy)
 
-| Env var | Secret Manager name | Needed for |
+`$PHASE_APP` below is the Phase app that holds Seasonally Living's keys (environment `production`). Names in Phase match the env var names.
+
+| Env var | Source | Needed for |
 | --- | --- | --- |
-| `BREVO_API_KEY` | `seasonally-living-brevo-api-key` (value in Phase) | staff and confirmation email (TS-4974) |
-| `KIT_API_KEY` | `seasonally-living-kit-api-key` (value in Phase) | note list after double opt-in |
+| `BREVO_API_KEY` | Phase | staff and confirmation email (TS-4974) |
+| `KIT_API_KEY` | Phase | note list after double opt-in |
 | `KIT_TAG_ID` | plain env, optional | tags website signups in Kit |
-| `NOTE_SIGNING_SECRET` | `seasonally-living-note-signing-secret` | note confirm / unsubscribe links. 32+ random bytes |
-| `TWENTY_API_URL` | `seasonally-living-twenty-api-url` | lead store of record (TS-4997) |
-| `TWENTY_API_KEY` | `seasonally-living-twenty-api-key` | lead store of record (TS-4997) |
-| `LEAD_FROM_EMAIL` | plain env: `Seasonally Living <noreply@seasonallyliving.com>` | sender (the preview used noreply@tolowastudio.com) |
-| `LEAD_TO_EMAIL` | plain env: `sales@seasonallyliving.com` | staff inbox (the preview sent to Jake) |
+| `NOTE_SIGNING_SECRET` | Phase (32+ random bytes) | note confirm / unsubscribe links |
+| `TWENTY_API_URL`, `TWENTY_API_KEY` | Phase | lead store of record (TS-4997) |
+| `SANITY_WRITE_TOKEN`, `CONTENT_APPROVE_SECRET` | Phase | content engine (dark at launch) |
+| `LEAD_FROM_EMAIL` | plain env: `Seasonally Living <noreply@seasonallyliving.com>` | sender |
+| `LEAD_TO_EMAIL` | plain env: `sales@seasonallyliving.com` | staff inbox |
 | `TRUSTED_PROXY_HOPS` | plain env: `0` (Cloud Run serves directly through the domain mapping) | rate-limit client IP |
-| `CONTENT_APPROVE_SECRET`, `SANITY_WRITE_TOKEN` | existing | content engine (dark at launch) |
 
-Create a missing secret (value from stdin, never on the command line):
+Add or rotate a secret in the Phase console (or `phase secrets create NAME --app "$PHASE_APP" --env production`, which prompts for the value), then redeploy.
 
-```bash
-printf '%s' "$VALUE" | gcloud secrets create seasonally-living-twenty-api-key --project=tolowa-studio --data-file=-
-gcloud secrets add-iam-policy-binding seasonally-living-twenty-api-key --project=tolowa-studio \
-  --member=serviceAccount:seasonally-living-runtime@tolowa-studio.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor
-```
+The live service still mounts a few older values from Secret Manager (from before this rule). The deploy below replaces them with Phase values (`--clear-secrets`).
 
 ---
 
@@ -62,12 +59,22 @@ gcloud builds submit --project=tolowa-studio --region=us-west1 --config=cloudbui
   --substitutions=_TAG=$TAG,_GA4_ID="$GA4_ID",_POSTHOG_KEY="$POSTHOG_KEY"
 
 # HOPS=0: Cloud Run serves directly (run.app or the domain mapping); there is no load balancer.
-HOPS=0
-gcloud run deploy seasonally-living --project=tolowa-studio --region=us-west1 --image="$IMAGE" \
-  --service-account=seasonally-living-runtime@tolowa-studio.iam.gserviceaccount.com \
-  --set-secrets=BREVO_API_KEY=seasonally-living-brevo-api-key:latest,KIT_API_KEY=seasonally-living-kit-api-key:latest,NOTE_SIGNING_SECRET=seasonally-living-note-signing-secret:latest,TWENTY_API_URL=seasonally-living-twenty-api-url:latest,TWENTY_API_KEY=seasonally-living-twenty-api-key:latest \
-  --set-env-vars=LEAD_FROM_EMAIL="Seasonally Living <noreply@seasonallyliving.com>",LEAD_TO_EMAIL=sales@seasonallyliving.com,TRUSTED_PROXY_HOPS=$HOPS \
-  --min-instances=0 --max-instances=4 --allow-unauthenticated
+# phase run puts the Phase secrets in the environment of this one command only; node writes them to a 0600 temp
+# file (JSON is valid YAML) so no value ever appears on a command line or in shell history.
+phase run --app "$PHASE_APP" --env production -- bash -c '
+  set -euo pipefail
+  f=$(mktemp); chmod 600 "$f"; trap "rm -f $f" EXIT
+  node -e "
+    const keys = [\"BREVO_API_KEY\",\"KIT_API_KEY\",\"NOTE_SIGNING_SECRET\",\"TWENTY_API_URL\",\"TWENTY_API_KEY\",\"SANITY_WRITE_TOKEN\",\"CONTENT_APPROVE_SECRET\"];
+    const env = { LEAD_FROM_EMAIL: \"Seasonally Living <noreply@seasonallyliving.com>\", LEAD_TO_EMAIL: \"sales@seasonallyliving.com\", TRUSTED_PROXY_HOPS: \"0\" };
+    for (const k of keys) if (process.env[k]) env[k] = process.env[k];
+    process.stdout.write(JSON.stringify(env));
+  " > "$f"
+  gcloud run deploy seasonally-living --project=tolowa-studio --region=us-west1 --image="'"$IMAGE"'" \
+    --service-account=seasonally-living-runtime@tolowa-studio.iam.gserviceaccount.com \
+    --clear-secrets --env-vars-file="$f" \
+    --min-instances=0 --max-instances=4 --allow-unauthenticated
+'
 ```
 
 Plain `gcloud builds submit --tag` cannot pass build args, which is why `cloudbuild.yaml` exists. The Dockerfile default already makes `NEXT_PUBLIC_SITE_URL` www, so a forgotten arg can't flip the canonical host.
@@ -124,8 +131,8 @@ TTL is 300 from T-2 days, so the old site is back within about five minutes. Squ
    - `CNAME brevo1._domainkey` and `CNAME brevo2._domainkey` -> `b1/b2.seasonallyliving-com.dkim.brevo.com` (DKIM)
    - `_dmarc`: Brevo only needs one to exist. Keep the existing Workspace record; add `v=DMARC1; p=none; rua=mailto:...` only if there is none.
    These are new names and do not touch the apex MX, SPF or `google._domainkey`. **Adding them is still a live DNS change: Jake's go-ahead first.**
-3. Wait for Brevo to show Authenticated. Add `noreply@seasonallyliving.com` as a sender. Put the Brevo API key (from Phase) in Secret Manager as `seasonally-living-brevo-api-key`.
-4. Kit: put the Kit v4 API key (from Phase) in Secret Manager as `seasonally-living-kit-api-key`. If newsletters will be sent from Kit as seasonallyliving.com, authenticate the domain in Kit too (Kit shows its own CNAMEs; same go-ahead rule).
+3. Wait for Brevo to show Authenticated. Add `noreply@seasonallyliving.com` as a sender. Save the Brevo API key in Phase as `BREVO_API_KEY`.
+4. Kit: save the Kit v4 API key in Phase as `KIT_API_KEY`. If newsletters will be sent from Kit as seasonallyliving.com, authenticate the domain in Kit too (Kit shows its own CNAMEs; same go-ahead rule).
 5. Set `LEAD_FROM_EMAIL` and `LEAD_TO_EMAIL` as above, deploy, run the form checks in section 3. `/api/health` shows `"mail":true` once `BREVO_API_KEY` is set.
 
 ---

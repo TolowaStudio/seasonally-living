@@ -49,7 +49,7 @@ Twenty cannot make a select non-null without a default, so "required" is enforce
 
 ## Website leads: written straight to Twenty (TS-4997, built)
 
-`/api/lead` saves every valid submission to `seasonallyLivingLeads` **before** any email is sent (`src/lib/lead-store.ts`), applying the source rules above to the first touch. Extra fields (formType, message, pageUrl, UTM values, first/last touch, optIn, refId, submittedAt) are created by `scripts/twenty-add-lead-fields.ts`; until they exist, the original fields are written and the details are packed into `sourceDetail`. A failed write logs `{"event":"lead.store_error"}`. Env: `TWENTY_API_URL`, `TWENTY_API_KEY` (Secret Manager, Cloud Run runtime).
+`/api/lead` saves every valid submission to `seasonallyLivingLeads` **before** any email is sent (`src/lib/lead-store.ts`), applying the source rules above to the first touch. Extra fields (formType, message, pageUrl, UTM values, first/last touch, optIn, refId, submittedAt) are created by `scripts/twenty-add-lead-fields.ts`; until they exist, the original fields are written and the details are packed into `sourceDetail`. A failed write logs `{"event":"lead.store_error"}`. Env: `TWENTY_API_URL`, `TWENTY_API_KEY` (Phase, injected into Cloud Run at deploy).
 
 The n8n flow below is no longer needed for website leads. It is kept for reference (Lightspeed import, consults).
 

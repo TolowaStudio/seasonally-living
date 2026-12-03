@@ -2,7 +2,7 @@
 // Tolowa moved off Resend on 2026-12-02 (Jake): mail is Brevo for transactional sends and Kit for the newsletter
 // list (src/lib/audience.ts). No imports, so scripts/check-mail.ts can test it under plain node.
 //
-// Runtime env (Secret Manager -> Cloud Run; never in the repo):
+// Runtime env (Phase -> Cloud Run env at deploy; never in the repo):
 //   BREVO_API_KEY     a Brevo API key (v3) for an account with seasonallyliving.com authenticated as a sender domain
 //   LEAD_FROM_EMAIL   "Seasonally Living <noreply@seasonallyliving.com>" (the address must be on that domain)
 //   LEAD_TO_EMAIL     comma-separated staff recipients
