@@ -116,7 +116,6 @@ export default function Nav({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const isHome = pathname === "/";
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 20);
@@ -142,7 +141,6 @@ export default function Nav({ settings }: { settings: SiteSettings }) {
   // Pages that open on a cinematic hero (TS-5055) start with a clear header over the photograph, white type and
   // the white logotype; it turns solid and pale once the page scrolls or the menu opens. Every other page keeps the
   // solid pale header.
-  void isHome;
   const overPhoto = opensOnPhoto(pathname) && !scrolled && !open;
   const solid = !overPhoto;
   const linkColor = overPhoto ? "#fff" : "var(--ink)";

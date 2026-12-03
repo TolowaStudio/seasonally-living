@@ -7,11 +7,12 @@
 //  5. Every shipped frame has a prompt in scripts/generate-heroes.mjs, so the art is reproducible.
 //  6. The coded homepage copy follows the claims rules (scripts/claims.ts).
 //  7. Fade-in (.reveal) content ends up visible.
+//  8. Hero behaviour the PR promises: phone crop served, header clear over every hero, zoom off under reduced motion, art within budget.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { AREA_ART, HERO_ART, HOME_DOORS, HOME_HERO } from "../src/content/heroes.ts";
+import { AREA_ART, HERO_ART, HOME_DOORS, HOME_HERO, opensOnPhoto } from "../src/content/heroes.ts";
 import { HERO_WIDTHS, PHONE_MAX, heroSrc, pickHero } from "../src/lib/hero-src.ts";
 import { violations } from "./claims.ts";
 
@@ -95,4 +96,14 @@ const css = read("src/app/globals.css");
 assert.match(css, /html\.js \.reveal\.in[^{]*\{[^}]*opacity:\s*1/, "globals.css: html.js .reveal.in must set opacity 1");
 assert.match(css, /prefers-reduced-motion[\s\S]*?html\.js \.reveal\b[^{]*\{[^}]*opacity:\s*1/, "reduced motion must show .reveal under html.js");
 
-console.log(`check-heroes: ${Object.keys(ROUTES).length} routes, ${frames.size} frames, all widths present, fade-ins visible; ok`);
+// 8. Hero behaviour the PR promises.
+const hero = read("src/components/PageHero.tsx");
+assert.match(hero, /<source media="\(max-width: 760px\)" srcSet=\{phone\.srcSet\}/, "PageHero must serve the 9:16 phone frame through <source>");
+for (const path of [...Object.keys(ROUTES), "/areas/chelan", "/fireplaces/stuv"]) assert.ok(opensOnPhoto(path), `${path}: hero page must start with the clear over-photo header`);
+assert.ok(!opensOnPhoto("/privacy") && !opensOnPhoto("/fireplaces/stuv/extra"), "pages without a hero keep the solid header");
+assert.match(css, /prefers-reduced-motion[^{]*\{\s*\.cine-img\s*\{\s*animation:\s*none/, "the hero zoom must be off under prefers-reduced-motion");
+const heroDir = join(root, "public/hero");
+const heroBytes = readdirSync(heroDir).reduce((n, f) => n + statSync(join(heroDir, f)).size, 0);
+assert.ok(heroBytes <= 18 * 1024 * 1024, `public/hero is ${(heroBytes / 1048576).toFixed(1)} MB; keep hero art under 18 MB`);
+
+console.log(`check-heroes: ${Object.keys(ROUTES).length} routes, ${frames.size} frames, all widths present, fade-ins visible, ${(heroBytes / 1048576).toFixed(1)} MB; ok`);
