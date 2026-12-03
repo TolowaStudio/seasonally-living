@@ -8,7 +8,7 @@ import { getAreas } from "@/lib/sanity";
 
 export const revalidate = 3600;
 
-const title = "Areas We Serve: Wenatchee, Leavenworth, Chelan & More";
+const title = "Service Areas We Cover";
 const description =
   "Seasonally Living serves Wenatchee, East Wenatchee, Leavenworth, Cashmere, Chelan and Manson with hot tubs, pools, Stûv stoves and venting.";
 
