@@ -36,18 +36,18 @@ The revision holds only two Phase settings:
 
 | Env var | What it is |
 | --- | --- |
-| `PHASE_SERVICE_TOKEN` | A **read-only** Phase service-account token that can read only the apps below. Revoking it in Phase cuts the site off from every key at once. Stored in Phase as `seasonally-living-boot-token` (app `shop`, Production). |
+| `PHASE_SERVICE_TOKEN` | A **read-only** Phase service-account token that can read only the apps below. Revoking it in Phase cuts the site off from every key at once. Stored in Phase as `seasonally-living-boot-token` in the site's own app `seasonally-living` (Production), which holds only the keys below. |
 | `PHASE_SECRET_MAP` | JSON naming where each secret lives, with no values: `[{"name":"BREVO_API_KEY","app_id":"<uuid>","env":"Production","path":"/","key":"brevo-api-key"}, ...]` |
 
 Current map (Phase key names differ from the env var names):
 
 | Env var | Phase app / env / path | Phase key | Needed for |
 | --- | --- | --- | --- |
-| `BREVO_API_KEY` | shop / Production / `/` | `brevo-api-key` | staff and confirmation email (TS-4974) |
-| `TWENTY_API_URL` | shop / Production / `/` | `motion-twenty-crm-api-url` | lead store of record (TS-4997) |
-| `TWENTY_API_KEY` | shop / Production / `/` | `motion-twenty-crm-api-token` | lead store of record |
-| `SANITY_WRITE_TOKEN` | shop / Production / `/` | `seasonally-living-sanity-write-token` | content engine |
-| `NOTE_SIGNING_SECRET` | gcp-tolowa-studio / Production / `/gcp` | `seasonally-living-note-signing-secret` | note confirm / unsubscribe links |
+| `BREVO_API_KEY` | seasonally-living / Production / `/` (copied from shop) | `brevo-api-key` | staff and confirmation email (TS-4974) |
+| `TWENTY_API_URL` | seasonally-living / Production / `/` (copied from shop) | `motion-twenty-crm-api-url` | lead store of record (TS-4997) |
+| `TWENTY_API_KEY` | seasonally-living / Production / `/` (copied from shop) | `motion-twenty-crm-api-token` | lead store of record |
+| `SANITY_WRITE_TOKEN` | seasonally-living / Production / `/` (copied from shop) | `seasonally-living-sanity-write-token` | content engine |
+| `NOTE_SIGNING_SECRET` | seasonally-living / Production / `/` (copied from gcp-tolowa-studio `/gcp`) | `seasonally-living-note-signing-secret` | note confirm / unsubscribe links |
 | `KIT_API_KEY`, `CONTENT_APPROVE_SECRET` | add when they exist in Phase (TS-5173) | | |
 
 Plain (non-secret) env, set on the revision:
@@ -81,7 +81,7 @@ gcloud builds submit --project=tolowa-studio --region=us-west1 --config=cloudbui
 # phase run puts the boot token in the environment of this one command only; node writes the env file (0600) so no
 # value appears on a command line or in shell history. --env-vars-file replaces ALL env vars, which is what removes any
 # older plain secret values from the revision. PHASE_SECRET_MAP holds no secrets; copy phase-secret-map.example.json to phase-secret-map.json and fill in the app ids (not secret).
-phase run --app shop --env production -- bash -c '
+phase run --app seasonally-living --env production -- bash -c '
   set -euo pipefail
   f=$(mktemp); chmod 600 "$f"; trap "rm -f $f" EXIT
   node -e "
