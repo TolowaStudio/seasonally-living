@@ -3,6 +3,7 @@ import Link from "next/link";
 import CtaBand from "@/components/CtaBand";
 import Icon from "@/components/Icon";
 import PageHero from "@/components/PageHero";
+import { HERO_ART } from "@/content/heroes";
 import PreOwnedSellForm from "@/components/PreOwnedSellForm";
 import RichTitle from "@/components/RichTitle";
 import { IMG } from "@/content/pages";
@@ -53,9 +54,10 @@ export default async function SellPage() {
         lead="Upgrading, moving, or just done with it? We look at used hot tubs of every age, give you a straight number, and haul the old one away."
         image={IMG.hotTubSnow}
         alt="A hot tub in a snowy forest"
+        art={HERO_ART["/pre-owned/sell"]}
       >
         <a href="#form" className="btn btn-primary btn-lg">Tell us about your tub <Icon name="arrow" size={18} /></a>
-        <a href={`tel:${settings.phoneTel}`} className="btn btn-lg" style={{ background: "rgba(247,242,234,0.12)", color: "#fff", border: "1px solid rgba(247,242,234,0.32)" }}>
+        <a href={`tel:${settings.phoneTel}`} className="btn btn-lg btn-glass">
           <Icon name="phone" size={18} /> {settings.phoneDisplay}
         </a>
       </PageHero>

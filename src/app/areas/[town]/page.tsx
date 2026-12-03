@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Icon from "@/components/Icon";
 import JsonLd from "@/components/JsonLd";
 import PageHero from "@/components/PageHero";
+import { AREA_ART } from "@/content/heroes";
 import SectionHead from "@/components/SectionHead";
 import CtaBand from "@/components/CtaBand";
 import RichTitle from "@/components/RichTitle";
@@ -43,7 +44,7 @@ export default async function AreaPage({ params }: Props) {
     <main>
       <JsonLd data={[breadcrumbJsonLd([{ name: "Areas we serve", path: "/areas" }, { name: a.label, path: `/areas/${a.slug}` }]), faqJsonLd(faqs)]} />
 
-      <PageHero kicker={a.hero.kicker} title={<RichTitle t={a.hero.title} />} lead={a.hero.lead} image={a.hero.image} alt={a.hero.alt} position={a.hero.position}>
+      <PageHero kicker={a.hero.kicker} title={<RichTitle t={a.hero.title} />} lead={a.hero.lead} image={a.hero.image} alt={a.hero.alt} position={a.hero.position} art={AREA_ART}>
         <Link href={book} className="btn btn-primary btn-lg">Book a visit <Icon name="arrow" size={18} /></Link>
       </PageHero>
 

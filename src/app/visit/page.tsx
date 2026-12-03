@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import PageHero from "@/components/PageHero";
+import { HERO_ART } from "@/content/heroes";
 import Icon from "@/components/Icon";
 import LeadForm from "@/components/LeadForm";
 import { INTEREST_IDS } from "@/lib/interests";
@@ -19,19 +20,17 @@ export default async function VisitPage({ searchParams }: { searchParams: Promis
   const [{ interest }, c, s] = await Promise.all([searchParams, getPage<SimpleContent>("/visit"), getSettings()]);
   const initial = interest && INTEREST_IDS.includes(interest) ? interest : "hot-tub";
   return (
-    <main style={{ paddingTop: "var(--nav-h)" }}>
+    <main>
       <Crumbs path="/visit" />
+      <PageHero kicker={c.kicker} title={c.title} lead={c.lead} art={HERO_ART["/visit"]} size="tall">
+        <a href="#book" className="btn btn-primary btn-lg">Book a visit <Icon name="arrow" size={18} /></a>
+        <a href={`tel:${s.phoneTel}`} className="btn btn-lg btn-glass"><Icon name="phone" size={18} /> {s.phoneDisplay}</a>
+      </PageHero>
       <section className="section-sm">
         <div className="wrap contact-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1.25fr", gap: 64, alignItems: "start" }}>
           <aside className="contact-rail" style={{ position: "sticky", top: "calc(var(--nav-h) + 24px)" }}>
-            <span className="kicker">{c.kicker}</span>
-            <h1 className="h-xl" style={{ marginTop: 18 }}>{c.title}</h1>
-            <p className="lead" style={{ marginTop: 16 }}>{c.lead}</p>
-            {c.image && (
-              <div className="photo" style={{ aspectRatio: "16 / 10", marginTop: 28 }}>
-                <Image src={c.image} alt={c.alt || ""} fill sizes="(max-width: 940px) 100vw, 40vw" />
-              </div>
-            )}
+            <span className="kicker">Find us</span>
+            <p className="h-lg" style={{ marginTop: 16 }}>The showroom, next to Home Depot.</p>
             <ul className="list-check" style={{ marginTop: 26 }}>
               <li><Icon name="pin" size={16} /> <a className="ul-link" href={mapsUrlOf(s)} target="_blank" rel="noopener noreferrer">{addressOf(s)}</a> ({s.address.note})</li>
               {s.hours.map((h) => (
