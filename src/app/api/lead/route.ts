@@ -47,7 +47,9 @@ export async function POST(req: NextRequest) {
     console.error(JSON.stringify({ event: "lead.error", code: "not_configured", note: "neither BREVO_API_KEY nor TWENTY_API_URL/TWENTY_API_KEY is set" }));
     return fail(503, "not_configured", "The form is temporarily unavailable. Please call (509) 667-8833.");
   }
-  if (isProd && !mailConfigured()) console.error(JSON.stringify({ event: "lead.error", code: "mail_not_configured" }));
+  // Twenty still saves the lead, so this is a degraded mode, not a lead error: warn instead of tripping the
+  // lead-error alert on every submission. /api/health reports the missing mail key (complete:false).
+  if (isProd && !mailConfigured()) console.warn(JSON.stringify({ event: "lead.mail_skipped", code: "mail_not_configured" }));
 
   const ip = clientIp(req.headers);
   const byIp = rateLimit(`ip:${ip}`, 8, 10 * 60_000);

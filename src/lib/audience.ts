@@ -152,13 +152,28 @@ class GhostAudience implements AudienceProvider {
   }
 }
 
+const KNOWN_PROVIDERS = ["ghost", "brevo", "kit"];
+let warned = false;
+/** A misconfigured provider used to fall back silently. Say why once per process, then fall back. */
+const configError = (note: string) => {
+  if (warned) return;
+  warned = true;
+  console.error(JSON.stringify({ event: "audience.config_error", note }));
+};
+
 export function getAudience(): AudienceProvider {
-  const provider = process.env.AUDIENCE_PROVIDER?.trim().toLowerCase();
+  const provider = process.env.AUDIENCE_PROVIDER?.trim().toLowerCase() || undefined;
+  if (provider && !KNOWN_PROVIDERS.includes(provider)) configError(`AUDIENCE_PROVIDER="${provider}" is not one of ${KNOWN_PROVIDERS.join(", ")}`);
   if (provider === "ghost") return new GhostAudience();
   const brevoKey = process.env.BREVO_API_KEY?.trim();
   const brevoList = Number(process.env.BREVO_LIST_ID);
-  if (provider === "brevo" && brevoKey && brevoList > 0) return new BrevoAudience(brevoKey, brevoList);
+  if (provider === "brevo") {
+    if (brevoKey && Number.isInteger(brevoList) && brevoList > 0) return new BrevoAudience(brevoKey, brevoList);
+    configError(!brevoKey ? "AUDIENCE_PROVIDER=brevo but BREVO_API_KEY is unset" : "AUDIENCE_PROVIDER=brevo but BREVO_LIST_ID is not a positive integer");
+    return new LogOnlyAudience();
+  }
   const kitKey = process.env.KIT_API_KEY?.trim();
-  if (provider !== "brevo" && kitKey) return new KitAudience(kitKey, process.env.KIT_TAG_ID?.trim() || undefined);
+  if (kitKey) return new KitAudience(kitKey, process.env.KIT_TAG_ID?.trim() || undefined);
+  if (provider === "kit") configError("AUDIENCE_PROVIDER=kit but KIT_API_KEY is unset");
   return new LogOnlyAudience();
 }
