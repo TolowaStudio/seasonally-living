@@ -1,4 +1,4 @@
-// TS-3288: area FAQ phone token, phone-only feedback rate limit, pre-owned seller @id, LP share images.
+// SL-35 / TS-3288: area FAQ phone token, phone-only feedback rate limit, pre-owned seller @id, LP share images, short area titles.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -56,5 +56,20 @@ assert.match(lpPage, /ogKey:\s*`lp-\$\{campaign\}`/);
 
 const leadRoute = readFileSync(join(root, "src/app/api/lead/route.ts"), "utf8");
 assert.match(leadRoute, /feedbackPhoneKey/);
+
+// --- Service-area <title> values stay within ~60 chars once the site suffix is added ---
+const TITLE_SUFFIX = " | Seasonally Living, Wenatchee"; // keep in sync with src/lib/seo.ts SITE_TITLE_SUFFIX
+const MAX_FULL_TITLE = 60;
+const areasSrc = readFileSync(join(root, "src/content/areas.ts"), "utf8");
+for (const m of areasSrc.matchAll(/slug: "([^"]+)"[\s\S]*?\n\s*title: "([^"]+)"/g)) {
+  const [, slug, title] = m;
+  const full = `${title}${TITLE_SUFFIX}`;
+  assert.ok(full.length <= MAX_FULL_TITLE, `${slug} title is ${full.length} chars: ${full}`);
+}
+const areasPage = readFileSync(join(root, "src/app/areas/page.tsx"), "utf8");
+const hub = areasPage.match(/const title = "([^"]+)"/);
+assert.ok(hub, "areas hub title");
+const hubFull = `${hub[1]}${TITLE_SUFFIX}`;
+assert.ok(hubFull.length <= MAX_FULL_TITLE, `areas hub title is ${hubFull.length} chars: ${hubFull}`);
 
 console.log("check-local-seo-followups: ok");
