@@ -44,4 +44,5 @@ Agents that open a PR here (Claude, T3 or any other) follow the Shop rules in pa
 
 - **Every agent PR body has a `Builder: <model>` line** naming the model that wrote the code, e.g. `Builder: Composer 2.5`. Reviewers who are not the builder are chosen from this line; without it the PR is held and nobody reviews it.
 - **A PR that does not finish its ticket says `Refs TS-<n> (does not close it)`**, never `Closes`/`Fixes`/`Resolves`. Plane closes a ticket on merge from any closing word, so a closing word on a partial step closes the ticket early.
-- **This public site is held for release.** Agent PRs here are never merged by an agent and never auto-merged. Only Jeramey releases them. Do not remove a `hold` label or run `tolowa-merge` on them.
+- **No hold, no human release step (Jake, 2026-12-03, TS-5171).** Don't add a `hold` label to PRs here, and don't ask Jake to remove one, post a review reset or click merge. An agent PR merges through `tolowa-merge` once CI is green at its head and two independent reviews from two different non-builder models approve at that head (the review-desk routine). If the review lane desk-stops, an agent runs fresh independent reviews at the head itself. Fix real findings, never edit a verdict, and never skip the reviews or CI.
+- **Still needs Jake's explicit go:** live DNS changes and the Squarespace cutover (TS-4982).

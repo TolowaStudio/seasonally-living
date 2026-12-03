@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import PageHero from "@/components/PageHero";
+import { HERO_ART } from "@/content/heroes";
 import SectionHead from "@/components/SectionHead";
 import RelatedLines from "@/components/RelatedLines";
 import CtaBand from "@/components/CtaBand";
@@ -25,7 +26,7 @@ export default async function AboutPage() {
   return (
     <main>
       <Crumbs path="/about" />
-      <PageHero kicker={c.hero.kicker} title={<RichTitle t={c.hero.title} />} lead={c.hero.lead} image={c.hero.image} alt={c.hero.alt} position={c.hero.position}>
+      <PageHero kicker={c.hero.kicker} title={<RichTitle t={c.hero.title} />} lead={c.hero.lead} image={c.hero.image} alt={c.hero.alt} position={c.hero.position} art={HERO_ART["/about"]}>
         <Link href="/visit#book" className="btn btn-primary btn-lg">{c.hero.cta} <Icon name="arrow" size={18} /></Link>
       </PageHero>
 
