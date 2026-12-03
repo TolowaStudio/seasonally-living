@@ -3,6 +3,7 @@ import { AREAS } from "@/content/areas";
 import { allPagesOf, getSiteUrl } from "@/lib/site";
 import { getBrands, getGuides, getPreOwnedSpas, getSettings } from "@/lib/sanity";
 import { getPosts } from "@/lib/journal";
+import { isDarkPath, sectionsLive } from "@/lib/sections";
 
 export const revalidate = 3600;
 
@@ -12,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl();
   const [settings, brands, spas, guides, posts] = await Promise.all([getSettings(), getBrands(), getPreOwnedSpas(), getGuides(), getPosts()]);
   // Pre-owned: the sell/trade-in page plus every spa on the floor (sold and in-shop spas are never listed). Guides: the index and each landing page (never /read).
-  // /journal is listed even when the Sanity nav has no Journal link yet.
+  // /journal and /guides are listed only when the sections are live (TS-5000).
   const paths = [
     ...new Set([
       "",
@@ -28,7 +29,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/privacy",
     ]),
   ];
-  const pages: MetadataRoute.Sitemap = paths.map((p) => ({
+  // TS-5000: journal and guides stay out until the "live" switch is on in Site settings.
+  const live = sectionsLive(settings);
+  const pages: MetadataRoute.Sitemap = paths.filter((p) => live || !isDarkPath(p)).map((p) => ({
     url: `${base}${p}`,
     changeFrequency: p.startsWith("/pre-owned/") ? "weekly" : "monthly",
     priority: p === "" ? 1 : p === "/hot-tubs" || p === "/fireplaces" ? 0.9 : p.startsWith("/areas") ? 0.6 : 0.7,
@@ -39,5 +42,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "yearly",
     priority: 0.6,
   }));
-  return [...pages, ...journal];
+  return live ? [...pages, ...journal] : pages;
 }

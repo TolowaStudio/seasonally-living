@@ -1,5 +1,14 @@
 import type { SiteSettings } from "./types";
 
+/**
+ * Founding year of Chim Chimney Fireplace & Masonry. The single source for every page, email, JSON-LD
+ * foundingDate and OG text.
+ * ASSUMPTION (Jake, 2026-12-02, TS-4996): BBB says 1978, the old site said 1979. Use 1978 until confirmed.
+ * Sanity siteSettings.founded overrides it at runtime, so keep that field in step (scripts/sanity-fix-claims.ts).
+ * No imports in this file: plain-node check scripts load it.
+ */
+export const FOUNDED = 1978;
+
 /** Defaults for the siteSettings document. Sanity overrides any field it has. */
 export const SETTINGS: SiteSettings = {
   _type: "siteSettings",
@@ -7,7 +16,7 @@ export const SETTINGS: SiteSettings = {
   legalName: "Seasonally Living by Chim Chimney",
   description:
     "Wenatchee's home resort showroom since 1995: Cal Spas hot tubs, swim spas and pre-owned spas, swimming pool installation, pool and spa chemicals, Stûv wood stoves, gas and electric inserts, and venting.",
-  founded: 1979,
+  founded: FOUNDED,
   showroomOpened: 1995,
   owners: "Cam & Susan McNeill",
   phoneDisplay: "(509) 667-8833",
@@ -28,6 +37,9 @@ export const SETTINGS: SiteSettings = {
   sameAs: [],
   // Geocoded from 1407 Maiden Ln, Wenatchee (OpenStreetMap, 2026-11-12). TODO-confirm against the Google pin.
   geo: { lat: 47.453, lng: -120.3357 },
+  // TODO-confirm (TS-4998): Susan or Cam to put the real cadence here in the Studio (e.g. "two or three a month").
+  contentSectionsLive: false,
+  preOwnedArrivals: "Trade-ins reach the floor as customers upgrade, and each one goes through our shop first. Get on the alert list and we will tell you when the right one arrives.",
   navGroups: [
     {
       label: "Water",

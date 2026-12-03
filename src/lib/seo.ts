@@ -6,7 +6,7 @@ import { getSiteUrl, mapsUrlOf } from "@/lib/site";
 
 const CLOUDINARY = "https://res.cloudinary.com/tolowa-studio/image/upload";
 
-/** Absolute URL for a site path ("/hot-tubs" -> "https://seasonallyliving.com/hot-tubs"). */
+/** Absolute URL for a site path ("/hot-tubs" -> "https://www.seasonallyliving.com/hot-tubs"). */
 export const absoluteUrl = (path: string) => `${getSiteUrl()}${path === "/" ? "" : path}`;
 
 /** Same @id as the site-wide LocalBusiness in the root layout (JSON-LD entity link). */

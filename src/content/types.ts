@@ -33,7 +33,22 @@ export type HomeContent = {
   _type: "homePageV2";
   pageId: "/";
   seo: Seo;
-  hero: Hero & { credential: string; caption: string; secondaryCta: string; secondaryHref: string };
+  hero: Hero & {
+    credential: string;
+    caption: string;
+    secondaryCta: string;
+    secondaryHref: string;
+    /** Which headline ships (TS-4999): "proof" (default) or "lifestyle" (title + lead above). */
+    line?: "proof" | "lifestyle";
+    proofTitle: RichTitle;
+    proofLead: string;
+  };
+  /** Section 1 (TS-4999): hearth and venting, the moat. */
+  hearth: { kicker: string; title: string; body: string; cta: string; ctaHref: string; secondaryCta: string; secondaryHref: string };
+  /** Section 2 (TS-4999): Cal Spas hot tubs, the volume, with the pre-owned entry point. */
+  hotTubs: { kicker: string; title: string; body: string; bullets: string[]; image: string; alt: string; cta: string; preOwnedTitle: string; preOwnedBody: string; preOwnedCta: string };
+  /** Everything else, in one section (TS-4999): pools, swim spas, care, supplies, builders. */
+  more: { kicker: string; title: string; items: { href: string; kicker: string; title: string; body: string; image: string }[] };
   stuv: { kicker: string; title: string; body: string; models: { name: string; body: string }[]; image: string; alt: string; cta: string; secondaryCta: string };
   venting: { kicker: string; title: string; body: string; cta: string; cards: { icon: string; title: string; body: string }[] };
   lines: { kicker: string; title: string; lead: string; items: { href: string; kicker: string; title: string; body: string; image: string }[] };
@@ -112,6 +127,10 @@ export type SiteSettings = {
   sameAs?: string[];
   /** Showroom coordinates for LocalBusiness geo. */
   geo?: { lat: number; lng: number };
+  /** One honest line on how often trade-ins reach the floor, shown when the pre-owned floor is empty (TS-4998). */
+  preOwnedArrivals?: string;
+  /** TS-5000: /journal and /guides are dark (out of nav and sitemap, noindex) until this is true. */
+  contentSectionsLive?: boolean;
   navGroups: NavGroup[];
   navLinks: NavLink[];
 };

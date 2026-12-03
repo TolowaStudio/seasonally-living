@@ -35,7 +35,7 @@ npm run dev  # → http://localhost:3000
 ## Next steps (MOTION upgrade)
 - Add Sanity CMS for product content management
 - Add Umami for traffic tracking
-- Wire contact form to email (Resend) or CRM
+- Contact form: leads saved in Twenty, mail via Brevo (transactional) and Kit (newsletter)
 - Add Sentry for error monitoring when site goes live
 
 ## Agent PRs: `Builder:` line and `Refs TS-n`

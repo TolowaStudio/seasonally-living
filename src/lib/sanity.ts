@@ -11,6 +11,7 @@ import { REVIEW_PAGE, type ReviewPageContent } from "@/content/review";
 import { GUIDES, type Guide } from "@/content/guides";
 import type { BrandContent, PageContent, PreOwnedSpa, PreOwnedStatus, SiteSettings } from "@/content/types";
 import { mergeContent } from "./merge";
+import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
 import { SPA_FIELDS, publicPrice } from "./pre-owned-public";
 
@@ -58,7 +59,7 @@ export async function getPage<T extends PageContent>(pageId: string): Promise<T>
 }
 
 export async function getSettings(): Promise<SiteSettings> {
-  return mergeContent(SETTINGS, await fetchDoc("siteSettings"));
+  return withDarkSectionsHidden(mergeContent(SETTINGS, await fetchDoc("siteSettings")));
 }
 
 // ---- Pre-owned spas ("on the floor") ----

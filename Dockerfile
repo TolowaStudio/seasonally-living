@@ -5,6 +5,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# Canonical origin for canonicals, sitemap, robots, OG and email links (TS-4975). www is the live host.
+ARG NEXT_PUBLIC_SITE_URL=https://www.seasonallyliving.com
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_SHOW_COMPS=0
 ARG NEXT_PUBLIC_NOINDEX=0
 ENV NEXT_PUBLIC_SHOW_COMPS=$NEXT_PUBLIC_SHOW_COMPS NEXT_PUBLIC_NOINDEX=$NEXT_PUBLIC_NOINDEX

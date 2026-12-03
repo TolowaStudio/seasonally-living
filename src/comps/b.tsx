@@ -3,6 +3,7 @@ import { Arrivals, CompShell, CtaPair, Photo, Proof, Reveal } from "./shared";
 import { PHOTO, POOL_STEPS, STORY, TUB_TYPES, WHY_HERE } from "./data";
 import { getSettings } from "@/lib/sanity";
 import { addressOf, mapsUrlOf } from "@/lib/site";
+import { FOUNDED } from "@/content/settings";
 
 /** Direction B: The family shop. Warm, editorial, human. */
 
@@ -12,16 +13,16 @@ export async function BHome() {
     { t: "Hot tubs & swim spas", n: "Official Cal Spas dealer. Try one running in the showroom, delivered and set up by us.", href: "/comps/b/hot-tubs", img: PHOTO.csEscape, pos: "62% 50%", alt: "A Cal Spas Escape hot tub on a patio" },
     { t: "Swimming pools", n: "Installed by our own crew, with the surround that finishes it. One crew from design to the first swim.", href: "/pools", img: PHOTO.poolBlueHour, pos: "50% 50%", alt: "A modern home with a swimming pool at blue hour" },
     { t: "Pre-owned spas", n: "Trade-ins inspected and repaired in our own shop, cleaned and delivered like a new tub.", href: "/pre-owned", img: PHOTO.csPlatinumCourtyard, pos: "50% 50%", alt: "A Cal Spas Platinum hot tub on a stone courtyard" },
-    { t: "Hearth & venting", n: "Stûv, Kuma, Morsø and Napoleon, vented and installed by our crew. Venting has been our trade since 1979.", href: "/fireplaces", img: PHOTO.stoveLiving, pos: "50% 50%", alt: "A freestanding wood stove in a living room" },
+    { t: "Hearth & venting", n: `Stûv, Kuma, Morsø and Napoleon, vented and installed by our crew. Venting has been our trade since ${FOUNDED}.`, href: "/fireplaces", img: PHOTO.stoveLiving, pos: "50% 50%", alt: "A freestanding wood stove in a living room" },
   ];
   return (
     <CompShell v="b">
       <section className="cmp-b-hero" aria-labelledby="b-h1">
         <div className="cmp-wrap cmp-b-hero-grid">
           <div>
-            <p className="cmp-eyebrow">Family-owned since 1979 · Wenatchee</p>
-            <h1 id="b-h1" className="cmp-b-h1">A family shop in the valley, <em>since 1979.</em></h1>
-            <p className="cmp-b-sub">Cam and Susan McNeill started Chim Chimney in 1979. Today it&apos;s Seasonally Living: stoves and venting, Cal Spas hot tubs and swim spas, and pools installed by our own crew. We help you choose, we install it, and we&apos;re still here to service it.</p>
+            <p className="cmp-eyebrow">Family-owned since {FOUNDED} · Wenatchee</p>
+            <h1 id="b-h1" className="cmp-b-h1">A family shop in the valley, <em>since {FOUNDED}.</em></h1>
+            <p className="cmp-b-sub">Cam and Susan McNeill started Chim Chimney in {FOUNDED}. Today it&apos;s Seasonally Living: stoves and venting, Cal Spas hot tubs and swim spas, and pools installed by our own crew. We help you choose, we install it, and we&apos;re still here to service it.</p>
             <CtaPair />
             <p className="cmp-b-hours"><span>Tuesday to Saturday, 10 to 4</span><span>Next to Home Depot</span><span>{s.phoneDisplay}</span></p>
           </div>
@@ -88,7 +89,7 @@ export async function BHome() {
         <div className="cmp-wrap">
           <p className="cmp-eyebrow">Swimming pools · A project, not a product</p>
           <h2 id="b-pools" className="cmp-h2" style={{ maxWidth: "18ch" }}>From first consult to first swim.</h2>
-          <p className="cmp-lead">Every pool is its own project, installed by the same crew you meet at the design consult. Spring 2027 install slots are limited; winter is when the planning happens.</p>
+          <p className="cmp-lead">Every pool is its own project, installed by the same crew you meet at the design consult. Winter is when the planning happens.</p>
           <ol className="cmp-b-steps">
             {POOL_STEPS.map((p) => <li key={p.title}><small>{p.when}</small><h3>{p.title}</h3><p>{p.body}</p></li>)}
           </ol>

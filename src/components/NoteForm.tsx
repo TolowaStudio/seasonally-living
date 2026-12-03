@@ -11,6 +11,7 @@ export default function NoteForm({ compact = false, defaultInterest, guide, guid
   const [picked, setPicked] = useState<string[]>(defaultInterest ? [defaultInterest] : []);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [pending, setPending] = useState(true);
+  const [confirmFailed, setConfirmFailed] = useState(false);
   const [error, setError] = useState("");
 
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
@@ -39,6 +40,7 @@ export default function NoteForm({ compact = false, defaultInterest, guide, guid
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) throw new Error(data.error || "");
       setPending(data.pending !== false);
+      setConfirmFailed(data.confirmFailed === true);
       setStatus("sent");
       trackConversion("newsletter_signup", { guide, interests: picked.join(","), source: window.location.pathname });
     } catch (err) {
@@ -50,9 +52,11 @@ export default function NoteForm({ compact = false, defaultInterest, guide, guid
   if (status === "sent") {
     return (
       <div className="form-status" role="status">
-        <p className="h-md">{pending ? "Check your email." : "You\u2019re in."}</p>
+        <p className="h-md">{confirmFailed ? "Thanks, we have your address." : pending ? "Check your email." : "You\u2019re in."}</p>
         <p className="body-muted" style={{ marginTop: 8 }}>
-          {pending
+          {confirmFailed
+            ? "Our confirmation email didn\u2019t go out just now. We\u2019ve saved your signup and will follow up, and nothing arrives until you confirm."
+            : pending
             ? `We sent a link to confirm your address${guideTitle ? `, and your guide is waiting behind it` : ""}. Nothing else arrives until you click it. Check spam if you don\u2019t see it.`
             : "Thanks for signing up. The first note goes out next month."}
         </p>

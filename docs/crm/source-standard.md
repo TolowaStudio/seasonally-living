@@ -47,7 +47,13 @@ Twenty cannot make a select non-null without a default, so "required" is enforce
 6. Landing path starts with `/builders` and `utm_source=builder`: `BUILDER`
 7. No attribution at all: leave `source` empty on purpose, so it shows in the data-quality line instead of being guessed.
 
-## n8n flow (not built yet)
+## Website leads: written straight to Twenty (TS-4997, built)
+
+`/api/lead` saves every valid submission to `seasonallyLivingLeads` **before** any email is sent (`src/lib/lead-store.ts`), applying the source rules above to the first touch. Extra fields (formType, message, pageUrl, UTM values, first/last touch, optIn, refId, submittedAt) are created by `scripts/twenty-add-lead-fields.ts`; until they exist, the original fields are written and the details are packed into `sourceDetail`. A failed write logs `{"event":"lead.store_error"}`. Env: `TWENTY_API_URL`, `TWENTY_API_KEY` (Phase, injected into Cloud Run at deploy).
+
+The n8n flow below is no longer needed for website leads. It is kept for reference (Lightspeed import, consults).
+
+## n8n flow (superseded for website leads)
 
 1. Webhook (POST, shared secret) receives `{ kind, interest, name, email, phone, when, attribution }`.
 2. Code node applies the mapping above and maps `interest` to `line`.
