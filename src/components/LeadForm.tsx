@@ -5,6 +5,7 @@ import Icon from "./Icon";
 import { PICKABLE_INTERESTS } from "@/lib/interests";
 import { NOTE_CONSENT_TEXT } from "@/lib/note-consent";
 import { getAttribution } from "@/lib/attribution";
+import { leadMetaPayload, visitLeadConversionAfterSuccess } from "@/lib/lead-conversion-flow";
 import { getMetaBrowserIds, newConversionEventId, trackConversion } from "@/lib/track";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -39,6 +40,8 @@ export default function LeadForm({
       const eventId = newConversionEventId();
       const { fbp, fbc } = getMetaBrowserIds();
       const leadInterest = unit ? "pre-owned" : interest;
+      const path = typeof window !== "undefined" ? window.location.pathname + window.location.search : "";
+      const noteOptIn = fd.get("optIn") === "on";
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -51,25 +54,27 @@ export default function LeadForm({
           phone: fd.get("phone"),
           when: fd.get("when"),
           message: fd.get("message"),
-          optIn: fd.get("optIn") === "on",
-          source: typeof window !== "undefined" ? window.location.pathname + window.location.search : "",
+          optIn: noteOptIn,
+          source: path,
           company: fd.get("company"),
           attribution: getAttribution(),
-          eventId,
-          fbp,
-          fbc,
+          ...leadMetaPayload(eventId, fbp, fbc),
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) throw new Error(data.error || "Something went wrong");
       setConfirmSent(data.pending === true);
       setStatus("sent");
-      trackConversion(unit ? "preowned_inquiry" : "lead_submitted", {
-        event_id: eventId,
+      const conversion = visitLeadConversionAfterSuccess({
+        ok: true,
+        success: true,
+        eventId,
+        unit,
         interest: leadInterest,
-        source: window.location.pathname,
-        note_opt_in: fd.get("optIn") === "on",
+        path: window.location.pathname,
+        noteOptIn,
       });
+      if (conversion) trackConversion(conversion.name, conversion.props);
     } catch (err) {
       setStatus("error");
       setError(err instanceof Error ? err.message : "Something went wrong");

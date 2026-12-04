@@ -12,7 +12,7 @@ import { confirmLink, linkBase } from "@/lib/note-links";
 import { confirmRequestEmail } from "@/emails/note-emails";
 import { getGuide, getPreOwnedSpa } from "@/lib/sanity";
 import { leadStoreConfigured, storeLead } from "@/lib/lead-store";
-import { sendMetaLead } from "@/lib/meta-capi";
+import { dispatchLeadMetaCapi } from "@/lib/lead-meta-dispatch";
 
 // POST /api/lead: visit requests ("visit") and note / guide signups ("note").
 // Order (TS-4997): validate -> save to Twenty (store of record) -> email. The visitor sees success if either the
@@ -214,26 +214,20 @@ export async function POST(req: NextRequest) {
     crm: stored.ok ? stored.mode : stored.skipped ? "not-configured" : "failed",
   }));
 
-  const capiEventId = oneLine(d.eventId, 100);
-  if (capiEventId && !feedback) {
-    const sourceUrl = source
-      ? source.startsWith("http")
-        ? source
-        : `${base}${source.startsWith("/") ? source : `/${source}`}`
-      : base;
-    void sendMetaLead({
-      eventId: capiEventId,
-      email: email ?? undefined,
-      phone: oneLine(d.phone, 40) || undefined,
-      sourceUrl,
-      userAgent: req.headers.get("user-agent") ?? undefined,
-      clientIp: ip,
-      fbp: oneLine(d.fbp, 200) || undefined,
-      fbc: oneLine(d.fbc, 200) || undefined,
-      interest: interests[0],
-      eventName: kind === "note" ? "Subscribe" : "Lead",
-    });
-  }
+  dispatchLeadMetaCapi({
+    feedback,
+    kind,
+    rawEventId: d.eventId,
+    rawFbp: d.fbp,
+    rawFbc: d.fbc,
+    email,
+    phone: d.phone,
+    base,
+    source,
+    interests,
+    userAgent: req.headers.get("user-agent"),
+    clientIp: ip,
+  });
 
   return NextResponse.json({ success: true, pending, ...(confirmFailed ? { confirmFailed: true } : {}) });
 }
