@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Icon from "./Icon";
+import { getMetaBrowserIds, newConversionEventId, trackConversion } from "@/lib/track";
 
 // "Sell or trade in your old hot tub." Posts to /api/lead as interest "pre-owned-supply"; every answer travels in
 // the message field (the lead route is not changed for this). Photos follow by email or at the shop (no uploads here).
@@ -30,6 +31,8 @@ export default function PreOwnedSellForm() {
     setStatus("sending");
     setError("");
     try {
+      const eventId = newConversionEventId();
+      const { fbp, fbc } = getMetaBrowserIds();
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -43,11 +46,15 @@ export default function PreOwnedSellForm() {
           optIn: false,
           source: window.location.pathname + window.location.search,
           company: fd.get("company"),
+          eventId,
+          fbp,
+          fbc,
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) throw new Error(data.error || "Something went wrong");
       setStatus("sent");
+      trackConversion("preowned_inquiry", { event_id: eventId, interest: "pre-owned-supply", source: window.location.pathname });
     } catch (err) {
       setStatus("error");
       setError(err instanceof Error ? err.message : "Something went wrong");

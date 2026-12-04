@@ -3,11 +3,7 @@
 // One entry point for conversions. Fans an event out to whichever tags are enabled (GA4, Google Ads,
 // Meta Pixel, PostHog). With no tag enabled, or before a tag has loaded/consent is given, it does nothing.
 //
-// TOL-2922 (attribution.ts) exposes the same `trackConversion(name, props)` signature. When that merges,
-// re-export from there (or call this from it) so there is a single fan-out. TODO(TOL-3346): after
-// rebasing on origin/main, replace the DOM success observer in components/Tracking.tsx with a direct
-// trackConversion() call in LeadForm / NoteForm, and pass the returned event id to /api/lead so the
-// server can send the matching Meta Conversions API event (see lib/meta-capi.ts).
+// LeadForm / NoteForm call this on success with a shared event id from newConversionEventId(); see lib/meta-capi.ts.
 
 import { CONVERSION_NAMES, anyTagEnabled, tracking, type ConversionName } from "./tracking-config";
 
@@ -35,6 +31,11 @@ const uuid = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+
+/** Shared id for the browser pixel and /api/lead Meta CAPI de-duplication. Generate before POST; pass as `event_id` to trackConversion on success. */
+export function newConversionEventId(): string {
+  return uuid();
+}
 
 const clean = (props: TrackProps) =>
   Object.fromEntries(Object.entries(props).filter(([, v]) => v !== undefined)) as Record<string, string | number | boolean>;

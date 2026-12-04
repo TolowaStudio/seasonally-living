@@ -119,7 +119,17 @@ export default async function LandingPage({ params }: Params) {
           <h2 className="h-lg" style={{ marginTop: 14 }}>{c.form.title}</h2>
           <p className="body-muted" style={{ marginTop: 10 }}>{c.form.lead}</p>
           <div className="card" style={{ padding: "clamp(20px, 4vw, 40px)", marginTop: 28 }}>
-            <LeadForm defaultInterest={c.interest} />
+            <LeadForm
+              defaultInterest={c.interest}
+              {...(campaign === "pool-planning-2027"
+                ? {
+                    ctaLabel: c.hero.cta,
+                    successTitle: "You're on the spring install list.",
+                    successBody:
+                      "We'll be in touch about a design consult and site visit. Need us sooner? Call (509) 667-8833.",
+                  }
+                : {})}
+            />
           </div>
           <p className="small body-muted" style={{ marginTop: 18 }}>
             Prefer to talk? <a className="ul-link" data-track-area="lp-form" href={tel}>{s.phoneDisplay}</a>

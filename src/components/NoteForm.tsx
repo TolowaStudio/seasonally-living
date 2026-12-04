@@ -4,7 +4,8 @@ import { useState } from "react";
 import Icon from "./Icon";
 import { PICKABLE_INTERESTS } from "@/lib/interests";
 import { NOTE_CONSENT_TEXT } from "@/lib/note-consent";
-import { getAttribution, trackConversion } from "@/lib/attribution";
+import { getAttribution } from "@/lib/attribution";
+import { getMetaBrowserIds, newConversionEventId, trackConversion } from "@/lib/track";
 
 // With `guide` set (a /guides/[slug] page) the topic is fixed by the guide and the person gets that guide after confirming.
 export default function NoteForm({ compact = false, defaultInterest, guide, guideTitle, submitLabel, label = "Get the Seasonally Living note" }: { compact?: boolean; defaultInterest?: string; guide?: string; guideTitle?: string; submitLabel?: string; label?: string }) {
@@ -22,6 +23,8 @@ export default function NoteForm({ compact = false, defaultInterest, guide, guid
     setStatus("sending");
     setError("");
     try {
+      const eventId = newConversionEventId();
+      const { fbp, fbc } = getMetaBrowserIds();
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -35,6 +38,9 @@ export default function NoteForm({ compact = false, defaultInterest, guide, guid
           optIn: true,
           source: window.location.pathname + window.location.search,
           company: fd.get("company"),
+          eventId,
+          fbp,
+          fbc,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -42,7 +48,12 @@ export default function NoteForm({ compact = false, defaultInterest, guide, guid
       setPending(data.pending !== false);
       setConfirmFailed(data.confirmFailed === true);
       setStatus("sent");
-      trackConversion("newsletter_signup", { guide, interests: picked.join(","), source: window.location.pathname });
+      trackConversion("newsletter_signup", {
+        event_id: eventId,
+        guide,
+        interests: picked.join(","),
+        source: window.location.pathname,
+      });
     } catch (err) {
       setStatus("error");
       setError(err instanceof Error ? err.message : "");

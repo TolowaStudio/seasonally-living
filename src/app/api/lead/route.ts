@@ -12,6 +12,7 @@ import { confirmLink, linkBase } from "@/lib/note-links";
 import { confirmRequestEmail } from "@/emails/note-emails";
 import { getGuide, getPreOwnedSpa } from "@/lib/sanity";
 import { leadStoreConfigured, storeLead } from "@/lib/lead-store";
+import { sendMetaLead } from "@/lib/meta-capi";
 
 // POST /api/lead: visit requests ("visit") and note / guide signups ("note").
 // Order (TS-4997): validate -> save to Twenty (store of record) -> email. The visitor sees success if either the
@@ -34,6 +35,9 @@ type Payload = {
   guide?: unknown;
   attribution?: unknown;
   company?: unknown; // honeypot
+  eventId?: unknown;
+  fbp?: unknown;
+  fbc?: unknown;
 };
 
 const MAX_BODY = 20_000;
@@ -209,6 +213,27 @@ export async function POST(req: NextRequest) {
     staffMail: staff.ok ? "sent" : devSkip ? "dev-log" : "failed",
     crm: stored.ok ? stored.mode : stored.skipped ? "not-configured" : "failed",
   }));
+
+  const capiEventId = oneLine(d.eventId, 100);
+  if (capiEventId && !feedback) {
+    const sourceUrl = source
+      ? source.startsWith("http")
+        ? source
+        : `${base}${source.startsWith("/") ? source : `/${source}`}`
+      : base;
+    void sendMetaLead({
+      eventId: capiEventId,
+      email: email ?? undefined,
+      phone: oneLine(d.phone, 40) || undefined,
+      sourceUrl,
+      userAgent: req.headers.get("user-agent") ?? undefined,
+      clientIp: ip,
+      fbp: oneLine(d.fbp, 200) || undefined,
+      fbc: oneLine(d.fbc, 200) || undefined,
+      interest: interests[0],
+      eventName: kind === "note" ? "Subscribe" : "Lead",
+    });
+  }
 
   return NextResponse.json({ success: true, pending, ...(confirmFailed ? { confirmFailed: true } : {}) });
 }
