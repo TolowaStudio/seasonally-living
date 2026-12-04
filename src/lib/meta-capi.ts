@@ -4,13 +4,9 @@ import { createHash } from "node:crypto";
 // consent denials on the pixel. Does nothing unless BOTH are set: NEXT_PUBLIC_META_PIXEL_ID and META_CAPI_TOKEN
 // (a system-user token from Events Manager > Settings > Conversions API; keep it in Phase).
 //
-// Not called from anywhere yet. The owner of src/app/api/lead/route.ts (TOL-2922) calls it after a lead is
-// accepted and before returning, without awaiting it past the response if they prefer:
-//
-//   void sendMetaLead({ eventId: d.eventId, email, phone, sourceUrl, userAgent, clientIp, fbp: d.fbp, fbc: d.fbc, interest });
-//
-// The client sends `eventId`, `fbp`, `fbc` from trackConversion() / getMetaBrowserIds() in lib/track.ts. The
-// same eventId on the pixel Lead event and here lets Meta count it once.
+// Called from src/app/api/lead/route.ts after a lead is accepted (void, not awaited). The client sends
+// `eventId`, `fbp`, `fbc` from newConversionEventId() / getMetaBrowserIds() and fires trackConversion with the
+// same event id on success so the pixel and CAPI de-duplicate.
 
 const GRAPH_VERSION = "v21.0";
 const TIMEOUT_MS = 3000;

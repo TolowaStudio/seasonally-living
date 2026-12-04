@@ -12,6 +12,7 @@ import { confirmLink, linkBase } from "@/lib/note-links";
 import { confirmRequestEmail } from "@/emails/note-emails";
 import { getGuide, getPreOwnedSpa } from "@/lib/sanity";
 import { leadStoreConfigured, storeLead } from "@/lib/lead-store";
+import { dispatchLeadMetaCapi } from "@/lib/lead-meta-dispatch";
 
 // POST /api/lead: visit requests ("visit") and note / guide signups ("note").
 // Order (TS-4997): validate -> save to Twenty (store of record) -> email. The visitor sees success if either the
@@ -34,6 +35,9 @@ type Payload = {
   guide?: unknown;
   attribution?: unknown;
   company?: unknown; // honeypot
+  eventId?: unknown;
+  fbp?: unknown;
+  fbc?: unknown;
 };
 
 const MAX_BODY = 20_000;
@@ -209,6 +213,21 @@ export async function POST(req: NextRequest) {
     staffMail: staff.ok ? "sent" : devSkip ? "dev-log" : "failed",
     crm: stored.ok ? stored.mode : stored.skipped ? "not-configured" : "failed",
   }));
+
+  dispatchLeadMetaCapi({
+    feedback,
+    kind,
+    rawEventId: d.eventId,
+    rawFbp: d.fbp,
+    rawFbc: d.fbc,
+    email,
+    phone: d.phone,
+    base,
+    source,
+    interests,
+    userAgent: req.headers.get("user-agent"),
+    clientIp: ip,
+  });
 
   return NextResponse.json({ success: true, pending, ...(confirmFailed ? { confirmFailed: true } : {}) });
 }
