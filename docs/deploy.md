@@ -51,12 +51,17 @@ Current map (Phase key names differ from the env var names):
 | `NOTE_SIGNING_SECRET` | seasonally-living / Production / `/gcp` (copied from gcp-tolowa-studio) | `seasonally-living-note-signing-secret` | note confirm / unsubscribe links |
 | `CONTENT_APPROVE_SECRET` | add when it exists in Phase (TS-5173) | | |
 
-**Resend exit (SL-58):** nothing in this repo or the Cloud Run revision may reference Resend. `scripts/check-no-resend.ts` enforces that in CI. Deploy with `--clear-secrets` so GSM entries such as `seasonally-living-resend-api-key` and `seasonally-living-resend-audience-id` are **not** mounted on the service (deleting those GSM objects is a separate ticket). After deploy, read back **names only**:
+**Resend exit (SL-58):** application code must not send through Resend. `scripts/check-no-resend.ts` enforces that in CI for this repo (dependencies, config, and source scans). Deploy with `--clear-secrets` so GSM entries such as `seasonally-living-resend-api-key` and `seasonally-living-resend-audience-id` are **not** mounted on the service (deleting those GSM objects is a separate ticket). After deploy, read back **names only**:
 
 ```bash
-gcloud run services describe seasonally-living --project=tolowa-studio --region=us-west1 \
-  --format='value(spec.template.spec.containers[0].env[].name)' | tr ';' '\n' | grep -i resend && exit 1 || echo 'ok: no RESEND_* on revision'
+set -euo pipefail
+names=$(gcloud run services describe seasonally-living --project=tolowa-studio --region=us-west1 \
+  --format='value(spec.template.spec.containers[0].env[].name)')
+printf '%s\n' "$names" | tr ';' '\n' | grep -i resend && exit 1
+echo 'ok: no RESEND_* on revision'
 ```
+
+This checks plain env var **names** only. After `--clear-secrets`, Resend GSM objects must not appear as `envFrom` secret mounts (`secretKeyRef`); confirm with a JSON describe filtered to structure, not values, if you suspect a leftover mount.
 
 Confirmed note signups call `src/lib/audience.ts` (Kit when `KIT_API_KEY` is set). Run one note signup through the double opt-in flow and confirm the address appears in Kit (not Resend).
 
