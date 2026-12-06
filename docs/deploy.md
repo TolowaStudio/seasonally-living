@@ -44,11 +44,21 @@ Current map (Phase key names differ from the env var names):
 | Env var | Phase app / env / path | Phase key | Needed for |
 | --- | --- | --- | --- |
 | `BREVO_API_KEY` | seasonally-living / Production / `/` (copied from shop) | `brevo-api-key` | staff and confirmation email (TS-4974) |
+| `KIT_API_KEY` | seasonally-living / Production / `/` (copied from shop) | `kit-api-key` | newsletter list after note opt-in (SL-58; replaces the retired Resend audience list) |
 | `TWENTY_API_URL` | seasonally-living / Production / `/` (copied from shop) | `motion-twenty-crm-api-url` | lead store of record (TS-4997) |
 | `TWENTY_API_KEY` | seasonally-living / Production / `/` (copied from shop) | `motion-twenty-crm-api-token` | lead store of record |
 | `SANITY_WRITE_TOKEN` | seasonally-living / Production / `/` (copied from shop) | `seasonally-living-sanity-write-token` | content engine |
-| `NOTE_SIGNING_SECRET` | seasonally-living / Production / `/` (copied from gcp-tolowa-studio `/gcp`) | `seasonally-living-note-signing-secret` | note confirm / unsubscribe links |
-| `KIT_API_KEY`, `CONTENT_APPROVE_SECRET` | add when they exist in Phase (TS-5173) | | |
+| `NOTE_SIGNING_SECRET` | seasonally-living / Production / `/gcp` (copied from gcp-tolowa-studio) | `seasonally-living-note-signing-secret` | note confirm / unsubscribe links |
+| `CONTENT_APPROVE_SECRET` | add when it exists in Phase (TS-5173) | | |
+
+**Resend exit (SL-58):** nothing in this repo or the Cloud Run revision may reference Resend. `scripts/check-no-resend.ts` enforces that in CI. Deploy with `--clear-secrets` so GSM entries such as `seasonally-living-resend-api-key` and `seasonally-living-resend-audience-id` are **not** mounted on the service (deleting those GSM objects is a separate ticket). After deploy, read back **names only**:
+
+```bash
+gcloud run services describe seasonally-living --project=tolowa-studio --region=us-west1 \
+  --format='value(spec.template.spec.containers[0].env[].name)' | tr ';' '\n' | grep -i resend && exit 1 || echo 'ok: no RESEND_* on revision'
+```
+
+Confirmed note signups call `src/lib/audience.ts` (Kit when `KIT_API_KEY` is set). Run one note signup through the double opt-in flow and confirm the address appears in Kit (not Resend).
 
 Plain (non-secret) env, set on the revision:
 
