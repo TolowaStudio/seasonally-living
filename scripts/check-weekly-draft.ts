@@ -3,7 +3,7 @@
 // Run: node --experimental-strip-types scripts/check-weekly-draft.ts
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -16,9 +16,37 @@ for (const needle of ["motion-anthropic-api-key", anthropicKey, "gcloud secrets"
 
 const env = { ...process.env, DRAFT_OUT_ROOT: `${process.env.TMPDIR ?? "/tmp"}/sl-weekly-check` };
 
+function modelCallShimDir(): string {
+  const dir = mkdtempSync(join(tmpdir(), "sl-writer-shim-"));
+  for (const name of ["claude", "agy", "cursor-agent"]) {
+    const path = join(dir, name);
+    writeFileSync(path, "#!/bin/sh\necho MODEL_CLI_INVOKED >&2\nexit 99\n");
+    chmodSync(path, 0o755);
+  }
+  return dir;
+}
+
+const shim = modelCallShimDir();
+
 const dry = spawnSync("bash", [sh, "--dry-run"], { env, encoding: "utf8" });
 assert.equal(dry.status, 0, `dry run failed: ${dry.stderr}`);
 assert.match(dry.stdout, /weekly draft: week=\d{4}-\d{2}-\d{2}/);
+assert.ok(!dry.stderr.includes("MODEL_CLI_INVOKED"), "wrapper dry run must not invoke a model CLI");
+
+const dryShim = spawnSync("bash", [sh, "--dry-run"], {
+  env: { ...env, PATH: `${shim}:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin` },
+  encoding: "utf8",
+});
+assert.equal(dryShim.status, 0, `shimmed dry run failed: ${dryShim.stderr}`);
+assert.ok(!dryShim.stderr.includes("MODEL_CLI_INVOKED"), "dry run with model shims on PATH must not call claude, agy, or cursor-agent");
+
+const draftDry = spawnSync(
+  "node",
+  ["--experimental-strip-types", "scripts/content/draft-week.ts", "--dry-run", "--week", "2026-01-05", "--only", "Mon"],
+  { env: { ...env, PATH: `${shim}:${process.env.PATH ?? "/usr/bin:/bin"}` }, encoding: "utf8" },
+);
+assert.equal(draftDry.status, 0, `${draftDry.stderr}\n${draftDry.stdout}`);
+assert.ok(!draftDry.stderr.includes("MODEL_CLI_INVOKED"), "draft-week --dry-run must not invoke model CLIs");
 
 const opus = spawnSync("bash", [sh, "--dry-run"], { env: { ...env, DRAFT_MODEL: "claude-opus-5-5" }, encoding: "utf8" });
 assert.equal(opus.status, 2, "an Opus model must be refused for the unattended run");

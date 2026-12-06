@@ -28,6 +28,35 @@ export type SpawnLike = (cmd: string, args: string[], opts: SpawnSyncOptions) =>
 const defaultSpawn: SpawnLike = (cmd, args, opts) =>
   spawnSync(cmd, args, { encoding: "utf8", ...opts }) as SpawnSyncReturns<string>;
 
+/** Checks only: set CONTENT_WRITER_TEST_OK_SPAWN=1 so draft-week integration tests need no real CLIs. */
+function testOkSpawn(): SpawnLike {
+  const okDraft = JSON.stringify({
+    title: "Test post",
+    excerpt: "Excerpt.",
+    tags: ["local"],
+    body_markdown: "",
+    facebook: "FB",
+    instagram_caption: "IG",
+    instagram_hashtags: ["#test"],
+    gbp_text: "GBP",
+    gbp_cta: "LEARN_MORE",
+    needs_confirm: [],
+  });
+  return (cmd, args) => {
+    const joined = args.join(" ");
+    if (cmd === "sh" && joined.includes("command -v")) {
+      return { status: 0, stdout: `/mock/${args.at(-1) ?? "x"}`, stderr: "" };
+    }
+    if (cmd === "claude" || cmd === "agy" || cmd === "cursor-agent") {
+      if (cmd === "cursor-agent" && joined.includes("status")) {
+        return { status: 0, stdout: "Logged in", stderr: "" };
+      }
+      return { status: 0, stdout: okDraft, stderr: "" };
+    }
+    return { status: 1, stdout: "", stderr: `unexpected ${cmd}` };
+  };
+}
+
 function childEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
   const strip = ["ANTHROPIC", "API", "KEY"].join("_");
@@ -47,7 +76,7 @@ function which(bin: string, spawn: SpawnLike): boolean {
       /* ignore */
     }
   }
-  const probe = spawn("sh", ["-c", `command -v ${bin}`], { env: childEnv() });
+  const probe = spawn("sh", ["-c", 'command -v -- "$1"', "sh", bin], { env: childEnv() });
   return probe.status === 0 && Boolean(probe.stdout?.trim());
 }
 
@@ -88,11 +117,19 @@ export function claudeCliModel(model: string): string {
 const LIMIT_RE =
   /usage limit|rate.?limit|too many requests|overloaded|capacity|quota|429|auth|not logged in|login required|oauth|unauthoriz/i;
 
-export function isRetryableWriterError(stderr: string, stdout: string, exitCode: number | null): boolean {
-  if (exitCode === 0) return false;
-  const blob = `${stderr}\n${stdout}`;
+export function isRetryableWriterError(
+  stderr: string,
+  stdout: string,
+  exitCode: number | null,
+  spawnError?: string,
+): boolean {
+  if (exitCode === 0 && !spawnError) return false;
+  const blob = `${stderr}\n${stdout}\n${spawnError ?? ""}`;
   if (LIMIT_RE.test(blob)) return true;
   if (exitCode === 127 || exitCode === 2) return true;
+  if (/ETIMEDOUT|timed out|Input must be provided|Model output was not JSON|did not contain a draft/i.test(blob)) return true;
+  // Any other tier failure: try the next subscription backend.
+  if (exitCode !== 0 || spawnError) return true;
   return false;
 }
 
@@ -120,6 +157,7 @@ function parseDraftPayload(text: string): WriterDraftRaw {
   }
   const wrap = parsed as { structured_output?: unknown; result?: unknown; content?: { type?: string; input?: unknown }[] };
   if (wrap.structured_output && typeof wrap.structured_output === "object") return wrap.structured_output as WriterDraftRaw;
+  if (typeof wrap.result === "string" && wrap.result.trim()) return parseDraftPayload(wrap.result);
   if (wrap.result && typeof wrap.result === "object" && !Array.isArray(wrap.result)) return wrap.result as WriterDraftRaw;
   if (Array.isArray(wrap.content)) {
     const tool = wrap.content.find((c) => c.type === "tool_use");
@@ -134,6 +172,7 @@ function runClaudeTier(opts: { model: string; user: string; spawn: SpawnLike; ti
   if (!which(bin, opts.spawn)) return { ok: false, stderr: "claude CLI not found", stdout: "", code: 127 };
   const schemaPath = process.env.CONTENT_WRITER_JSON_SCHEMA_FILE;
   const schemaArg = schemaPath && existsSync(schemaPath) ? schemaPath : JSON.stringify(DRAFT_JSON_SCHEMA);
+  const prompt = buildPrompt(opts.user);
   const args = [
     "-p",
     "--output-format",
@@ -148,12 +187,12 @@ function runClaudeTier(opts: { model: string; user: string; spawn: SpawnLike; ti
     "Write",
     "WebFetch",
     "WebSearch",
-    buildPrompt(opts.user),
   ];
   const res = opts.spawn(bin, args, {
     env: childEnv(),
     timeout: opts.timeoutMs,
     maxBuffer: 8 * 1024 * 1024,
+    input: prompt,
   });
   if (res.error || res.status !== 0) {
     return { ok: false, stderr: `${res.stderr ?? ""}${res.error?.message ?? ""}`, stdout: res.stdout ?? "", code: res.status ?? 1 };
@@ -237,7 +276,17 @@ export function runWriterTierChain(opts: {
   tiers?: WriterTier[];
 }): WriterRunResult {
   refuseUnattendedModel(opts.model);
-  const spawn = opts.spawn ?? defaultSpawn;
+  const failOnCall = process.env.CONTENT_WRITER_TEST_FAIL_ON_CALL?.trim();
+  if (failOnCall) {
+    const target = Number(failOnCall);
+    const bag = globalThis as { __slWriterTestCall?: number };
+    bag.__slWriterTestCall = (bag.__slWriterTestCall ?? 0) + 1;
+    if (bag.__slWriterTestCall === target) {
+      throw new Error(`test: writer chain failed on call ${target}`);
+    }
+  }
+  const spawn =
+    opts.spawn ?? (process.env.CONTENT_WRITER_TEST_OK_SPAWN === "1" ? testOkSpawn() : defaultSpawn);
   const timeoutMs = opts.timeoutMs ?? 120_000;
   const order: WriterTier[] = opts.tiers ?? ["claude-max", "neon", "composer"];
   const errors: string[] = [];

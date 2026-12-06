@@ -109,6 +109,7 @@ let inTok = 0;
 let outTok = 0;
 let n = 0;
 let writerTierLabel: string | undefined;
+const pending: { file: string; doc: ReturnType<typeof toPostDoc>; chunk: string; log: string }[] = [];
 for (const slot of slots) {
   const date = addDays(week, DAY_INDEX[slot.day]);
   const line = rotation[n % rotation.length];
@@ -129,9 +130,18 @@ for (const slot of slots) {
     meta: { generatedAt: new Date().toISOString(), model, writerTier: tier, writerTierLabel: tierLabel, slot: slot.kind, day: slot.day, week, theme: theme ?? null, usage },
   });
   const file = `${outDir}/${String(++n).padStart(2, "0")}-${slot.day.toLowerCase()}-${slot.kind}-${doc.slug.current}.json`;
-  writeJson(file, doc);
-  preview += previewMarkdown(doc, `${slot.day} ${date} (${slot.kind})`);
-  console.log(`  ${slot.day} ${slot.kind}: "${doc.title}" -> ${file}${doc.needsConfirm.length ? `  [${doc.needsConfirm.length} to check]` : ""}`);
+  const chunk = previewMarkdown(doc, `${slot.day} ${date} (${slot.kind})`);
+  pending.push({
+    file,
+    doc,
+    chunk,
+    log: `  ${slot.day} ${slot.kind}: "${doc.title}" -> ${file}${doc.needsConfirm.length ? `  [${doc.needsConfirm.length} to check]` : ""}`,
+  });
+}
+for (const p of pending) {
+  writeJson(p.file, p.doc);
+  preview += p.chunk;
+  console.log(p.log);
 }
 writeFileSync(`${outDir}/preview.md`, preview);
 console.log(`Preview for proofing: ${outDir}/preview.md\nTokens: ${inTok} in, ${outTok} out (${model}). Nothing was sent anywhere.`);
