@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** Deprecation prose only (still must not contain RESEND_* env names). */
 const PROSE_OK = new Set(["docs/deploy.md"]);
 
-const WALK_DIRS = ["src", "scripts", "docker", "studio", ".github"] as const;
+const WALK_DIRS = ["src", "scripts", "docker", "studio", ".github", "docs"] as const;
 const ROOT_FILES = [
   ".env.example",
   "phase-secret-map.example.json",
@@ -90,23 +90,39 @@ export function resendResidue(projectRoot: string): string[] {
     }
   }
 
-  const mail = readFileSync(join(projectRoot, "src/lib/mail.ts"), "utf8");
+  const mustRead = (rel: string) => {
+    const p = join(projectRoot, rel);
+    if (!existsSync(p)) {
+      found.push(`missing required file ${rel}`);
+      return "";
+    }
+    return readFileSync(p, "utf8");
+  };
+
+  const mail = mustRead("src/lib/mail.ts");
   const mailBody = stripLineComments(mail);
-  if (!/BREVO_SEND_URL\s*=\s*["']https:\/\/api\.brevo\.com/.test(mail)) {
+  if (mail && !/BREVO_SEND_URL\s*=\s*["']https:\/\/api\.brevo\.com/.test(mail)) {
     found.push("src/lib/mail.ts must define BREVO_SEND_URL for api.brevo.com");
   }
-  if (/resend/i.test(mailBody)) found.push("src/lib/mail.ts must not reference Resend outside comments");
+  if (mail && /resend/i.test(mailBody)) found.push("src/lib/mail.ts must not reference Resend outside comments");
 
-  const audience = stripLineComments(readFileSync(join(projectRoot, "src/lib/audience.ts"), "utf8"));
-  if (/resend/i.test(audience)) found.push("src/lib/audience.ts must not reference Resend (use Kit or Brevo)");
+  const audience = stripLineComments(mustRead("src/lib/audience.ts"));
+  if (audience && /resend/i.test(audience)) found.push("src/lib/audience.ts must not reference Resend (use Kit or Brevo)");
 
-  const audCfg = readFileSync(join(projectRoot, "src/lib/audience-config.ts"), "utf8");
-  if (/\bresend\b/i.test(audCfg)) found.push("src/lib/audience-config.ts must not name Resend as a provider");
+  const audCfg = mustRead("src/lib/audience-config.ts");
+  if (audCfg && /\bresend\b/i.test(audCfg)) found.push("src/lib/audience-config.ts must not name Resend as a provider");
 
-  const map = readFileSync(join(projectRoot, "phase-secret-map.example.json"), "utf8");
+  const map = mustRead("phase-secret-map.example.json");
+  if (!map) return found;
   if (/resend/i.test(map)) found.push("phase-secret-map.example.json must not map Resend secrets");
 
-  const mapJson = JSON.parse(map) as { name: string; path?: string; key: string }[];
+  let mapJson: { name: string; path?: string; key: string }[];
+  try {
+    mapJson = JSON.parse(map) as { name: string; path?: string; key: string }[];
+  } catch {
+    found.push("phase-secret-map.example.json is not valid JSON");
+    return found;
+  }
   const note = mapJson.find((e) => e.name === "NOTE_SIGNING_SECRET");
   if (!note || note.path !== "/") {
     found.push("phase-secret-map.example.json NOTE_SIGNING_SECRET must use path / on the seasonally-living app");

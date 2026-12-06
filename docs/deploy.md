@@ -61,7 +61,7 @@ printf '%s\n' "$names" | tr ';' '\n' | grep -i resend && exit 1
 echo 'ok: no RESEND_* on revision'
 ```
 
-This checks plain env var **names** only. After `--clear-secrets`, Resend GSM objects must not appear as `envFrom` secret mounts (`secretKeyRef`); confirm with a JSON describe filtered to structure, not values, if you suspect a leftover mount.
+This checks plain env var **names** only. After `--clear-secrets`, Resend GSM objects must not appear on the revision as env vars backed by `secretKeyRef`; confirm with a JSON describe filtered to structure, not values, if you suspect a leftover mount.
 
 Confirmed note signups call `src/lib/audience.ts` (Kit when `KIT_API_KEY` is set). Run one note signup through the double opt-in flow and confirm the address appears in Kit (not Resend).
 
