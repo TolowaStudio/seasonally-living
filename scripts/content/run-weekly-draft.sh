@@ -34,5 +34,5 @@ OUT="$DRAFT_OUT_ROOT/$WEEK"
 mkdir -p "$OUT"
 
 # 60-minute cap. GNU `timeout` is not on stock macOS; perl is, and SIGALRM survives exec.
-perl -e 'alarm 3600; exec @ARGV' -- node --experimental-strip-types scripts/content/draft-week.ts --week "$WEEK" --model "$MODEL" --out "$OUT" ${DRY[@]+"${DRY[@]}"}
+perl -e 'alarm 3600; exec @ARGV' -- node --experimental-strip-types scripts/content/draft-week.ts --week "$WEEK" --model "$MODEL" --out "$DRAFT_OUT_ROOT" ${DRY[@]+"${DRY[@]}"}
 echo "weekly draft: week=$WEEK out=$OUT"

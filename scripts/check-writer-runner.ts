@@ -29,9 +29,12 @@ const sampleDraft = {
   needs_confirm: [],
 };
 
-type SpawnPlan = Record<string, "limit" | "ok" | "missing" | "usage">;
+type SpawnPlan = Record<string, "limit" | "ok" | "missing" | "usage" | "array-ok" | "composer-wrap">;
 
-function mockSpawn(plan: SpawnPlan, hooks?: { onClaude?: (args: string[], input?: string) => void }): SpawnLike {
+function mockSpawn(
+  plan: SpawnPlan,
+  hooks?: { onClaude?: (args: string[], input?: string) => void; onAgy?: (args: string[]) => void },
+): SpawnLike {
   return (cmd, args, opts) => {
     const joined = args.join(" ");
     const input = typeof opts?.input === "string" ? opts.input : undefined;
@@ -48,9 +51,22 @@ function mockSpawn(plan: SpawnPlan, hooks?: { onClaude?: (args: string[], input?
       if (plan.claude === "usage") {
         return { status: 1, stdout: "", stderr: "Input must be provided via --print or stdin" };
       }
+      if (plan.claude === "array-ok") {
+        return emit([
+          { type: "assistant", message: { role: "assistant", content: [] } },
+          {
+            type: "result",
+            subtype: "success",
+            is_error: false,
+            structured_output: sampleDraft,
+            result: JSON.stringify(sampleDraft),
+          },
+        ]);
+      }
       return emit(sampleDraft);
     }
     if (cmd === "agy") {
+      hooks?.onAgy?.(args);
       if (plan.agy === "limit") return { status: 1, stdout: "", stderr: "rate limit" };
       if (plan.agy === "missing") return { status: 127, stdout: "", stderr: "not found" };
       return emit(sampleDraft);
@@ -145,6 +161,25 @@ assert.ok(
 );
 const webSearchIdx = claudeArgs?.indexOf("WebSearch") ?? -1;
 assert.ok(webSearchIdx >= 0 && webSearchIdx === (claudeArgs?.length ?? 0) - 1, "args must end with disallowed tool names");
+
+const claudeArray = runWriterTierChain({
+  model: "claude-haiku-5-5",
+  user: "draft one post",
+  spawn: mockSpawn({ claude: "array-ok", agy: "ok", "cursor-agent": "ok" }),
+  tiers: ["claude-max"],
+});
+assert.equal(claudeArray.draft.title, "Check post");
+
+let agyArgs: string[] | undefined;
+runWriterTierChain({
+  model: "claude-haiku-5-5",
+  user: "neon prompt marker xyz",
+  spawn: mockSpawn({ claude: "limit", agy: "ok", "cursor-agent": "missing" }, { onAgy: (args) => { agyArgs = args; } }),
+  tiers: ["neon"],
+});
+const agyP = agyArgs?.indexOf("-p") ?? -1;
+assert.ok(agyP >= 0, "agy must use -p");
+assert.ok(agyArgs![agyP + 1]?.includes("neon prompt marker xyz"), "agy prompt must follow -p immediately");
 
 const claudeUsageFallback = runWriterTierChain({
   model: "claude-haiku-5-5",

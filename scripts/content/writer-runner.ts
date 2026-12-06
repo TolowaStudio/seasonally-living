@@ -152,8 +152,23 @@ function parseDraftPayload(text: string): WriterDraftRaw {
   } catch {
     const start = body.indexOf("{");
     const end = body.lastIndexOf("}");
-    if (start < 0 || end <= start) throw new Error("Model output was not JSON");
-    parsed = JSON.parse(body.slice(start, end + 1));
+    if (start < 0 || end <= start) {
+      const aStart = body.indexOf("[");
+      const aEnd = body.lastIndexOf("]");
+      if (aStart < 0 || aEnd <= aStart) throw new Error("Model output was not JSON");
+      parsed = JSON.parse(body.slice(aStart, aEnd + 1));
+    } else {
+      parsed = JSON.parse(body.slice(start, end + 1));
+    }
+  }
+  if (Array.isArray(parsed)) {
+    for (let i = parsed.length - 1; i >= 0; i--) {
+      const ev = parsed[i] as { type?: string; is_error?: boolean };
+      if (ev?.type === "result" && ev.is_error !== true) {
+        return parseDraftPayload(JSON.stringify(parsed[i]));
+      }
+    }
+    throw new Error("Model output did not contain a draft object");
   }
   const wrap = parsed as { structured_output?: unknown; result?: unknown; content?: { type?: string; input?: unknown }[] };
   if (wrap.structured_output && typeof wrap.structured_output === "object") return wrap.structured_output as WriterDraftRaw;
@@ -210,16 +225,8 @@ function runNeonTier(opts: { user: string; spawn: SpawnLike; timeoutMs: number }
   const bin = "agy";
   if (!which(bin, opts.spawn)) return { ok: false, stderr: "agy CLI not found", stdout: "", code: 127 };
   const schemaArg = JSON.stringify(DRAFT_JSON_SCHEMA);
-  const args = [
-    "-p",
-    "--output-format",
-    "json",
-    "--json-schema",
-    schemaArg,
-    "--model",
-    NEON_MODEL,
-    buildPrompt(opts.user),
-  ];
+  const prompt = buildPrompt(opts.user);
+  const args = ["--output-format", "json", "--json-schema", schemaArg, "--model", NEON_MODEL, "-p", prompt];
   const res = opts.spawn(bin, args, {
     env: childEnv(),
     timeout: opts.timeoutMs,
