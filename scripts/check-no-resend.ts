@@ -105,8 +105,12 @@ export function resendResidue(projectRoot: string): string[] {
   }
   if (mail && /resend/i.test(mailBody)) found.push("src/lib/mail.ts must not reference Resend outside comments");
 
-  const audience = stripLineComments(mustRead("src/lib/audience.ts"));
+  const audienceFile = mustRead("src/lib/audience.ts");
+  const audience = stripLineComments(audienceFile);
   if (audience && /resend/i.test(audience)) found.push("src/lib/audience.ts must not reference Resend (use Kit or Brevo)");
+  if (audienceFile && !/https:\/\/api\.kit\.com\/v4/.test(audienceFile)) {
+    found.push("src/lib/audience.ts must use Kit API v4 (https://api.kit.com/v4) for confirmed subscribers");
+  }
 
   const audCfg = mustRead("src/lib/audience-config.ts");
   if (audCfg && /\bresend\b/i.test(audCfg)) found.push("src/lib/audience-config.ts must not name Resend as a provider");
@@ -193,6 +197,15 @@ probe(
     writeFileSync(join(d, "phase-secret-map.example.json"), JSON.stringify(map));
   },
   (f) => f.some((s) => s.includes("NOTE_SIGNING_SECRET")),
+);
+probe(
+  "audience Kit API v4 URL",
+  (d) => {
+    let aud = readFileSync(join(d, "src/lib/audience.ts"), "utf8");
+    aud = aud.replaceAll("https://api.kit.com/v4", "https://example.com/v1");
+    writeFileSync(join(d, "src/lib/audience.ts"), aud);
+  },
+  (f) => f.some((s) => s.includes("audience.ts") && s.includes("Kit API v4")),
 );
 
 {
