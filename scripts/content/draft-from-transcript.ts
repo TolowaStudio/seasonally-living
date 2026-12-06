@@ -73,16 +73,19 @@ if (args.includes("--dry-run")) {
   process.exit(0);
 }
 
-const { draft, usage } = await callWriter({ model, user });
+const { draft, usage, tier, tierLabel } = await callWriter({ model, user });
 const doc = toPostDoc(draft, {
   season,
   article,
   publishAt: `${date}T08:00:00${pacificOffset(date)}`,
   hero: heroFor([line], season),
   notes: ["Drafted from a transcript. Watch the video once and check every name, number and model against it."],
-  meta: { generatedAt: new Date().toISOString(), model, slot: "video-transcript", transcript: file, angle: opt("angle") ?? null, videoHook: draft.video_hook ?? null, usage },
+  meta: { generatedAt: new Date().toISOString(), model, writerTier: tier, writerTierLabel: tierLabel, slot: "video-transcript", transcript: file, angle: opt("angle") ?? null, videoHook: draft.video_hook ?? null, usage },
 });
 const out = `${outDir}/${date}-${doc.slug.current}.json`;
 writeJson(out, doc);
-writeFileSync(out.replace(/\.json$/, ".preview.md"), `${previewMarkdown(doc, "Video post")}${draft.video_hook ? `\n**Video hook (first 3 seconds):** ${draft.video_hook}\n` : ""}`);
+writeFileSync(
+  out.replace(/\.json$/, ".preview.md"),
+  `**Writer tier:** ${tierLabel} (\`${tier}\`)\n\n${previewMarkdown(doc, "Video post")}${draft.video_hook ? `\n**Video hook (first 3 seconds):** ${draft.video_hook}\n` : ""}`,
+);
 console.log(`Draft: "${doc.title}"\n  -> ${out}\n  ${doc.needsConfirm.length} item(s) to check. Tokens: ${usage.input} in, ${usage.output} out. Nothing was sent anywhere.`);

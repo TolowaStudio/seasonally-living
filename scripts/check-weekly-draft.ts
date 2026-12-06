@@ -8,7 +8,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const sh = "scripts/content/run-weekly-draft.sh";
-const env = { ...process.env, ANTHROPIC_API_KEY: "", ANTHROPIC_API_KEY_FILE: "", DRAFT_OUT_ROOT: `${process.env.TMPDIR ?? "/tmp"}/sl-weekly-check` };
+const wrapperText = readFileSync(sh, "utf8");
+const anthropicKey = ["ANTHROPIC", "API", "KEY"].join("_");
+for (const needle of ["motion-anthropic-api-key", anthropicKey, "gcloud secrets", "api.anthropic.com"]) {
+  assert.equal(wrapperText.includes(needle), false, `wrapper must not reference ${needle}`);
+}
+
+const env = { ...process.env, DRAFT_OUT_ROOT: `${process.env.TMPDIR ?? "/tmp"}/sl-weekly-check` };
 
 const dry = spawnSync("bash", [sh, "--dry-run"], { env, encoding: "utf8" });
 assert.equal(dry.status, 0, `dry run failed: ${dry.stderr}`);
@@ -19,9 +25,8 @@ assert.equal(opus.status, 2, "an Opus model must be refused for the unattended r
 
 // macOS has no GNU `timeout`: the wrapper must not call it (it would exit 127 on the Mini every Sunday),
 // and the portable cap it uses instead has to actually kill a runaway child.
-const wrapper = readFileSync(sh, "utf8");
-assert.ok(!/^\s*timeout\s/m.test(wrapper), "wrapper must not call GNU timeout (absent on stock macOS)");
-assert.ok(wrapper.includes("alarm 3600"), "wrapper must cap the run at 60 minutes");
+assert.ok(!/^\s*timeout\s/m.test(wrapperText), "wrapper must not call GNU timeout (absent on stock macOS)");
+assert.ok(wrapperText.includes("alarm 3600"), "wrapper must cap the run at 60 minutes");
 const cap = spawnSync("perl", ["-e", "alarm 1; exec @ARGV", "--", "sleep", "10"], { encoding: "utf8", timeout: 8000 });
 assert.equal(cap.signal, "SIGALRM", "the perl alarm cap must kill a runaway child");
 
@@ -29,9 +34,9 @@ const plist = readFileSync("automation/launchd/com.tolowa.seasonally-living.draf
 assert.match(plist, /<key>Weekday<\/key><integer>0<\/integer>/, "must fire on Sunday");
 assert.ok(plist.includes("scripts/content/run-weekly-draft.sh"), "must call the wrapper");
 
-// launchd starts jobs with PATH=/usr/bin:/bin:/usr/sbin:/sbin, which has no node or gcloud. The first
-// scheduled run died with "node: command not found" (exit 127). Under that PATH the wrapper must either
-// work (it adds the Homebrew dirs) or stop with its own exit 3 naming the tool; never a bare 127.
+// launchd starts jobs with PATH=/usr/bin:/bin:/usr/sbin:/sbin, which has no node. The first scheduled run
+// died with "node: command not found" (exit 127). Under that PATH the wrapper must either work (it adds
+// Homebrew dirs) or stop with its own exit 3 naming the tool; never a bare 127.
 const launchdPath = spawnSync("bash", [sh, "--dry-run"], { env: { ...env, PATH: "/usr/bin:/bin:/usr/sbin:/sbin" }, encoding: "utf8" });
 assert.ok(
   launchdPath.status === 0 || (launchdPath.status === 3 && /'node' not found on PATH/.test(launchdPath.stderr)),

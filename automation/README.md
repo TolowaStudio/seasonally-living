@@ -1,3 +1,15 @@
+# Automation (Seasonally Living)
+
+## Weekly content drafts (launchd template)
+
+Sunday-evening **draft-only** runs live in `scripts/content/run-weekly-draft.sh` (not in this folder's
+n8n JSON). They write `out/content-drafts/weekly/<monday>/` + `preview.md` using subscription writers on
+the host (**Claude Max** → **Gemini Neon** when Antigravity is signed in → **Cursor Composer**). No
+Anthropic API key and no `gcloud` secret read. Template: `automation/launchd/com.tolowa.seasonally-living.draft-week.plist`;
+installer: `scripts/content/install-weekly-schedule.sh`. See `docs/content-engine.md`.
+
+---
+
 # Social approval queue (n8n)
 
 One post written once in Sanity goes to the site journal, the Facebook Page, Instagram and Google
