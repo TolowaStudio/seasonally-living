@@ -58,10 +58,10 @@ set -euo pipefail
 names=$(gcloud run services describe seasonally-living --project=tolowa-studio --region=us-west1 \
   --format='value(spec.template.spec.containers[0].env[].name)')
 printf '%s\n' "$names" | tr ';' '\n' | grep -i resend && exit 1
-echo 'ok: no RESEND_* on revision'
+echo 'ok: no RESEND_* env names on service template'
 ```
 
-This checks plain env var **names** only. After `--clear-secrets`, Resend GSM objects must not appear on the revision as env vars backed by `secretKeyRef`; confirm with a JSON describe filtered to structure, not values, if you suspect a leftover mount.
+This lists **env entry names** from the service template (same names on the serving revision when traffic uses the latest template). Names include vars backed by `secretKeyRef` as well as plain values; it does not read values. Volume-mounted secrets are out of scope. After `--clear-secrets`, Resend GSM objects must not appear as `secretKeyRef` env entries; confirm with a JSON describe filtered to structure, not values, if you suspect a leftover mount.
 
 Confirmed note signups call `src/lib/audience.ts` (Kit when `KIT_API_KEY` is set). Run one note signup through the double opt-in flow and confirm the address appears in Kit (not Resend).
 

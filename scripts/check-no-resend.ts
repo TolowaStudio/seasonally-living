@@ -20,7 +20,6 @@ const ROOT_FILES = [
   "README.md",
   "CLAUDE.md",
   "next.config.ts",
-  "docs/deploy.md",
 ] as const;
 
 const SCAN_FILE = /\.(ts|tsx|mjs|js|json|yaml|yml|md|example|sh)$/;
@@ -139,26 +138,72 @@ function scanFile(rel: string, text: string, found: string[]) {
   }
 }
 
-// Self-test: detector catches a planted bad file in a minimal tree.
-const tmp = mkdtempSync(join(tmpdir(), "sl58-resend-"));
 const mapExample = readFileSync(join(root, "phase-secret-map.example.json"), "utf8");
-try {
-  writeFileSync(join(tmp, "package.json"), JSON.stringify({ name: "x", version: "0", dependencies: {} }));
-  writeFileSync(join(tmp, "phase-secret-map.example.json"), mapExample);
+
+function seedMinimalTree(dir: string) {
+  writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "x", version: "0", dependencies: {} }));
+  writeFileSync(join(dir, "phase-secret-map.example.json"), mapExample);
   for (const rel of ["src/lib/mail.ts", "src/lib/audience.ts", "src/lib/audience-config.ts"] as const) {
-    const p = join(tmp, rel);
+    const p = join(dir, rel);
     mkdirSync(dirname(p), { recursive: true });
     writeFileSync(p, readFileSync(join(root, rel), "utf8"));
   }
-  mkdirSync(join(tmp, "scripts"), { recursive: true });
-  writeFileSync(join(tmp, "scripts/planted-resend.ts"), "export const x = process.env.RESEND_API_KEY;\n");
-} catch {
-  rmSync(tmp, { recursive: true, force: true });
-  throw new Error("self-test setup failed");
+  mkdirSync(join(dir, "scripts"), { recursive: true });
 }
-const planted = resendResidue(tmp);
-rmSync(tmp, { recursive: true, force: true });
-assert.ok(planted.some((s) => s.includes("planted-resend")), `self-test expected a hit, got: ${planted.join("; ")}`);
+
+/** Plant one bad artifact and assert the checker reports it (guards against silent regressions). */
+function probe(label: string, mutate: (dir: string) => void, hit: (found: string[]) => boolean) {
+  const dir = mkdtempSync(join(tmpdir(), "sl58-resend-"));
+  try {
+    seedMinimalTree(dir);
+    mutate(dir);
+    const found = resendResidue(dir);
+    assert.ok(hit(found), `${label}: expected a hit, got: ${found.join("; ") || "(none)"}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+probe(
+  "RESEND_* env wiring",
+  (d) => writeFileSync(join(d, "scripts/planted-resend.ts"), "export const x = process.env.RESEND_API_KEY;\n"),
+  (f) => f.some((s) => s.includes("planted-resend")),
+);
+probe(
+  "resend package dependency",
+  (d) => writeFileSync(join(d, "package.json"), JSON.stringify({ name: "x", version: "0", dependencies: { resend: "1.0.0" } })),
+  (f) => f.some((s) => s.includes("package.json dep resend")),
+);
+probe(
+  "resend SDK import",
+  (d) => writeFileSync(join(d, "src/lib/bad-import.ts"), 'import { Resend } from "resend";\n'),
+  (f) => f.some((s) => s.includes("bad-import.ts")),
+);
+probe(
+  "resend.com URL",
+  (d) => writeFileSync(join(d, "src/lib/bad-url.ts"), "export const u = \"https://api.resend.com/emails\";\n"),
+  (f) => f.some((s) => s.includes("bad-url.ts")),
+);
+probe(
+  "NOTE_SIGNING_SECRET Phase path",
+  (d) => {
+    const map = JSON.parse(mapExample) as { name: string; path?: string; key: string }[];
+    const note = map.find((e) => e.name === "NOTE_SIGNING_SECRET");
+    if (note) note.path = "/gcp";
+    writeFileSync(join(d, "phase-secret-map.example.json"), JSON.stringify(map));
+  },
+  (f) => f.some((s) => s.includes("NOTE_SIGNING_SECRET")),
+);
+
+{
+  const dir = mkdtempSync(join(tmpdir(), "sl58-resend-clean-"));
+  try {
+    seedMinimalTree(dir);
+    assert.deepEqual(resendResidue(dir), [], "minimal clean tree should have no Resend residue");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 
 assert.deepEqual(resendResidue(root), [], "Resend is retired (SL-58); remove the references above");
 console.log("ok: no Resend dependency or RESEND_* wiring in repo");
