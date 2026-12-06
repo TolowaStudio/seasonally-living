@@ -126,7 +126,6 @@ function scanFile(rel: string, text: string, found: string[]) {
 // Self-test: detector catches a planted bad file in a minimal tree.
 const tmp = mkdtempSync(join(tmpdir(), "sl58-resend-"));
 const mapExample = readFileSync(join(root, "phase-secret-map.example.json"), "utf8");
-const mailSrc = readFileSync(join(root, "src/lib/mail.ts"), "utf8");
 try {
   writeFileSync(join(tmp, "package.json"), JSON.stringify({ name: "x", version: "0", dependencies: {} }));
   writeFileSync(join(tmp, "phase-secret-map.example.json"), mapExample);
