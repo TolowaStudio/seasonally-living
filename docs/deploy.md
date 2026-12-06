@@ -48,7 +48,7 @@ Current map (Phase key names differ from the env var names):
 | `TWENTY_API_URL` | seasonally-living / Production / `/` (copied from shop) | `motion-twenty-crm-api-url` | lead store of record (TS-4997) |
 | `TWENTY_API_KEY` | seasonally-living / Production / `/` (copied from shop) | `motion-twenty-crm-api-token` | lead store of record |
 | `SANITY_WRITE_TOKEN` | seasonally-living / Production / `/` (copied from shop) | `seasonally-living-sanity-write-token` | content engine |
-| `NOTE_SIGNING_SECRET` | seasonally-living / Production / `/gcp` (copied from gcp-tolowa-studio) | `seasonally-living-note-signing-secret` | note confirm / unsubscribe links |
+| `NOTE_SIGNING_SECRET` | seasonally-living / Production / `/` (copied from gcp-tolowa-studio `/gcp`) | `seasonally-living-note-signing-secret` | note confirm / unsubscribe links |
 | `CONTENT_APPROVE_SECRET` | add when it exists in Phase (TS-5173) | | |
 
 **Resend exit (SL-58):** application code must not send through Resend. `scripts/check-no-resend.ts` enforces that in CI for this repo (dependencies, config, and source scans). Deploy with `--clear-secrets` so GSM entries such as `seasonally-living-resend-api-key` and `seasonally-living-resend-audience-id` are **not** mounted on the service (deleting those GSM objects is a separate ticket). After deploy, read back **names only**:

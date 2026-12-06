@@ -108,8 +108,8 @@ export function resendResidue(projectRoot: string): string[] {
 
   const mapJson = JSON.parse(map) as { name: string; path?: string; key: string }[];
   const note = mapJson.find((e) => e.name === "NOTE_SIGNING_SECRET");
-  if (!note || note.path !== "/gcp") {
-    found.push("phase-secret-map.example.json NOTE_SIGNING_SECRET must use path /gcp");
+  if (!note || note.path !== "/") {
+    found.push("phase-secret-map.example.json NOTE_SIGNING_SECRET must use path / on the seasonally-living app");
   }
 
   return found;
