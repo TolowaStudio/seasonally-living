@@ -10,7 +10,7 @@ export const revalidate = 3600;
 
 const title = "Service Areas We Cover";
 const description =
-  "Seasonally Living serves Wenatchee, East Wenatchee, Leavenworth, Cashmere, Chelan and Manson with hot tubs, pools, Stûv stoves and venting.";
+  "Seasonally Living serves Wenatchee, East Wenatchee, Leavenworth, Cashmere, Entiat, Chelan, Manson, Lake Wenatchee and Plain with hot tubs, pools, Stûv stoves and venting.";
 
 export const metadata: Metadata = {
   title,

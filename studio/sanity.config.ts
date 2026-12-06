@@ -11,12 +11,15 @@ const SINGLETONS = [
   { id: "reviewPage", type: "reviewPage", title: "Review page (/review)" },
 ];
 
+// Ids must be areaPage-<slug> for every slug in src/content/areas.ts (scripts/check-local-seo-followups.ts enforces it).
 const AREA_PAGES = [
   ["wenatchee", "Wenatchee"],
   ["east-wenatchee", "East Wenatchee"],
   ["leavenworth", "Leavenworth"],
-  ["chelan-manson", "Chelan & Manson"],
+  ["chelan", "Chelan & Manson"],
   ["cashmere", "Cashmere"],
+  ["entiat", "Entiat"],
+  ["lake-wenatchee", "Lake Wenatchee & Plain"],
 ].map(([slug, title]) => ({ id: `areaPage-${slug}`, type: "serviceAreaPage", title }));
 
 // Staff pipeline for pre-owned spas: intake -> reconditioning -> listed -> reserved -> sold.

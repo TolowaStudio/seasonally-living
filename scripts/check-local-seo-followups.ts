@@ -72,4 +72,22 @@ assert.ok(hub, "areas hub title");
 const hubFull = `${hub[1]}${TITLE_SUFFIX}`;
 assert.ok(hubFull.length <= MAX_FULL_TITLE, `areas hub title is ${hubFull.length} chars: ${hubFull}`);
 
+// --- Every area page has a Studio document id that matches what the seed script writes (areaPage-<slug>),
+// and every town it serves is in settings.serviceArea (feeds LocalBusiness areaServed). A mismatch means edits
+// in Studio land in a document the site never reads. ---
+const slugs = [...areasSrc.matchAll(/^    slug: "([^"]+)",$/gm)].map((m) => m[1]);
+assert.ok(slugs.length >= 7, `expected at least 7 area pages, found ${slugs.length}`);
+assert.equal(new Set(slugs).size, slugs.length, "duplicate area slug");
+for (const needed of ["entiat", "lake-wenatchee"]) assert.ok(slugs.includes(needed), `missing area page ${needed}`);
+const studioCfg = readFileSync(join(root, "studio/sanity.config.ts"), "utf8");
+const studioSlugs = [...(studioCfg.match(/const AREA_PAGES = \[([\s\S]*?)\]\.map/)?.[1] ?? "").matchAll(/\["([^"]+)",/g)].map((m) => m[1]);
+assert.deepEqual([...studioSlugs].sort(), [...slugs].sort(), "studio/sanity.config.ts AREA_PAGES must list exactly the slugs in src/content/areas.ts");
+const settingsSrc = readFileSync(join(root, "src/content/settings.ts"), "utf8");
+const serviceArea = settingsSrc.match(/serviceArea: \[([^\]]*)\]/)?.[1] ?? "";
+for (const m of areasSrc.matchAll(/^    serves: \[([^\]]*)\],$/gm)) {
+  for (const town of [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1])) {
+    assert.ok(serviceArea.includes(`"${town}"`), `${town} is served by an area page but missing from settings.serviceArea`);
+  }
+}
+
 console.log("check-local-seo-followups: ok");

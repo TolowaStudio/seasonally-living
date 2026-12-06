@@ -27,7 +27,7 @@ export const SETTINGS: SiteSettings = {
     { days: "Tuesday – Saturday", time: "10am – 4pm" },
     { days: "Sunday & Monday", time: "Closed (appointments welcome)" },
   ],
-  serviceArea: ["Wenatchee", "East Wenatchee", "Leavenworth", "Chelan", "Cashmere", "Manson"],
+  serviceArea: ["Wenatchee", "East Wenatchee", "Leavenworth", "Chelan", "Cashmere", "Manson", "Entiat", "Lake Wenatchee", "Plain"],
   logo: "seasonally-living/brand/logo/seasonally-living-script-blue",
   // TODO-confirm (TOL-2908): set the real Google review link in the Studio once the profile is claimed.
   googleReviewUrl: "",

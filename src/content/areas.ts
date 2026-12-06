@@ -202,6 +202,74 @@ export const AREAS: AreaContent[] = [
     interest: "venting",
     serves: ["Cashmere"],
   },
+  {
+    slug: "entiat",
+    name: "Entiat",
+    label: "Entiat",
+    title: "Tubs & Stoves, Entiat",
+    description:
+      "Hot tubs, swim spas, wood stoves and venting for Entiat homes and river cabins, from Seasonally Living in Wenatchee.",
+    hero: {
+      kicker: "Serving Entiat",
+      title: { before: "On the road to the lake, ", emphasis: "Entiat." },
+      lead: "Entiat sits on the Columbia between Wenatchee and Chelan. Hot tubs for the deck, stoves for the cold months, and a crew that vents them properly.",
+      image: IMG.localRiver,
+      alt: "The Columbia River below mountains in North Central Washington",
+    },
+    distance: "Entiat is roughly halfway between the Wenatchee showroom and Chelan, up the Columbia.",
+    paragraphs: [
+      "Entiat is a small river town, and many of the homes around it are lived in only part of the year. We think about a tub, a swim spa or a stove differently for a house like that, and we start with how often you are there.",
+      "A hot tub on an Entiat deck or patio is a good fit for a place with a view and not much room for a pool. If the house is quiet between visits, we go through water care and freeze protection with you before you buy, so the tub is ready when you arrive and protected when you are not.",
+      "For heat, a wood stove or a gas or electric insert can make a cabin warm the minute you walk in. We design the venting for your house first and choose the appliance second. Burn bans can be called when the air is bad, so it is worth asking about a fuel that works on those days too.",
+    ],
+    lines: [
+      { href: "/hot-tubs", title: "Hot tubs", body: "Cal Spas tubs for the deck, with delivery and setup planned around your lot." },
+      { href: "/swim-spas", title: "Swim spas", body: "Year-round swimming and soaking in far less room than a pool." },
+      { href: "/fireplaces", title: "Wood stoves & inserts", body: "Stûv, Kuma, Morsø and Napoleon, vented to code." },
+      { href: "/service", title: "Venting & service", body: "Design, installation and inspections for stoves, inserts and fireplaces." },
+    ],
+    faqs: [
+      { q: "Do you deliver hot tubs and swim spas to Entiat?", a: "Yes, Entiat is part of our service area, on the way to Chelan. Delivery and setup are scheduled when you buy; call us at {{phone}} for timing." },
+      { q: "Can a hot tub work at a cabin I'm not at all week?", a: "Often, yes. It takes a plan for water care and freeze protection between visits. Tell us how often you're there and we'll go through what works." },
+      { q: "How far is the showroom from Entiat?", a: "Roughly halfway to Chelan, down the river road to 1407 Maiden Ln in Wenatchee, next to Home Depot." },
+    ],
+    interest: "hot-tub",
+    serves: ["Entiat"],
+  },
+  {
+    slug: "lake-wenatchee",
+    name: "Lake Wenatchee",
+    label: "Lake Wenatchee & Plain",
+    title: "Tubs & Stoves, Lake Wenatchee",
+    description:
+      "Hot tubs and wood stoves for Lake Wenatchee and Plain cabins and second homes, from the Seasonally Living showroom in Wenatchee.",
+    hero: {
+      kicker: "Serving Lake Wenatchee & Plain",
+      title: { before: "Cabins past Leavenworth, ", emphasis: "ready for winter." },
+      lead: "Up past Leavenworth the snow comes earlier and stays longer. Hot tubs for the deck, stoves for the cabin, delivery planned for the road in.",
+      image: IMG.localFallReflection,
+      alt: "Golden fall trees reflected in still water",
+    },
+    distance: "Lake Wenatchee and Plain are up the valley beyond Leavenworth, a longer drive from the Wenatchee showroom.",
+    paragraphs: [
+      "Lake Wenatchee and Plain are mostly cabins and second homes, in snow country. The first questions are practical ones: can the delivery truck reach the spot in winter, how level is it, and what happens to the equipment when nobody is there for a week.",
+      "A hot tub is a natural winter soak after a day on the snow, and it needs a plan for keeping the water clean and the equipment safe from freezing between trips. Tell us how often you're there and we'll go through it with you before you decide.",
+      "A wood stove is the classic cabin fire, and it is our heritage as a chimney and fireplace business. We design the venting so the stove draws properly in a house that might sit through a hard winter. A gas or electric insert is worth a look if you want instant heat the moment you arrive, or a fire on a burn-ban day.",
+    ],
+    lines: [
+      { href: "/hot-tubs", title: "Hot tubs", body: "Winter soaking for the deck, with delivery planned for snow and slope." },
+      { href: "/fireplaces", title: "Wood stoves & inserts", body: "The cabin fire, vented properly." },
+      { href: "/fireplaces/gas-electric", title: "Gas & electric inserts", body: "Instant heat when you walk in, and a fire on burn-ban days." },
+      { href: "/pre-owned", title: "Pre-owned spas", body: "Inspected trade-ins, a good way into a tub for a second home." },
+    ],
+    faqs: [
+      { q: "Do you deliver to Lake Wenatchee and Plain?", a: "Yes, we serve the Lake Wenatchee and Plain area. Access and snow vary a lot by lot, so call us at {{phone}} and we'll look at the route and the placement with you before you buy." },
+      { q: "Can a hot tub work at a cabin I'm not at all week?", a: "Often, yes. It takes a plan for water care and freeze protection between visits. Tell us how often you're there and we'll go through what works." },
+      { q: "What stove is right for a cabin up here?", a: "That depends on the size of the space and the existing chimney or wall. We start with the room and the venting, then match the appliance, whether that's a Stûv, Kuma, Morsø or a gas or electric option." },
+    ],
+    interest: "hot-tub",
+    serves: ["Lake Wenatchee", "Plain"],
+  },
 ];
 
 /** Code fallback lookup (pages use getArea from @/lib/sanity). */
