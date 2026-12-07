@@ -33,7 +33,11 @@ type SpawnPlan = Record<string, "limit" | "ok" | "missing" | "usage" | "array-ok
 
 function mockSpawn(
   plan: SpawnPlan,
-  hooks?: { onClaude?: (args: string[], input?: string) => void; onAgy?: (args: string[]) => void },
+  hooks?: {
+    onClaude?: (args: string[], input?: string, opts?: import("node:child_process").SpawnSyncOptions) => void;
+    onAgy?: (args: string[], opts?: import("node:child_process").SpawnSyncOptions) => void;
+    onComposer?: (args: string[], opts?: import("node:child_process").SpawnSyncOptions) => void;
+  },
 ): SpawnLike {
   return (cmd, args, opts) => {
     const joined = args.join(" ");
@@ -45,7 +49,7 @@ function mockSpawn(
       return { status: 0, stdout: `/mock/${bin}`, stderr: "" };
     }
     if (cmd === "claude") {
-      hooks?.onClaude?.(args, input);
+      hooks?.onClaude?.(args, input, opts);
       if (plan.claude === "limit") return { status: 1, stdout: "", stderr: "usage limit reached for session" };
       if (plan.claude === "missing") return { status: 127, stdout: "", stderr: "not found" };
       if (plan.claude === "usage") {
@@ -66,12 +70,13 @@ function mockSpawn(
       return emit(sampleDraft);
     }
     if (cmd === "agy") {
-      hooks?.onAgy?.(args);
+      hooks?.onAgy?.(args, opts);
       if (plan.agy === "limit") return { status: 1, stdout: "", stderr: "rate limit" };
       if (plan.agy === "missing") return { status: 127, stdout: "", stderr: "not found" };
       return emit(sampleDraft);
     }
     if (cmd === "cursor-agent") {
+      if (!joined.includes("status")) hooks?.onComposer?.(args, opts);
       if (joined.includes("status")) return { status: 0, stdout: "Logged in as test@example.com", stderr: "" };
       if (plan["cursor-agent"] === "missing") return { status: 127, stdout: "", stderr: "not found" };
       if (plan["cursor-agent"] === "composer-wrap") {
@@ -89,24 +94,28 @@ function mockSpawn(
 
 const anthropicKey = ["ANTHROPIC", "API", "KEY"].join("_");
 
-function assertNoPaidAnthropicPath(rel: string) {
+function walkFiles(root: string, acc: string[] = []): string[] {
+  if (!existsSync(root)) return acc;
+  for (const ent of readdirSync(root, { withFileTypes: true })) {
+    const p = join(root, ent.name);
+    if (ent.isDirectory()) walkFiles(p, acc);
+    else acc.push(p);
+  }
+  return acc;
+}
+
+const needles = ["motion-anthropic-api-key", anthropicKey, "api.anthropic.com"] as const;
+const scanFiles: string[] = [...walkFiles("scripts/content"), ...walkFiles("automation")];
+for (const ent of readdirSync("scripts", { withFileTypes: true })) {
+  if (ent.isFile() && !ent.name.startsWith("check-")) scanFiles.push(join("scripts", ent.name));
+}
+for (const rel of [...new Set(scanFiles)]) {
+  const base = rel.split("/").pop() ?? "";
+  if (base.startsWith("check-")) continue;
   const text = readFileSync(rel, "utf8");
-  for (const needle of ["motion-anthropic-api-key", anthropicKey, "api.anthropic.com"]) {
+  for (const needle of needles) {
     assert.equal(text.includes(needle), false, `${rel} must not reference ${needle}`);
   }
-}
-for (const rel of [
-  "scripts/content/lib.ts",
-  "scripts/content/run-weekly-draft.sh",
-  "scripts/content/writer-runner.ts",
-  "scripts/content/draft-week.ts",
-  "scripts/content/draft-from-transcript.ts",
-]) {
-  assertNoPaidAnthropicPath(rel);
-}
-const caption = "scripts/content/caption-video.ts";
-if (readFileSync(caption, "utf8").includes("callWriter") || readFileSync(caption, "utf8").includes("runWriter")) {
-  assertNoPaidAnthropicPath(caption);
 }
 
 assert.throws(() => refuseUnattendedModel("claude-opus-5-5"), /refusing/);
@@ -180,6 +189,38 @@ runWriterTierChain({
 const agyP = agyArgs?.indexOf("-p") ?? -1;
 assert.ok(agyP >= 0, "agy must use -p");
 assert.ok(agyArgs![agyP + 1]?.includes("neon prompt marker xyz"), "agy prompt must follow -p immediately");
+assert.ok(agyArgs?.includes("--mode") && agyArgs?.includes("plan"), "agy must run in plan mode");
+assert.ok(agyArgs?.includes("--sandbox"), "agy must run sandboxed");
+
+let composerArgs: string[] | undefined;
+let composerCwd: string | undefined;
+runWriterTierChain({
+  model: "claude-haiku-5-5",
+  user: "composer tier",
+  spawn: mockSpawn({ claude: "missing", agy: "missing", "cursor-agent": "ok" }, {
+    onComposer: (args, o) => {
+      composerArgs = args;
+      composerCwd = typeof o?.cwd === "string" ? o.cwd : undefined;
+    },
+  }),
+  tiers: ["composer"],
+});
+assert.ok(composerArgs?.includes("--mode") && composerArgs?.includes("ask"), "cursor-agent must use ask mode");
+assert.equal(composerArgs?.includes("--trust"), false, "cursor-agent must not use --trust");
+assert.ok(composerCwd && composerCwd.includes("sl-writer-isolated"), "tiers must run outside repo cwd");
+
+const badAg = join(mkdtempSync(join(tmpdir(), "sl-writer-bad-ag-")), "antigravity.json");
+writeFileSync(badAg, JSON.stringify({ auth: { status: "unauthenticated" } }) + "\n");
+const priorCache = process.env.CONTENT_WRITER_ANTIGRAVITY_CACHE;
+process.env.CONTENT_WRITER_ANTIGRAVITY_CACHE = badAg;
+const neonSkip = runWriterTierChain({
+  model: "claude-haiku-5-5",
+  user: "skip neon",
+  spawn: mockSpawn({ claude: "limit", agy: "ok", "cursor-agent": "ok" }),
+  tiers: ["claude-max", "neon", "composer"],
+});
+process.env.CONTENT_WRITER_ANTIGRAVITY_CACHE = priorCache;
+assert.equal(neonSkip.tier, "composer");
 
 const claudeUsageFallback = runWriterTierChain({
   model: "claude-haiku-5-5",
@@ -233,5 +274,37 @@ const leftover = existsSync(weekDir)
   ? readdirSync(weekDir).filter((n) => n.endsWith(".json") || n === "preview.md")
   : [];
 assert.deepEqual(leftover, [], `partial run must write no draft files (got ${leftover.join(", ")})`);
+
+const okOut = mkdtempSync(join(tmpdir(), "sl-writer-ok-"));
+delete process.env.CONTENT_WRITER_TEST_FAIL_ON_CALL;
+const okRun = spawnSync(
+  "node",
+  [
+    "--experimental-strip-types",
+    "scripts/content/draft-week.ts",
+    "--week",
+    "2026-01-05",
+    "--only",
+    "Mon",
+    "--out",
+    okOut,
+  ],
+  {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      CONTENT_WRITER_ANTIGRAVITY_CACHE: agCache,
+      CONTENT_WRITER_TEST_OK_SPAWN: "1",
+    },
+  },
+);
+assert.equal(okRun.status, 0, okRun.stderr + okRun.stdout);
+const okWeekDir = join(okOut, "2026-01-05");
+const preview = readFileSync(join(okWeekDir, "preview.md"), "utf8");
+assert.match(preview, /\*\*Writer tier:\*\*/, "preview.md must record writer tier");
+const jsonName = readdirSync(okWeekDir).find((n) => n.endsWith(".json"));
+assert.ok(jsonName, "expected one draft json");
+const doc = JSON.parse(readFileSync(join(okWeekDir, jsonName!), "utf8")) as { _draftMeta?: { writerTier?: string } };
+assert.ok(doc._draftMeta?.writerTier, "draft json must set _draftMeta.writerTier");
 
 console.log("writer-runner checks passed");

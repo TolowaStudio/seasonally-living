@@ -1,8 +1,8 @@
 // Subscription-tier writer: Claude Max (claude -p), Neon (agy + gemini-4-neon), Composer (cursor-agent).
 // No paid Anthropic API key. Injectable spawn for checks (CONTENT_WRITER_MOCK_TIERS).
 import { spawnSync, type SpawnSyncOptions, type SpawnSyncReturns } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { DRAFT_JSON_SCHEMA } from "./draft-json-schema.ts";
 import { HOUSE_RULES } from "./house-rules.ts";
@@ -27,6 +27,20 @@ export type SpawnLike = (cmd: string, args: string[], opts: SpawnSyncOptions) =>
 
 const defaultSpawn: SpawnLike = (cmd, args, opts) =>
   spawnSync(cmd, args, { encoding: "utf8", ...opts }) as SpawnSyncReturns<string>;
+
+/** Run a tier CLI in an empty directory so prompts cannot steer edits in the repo checkout. */
+function spawnIsolated(spawn: SpawnLike, cmd: string, args: string[], opts: SpawnSyncOptions): SpawnSyncReturns<string> {
+  const cwd = mkdtempSync(join(tmpdir(), "sl-writer-isolated-"));
+  try {
+    return spawn(cmd, args, { ...opts, cwd });
+  } finally {
+    try {
+      rmSync(cwd, { recursive: true, force: true });
+    } catch {
+      /* best-effort cleanup */
+    }
+  }
+}
 
 /** Checks only: set CONTENT_WRITER_TEST_OK_SPAWN=1 so draft-week integration tests need no real CLIs. */
 function testOkSpawn(): SpawnLike {
@@ -59,6 +73,7 @@ function testOkSpawn(): SpawnLike {
 
 function childEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
+  // Strip paid Anthropic API key env vars from child CLIs (name built from parts so grep guards stay meaningful).
   const strip = ["ANTHROPIC", "API", "KEY"].join("_");
   const stripFile = `${strip}_FILE`;
   delete env[strip];
@@ -203,7 +218,7 @@ function runClaudeTier(opts: { model: string; user: string; spawn: SpawnLike; ti
     "WebFetch",
     "WebSearch",
   ];
-  const res = opts.spawn(bin, args, {
+  const res = spawnIsolated(opts.spawn, bin, args, {
     env: childEnv(),
     timeout: opts.timeoutMs,
     maxBuffer: 8 * 1024 * 1024,
@@ -226,8 +241,20 @@ function runNeonTier(opts: { user: string; spawn: SpawnLike; timeoutMs: number }
   if (!which(bin, opts.spawn)) return { ok: false, stderr: "agy CLI not found", stdout: "", code: 127 };
   const schemaArg = JSON.stringify(DRAFT_JSON_SCHEMA);
   const prompt = buildPrompt(opts.user);
-  const args = ["--output-format", "json", "--json-schema", schemaArg, "--model", NEON_MODEL, "-p", prompt];
-  const res = opts.spawn(bin, args, {
+  const args = [
+    "--output-format",
+    "json",
+    "--json-schema",
+    schemaArg,
+    "--model",
+    NEON_MODEL,
+    "--mode",
+    "plan",
+    "--sandbox",
+    "-p",
+    prompt,
+  ];
+  const res = spawnIsolated(opts.spawn, bin, args, {
     env: childEnv(),
     timeout: opts.timeoutMs,
     maxBuffer: 8 * 1024 * 1024,
@@ -251,8 +278,8 @@ function runComposerTier(opts: { user: string; spawn: SpawnLike; timeoutMs: numb
     return { ok: false, stderr: "cursor-agent is not logged in", stdout: stOut, code: status.status ?? 3 };
   }
   const prompt = `${buildPrompt(opts.user)}\n\nReply with ONLY one JSON object for the draft.`;
-  const args = ["-p", "--trust", "--model", COMPOSER_MODEL, "--output-format", "json", prompt];
-  const res = opts.spawn(bin, args, {
+  const args = ["-p", "--mode", "ask", "--model", COMPOSER_MODEL, "--output-format", "json", prompt];
+  const res = spawnIsolated(opts.spawn, bin, args, {
     env: childEnv(),
     timeout: opts.timeoutMs,
     maxBuffer: 8 * 1024 * 1024,
