@@ -46,6 +46,7 @@ export const SETTINGS: SiteSettings = {
       href: "/hot-tubs",
       items: [
         { href: "/hot-tubs", label: "Cal Spas hot tubs", note: "Try one in the showroom" },
+        { href: "/hot-tubs#therapy", label: "Therapy spas", note: "Hydrotherapy seats & wellness" },
         { href: "/swim-spas", label: "Swim spas", note: "Swim Pro & Swim Pro X" },
         { href: "/pre-owned", label: "Pre-owned spas", note: "Inspected trade-ins" },
         { href: "/pre-owned/sell", label: "Sell or trade in your tub", note: "We haul it away" },
@@ -58,6 +59,7 @@ export const SETTINGS: SiteSettings = {
       href: "/fireplaces",
       items: [
         { href: "/fireplaces", label: "Fireplaces & stoves", note: "Every line, by kind of fire" },
+        { href: "/saunas", label: "Saunas & wellness", note: "Outdoor, indoor & red light" },
         { href: "/fireplaces/stuv", label: "Stûv", note: "Belgian wood stoves & fireplaces" },
         { href: "/fireplaces/kuma", label: "Kuma", note: "American-built wood stoves" },
         { href: "/fireplaces/morso", label: "Morsø", note: "Danish cast-iron stoves" },

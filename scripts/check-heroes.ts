@@ -23,6 +23,7 @@ const read = (p: string) => readFileSync(join(root, p), "utf8");
 const ROUTES: Record<string, string> = {
   "/": "src/app/page.tsx",
   "/fireplaces": "src/app/fireplaces/page.tsx",
+  "/saunas": "src/app/saunas/page.tsx",
   "/fireplaces/gas-electric": "src/app/fireplaces/gas-electric/page.tsx",
   "/service": "src/app/service/page.tsx",
   "/hearth-supplies": "src/app/hearth-supplies/page.tsx",

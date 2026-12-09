@@ -16,12 +16,11 @@ const nextConfig: NextConfig = {
       { source: "/book", destination: "/visit", permanent: true },
       { source: "/showroom", destination: "/visit", permanent: true },
       { source: "/contact", destination: "/visit", permanent: true },
-      // Outdoor kitchens and saunas are no longer offered; outdoor projects fold into pools.
+      // Outdoor kitchens are no longer offered; outdoor projects fold into pools.
       { source: "/outdoor-living", destination: "/pools", permanent: true },
       { source: "/outdoor-kitchens", destination: "/pools", permanent: true },
       { source: "/calflame", destination: "/pools", permanent: true },
       { source: "/construction-design-services", destination: "/pools", permanent: true },
-      { source: "/saunas", destination: "/hot-tubs", permanent: true },
       { source: "/fireplace-stove", destination: "/fireplaces", permanent: true },
       { source: "/fireplace-stoves", destination: "/fireplaces", permanent: true },
       { source: "/fireplaces-stoves", destination: "/fireplaces", permanent: true },
@@ -35,7 +34,7 @@ const nextConfig: NextConfig = {
       { source: "/home-resort", destination: "/hot-tubs", permanent: true },
       { source: "/hot-tubs-spas", destination: "/hot-tubs", permanent: true },
       { source: "/swim-pro", destination: "/swim-spas", permanent: true },
-      { source: "/cal-saunas", destination: "/hot-tubs", permanent: true },
+      { source: "/cal-saunas", destination: "/saunas", permanent: true },
       { source: "/chimney-service", destination: "/service", permanent: true },
       { source: "/pool-spa-care", destination: "/spa-care", permanent: true },
       { source: "/our-story", destination: "/about", permanent: true },
