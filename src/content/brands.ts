@@ -17,9 +17,9 @@ export const BRANDS: BrandContent[] = [
       "emphasis": "the fire, designed."
     },
     "summary": "Stûv designs and builds wood stoves, inserts and fireplaces in Belgium, adapted for North America. Clean lines, big windows on the fire and clean-burning combustion, from the compact Stûv 6 to the rotating Stûv 30.",
-    "heroImage": "seasonally-living/brands/stuv/s-21-sf-2",
-    "heroAlt": "A double-sided Stûv 21 wood fireplace burning in a brick wall between two rooms",
-    "heroPosition": "center 50%",
+    "heroImage": "seasonally-living/brands/stuv/hero",
+    "heroAlt": "Stûv s[16]cube wood stove with a wide window on the fire",
+    "heroPosition": "center 45%",
     "points": [
       {
         "title": "A fire you can watch",
@@ -573,7 +573,7 @@ export const BRANDS: BrandContent[] = [
     },
     "summary": "Napoleon builds gas and electric fireplaces in Ontario, from traditional full-view fireplaces to wide linear designs. Instant heat, no ash, and warm on burn-ban days.",
     "heroImage": "seasonally-living/brands/napoleon/hero",
-    "heroAlt": "A Napoleon linear gas fireplace with a wide, low flame",
+    "heroAlt": "Napoleon Tall Linear Vector 62 (TLV-62) gas fireplace with Luminous Logs",
     "heroPosition": "center 50%",
     "points": [
       {

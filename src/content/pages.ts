@@ -15,6 +15,8 @@ export const IMG = {
   csSwimProX: B + "calspas/swim-pro-x-garden",
   csSwimX: B + "calspas/swim-x-2026",
   csSwimCommander: B + "calspas/swim-commander-f1655",
+  /** Showroom building exterior (upload pending); page fallback is csMountain until this asset is live. */
+  showroomExterior: B + "showroom/exterior",
   // Licensed stock
   flames: B + "stock/flames",
   stoveMinimal: B + "stock/stove-minimal",
@@ -42,6 +44,9 @@ export const IMG = {
   localValley: B + "local/valley-overview",
 } as const;
 
+/** Flip to true when IMG.showroomExterior is uploaded to Cloudinary (SL-64). */
+export const SHOWROOM_EXTERIOR_LIVE = false;
+
 export const HOME: HomeContent = {
   _type: "homePageV2",
   pageId: "/",
@@ -55,10 +60,10 @@ export const HOME: HomeContent = {
     credential: "Official Cal Spas dealer · Wenatchee showroom, next to Home Depot",
     title: { before: "Your home resort, ", emphasis: "all four", after: " seasons." },
     lead: "Soak, swim and fire. Cal Spas hot tubs and swim spas, swimming pools installed by our own crew, and Stûv stoves with the venting done right, all from one North Central Washington showroom.",
-    image: IMG.csUnderglow,
-    alt: "A Cal Spas hot tub glowing on a patio at night",
-    position: "center 55%",
-    caption: "Cal Spas · Underglow lighting",
+    image: IMG.csMountain,
+    alt: "A Cal Spas hot tub on a stone patio with mountains behind",
+    position: "center 40%",
+    caption: "Cal Spas · Freestanding on patio",
     cta: "Book a showroom visit",
     secondaryCta: "See Cal Spas hot tubs",
     secondaryHref: "/hot-tubs",
@@ -93,7 +98,7 @@ export const HOME: HomeContent = {
     title: "Pools, swim spas and what keeps them running.",
     items: [
       { href: "/pools", kicker: "Swim", title: "Swimming pools", body: "Installed by our own crew, with the surround that finishes it. Plan in winter, swim in summer.", image: IMG.poolBlueHour },
-      { href: "/swim-spas", kicker: "Swim", title: "Swim spas", body: "Cal Spas Swim Pro and Swim Pro X: swim, train and soak all year in the backyard.", image: IMG.csSwimPro },
+      { href: "/swim-spas", kicker: "Swim", title: "Swim spas", body: "Cal Spas Swim Pro and Swim Pro X: swim, train and soak all year in the backyard.", image: IMG.csSwimX },
       { href: "/spa-care", kicker: "Care", title: "Pool & spa chemicals", body: "Water care, filters and supplies at the showroom counter. Call ahead and we'll have it ready.", image: IMG.water },
       { href: "/hearth-supplies", kicker: "Fire", title: "Hearth & venting supplies", body: "Venting parts, mantels, screens and stove care on the shelf.", image: IMG.mantelBrick },
       { href: "/builders", kicker: "Trade", title: "Builders & remodelers", body: "Fire and water for the houses you build, supplied and installed by one local crew.", image: IMG.gasLinear },
@@ -129,7 +134,7 @@ export const HOME: HomeContent = {
     lead: "Nine ways to live for the season. Everything we sell, we deliver, install and service ourselves.",
     items: [
       { href: "/hot-tubs", kicker: "Soak", title: "Cal Spas hot tubs", body: "Try one in the showroom. Delivery, setup and orientation with every tub.", image: IMG.csEscape },
-      { href: "/swim-spas", kicker: "Swim", title: "Swim spas", body: "Cal Spas Swim Pro and Swim Pro X. Dry consults now, wet tests in spring.", image: IMG.csSwimPro },
+      { href: "/swim-spas", kicker: "Swim", title: "Swim spas", body: "Cal Spas Swim Pro and Swim Pro X. Dry consults now, wet tests in spring.", image: IMG.csSwimX },
       { href: "/pre-owned", kicker: "Soak", title: "Pre-owned spas", body: "Inspected, repaired trade-ins. Browse what's on the floor and ask about any spa.", image: IMG.csPlatinumCourtyard },
       { href: "/pools", kicker: "Swim", title: "Swimming pools", body: "Installed by our own crew, with the surround that finishes it. Spring 2027 installs are planned this winter.", image: IMG.poolBlueHour },
       { href: "/spa-care", kicker: "Care", title: "Pool & spa chemicals", body: "Water care, filters and supplies at the showroom counter. Call ahead and we'll have it ready.", image: IMG.water },
@@ -191,7 +196,7 @@ export const LINES: LineContent[] = [
     pageId: "/swim-spas",
     seo: { title: "Swim Spas: Cal Spas Swim Pro & Swim Pro X", description: "Cal Spas Swim Pro and Swim Pro X swim spas in Wenatchee: year-round swimming, exercise and hydrotherapy. Dry consults now, wet tests in spring." },
     interest: "swim-spa",
-    hero: { kicker: "Swim spas · Cal Spas Swim Pro", title: { before: "Swim all year. ", emphasis: "In the backyard." }, lead: "A swim spa gives you a current to swim against, a place to train and a place to soak, at a fraction of a pool's cost and footprint.", image: IMG.csSwimPro, alt: "A Cal Spas Swim Pro swim spa in a backyard garden", cta: "Book a swim spa consult" },
+    hero: { kicker: "Swim spas · Cal Spas Swim Pro", title: { before: "Swim all year. ", emphasis: "In the backyard." }, lead: "A swim spa gives you a current to swim against, a place to train and a place to soak, at a fraction of a pool's cost and footprint.", image: IMG.csSwimCommander, alt: "A Cal Spas Commander swim spa on a backyard patio", cta: "Book a swim spa consult" },
     points: { kicker: "Is it right for you?", title: "Pool fitness, hot tub warmth.", lead: "We'll help you size it, place it and plan the install before spring.", items: [
       { title: "Train in any weather", body: "Adjustable current for swimming, water walking and low-impact workouts." },
       { title: "Therapy built in", body: "Jets and warm water for recovery after Mission Ridge or a long day." },
@@ -279,7 +284,7 @@ export const LINES: LineContent[] = [
     pageId: "/hearth-supplies",
     seo: { title: "Hearth Products & Venting Supplies", description: `Venting pipe and parts, mantels, screens, stove paint, gaskets and cleaners in Wenatchee, with venting design from the crew that has done it since ${FOUNDED}.` },
     interest: "venting",
-    hero: { kicker: "Fire · Hearth & venting supplies", title: { before: "The valley's ", emphasis: "venting counter." }, lead: "Venting pipe, caps, fittings and parts on the shelf, plus mantels, screens and the maintenance essentials that keep a stove or fireplace looking and working right.", image: IMG.mantelBrick, alt: "A white brick fireplace with a mantel", cta: "Get help with venting" },
+    hero: { kicker: "Fire · Hearth & venting supplies", title: { before: "The valley's ", emphasis: "venting counter." }, lead: "Venting pipe, caps, fittings and parts on the shelf, plus mantels, screens and the maintenance essentials that keep a stove or fireplace looking and working right.", image: IMG.stoveMinimal, alt: "A modern wood stove burning in a bright room", cta: "Get help with venting" },
     points: { kicker: "On the shelves", title: "Parts, finish and know-how.", lead: "Whether you're a homeowner or a contractor, come in with a question and leave with the right part.", items: [
       { title: "Venting & parts", body: "Pipe, caps and fittings, with help designing the system for your appliance." },
       { title: "Mantels & screens", body: "Non-combustible and handcrafted wood mantels, and decorative screens to finish the hearth." },
@@ -337,7 +342,7 @@ export const SERVICE: ServiceContent = {
   _type: "servicePage",
   pageId: "/service",
   seo: { title: "Stove & Fireplace Venting", description: `Venting design, installation and inspections plus a parts counter for stoves, inserts and fireplaces in Wenatchee, from the crew behind Chim Chimney since ${FOUNDED}.` },
-  hero: { kicker: "Venting & service", title: { before: "Venting, ", emphasis: "done right." }, lead: `We started as Chim Chimney in ${FOUNDED}, and venting is still the heart of the trade. A stove or insert burns only as well as its venting, so we design it, install it and inspect it ourselves.`, image: IMG.stoveLiving, alt: "A wood stove with its flue pipe rising up a tiled wall", position: "center 70%", cta: "Request service", secondaryCta: "Venting parts & supplies" },
+  hero: { kicker: "Venting & service", title: { before: "Venting, ", emphasis: "done right." }, lead: `We started as Chim Chimney in ${FOUNDED}, and venting is still the heart of the trade. A stove or insert burns only as well as its venting, so we design it, install it and inspect it ourselves.`, image: IMG.chimneyBrick, alt: "A brick chimney and clean venting stack against a clear sky", position: "center 50%", cta: "Request service", secondaryCta: "Venting parts & supplies" },
   services: { kicker: "What we do", title: "Service for every season.", items: [
     { icon: "ruler", title: "Venting design & install", body: "New venting for stoves, inserts and fireplaces, sized to the appliance and installed to code." },
     { icon: "shield", title: "Venting inspections", body: "A clear look at your existing venting before you buy, sell, add an insert or light the first fire of the season." },
@@ -354,6 +359,12 @@ export const ABOUT: AboutContent = {
   pageId: "/about",
   seo: { title: "Our Story: Cam & Susan McNeill", description: `Family-owned by Cam and Susan McNeill since ${FOUNDED}. Chim Chimney Fireplace and Masonry, now Seasonally Living by Chim Chimney, next to Home Depot in Wenatchee.` },
   hero: { kicker: "Our story", title: { before: "Family-owned ", emphasis: `since ${FOUNDED}.` }, lead: "For more than forty years, the McNeill family has brought warmth and water to North Central Washington homes: stoves and inserts vented right, Cal Spas hot tubs and swim spas, and pools installed by our own crew.", image: IMG.localGreenValley, alt: "Green spring hills and a small farm in a mountain valley", cta: "Come meet us" },
+  showroomExterior: {
+    image: IMG.showroomExterior,
+    alt: "Seasonally Living showroom building on Maiden Lane in Wenatchee, next to Home Depot",
+    fallbackImage: IMG.csMountain,
+    fallbackAlt: "A Cal Spas hot tub on a stone patio at the Seasonally Living showroom",
+  },
   owners: {
     kicker: "Cam & Susan McNeill",
     title: "Forty-seven years in one valley.",

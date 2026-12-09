@@ -11,6 +11,7 @@ import RichTitle from "@/components/RichTitle";
 import Crumbs from "@/components/Crumbs";
 import { getPage, getSettings } from "@/lib/sanity";
 import { SITE_TITLE_SUFFIX, socialMeta } from "@/lib/seo";
+import { SHOWROOM_EXTERIOR_LIVE } from "@/content/pages";
 import type { AboutContent } from "@/content/types";
 
 // Content: Sanity documents "page-about" + "siteSettings" (fallback: src/content).
@@ -29,6 +30,28 @@ export default async function AboutPage() {
       <PageHero kicker={c.hero.kicker} title={<RichTitle t={c.hero.title} />} lead={c.hero.lead} image={c.hero.image} alt={c.hero.alt} position={c.hero.position} art={HERO_ART["/about"]}>
         <Link href="/visit#book" className="btn btn-primary btn-lg">{c.hero.cta} <Icon name="arrow" size={18} /></Link>
       </PageHero>
+
+      {c.showroomExterior && (
+        <section className="section bg-paper2">
+          <div className="wrap">
+            <SectionHead kicker="Our showroom" title="Next door to Home Depot on Maiden Lane." />
+            <figure style={{ marginTop: 40 }}>
+              <div className="photo" style={{ aspectRatio: "16 / 9" }}>
+                <Image
+                  src={SHOWROOM_EXTERIOR_LIVE ? c.showroomExterior.image : c.showroomExterior.fallbackImage}
+                  alt={SHOWROOM_EXTERIOR_LIVE ? c.showroomExterior.alt : c.showroomExterior.fallbackAlt}
+                  fill
+                  sizes="(max-width: 1200px) 100vw, 1200px"
+                  style={{ objectFit: "cover", objectPosition: "center 45%" }}
+                />
+              </div>
+              <figcaption className="small body-muted" style={{ marginTop: 12 }}>
+                1407 Maiden Ln, Wenatchee — hot tubs, stoves and venting under one roof.
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      )}
 
       {c.owners && (
         <section className="section">
