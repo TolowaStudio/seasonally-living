@@ -15,7 +15,7 @@ export const SL61_HEARTH_BRANDS: BrandContent[] = [
     heroPosition: "center 55%",
     points: [
       { title: "Wood-first engineering", body: "Stoves and inserts sized for real heating loads, with fireboxes built for long, clean burns." },
-      { title: "Gas when wood is off limits", body: "Direct-vent gas fireplaces for heat on burn-ban days without giving up a focal flame." },
+      { title: "Gas when wood is off limits", body: "Direct-vent gas fireplaces for heat on burn-ban days while keeping a fire in the room." },
       { title: "Venting by our crew", body: "We size the venting to the appliance and install it ourselves, the way we always have." },
     ],
     sections: [
