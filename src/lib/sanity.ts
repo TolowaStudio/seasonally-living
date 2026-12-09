@@ -32,7 +32,7 @@ const client = createClient({
   perspective: "published",
 });
 
-/** Stable document id for a page path, e.g. "/fireplaces/gas-electric" -> "page-fireplaces-gas-electric".
+/** Stable document id for a page path, e.g. "/fireplaces/gas" -> "page-fireplaces-gas".
  *  (No dots: Sanity treats dotted IDs as private paths that the public API cannot read.) */
 export function pageDocId(pageId: string) {
   return "page-" + (pageId === "/" ? "home" : pageId.replace(/^\//, "").replace(/\//g, "-"));
