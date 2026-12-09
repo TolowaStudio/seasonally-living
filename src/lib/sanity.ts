@@ -158,9 +158,9 @@ export async function getPreOwnedSpa(slug: string): Promise<PreOwnedSpa | null> 
 }
 
 // ---- Hearth brands (/fireplaces/[brand]) ----
-// Documents of type "hearthBrand" (ids "hearthBrand-<slug>"). Once Sanity has any brand, its list is
-// the list: a brand deleted in the Studio leaves the site. With none (unseeded dataset, Sanity down),
-// the code list in src/content/brands.ts renders instead.
+// Documents of type "hearthBrand" (ids "hearthBrand-<slug>"). The code list in src/content/brands.ts
+// is the canonical catalog (routes and /fireplaces grid). Sanity overrides content per slug when a
+// doc exists; Studio-only slugs not in code are appended. With Sanity down, code defaults render.
 const BRAND_FIELDS = `"slug": slug.current, name, origin, categories, tagline, summary, heroImage, heroAlt, heroPosition,
   points[]{title, body}, sections[]{name, summary, image, alt, models[]{name, type, description, facts, image, alt, url, inShowroom}},
   makerUrl, sourceNote`;
@@ -171,14 +171,20 @@ export const getBrands = cache(async (): Promise<BrandContent[]> => {
     `*[_type == "hearthBrand" && defined(slug.current)] | order(coalesce(sortOrder, 999) asc, name asc){${BRAND_FIELDS}}`,
     {},
   );
-  const brands = (rows ?? [])
-    .map((r) => {
-      const slug = r && typeof r === "object" ? (r as { slug?: unknown }).slug : undefined;
-      return brandFromSanity(r, BRANDS.find((b) => b.slug === slug));
-    })
-    .filter((b): b is BrandContent => !!b)
-    .filter((b, i, all) => all.findIndex((x) => x.slug === b.slug) === i);
-  return brands.length ? brands : BRANDS;
+  const sanityBySlug = new Map<string, BrandContent>();
+  for (const r of rows ?? []) {
+    const slug = r && typeof r === "object" ? (r as { slug?: unknown }).slug : undefined;
+    const slugStr = typeof slug === "string" ? slug : undefined;
+    const merged = brandFromSanity(r, BRANDS.find((b) => b.slug === slugStr));
+    if (merged) sanityBySlug.set(merged.slug, merged);
+  }
+  if (!sanityBySlug.size) return BRANDS;
+
+  const ordered = BRANDS.map((code) => sanityBySlug.get(code.slug) ?? code);
+  for (const [slug, brand] of sanityBySlug) {
+    if (!BRANDS.some((b) => b.slug === slug)) ordered.push(brand);
+  }
+  return ordered;
 });
 
 export async function getBrand(slug: string): Promise<BrandContent | undefined> {

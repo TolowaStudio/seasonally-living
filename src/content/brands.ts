@@ -1,4 +1,5 @@
 import type { BrandContent } from "./types";
+import { SL61_HEARTH_BRANDS } from "./brands-sl61.ts";
 
 // Hearth brand pages (/fireplaces/[brand]). Generated from manufacturer research (2026-11-12), then edited.
 // Images: Cloudinary public IDs (cloud tolowa-studio) copied from each maker's site for dealer use.
@@ -718,6 +719,7 @@ export const BRANDS: BrandContent[] = [
     "makerUrl": "https://www.napoleon.com/en/us/fireplaces",
     "sourceNote": "Product images and specifications courtesy of Napoleon."
   },
+  ...SL61_HEARTH_BRANDS,
 ];
 
 export function getBrand(slug: string): BrandContent | undefined {

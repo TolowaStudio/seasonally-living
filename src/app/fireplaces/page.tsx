@@ -20,8 +20,6 @@ const brandHref = (brands: BrandContent[], name: string) => {
   return b ? `/fireplaces/${b.slug}` : undefined;
 };
 
-const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
-
 // Content: Sanity document "page-fireplaces" (fallback: src/content/pages.ts).
 export const revalidate = 60;
 
@@ -43,7 +41,7 @@ export default async function FireplacesPage() {
 
       <section className="section-sm">
         <div className="wrap">
-          <SectionHead kicker="Lines we carry" title={`${COUNT[brands.length] ?? brands.length} maker${brands.length === 1 ? "" : "s"} we stand behind.`} lead="Each one earned its place on our floor. Pick a maker to see the range, or scroll on to shop by kind of fire." />
+          <SectionHead kicker="Lines we carry" title="Brands we stand behind." lead="Each one earned its place on our floor. Pick a maker to see the range, or scroll on to shop by kind of fire." />
           <div className="grid-4" style={{ marginTop: 44 }}>
             {brands.map((b, i) => (
               <Reveal key={b.slug} delay={i * 80}>
