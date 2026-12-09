@@ -38,7 +38,7 @@ export const LANDING_PAGES: LandingContent[] = [
     hero: { kicker: "Hot tubs · Official Cal Spas dealer", title: { before: "The winter soak, ", emphasis: "every night." }, lead: "Sit in a running Cal Spas tub at our Wenatchee showroom before you decide. We deliver it, set it up and show you how to care for it.", image: IMG.csPlatinum, alt: "A Cal Spas Platinum hot tub on a garden patio", cta: "Book a try-out" },
     points: { title: "The tub is half of it. The rest is us.", items: [
       { title: "Try before you buy", body: "Models filled and running in the showroom. Bring a swimsuit if you like." },
-      { title: "Delivered and set up", body: "Site prep, pads and electrical planning, delivery, placement and start-up." },
+      { title: "Delivered and set up", body: "Our crew handles pads and access planning, delivery, placement and start-up. Spa electrical hook-up or disconnect is an add-on only when the right circuit is already in place—we do not run new electrical wiring." },
       { title: "Still here in year eight", body: "Orientation for every buyer, and service from the people who set it up." },
     ] },
     feature: { kicker: "A tub for every backyard", title: "Two seats or seven.", body: "Compact tubs for couples, full-size tubs for the whole family, and hydrotherapy seats for backs and shoulders. We'll match seats, jets and size to how you'll actually use it.", bullets: ["Official Cal Spas dealer", "Showroom on Maiden Ln, next to Home Depot", "Bring a photo of the spot in your yard"], image: IMG.csMountain, alt: "A Cal Spas hot tub on a stone patio with mountains behind" },
@@ -52,7 +52,7 @@ export const LANDING_PAGES: LandingContent[] = [
     points: { title: "From trade-in to your backyard.", items: [
       { title: "Inspected", body: "Our techs check pumps, heater, controls, jets and shell before anything is listed." },
       { title: "Repaired and cleaned", body: "Worn parts replaced, lines flushed and the tub cleaned and sanitized." },
-      { title: "Delivered", body: "We deliver and set it up the same way we do a new tub." },
+      { title: "Delivered", body: "Our crew delivers, places and starts it up like a new tub. Electrical hook-up is an add-on only when the right circuit is already in place—we do not run new electrical wiring." },
     ] },
     feature: { kicker: "Inventory changes week to week", title: "Tell us what you're after.", body: "Call or ask below and we'll tell you what's on the floor and what's coming. Trading up? We'll take a look at your old tub and give you a straight number.", bullets: ["Every pre-owned spa has its price posted", "Trade-in toward new or pre-owned", "We haul the old one away"], image: IMG.csEscape, alt: "A Cal Spas Escape hot tub on a patio" },
     form: { title: "Ask about a spa", lead: "Tell us what you're looking for. We'll call or email within one business day with what's on the floor." },
@@ -106,7 +106,7 @@ export const LANDING_PAGES: LandingContent[] = [
       { title: "Therapy built in", body: "Jets and warm water for recovery after a long day." },
       { title: "Fits where a pool won't", body: "A fraction of the space and the upkeep of an in-ground pool." },
     ] },
-    feature: { kicker: "Dry consult now, wet test in spring", title: "Swim Pro or Swim Pro X?", body: "Over the winter we do dry consults: sizing, placement, electrical and delivery. Wet tests run April through September, and the waitlist opens in February.", bullets: ["Site and access check", "Electrical and base planning", "Swim Pro for everyday fitness, Swim Pro X for performance"], image: IMG.csSwimCommander, alt: "A Cal Spas Commander swim spa on a backyard patio" },
+    feature: { kicker: "Dry consult now, wet test in spring", title: "Swim Pro or Swim Pro X?", body: "Over the winter we do dry consults: sizing, placement, delivery and what your site needs for power. Our crew delivers and places the spa; we do not run new electrical wiring—hook-up or disconnect is an add-on only when the right circuit is already in place. Wet tests run April through September, and the waitlist opens in February.", bullets: ["Site and access check", "Base and electrical planning with your electrician", "Swim Pro for everyday fitness, Swim Pro X for performance"], image: IMG.csSwimCommander, alt: "A Cal Spas Commander swim spa on a backyard patio" },
     form: { title: "Book a swim spa consult", lead: "Tell us about the spot in your yard. We'll call or email within one business day." },
   }),
 ];

@@ -9,6 +9,7 @@ import { FOUNDED } from "../src/content/settings.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pagesText = readFileSync(join(root, "src/content/pages.ts"), "utf8");
+const landingText = readFileSync(join(root, "src/content/landing.ts"), "utf8");
 
 const kuma = BRANDS.find((b) => b.slug === "kuma")!;
 assert.match(kuma.summary, /^Made in Idaho/i, "Kuma hero lead must open with Made in Idaho");
@@ -27,19 +28,41 @@ function spaElectricalOk(text: string): boolean {
   return /hook-up|hookup|disconnect/i.test(text) && /add-on/i.test(text) && /already in place|right circuit/i.test(text);
 }
 
-function slice(pageId: string): string {
+function slicePage(pageId: string): string {
   const start = pagesText.indexOf(`pageId: "${pageId}"`);
   assert.ok(start >= 0, `missing ${pageId} in pages.ts`);
   const next = pagesText.indexOf(`pageId: "`, start + 1);
   return next < 0 ? pagesText.slice(start) : pagesText.slice(start, next);
 }
 
-const spaPages = [slice("/hot-tubs"), slice("/swim-spas"), slice("/pre-owned"), pagesText.match(/hotTubs:\s*\{[\s\S]*?\n  \},/)?.[0] ?? ""].join("\n");
-assert.ok(spaElectricalOk(spaPages), "spa pages must describe electrical hook-up as add-on when circuit exists");
-assert.match(spaPages, noNewWiring, "spa copy must state Seasonally Living does not run new electrical wiring");
+function sliceLanding(slug: string): string {
+  const start = landingText.indexOf(`slug: "${slug}"`);
+  assert.ok(start >= 0, `missing landing slug ${slug} in landing.ts`);
+  const next = landingText.indexOf(`slug: "`, start + 1);
+  return next < 0 ? landingText.slice(start) : landingText.slice(start, next);
+}
+
+const homeHotTubs = pagesText.match(/hotTubs:\s*\{[\s\S]*?\n  \},/)?.[0] ?? "";
+assert.ok(homeHotTubs, "home hotTubs block missing in pages.ts");
+
+const spaSurfaces: [string, string][] = [
+  ["home hotTubs (pages.ts)", homeHotTubs],
+  ["/hot-tubs (pages.ts)", slicePage("/hot-tubs")],
+  ["/swim-spas (pages.ts)", slicePage("/swim-spas")],
+  ["/pre-owned (pages.ts)", slicePage("/pre-owned")],
+  ["lp/hot-tubs-wenatchee (landing.ts)", sliceLanding("hot-tubs-wenatchee")],
+  ["lp/pre-owned-hot-tubs (landing.ts)", sliceLanding("pre-owned-hot-tubs")],
+  ["lp/swim-spas (landing.ts)", sliceLanding("swim-spas")],
+];
+
+for (const [name, text] of spaSurfaces) {
+  assert.ok(text.length > 0, `${name}: empty slice`);
+  assert.ok(spaElectricalOk(text), `${name}: electrical hook-up must be add-on when circuit exists`);
+  assert.match(text, noNewWiring, `${name}: must state Seasonally Living does not run new electrical wiring`);
+}
 
 const ventingBlob = [
-  slice("/hearth-supplies"),
+  slicePage("/hearth-supplies"),
   pagesText.match(/export const SERVICE[\s\S]*?};\n\nexport const ABOUT/)?.[0] ?? "",
   pagesText.match(/venting:\s*\{[\s\S]*?\n  \},/)?.[0] ?? "",
   pagesText.match(/hearth:\s*\{[\s\S]*?\n  \},/)?.[0] ?? "",
