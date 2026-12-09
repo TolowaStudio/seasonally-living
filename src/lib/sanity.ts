@@ -5,11 +5,13 @@ import { SETTINGS } from "@/content/settings";
 import { DEMO_PRE_OWNED } from "@/content/pre-owned";
 import { JUST_ARRIVED_DAYS, RECENTLY_SOLD_DAYS, RECON_CHECKLIST } from "@/content/pre-owned-checklist";
 import { BRANDS } from "@/content/brands";
+import { RETIRED_LANDING_HERO_IMAGES } from "@/content/retired-heroes";
 import { AREAS, type AreaContent } from "@/content/areas";
 import { LANDING_PAGES, type LandingContent } from "@/content/landing";
 import { REVIEW_PAGE, type ReviewPageContent } from "@/content/review";
 import { GUIDES, type Guide } from "@/content/guides";
 import type { BrandContent, PageContent, PreOwnedSpa, PreOwnedStatus, SiteSettings } from "@/content/types";
+import { applyRetiredPageHero } from "./coerce-heroes";
 import { mergeContent } from "./merge";
 import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
@@ -55,7 +57,11 @@ const fetchDoc = cache(async (id: string): Promise<unknown> => {
 export async function getPage<T extends PageContent>(pageId: string): Promise<T> {
   const fallback = ALL_PAGES.find((p) => p.pageId === pageId) as T | undefined;
   if (!fallback) throw new Error(`No default content for ${pageId}`);
-  return mergeContent(fallback, await fetchDoc(pageDocId(pageId)));
+  const merged = mergeContent(fallback, await fetchDoc(pageDocId(pageId)));
+  if ("hero" in merged && merged.hero && "hero" in fallback && fallback.hero) {
+    return applyRetiredPageHero(pageId, merged, fallback) as T;
+  }
+  return merged;
 }
 
 export async function getSettings(): Promise<SiteSettings> {
@@ -219,7 +225,10 @@ export async function getReviewPage(): Promise<ReviewPageContent> {
 export async function getLanding(slug: string): Promise<LandingContent | null> {
   const fallback = LANDING_PAGES.find((p) => p.slug === slug);
   if (!fallback) return null;
-  return mergeContent(fallback, await fetchDoc(`landingPage-${slug}`));
+  const merged = mergeContent(fallback, await fetchDoc(`landingPage-${slug}`));
+  const retired = RETIRED_LANDING_HERO_IMAGES[slug];
+  if (retired?.has(merged.hero.image)) return { ...merged, hero: fallback.hero };
+  return merged;
 }
 
 // ---- Lead-magnet guides (/guides/[slug]) ----

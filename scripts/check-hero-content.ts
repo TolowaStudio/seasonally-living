@@ -8,6 +8,7 @@ import { BRANDS, getBrand } from "../src/content/brands.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pages = readFileSync(join(root, "src/content/pages.ts"), "utf8");
+const landing = readFileSync(join(root, "src/content/landing.ts"), "utf8");
 
 const stuv = getBrand("stuv")!;
 assert.notEqual(stuv.heroImage, "seasonally-living/brands/stuv/s-21-sf-2", "Stûv brand hero must not use the brick-wall Stûv 21 photo");
@@ -43,5 +44,12 @@ assert.match(pages, /showroomExterior:\s*\{/);
 assert.match(pages, /showroomExterior:\s*B \+ "showroom\/exterior"|image:\s*IMG\.showroomExterior/);
 
 assert.equal(BRANDS.length, 4);
+
+assert.doesNotMatch(landing, /stuv-wood-stoves[\s\S]*?s-21-sf-2/);
+assert.doesNotMatch(landing, /slug: "swim-spas"[\s\S]*?hero:[\s\S]*?csSwimPro/);
+
+const retired = readFileSync(join(root, "src/content/retired-heroes.ts"), "utf8");
+assert.match(retired, /RETIRED_PAGE_HERO_IMAGES/);
+assert.match(retired, /RETIRED_LANDING_HERO_IMAGES/);
 
 console.log("check-hero-content: SL-64 hero defaults ok");

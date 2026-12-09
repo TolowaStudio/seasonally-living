@@ -363,7 +363,7 @@ export const ABOUT: AboutContent = {
     image: IMG.showroomExterior,
     alt: "Seasonally Living showroom building on Maiden Lane in Wenatchee, next to Home Depot",
     fallbackImage: IMG.csMountain,
-    fallbackAlt: "A Cal Spas hot tub on a stone patio at the Seasonally Living showroom",
+    fallbackAlt: "A Cal Spas hot tub on a stone patio at the Seasonally Living showroom in Wenatchee",
   },
   owners: {
     kicker: "Cam & Susan McNeill",

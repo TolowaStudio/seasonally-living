@@ -34,7 +34,10 @@ export default async function AboutPage() {
       {c.showroomExterior && (
         <section className="section bg-paper2">
           <div className="wrap">
-            <SectionHead kicker="Our showroom" title="Next door to Home Depot on Maiden Lane." />
+            <SectionHead
+              kicker="Our showroom"
+              title={SHOWROOM_EXTERIOR_LIVE ? "Next door to Home Depot on Maiden Lane." : "Try a tub on the patio at Maiden Lane."}
+            />
             <figure style={{ marginTop: 40 }}>
               <div className="photo" style={{ aspectRatio: "16 / 9" }}>
                 <Image
@@ -46,7 +49,9 @@ export default async function AboutPage() {
                 />
               </div>
               <figcaption className="small body-muted" style={{ marginTop: 12 }}>
-                1407 Maiden Ln, Wenatchee — hot tubs, stoves and venting under one roof.
+                {SHOWROOM_EXTERIOR_LIVE
+                  ? "1407 Maiden Ln, Wenatchee — hot tubs, stoves and venting under one roof."
+                  : "1407 Maiden Ln, next to Home Depot — building exterior photo coming soon."}
               </figcaption>
             </figure>
           </div>
