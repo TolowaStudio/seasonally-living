@@ -435,8 +435,8 @@ export const schemaTypes = [
         validation: (r) =>
           r.required().custom((v) =>
             !v?.current || /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v.current)
-              ? v?.current === "gas-electric"
-                ? "gas-electric is taken by the gas & electric page"
+              ? v?.current === "gas" || v?.current === "electric"
+                ? `${v.current} is reserved for the ${v.current} fireplaces page`
                 : true
               : "Lowercase letters, numbers and dashes only, e.g. stuv",
           ),

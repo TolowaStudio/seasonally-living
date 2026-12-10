@@ -10,8 +10,9 @@ import { AREAS, type AreaContent } from "@/content/areas";
 import { LANDING_PAGES, type LandingContent } from "@/content/landing";
 import { REVIEW_PAGE, type ReviewPageContent } from "@/content/review";
 import { GUIDES, type Guide } from "@/content/guides";
-import type { BrandContent, PageContent, PreOwnedSpa, PreOwnedStatus, SiteSettings } from "@/content/types";
+import type { BrandContent, HomeContent, PageContent, PreOwnedSpa, PreOwnedStatus, SiteSettings } from "@/content/types";
 import { applyRetiredPageHero } from "./coerce-heroes";
+import { applyFireplaceSplitToAreaLines, applyFireplaceSplitToHome, applyFireplaceSplitToSettings } from "./fireplace-split";
 import { mergeContent } from "./merge";
 import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
@@ -34,7 +35,7 @@ const client = createClient({
   perspective: "published",
 });
 
-/** Stable document id for a page path, e.g. "/fireplaces/gas-electric" -> "page-fireplaces-gas-electric".
+/** Stable document id for a page path, e.g. "/fireplaces/gas" -> "page-fireplaces-gas".
  *  (No dots: Sanity treats dotted IDs as private paths that the public API cannot read.) */
 export function pageDocId(pageId: string) {
   return "page-" + (pageId === "/" ? "home" : pageId.replace(/^\//, "").replace(/\//g, "-"));
@@ -57,15 +58,19 @@ const fetchDoc = cache(async (id: string): Promise<unknown> => {
 export async function getPage<T extends PageContent>(pageId: string): Promise<T> {
   const fallback = ALL_PAGES.find((p) => p.pageId === pageId) as T | undefined;
   if (!fallback) throw new Error(`No default content for ${pageId}`);
-  const merged = mergeContent(fallback, await fetchDoc(pageDocId(pageId)));
+  let merged = mergeContent(fallback, await fetchDoc(pageDocId(pageId)));
+  if (pageId === "/") {
+    merged = applyFireplaceSplitToHome(merged as HomeContent, fallback as HomeContent) as T;
+  }
   if ("hero" in merged && merged.hero && "hero" in fallback && fallback.hero) {
-    return applyRetiredPageHero(pageId, merged, fallback) as T;
+    merged = applyRetiredPageHero(pageId, merged, fallback) as T;
   }
   return merged;
 }
 
 export async function getSettings(): Promise<SiteSettings> {
-  return withDarkSectionsHidden(mergeContent(SETTINGS, await fetchDoc("siteSettings")));
+  const merged = applyFireplaceSplitToSettings(mergeContent(SETTINGS, await fetchDoc("siteSettings")), SETTINGS);
+  return withDarkSectionsHidden(merged);
 }
 
 // ---- Pre-owned spas ("on the floor") ----
@@ -201,7 +206,11 @@ const AREA_FIELDS = `"slug": slug, name, label, title, description, interest, se
 
 function areaFromSanity(raw: unknown, fallback: AreaContent): AreaContent {
   const merged = mergeContent(fallback, raw);
-  return { ...merged, slug: fallback.slug };
+  return {
+    ...merged,
+    slug: fallback.slug,
+    lines: applyFireplaceSplitToAreaLines(merged.lines, fallback.lines),
+  };
 }
 
 export const getAreas = cache(async (): Promise<AreaContent[]> => {
