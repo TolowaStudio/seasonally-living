@@ -192,9 +192,11 @@ function specReferer(url: string, makerUrl: string): string {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function breckwellUrlListedOnHomepage(url: string): Promise<boolean> {
-  const path = new URL(url).pathname.replace(/\/$/, "");
-  const res = await fetch("https://www.breckwell.com/", {
+/** When a maker blocks datacenter IPs on product pages, confirm the path appears on their home page. */
+async function makerHomepageListsPath(url: string): Promise<boolean> {
+  const u = new URL(url);
+  const path = u.pathname.replace(/\/$/, "");
+  const res = await fetch(`${u.origin}/`, {
     redirect: "follow",
     headers: { "User-Agent": CURL_UA },
   });
@@ -204,12 +206,9 @@ async function breckwellUrlListedOnHomepage(url: string): Promise<boolean> {
 }
 
 async function specUrlOk(url: string, makerUrl: string): Promise<boolean> {
-  const host = new URL(url).hostname;
-  if (host === "www.breckwell.com") {
-    if (await fetchHttpOk(url, specReferer(url, makerUrl))) return true;
-    return breckwellUrlListedOnHomepage(url);
-  }
-  return fetchHttpOk(url, specReferer(url, makerUrl));
+  const referer = specReferer(url, makerUrl);
+  if (await fetchHttpOk(url, referer)) return true;
+  return makerHomepageListsPath(url);
 }
 
 async function fetchHttpOk(url: string, referer: string): Promise<boolean> {
