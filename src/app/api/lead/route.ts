@@ -10,8 +10,8 @@ import { NOTE_CONSENT_TEXT, NOTE_CONSENT_VERSION } from "@/lib/note-consent";
 import { signingAvailable } from "@/lib/tokens";
 import { confirmLink, linkBase } from "@/lib/note-links";
 import { confirmRequestEmail } from "@/emails/note-emails";
-import { visitAckEmail } from "@/emails/visit-emails";
 import { publicBookingUrl } from "@/lib/public-booking";
+import { maybeSendVisitAck } from "@/lib/visit-ack-send";
 import { getGuide, getPreOwnedSpa } from "@/lib/sanity";
 import { leadStoreConfigured, storeLead } from "@/lib/lead-store";
 import { dispatchLeadMetaCapi } from "@/lib/lead-meta-dispatch";
@@ -163,14 +163,6 @@ export async function POST(req: NextRequest) {
 
   // Double opt-in: nothing is added to any list until the signed link is clicked.
   let pending = false;
-  async function sendVisitAck(): Promise<void> {
-    if (kind !== "visit" || feedback || !email) return;
-    const m = visitAckEmail({ name: name || undefined, bookingUrl: publicBookingUrl() });
-    const ack = await sendMail({ to: email, subject: m.subject, text: m.text, html: m.html });
-    const ackOk = ack.ok || (!!ack.skipped && !isProd);
-    if (!ackOk) console.warn(JSON.stringify({ event: "lead.visit_ack_failed", rid, status: ack.status }));
-  }
-
   async function sendConfirmation(): Promise<boolean> {
     if (!optIn) return true;
     const link = signingAvailable()
@@ -207,7 +199,16 @@ export async function POST(req: NextRequest) {
   }
   if (kind === "visit") {
     await sendConfirmation();
-    await sendVisitAck();
+    await maybeSendVisitAck({
+      kind,
+      feedback,
+      email,
+      name,
+      rid,
+      isProd,
+      bookingUrl: publicBookingUrl(),
+      sendMail,
+    });
   }
 
   console.log(JSON.stringify({
