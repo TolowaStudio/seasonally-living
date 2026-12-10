@@ -1,8 +1,8 @@
 // Tiny email renderer: one column, inline styles, plain-text twin. Used by every note email so they
 // look alike and always carry a footer with the shop's address and an unsubscribe link.
 
-import { SETTINGS } from "../content/settings.ts";
 import { escapeHtml } from "../lib/text.ts";
+import { SETTINGS } from "../content/settings.ts";
 
 export type EmailBlocks = {
   preheader: string;

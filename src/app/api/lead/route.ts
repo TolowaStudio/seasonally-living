@@ -19,6 +19,8 @@ import {
   type PreOwnedUnitMail,
 } from "@/lib/pre-owned-inquiry-mail";
 import type { PreOwnedSpa } from "@/content/types";
+import { publicBookingUrl } from "@/lib/public-booking";
+import { maybeSendVisitAck } from "@/lib/visit-ack-send";
 import { getGuide, getPreOwnedSpa } from "@/lib/sanity";
 import { leadStoreConfigured, storeLead } from "@/lib/lead-store";
 import { dispatchLeadMetaCapi } from "@/lib/lead-meta-dispatch";
@@ -229,13 +231,26 @@ export async function POST(req: NextRequest) {
       return fail(502, "delivery_failed", "We couldn't send that. Please call (509) 667-8833.");
     }
   }
-  if (kind === "visit") await sendConfirmation();
-  if (kind === "visit" && preOwnedMail && email) {
-    const ack = preOwnedInquiryAckEmail({ name, unitTitle: preOwnedMail.title, bookingUrl: preOwnedBookingUrl(base) });
-    const ackMail = await sendMail({ to: email, subject: ack.subject, text: ack.text, html: ack.html });
-    const ackSkip = !!ackMail.skipped && !isProd;
-    if (!ackMail.ok && !ackSkip) {
-      console.error(JSON.stringify({ event: "lead.mail_error", rid, note: "pre_owned_ack", status: ackMail.status, stored: stored.ok }));
+  if (kind === "visit") {
+    await sendConfirmation();
+    if (preOwnedMail && email) {
+      const ack = preOwnedInquiryAckEmail({ name, unitTitle: preOwnedMail.title, bookingUrl: preOwnedBookingUrl(base) });
+      const ackMail = await sendMail({ to: email, subject: ack.subject, text: ack.text, html: ack.html });
+      const ackSkip = !!ackMail.skipped && !isProd;
+      if (!ackMail.ok && !ackSkip) {
+        console.error(JSON.stringify({ event: "lead.mail_error", rid, note: "pre_owned_ack", status: ackMail.status, stored: stored.ok }));
+      }
+    } else {
+      await maybeSendVisitAck({
+        kind,
+        feedback,
+        email,
+        name,
+        rid,
+        isProd,
+        bookingUrl: publicBookingUrl(),
+        sendMail,
+      });
     }
   }
 
