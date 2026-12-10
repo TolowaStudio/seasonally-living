@@ -211,7 +211,7 @@ export const SL61_HEARTH_BRANDS: BrandContent[] = [
             type: "Gas fireplace",
             image: "seasonally-living/brands/superior/drc",
             alt: "Superior DRC gas fireplace",
-            url: "https://www.superiorfireplaces.com/products/gas-fireplaces",
+            url: "https://superiorfireplaces.us.com/products/gas-fireplaces/drt4000/",
           },
           {
             name: "Superior linear vented gas",
@@ -220,12 +220,12 @@ export const SL61_HEARTH_BRANDS: BrandContent[] = [
             type: "Gas fireplace",
             image: "seasonally-living/brands/superior/linear",
             alt: "Superior linear gas fireplace",
-            url: "https://www.superiorfireplaces.com/products/gas-fireplaces",
+            url: "https://superiorfireplaces.us.com/products/gas-fireplaces/drl4000/",
           },
         ],
       },
     ],
-    makerUrl: "https://www.superiorfireplaces.com/",
+    makerUrl: "https://superiorfireplaces.us.com/",
     sourceNote: "Product images and specifications courtesy of Superior Fireplaces.",
   },
   {

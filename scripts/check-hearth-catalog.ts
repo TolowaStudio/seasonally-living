@@ -212,6 +212,52 @@ async function specUrlOk(url: string, makerUrl: string): Promise<boolean> {
   return fetchHttpOk(url, specReferer(url, makerUrl));
 }
 
+const PARKED_SPEC_MIN_BYTES = 2_048;
+
+/** HTTP 200 parking pages and JS redirect stubs are not real maker spec pages. */
+function looksLikeParkedOrLanderPage(body: string, finalUrl: string): boolean {
+  const trimmed = body.trim();
+  const lower = trimmed.toLowerCase();
+  if (trimmed.length < PARKED_SPEC_MIN_BYTES) {
+    if (lower.includes('location.href="/lander"') || lower.includes("location.href='/lander'")) return true;
+    if (lower.includes("afternic") || lower.includes("sedoparking") || lower.includes("godaddy")) return true;
+    if (/<html[^>]*>\s*<head>\s*<script>window\.onload=function\(\)\{window\.location\.href=/.test(lower)) {
+      return true;
+    }
+  }
+  try {
+    const path = new URL(finalUrl).pathname.replace(/\/$/, "").toLowerCase();
+    if (path === "/lander" || path.endsWith("/lander")) return true;
+  } catch {
+    // ignore bad URL
+  }
+  return false;
+}
+
+function specPageBodyOk(body: string, finalUrl: string): boolean {
+  if (looksLikeParkedOrLanderPage(body, finalUrl)) return false;
+  const trimmed = body.trim();
+  if (trimmed.length < 400) return false;
+  return trimmed.toLowerCase().includes("<title");
+}
+
+assert.equal(
+  looksLikeParkedOrLanderPage(
+    '<!DOCTYPE html><html><head><script>window.onload=function(){window.location.href="/lander"}</script></head></html>',
+    "https://www.superiorfireplaces.com/products/gas-fireplaces",
+  ),
+  true,
+  "parked superiorfireplaces.com stub must be rejected by lander detection",
+);
+assert.equal(
+  specPageBodyOk(
+    '<!DOCTYPE html><html><head><script>window.onload=function(){window.location.href="/lander"}</script></head></html>',
+    "https://www.superiorfireplaces.com/products/gas-fireplaces",
+  ),
+  false,
+  "parked superiorfireplaces.com stub must fail specPageBodyOk",
+);
+
 async function fetchHttpOk(url: string, referer: string): Promise<boolean> {
   for (let attempt = 0; attempt < 5; attempt++) {
     const ctrl = new AbortController();
@@ -222,7 +268,10 @@ async function fetchHttpOk(url: string, referer: string): Promise<boolean> {
         signal: ctrl.signal,
         headers: { "User-Agent": CURL_UA, Referer: referer },
       });
-      if (res.ok) return true;
+      const body = await res.text();
+      const finalUrl = res.url;
+      if (res.ok && specPageBodyOk(body, finalUrl)) return true;
+      if (res.ok && looksLikeParkedOrLanderPage(body, finalUrl)) return false;
       if (res.status === 429 || res.status === 403 || res.status === 454 || res.status === 455) {
         await sleep(2500 * (attempt + 1));
         continue;
@@ -246,7 +295,6 @@ for (const brand of SL61_HEARTH_BRANDS) {
   }
 }
 for (const [url, makerUrl] of specLinks) {
-  const referer = specReferer(url, makerUrl);
   assert.ok(await specUrlOk(url, makerUrl), `maker spec URL must return HTTP 200: ${url}`);
   await sleep(800);
 }
