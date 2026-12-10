@@ -7,6 +7,7 @@ import { NOTE_CONSENT_TEXT } from "@/lib/note-consent";
 import { getAttribution } from "@/lib/attribution";
 import { leadMetaPayload, visitLeadConversionAfterSuccess } from "@/lib/lead-conversion-flow";
 import { getMetaBrowserIds, newConversionEventId, trackConversion } from "@/lib/track";
+import { BOOKING_CALENDAR_CTA, VISIT_SMALL_BUSINESS_DISCLAIMER } from "@/lib/visit-copy";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -18,6 +19,8 @@ export default function LeadForm({
   ctaLabel,
   successTitle,
   successBody,
+  showVisitDisclaimer,
+  bookingUrl,
 }: {
   defaultInterest?: string;
   unit?: string;
@@ -25,6 +28,9 @@ export default function LeadForm({
   ctaLabel?: string;
   successTitle?: string;
   successBody?: string;
+  /** Shown on /visit (not pre-owned unit inquiries). */
+  showVisitDisclaimer?: boolean;
+  bookingUrl?: string;
 }) {
   const [interest, setInterest] = useState(unit ? "pre-owned" : defaultInterest);
   const [status, setStatus] = useState<Status>("idle");
@@ -92,12 +98,22 @@ export default function LeadForm({
             `${unit ? "We\u2019ll call or email within one business day with the price and details." : "We\u2019ll call or email within one business day to confirm a time."} Need us sooner? Call (509) 667-8833.`}
         </p>
         {confirmSent && <p className="body-muted small" style={{ marginTop: 8 }}>Check your email for a link to confirm the note signup.</p>}
+        {!unit && bookingUrl && (
+          <p style={{ marginTop: 20 }}>
+            <a className="btn btn-primary" href={bookingUrl} target="_blank" rel="noopener noreferrer">
+              {BOOKING_CALENDAR_CTA} <Icon name="arrow" size={18} />
+            </a>
+          </p>
+        )}
       </div>
     );
   }
 
   return (
     <form onSubmit={onSubmit} style={{ display: "grid", gap: 18 }} aria-label="Book a visit">
+      {showVisitDisclaimer && !unit && (
+        <p className="small body-muted" style={{ margin: 0 }}>{VISIT_SMALL_BUSINESS_DISCLAIMER}</p>
+      )}
       {unit ? (
         <p className="h-md" style={{ fontSize: 20 }}>Asking about: {unitLabel ?? unit}</p>
       ) : (

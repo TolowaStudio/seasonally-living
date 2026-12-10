@@ -86,7 +86,8 @@ export default async function FireplacesPage() {
           </div>
           <p className="small body-muted" style={{ marginTop: 22 }}>{c.collection.note}</p>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 28 }}>
-            <Link href="/fireplaces/gas-electric" className="btn btn-outline">Prefer gas or electric?</Link>
+            <Link href="/fireplaces/gas" className="btn btn-outline">Gas fireplaces & inserts</Link>
+            <Link href="/fireplaces/electric" className="btn btn-outline">Electric fireplaces</Link>
             <Link href="/hearth-supplies" className="btn btn-outline">Mantels & venting supplies</Link>
             <Link href="/service" className="btn btn-outline">Venting service</Link>
           </div>

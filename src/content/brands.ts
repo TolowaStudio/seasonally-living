@@ -262,17 +262,17 @@ export const BRANDS: BrandContent[] = [
       "Cookstoves"
     ],
     "tagline": {
-      "before": "Kuma: ",
+      "before": "Made in Idaho · ",
       "emphasis": "built for real winters."
     },
-    "summary": "Kuma builds heavy-duty wood stoves, inserts and a wood cookstove in Idaho. Their LE-1 line burns clean and holds a long, steady fire, made for homes that heat with wood.",
+    "summary": "Made in Idaho: Kuma builds heavy-duty wood stoves, inserts and a wood cookstove with Pacific Northwest craftsmanship. Their LE-1 line burns clean and holds a long, steady fire for homes that heat with wood.",
     "heroImage": "seasonally-living/brands/kuma/alpine-le-1",
     "heroAlt": "A Kuma Alpine wood insert burning in a brick fireplace",
     "heroPosition": "center 55%",
     "points": [
       {
-        "title": "Made in the Northwest",
-        "body": "Built in Idaho for long, cold winters, by people who heat their own homes with wood."
+        "title": "Made in Idaho",
+        "body": "Pacific Northwest local craftsmanship: built in Idaho for long, cold winters, by people who heat their own homes with wood."
       },
       {
         "title": "Clean, long burns",
@@ -311,7 +311,8 @@ export const BRANDS: BrandContent[] = [
             ],
             "image": "seasonally-living/brands/kuma/cascade-le-1",
             "alt": "Kuma Cascade LE-1",
-            "url": "https://www.kumastoves.com/Store/ProductDetails/cascade-le"
+            "url": "https://www.kumastoves.com/Store/ProductDetails/cascade-le",
+            "inShowroom": true
           }
         ]
       },

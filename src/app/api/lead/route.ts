@@ -10,6 +10,8 @@ import { NOTE_CONSENT_TEXT, NOTE_CONSENT_VERSION } from "@/lib/note-consent";
 import { signingAvailable } from "@/lib/tokens";
 import { confirmLink, linkBase } from "@/lib/note-links";
 import { confirmRequestEmail } from "@/emails/note-emails";
+import { publicBookingUrl } from "@/lib/public-booking";
+import { maybeSendVisitAck } from "@/lib/visit-ack-send";
 import { getGuide, getPreOwnedSpa } from "@/lib/sanity";
 import { leadStoreConfigured, storeLead } from "@/lib/lead-store";
 import { dispatchLeadMetaCapi } from "@/lib/lead-meta-dispatch";
@@ -195,7 +197,19 @@ export async function POST(req: NextRequest) {
       return fail(502, "delivery_failed", "We couldn't send that. Please call (509) 667-8833.");
     }
   }
-  if (kind === "visit") await sendConfirmation();
+  if (kind === "visit") {
+    await sendConfirmation();
+    await maybeSendVisitAck({
+      kind,
+      feedback,
+      email,
+      name,
+      rid,
+      isProd,
+      bookingUrl: publicBookingUrl(),
+      sendMail,
+    });
+  }
 
   console.log(JSON.stringify({
     event: "lead",
