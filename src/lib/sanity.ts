@@ -81,10 +81,8 @@ export async function getPage<T extends PageContent>(pageId: string): Promise<T>
 }
 
 export async function getSettings(): Promise<SiteSettings> {
-  const merged = applyFireplaceSplitToSettings(
-    applySl61ToSettings(mergeContent(SETTINGS, await fetchDoc("siteSettings")), SETTINGS),
-    SETTINGS,
-  );
+  const base = mergeContent(SETTINGS, await fetchDoc("siteSettings"));
+  const merged = applyFireplaceSplitToSettings(applySl61ToSettings(base, SETTINGS), SETTINGS);
   return withDarkSectionsHidden(merged);
 }
 
