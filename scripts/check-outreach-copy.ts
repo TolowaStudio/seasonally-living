@@ -19,7 +19,7 @@ export interface Email {
 
 const REVIEW_WORDS = /\b(reviews?|ratings?|stars?|testimonials?|google|yelp|birdeye|bbb|feedback)\b/i;
 const DISCOUNT_WORDS = /(\d+\s?%|percent off|discounts?|coupons?|promo(?:tion)?(?: code)?s?|\bsale\b|chemicals?)/i;
-const NOT_CARRIED = [/cal\s?saunas?/i, /cal\s?flame/i, /outdoor kitchens?/i, /marquis/i, /river\s?pools/i, /\bATV\b/];
+const NOT_CARRIED = [/cal\s?flame/i, /outdoor kitchens?/i, /marquis/i, /river\s?pools/i, /\bATV\b/];
 const OUT_OF_SCOPE = /chimney sweep|sweeping|\bliners?\b|\bsweeps?\b/i;
 const HOURS = /\b\d{1,2}(?::\d{2})?\s?(?:am|a\.m\.|a)?\s?[–—-]\s?\d{1,2}(?::\d{2})?\s?(?:pm|p\.m\.|p)\b/i;
 const PLACEHOLDER = /\[\[[^\]]+\]\]/g;
@@ -156,7 +156,7 @@ const withLine = (line: string) => good.body.replace("Kimberly will call.", `Kim
   assert.ok(bad(good.body.replace("{{unsubscribe_url}}", "later")).some((x) => /unsubscribe/.test(x)), "unsubscribe must be required");
   assert.ok(bad(`<p>${good.body}</p>`).some((x) => /plain text/.test(x)), "HTML must be caught");
   assert.ok(bad(withLine("**Book now**")).some((x) => /plain text/.test(x)), "markdown bold must be caught");
-  assert.ok(bad(withLine("Ask about a Cal Sauna.")).some((x) => /no longer carry/.test(x)), "Cal Saunas must be caught");
+  assert.ok(bad(withLine("Ask about a Cal Flame outdoor kitchen.")).some((x) => /no longer carry/.test(x)), "Cal Flame must be caught");
   assert.ok(bad(withLine("We also do chimney sweeps.")).some((x) => /sweep/.test(x)), "chimney sweeps must be caught");
   assert.ok(bad(withLine("We reline with new liners.")).some((x) => /liners/.test(x)), "liners must be caught");
   assert.ok(bad(withLine("Open Tuesday - Saturday 10am - 4pm.")).some((x) => /hours/.test(x)), "showroom hours must be caught");

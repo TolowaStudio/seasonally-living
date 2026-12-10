@@ -21,7 +21,7 @@ export const SHOP_LINES = 10;
 
 const REVIEW_WORDS = /\b(reviews?|ratings?|stars?|testimonials?|google|yelp|birdeye|bbb|feedback|refer(?:ral)?s?)\b/i;
 const INCENTIVE_WORDS = /(\d+\s?%|percent off|discounts?|coupons?|gift( card)?s?|credit|free|raffle|prize)/i;
-const NOT_CARRIED = [/cal\s?saunas?/i, /cal\s?flame/i, /outdoor kitchens?/i, /marquis/i, /\bATV\b/, /chimney sweep|\bliners?\b/i];
+const NOT_CARRIED = [/cal\s?flame/i, /outdoor kitchens?/i, /marquis/i, /\bATV\b/, /chimney sweep|\bliners?\b/i];
 const PHONE = /\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b/;
 const EMAIL = /[^\s@,]+@[^\s@,]+\.[a-z]{2,}/i;
 const REF = /^[A-Z]{2,4}-[A-Za-z0-9]{3,}$/;
@@ -163,7 +163,7 @@ const row = (o: Partial<Record<string, string>>) =>
   assert.ok(g(goodCustomer.replace("What happened at step 1?", "Could you refer a friend?")).some((x) => /referrals/.test(x)), "a referral ask must be caught");
   assert.ok(g(goodCustomer.replace("What happened at step 2?", "Want a free service visit?")).some((x) => /discount, credit or gift/.test(x)), "an incentive must be caught");
   assert.ok(g(goodCustomer.replace("> Thank you.", "> A tub is $8,000.")).some((x) => /price/.test(x)), "a quoted price must be caught");
-  assert.ok(g(goodCustomer.replace("What happened at step 3?", "Do you want a Cal Sauna?")).some((x) => /do not carry/.test(x)), "a line the owners dropped must be caught");
+  assert.ok(g(goodCustomer.replace("What happened at step 3?", "Do you want a Cal Flame grill island?")).some((x) => /do not carry/.test(x)), "a line the owners dropped must be caught");
   assert.ok(g(goodCustomer + "\nCall 509-555-0100").some((x) => /phone/.test(x)), "a phone number must be caught");
   assert.ok(g(goodCustomer + "\npat@example.com").some((x) => /email/.test(x)), "an email must be caught");
   assert.ok(g(goodCustomer.replace("## Close", "## Wrap")).some((x) => /Open and a Close/.test(x)), "a missing Close must be caught");

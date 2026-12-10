@@ -29,7 +29,6 @@ const art = (slug: string, alt: string, position?: string, phonePosition?: strin
 export const HERO_ART: Record<string, HeroArt> = {
   "/": art("home", "A mountain-modern home above the Columbia River at dusk, a fire glowing inside and a hot tub steaming on the deck, orchards on the slope below"),
   "/fireplaces": art("fireplaces", "A wood stove burning in a great room, with a winter view over orchards and the Columbia River valley at blue hour"),
-  "/saunas": art("hearth-supplies", "A fire in a cast-iron stove beside stacked wood, evoking dry sauna heat on a winter evening"),
   "/fireplaces/gas": art("fireplaces-gas-electric", "A linear gas fireplace in a modern living room, the Wenatchee Valley at dusk through the windows"),
   "/fireplaces/electric": art("fireplaces-gas-electric", "An electric fireplace glowing in a mantel, evening light through the windows over the Wenatchee Valley"),
   "/service": art("service", "A stone chimney with a steel cap and a thin wisp of wood smoke over a snowy roof at dusk"),
@@ -50,7 +49,10 @@ export const AREA_ART: HeroArt = HERO_ART["/about"];
 
 /** Paths whose first screen is a full-bleed photograph, so the header starts transparent over it. */
 export const opensOnPhoto = (path: string) =>
-  path in HERO_ART || (path.startsWith("/fireplaces/") && path.split("/").length === 3) || /^\/areas\/[^/]+$/.test(path);
+  path in HERO_ART ||
+  path === "/saunas" ||
+  (path.startsWith("/fireplaces/") && path.split("/").length === 3) ||
+  /^\/areas\/[^/]+$/.test(path);
 
 /**
  * Homepage hero copy: feeling first, then the trade (Jake, 2026-12-02). The proof line from TS-4999 (forty years,

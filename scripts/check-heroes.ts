@@ -23,7 +23,6 @@ const read = (p: string) => readFileSync(join(root, p), "utf8");
 const ROUTES: Record<string, string> = {
   "/": "src/app/page.tsx",
   "/fireplaces": "src/app/fireplaces/page.tsx",
-  "/saunas": "src/app/saunas/page.tsx",
   "/fireplaces/gas": "src/app/fireplaces/gas/page.tsx",
   "/fireplaces/electric": "src/app/fireplaces/electric/page.tsx",
   "/service": "src/app/service/page.tsx",
@@ -46,6 +45,9 @@ for (const [path, file] of Object.entries(ROUTES)) {
   const wired = src.includes(`HERO_ART["${path}"]`) || (/<LinePage\b/.test(src) && src.includes(`"${path}"`));
   assert.ok(wired, `${path}: ${file} doesn't render HERO_ART["${path}"]`);
 }
+const saunasPage = read("src/app/saunas/page.tsx");
+assert.match(saunasPage, /<LinePage\b[\s\S]*"\/saunas"/, "/saunas renders via LinePage with Cloudinary hero (SL-76, not HERO_ART stove frame)");
+assert.match(read("src/content/heroes.ts"), /path === "\/saunas"/, "/saunas must open on the Cloudinary photo hero");
 assert.match(read("src/app/areas/[town]/page.tsx"), /art=\{AREA_ART\}/, "area pages must use AREA_ART");
 
 // 2. Files on disk for every width the loader can request.
@@ -101,7 +103,8 @@ assert.match(css, /prefers-reduced-motion[\s\S]*?html\.js \.reveal\b[^{]*\{[^}]*
 // 8. Hero behaviour the PR promises.
 const hero = read("src/components/PageHero.tsx");
 assert.match(hero, /<source media="\(max-width: 760px\)" srcSet=\{phone\.srcSet\}/, "PageHero must serve the 9:16 phone frame through <source>");
-for (const path of [...Object.keys(ROUTES), "/areas/chelan", "/fireplaces/stuv"]) assert.ok(opensOnPhoto(path), `${path}: hero page must start with the clear over-photo header`);
+for (const path of [...Object.keys(ROUTES), "/saunas", "/areas/chelan", "/fireplaces/stuv"])
+  assert.ok(opensOnPhoto(path), `${path}: hero page must start with the clear over-photo header`);
 assert.ok(!opensOnPhoto("/privacy") && !opensOnPhoto("/fireplaces/stuv/extra"), "pages without a hero keep the solid header");
 assert.match(css, /prefers-reduced-motion[^{]*\{\s*\.cine-img\s*\{\s*animation:\s*none/, "the hero zoom must be off under prefers-reduced-motion");
 const heroDir = join(root, "public/hero");
