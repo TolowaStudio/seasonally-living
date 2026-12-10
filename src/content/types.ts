@@ -82,6 +82,13 @@ export type AboutContent = {
   pageId: "/about";
   seo: Seo;
   hero: Hero;
+  /** Exterior photo of the Maiden Lane showroom; fallbackImage until Cloudinary has image uploaded. */
+  showroomExterior?: {
+    image: string;
+    alt: string;
+    fallbackImage: string;
+    fallbackAlt: string;
+  };
   owners?: { kicker: string; title: string; paragraphs: string[]; image: string; alt: string; caption?: string };
   timeline: { kicker: string; title: string; items: { year: string; title: string; body: string }[] };
   values: { kicker: string; title: string; body: string; bullets: string[]; image: string; alt: string };

@@ -263,6 +263,12 @@ export const schemaTypes = [
       pageId(),
       defineField({ name: "seo", type: "seo" }),
       obj("hero", "Hero", heroFields),
+      obj("showroomExterior", "Showroom building (exterior)", [
+        img("image", "Cloudinary id when exterior photo is live"),
+        str("alt"),
+        img("fallbackImage", "Fallback until exterior is uploaded"),
+        str("fallbackAlt"),
+      ]),
       obj("owners", "Cam & Susan (owners)", [str("kicker"), str("title"), strings("paragraphs", "Paragraphs"), img(), str("alt"), str("caption")]),
       obj("timeline", "Timeline", [str("kicker"), str("title"), list("items", "Milestones", [str("year"), str("title"), txt("body")])]),
       obj("values", "Values", [str("kicker"), str("title"), txt("body"), strings("bullets"), img(), str("alt")]),
