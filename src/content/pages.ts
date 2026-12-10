@@ -126,7 +126,7 @@ export const HOME: HomeContent = {
   lines: {
     kicker: "The home resort",
     title: "Soak, swim and fire.",
-    lead: "Nine ways to live for the season. Everything we sell, we deliver, install and service ourselves.",
+    lead: "Ten ways to live for the season. Everything we sell, we deliver, install and service ourselves.",
     items: [
       { href: "/hot-tubs", kicker: "Soak", title: "Cal Spas hot tubs", body: "Try one in the showroom. Delivery, setup and orientation with every tub.", image: IMG.csEscape },
       { href: "/swim-spas", kicker: "Swim", title: "Swim spas", body: "Cal Spas Swim Pro and Swim Pro X. Dry consults now, wet tests in spring.", image: IMG.csSwimPro },

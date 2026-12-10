@@ -4,18 +4,28 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderToStaticMarkup } from "react-dom/server";
-import { createElement } from "react";
 import { SETTINGS } from "../src/content/settings.ts";
 import { mergeContent } from "../src/lib/merge.ts";
 import {
   LEGACY_FIREPLACE_COMBINED,
   applyFireplaceSplitToSettings,
   fireNavHasSplitEntries,
+  splitLegacyGasElectricHrefItems,
 } from "../src/lib/fireplace-split.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
+
+/** One `line({ ... }),` entry in pages.ts (not trailing content from later pages). */
+function lineBlockFor(src: string, pageId: string): string {
+  const marker = `pageId: "${pageId}"`;
+  const start = src.indexOf(marker);
+  assert.ok(start >= 0, `pages.ts missing ${pageId}`);
+  const open = src.lastIndexOf("line({", start);
+  const close = src.indexOf("\n  }),\n  line({", start);
+  assert.ok(close > start, `${pageId}: could not bound line block in pages.ts`);
+  return src.slice(open, close + "\n  }),".length);
+}
 
 assert.ok(fireNavHasSplitEntries(SETTINGS), "code defaults: Fire nav must list gas and electric separately");
 
@@ -42,16 +52,33 @@ assert.ok(
   "Sanity overlay with legacy gas-electric must still expose /fireplaces/gas and /fireplaces/electric",
 );
 
+const fire = SETTINGS.navGroups.find((g) => g.label === "Fire")!;
+const gasNav = fire.items.find((i) => i.href === "/fireplaces/gas")!;
+const electricNav = fire.items.find((i) => i.href === "/fireplaces/electric")!;
+const legacyAndElectric = [
+  ...seededFireNav.items.slice(0, 6),
+  electricNav,
+  ...seededFireNav.items.slice(6),
+];
+const deduped = splitLegacyGasElectricHrefItems(legacyAndElectric, [gasNav, electricNav]);
+assert.equal(
+  deduped.filter((i) => i.href === "/fireplaces/electric").length,
+  1,
+  "legacy + existing electric must not duplicate the electric nav item",
+);
+
 const pagesSrc = read("src/content/pages.ts");
-const electricBlock = pagesSrc.slice(pagesSrc.indexOf('pageId: "/fireplaces/electric"'));
-assert.match(electricBlock, /Electric inserts/, "electric line models must include Electric inserts");
-assert.match(electricBlock, /Standalone & built-in/, "electric line must list standalone and built-in units");
-assert.match(electricBlock, /Amantii/, "electric line must name Amantii");
-assert.match(electricBlock, /Napoleon/, "electric line must name Napoleon");
+const electricLine = lineBlockFor(pagesSrc, "/fireplaces/electric");
+const electricModels = electricLine.split("feature:")[0] ?? "";
+const electricFeature = electricLine.split("feature:")[1]?.split("magnet:")[0] ?? "";
+assert.match(electricModels, /name: "Electric inserts"/, "electric models must include Electric inserts section");
+assert.match(electricModels, /Standalone & built-in electric units/, "electric models must list standalone and built-in units");
+assert.match(electricModels, /Amantii/, "electric models must name Amantii");
+assert.match(electricModels, /Napoleon electric/, "electric models must name Napoleon electric lines");
+assert.match(electricFeature, /Napoleon electric fireplaces/, "electric feature must name Napoleon");
+assert.match(electricFeature, /Amantii/, "electric feature must name Amantii");
 
 const legacyHref = '"/fireplaces/gas-electric"';
-const srcScan = "src";
-const skipLegacy = /LEGACY_FIREPLACE_COMBINED|fireplaces-gas-electric/;
 const offenders: string[] = [];
 function walk(dir: string): void {
   for (const name of readdirSync(dir)) {
@@ -63,27 +90,38 @@ function walk(dir: string): void {
     if (!/\.(ts|tsx)$/.test(name)) continue;
     const rel = relative(root, p);
     const text = readFileSync(p, "utf8");
-    if (!text.includes(legacyHref)) continue;
-    if (skipLegacy.test(text)) continue;
-    offenders.push(rel);
+    text.split("\n").forEach((line, i) => {
+      if (!line.includes(legacyHref)) return;
+      if (/LEGACY_FIREPLACE_COMBINED\s*=/.test(line)) return;
+      offenders.push(`${rel}:${i + 1}`);
+    });
   }
 }
-walk(join(root, srcScan));
+walk(join(root, "src"));
 assert.deepEqual(offenders, [], `src must not link to ${legacyHref} (found in ${offenders.join(", ") || "none"})`);
 
 for (const pageId of ["/fireplaces/gas", "/fireplaces/electric"] as const) {
-  const pageFile = join(root, `src/app/fireplaces/${pageId.split("/").pop()}/page.tsx`);
+  const slug = pageId.split("/").pop()!;
+  const pageFile = join(root, `src/app/fireplaces/${slug}/page.tsx`);
   assert.ok(statSync(pageFile).isFile(), `${pageId}: missing page route`);
   const routeSrc = readFileSync(pageFile, "utf8");
-  assert.match(routeSrc, new RegExp(`LinePage pageId="${pageId}"`), `${pageId}: must render LinePage`);
-  const block = pagesSrc.slice(pagesSrc.indexOf(`pageId: "${pageId}"`));
-  const emphasis = block.match(/emphasis: "([^"]+)"/)?.[1];
-  const modelsTitle = block.match(/models: \{[\s\S]*?title: "([^"]+)"/)?.[1];
-  assert.ok(emphasis && modelsTitle, `${pageId}: could not read hero/models from pages.ts`);
-  const html = renderToStaticMarkup(
-    createElement("main", null, createElement("h1", null, emphasis), createElement("h2", null, modelsTitle)),
+  const esc = pageId.replace(/\//g, "\\/");
+  assert.match(
+    routeSrc,
+    new RegExp(`export const generateMetadata\\s*=\\s*\\(\\)\\s*=>\\s*lineMetadata\\("${esc}"\\)`),
+    `${pageId}: must export generateMetadata -> lineMetadata`,
   );
-  assert.match(html, new RegExp(emphasis.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), `${pageId}: render must include hero emphasis`);
+  assert.match(
+    routeSrc,
+    new RegExp(`return\\s+<LinePage\\s+pageId="${esc}"\\s*/>`),
+    `${pageId}: default export must return LinePage (not a stub or null)`,
+  );
+  assert.doesNotMatch(routeSrc, /return\s+null/, `${pageId}: route must not return null`);
+
+  const line = lineBlockFor(pagesSrc, pageId);
+  const emphasis = line.match(/emphasis: "([^"]+)"/)?.[1];
+  const closingTitle = line.match(/closing: \{[\s\S]*?title: "([^"]+)"/)?.[1];
+  assert.ok(emphasis && closingTitle, `${pageId}: line content must include hero and closing`);
 }
 
-console.log("check-fireplace-split: nav overlay, electric copy, legacy href scan, gas/electric render; ok");
+console.log("check-fireplace-split: nav overlay, electric copy, legacy href scan, route wiring; ok");

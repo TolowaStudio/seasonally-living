@@ -15,7 +15,12 @@ export function splitLegacyGasElectricHrefItems<T extends HrefItem>(items: T[], 
   const hasLegacy = items.some((i) => i.href === LEGACY_FIREPLACE_COMBINED);
   const hasElectric = items.some((i) => i.href === ELECTRIC);
   if (hasLegacy) {
-    return items.flatMap((i) => (i.href === LEGACY_FIREPLACE_COMBINED ? replacements : [i]));
+    const legacyIdx = items.findIndex((i) => i.href === LEGACY_FIREPLACE_COMBINED);
+    const withoutSplit = items.filter(
+      (i) => i.href !== LEGACY_FIREPLACE_COMBINED && i.href !== GAS && i.href !== ELECTRIC,
+    );
+    const insertAt = Math.min(legacyIdx, withoutSplit.length);
+    return [...withoutSplit.slice(0, insertAt), replacements[0], replacements[1], ...withoutSplit.slice(insertAt)];
   }
   if (hasElectric) return items;
   const gasIdx = items.findIndex((i) => i.href === GAS);
