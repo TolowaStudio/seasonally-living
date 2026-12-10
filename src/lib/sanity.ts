@@ -9,8 +9,17 @@ import { AREAS, type AreaContent } from "@/content/areas";
 import { LANDING_PAGES, type LandingContent } from "@/content/landing";
 import { REVIEW_PAGE, type ReviewPageContent } from "@/content/review";
 import { GUIDES, type Guide } from "@/content/guides";
-import type { BrandContent, HomeContent, PageContent, PreOwnedSpa, PreOwnedStatus, SiteSettings } from "@/content/types";
+import type {
+  BrandContent,
+  FireplacesContent,
+  HomeContent,
+  PageContent,
+  PreOwnedSpa,
+  PreOwnedStatus,
+  SiteSettings,
+} from "@/content/types";
 import { applyFireplaceSplitToAreaLines, applyFireplaceSplitToHome, applyFireplaceSplitToSettings } from "./fireplace-split";
+import { applySl61ToFireplacesPage, applySl61ToSettings } from "./hearth-catalog-sl61";
 import { mergeContent } from "./merge";
 import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
@@ -60,11 +69,17 @@ export async function getPage<T extends PageContent>(pageId: string): Promise<T>
   if (pageId === "/") {
     merged = applyFireplaceSplitToHome(merged as HomeContent, fallback as HomeContent) as T;
   }
+  if (pageId === "/fireplaces") {
+    merged = applySl61ToFireplacesPage(merged as FireplacesContent, fallback as FireplacesContent) as T;
+  }
   return merged;
 }
 
 export async function getSettings(): Promise<SiteSettings> {
-  const merged = applyFireplaceSplitToSettings(mergeContent(SETTINGS, await fetchDoc("siteSettings")), SETTINGS);
+  const merged = applyFireplaceSplitToSettings(
+    applySl61ToSettings(mergeContent(SETTINGS, await fetchDoc("siteSettings")), SETTINGS),
+    SETTINGS,
+  );
   return withDarkSectionsHidden(merged);
 }
 
