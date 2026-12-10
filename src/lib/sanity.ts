@@ -9,8 +9,9 @@ import { AREAS, type AreaContent } from "@/content/areas";
 import { LANDING_PAGES, type LandingContent } from "@/content/landing";
 import { REVIEW_PAGE, type ReviewPageContent } from "@/content/review";
 import { GUIDES, type Guide } from "@/content/guides";
-import type { BrandContent, PageContent, PreOwnedSpa, PreOwnedStatus, SiteSettings } from "@/content/types";
+import type { BrandContent, LineContent, PageContent, PreOwnedSpa, PreOwnedStatus, SiteSettings } from "@/content/types";
 import { mergeContent } from "./merge";
+import { applySl63ToHotTubsPage, applySl63ToSaunasPage, applySl63ToSettings } from "./sl-63-therapy-saunas";
 import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
 import { SPA_FIELDS, publicPrice } from "./pre-owned-public";
@@ -55,11 +56,18 @@ const fetchDoc = cache(async (id: string): Promise<unknown> => {
 export async function getPage<T extends PageContent>(pageId: string): Promise<T> {
   const fallback = ALL_PAGES.find((p) => p.pageId === pageId) as T | undefined;
   if (!fallback) throw new Error(`No default content for ${pageId}`);
-  return mergeContent(fallback, await fetchDoc(pageDocId(pageId)));
+  let merged = mergeContent(fallback, await fetchDoc(pageDocId(pageId)));
+  if (pageId === "/saunas") {
+    merged = applySl63ToSaunasPage(merged as LineContent, fallback as LineContent) as T;
+  } else if (pageId === "/hot-tubs") {
+    merged = applySl63ToHotTubsPage(merged as LineContent, fallback as LineContent) as T;
+  }
+  return merged;
 }
 
 export async function getSettings(): Promise<SiteSettings> {
-  return withDarkSectionsHidden(mergeContent(SETTINGS, await fetchDoc("siteSettings")));
+  const merged = applySl63ToSettings(mergeContent(SETTINGS, await fetchDoc("siteSettings")), SETTINGS);
+  return withDarkSectionsHidden(merged);
 }
 
 // ---- Pre-owned spas ("on the floor") ----
