@@ -80,12 +80,16 @@ const scenes = [...gen.matchAll(/scene:\s*([\s\S]*?)phone:/g)].map((m) => m[1]);
 assert.ok(scenes.length >= 13, `read ${scenes.length} scene prompts, expected 13`);
 for (const s of scenes) assert.doesNotMatch(s.replace(/not red, orange or pink|not the desert Southwest/g, ""), SOUTHWEST, "a scene prompt mentions the Southwest");
 
-// 5. Reproducible: every shipped frame has a prompt.
+// 5. Reproducible: every shipped frame has a prompt (except official manufacturer photos).
+const OFFICIAL_MANUFACTURER_HERO_SLUGS = new Set(["saunas"]);
 const slugs = new Set([...gen.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]));
 for (const f of frames) {
   const slug = f.replace(/^\/hero\//, "").replace(/-phone$/, "");
+  if (OFFICIAL_MANUFACTURER_HERO_SLUGS.has(slug)) continue;
   assert.ok(slugs.has(slug), `${f}: no prompt for "${slug}" in generate-heroes.mjs`);
 }
+assert.equal(HERO_ART["/saunas"].image, "/hero/saunas", "/saunas must use its own hero slug, not hearth-supplies");
+assert.match(HERO_ART["/saunas"].alt, /Solara/i, "/saunas hero alt must describe the Solara sauna");
 
 // 6. Coded homepage copy follows the claims rules.
 const copy = [HOME_HERO.kicker, HOME_HERO.title.before, HOME_HERO.title.emphasis, HOME_HERO.lead, ...HOME_DOORS.flatMap((d) => [d.title, d.body])];
