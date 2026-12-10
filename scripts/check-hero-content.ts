@@ -43,7 +43,7 @@ assert.match(pages, /export const SERVICE[\s\S]*?hero:[\s\S]*?image:\s*IMG\.chim
 assert.match(pages, /showroomExterior:\s*\{/);
 assert.match(pages, /showroomExterior:\s*B \+ "showroom\/exterior"|image:\s*IMG\.showroomExterior/);
 
-assert.equal(BRANDS.length, 4);
+assert.equal(BRANDS.length, 13, "hearth catalog includes SL-61 brands");
 
 assert.doesNotMatch(landing, /stuv-wood-stoves[\s\S]*?s-21-sf-2/);
 assert.doesNotMatch(landing, /slug: "swim-spas"[\s\S]*?hero:[\s\S]*?csSwimPro/);
