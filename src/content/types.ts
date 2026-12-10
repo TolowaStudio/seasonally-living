@@ -5,6 +5,9 @@ export type RichTitle = { before?: string; emphasis?: string; after?: string };
 export type Seo = { title: string; description: string };
 export type Item = { title: string; body: string };
 
+/** Fuel kind for /fireplaces collection family cards (SL-75). */
+export type HearthFuel = "gas" | "electric" | "wood" | "pellet";
+
 export type Hero = {
   kicker: string;
   title: RichTitle;
@@ -61,7 +64,13 @@ export type FireplacesContent = {
   pageId: "/fireplaces";
   seo: Seo;
   hero: Hero & { secondaryCta: string };
-  collection: { kicker: string; title: string; lead: string; note: string; families: { kicker: string; title: string; body: string; models: string[] }[] };
+  collection: {
+    kicker: string;
+    title: string;
+    lead: string;
+    note: string;
+    families: { kicker: string; title: string; body: string; fuel?: HearthFuel; models: string[] }[];
+  };
   burnBan: { kicker: string; title: string; body: string; bullets: string[]; image: string; alt: string };
   steps: { kicker: string; title: string; items: Item[] };
   magnet: { title: string; body: string };
