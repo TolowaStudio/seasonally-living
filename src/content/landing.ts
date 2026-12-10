@@ -74,7 +74,7 @@ export const LANDING_PAGES: LandingContent[] = [
     slug: "stuv-wood-stoves",
     seo: { title: "Stûv Wood Stoves in Wenatchee", description: "Stûv wood stoves, inserts and fireplaces in Wenatchee, installed and vented by Seasonally Living." },
     interest: "hearth",
-    hero: { kicker: "Stûv · Wood stoves & fireplaces", title: { before: "Stûv: ", emphasis: "the fire, designed." }, lead: "Belgian wood stoves, inserts and fireplaces with big windows on the fire. We help you pick the model, then design and install the venting so it burns the way it should.", image: "seasonally-living/brands/stuv/s-21-sf-2", alt: "A double-sided Stûv 21 wood fireplace burning in a brick wall between two rooms", cta: "Book a stove consult" },
+    hero: { kicker: "Stûv · Wood stoves & fireplaces", title: { before: "Stûv: ", emphasis: "the fire, designed." }, lead: "Belgian wood stoves, inserts and fireplaces with big windows on the fire. We help you pick the model, then design and install the venting so it burns the way it should.", image: "seasonally-living/brands/stuv/hero", alt: "Stûv s[16]cube wood stove with a wide window on the fire", cta: "Book a stove consult" },
     points: { title: "A fire you can actually watch.", items: [
       { title: "Designed to be seen", body: "Wide windows on every model, frameless glass on the Stûv 21, and a Stûv 30 that turns to face the room." },
       { title: "Clean-burning", body: "Most Stûv stoves and inserts are EPA certified for North America. We'll show you which fits your home." },
@@ -100,7 +100,7 @@ export const LANDING_PAGES: LandingContent[] = [
     slug: "swim-spas",
     seo: { title: "Swim Spas in Wenatchee: Cal Spas Swim Pro", description: "Cal Spas Swim Pro and Swim Pro X swim spas in Wenatchee. Book a dry consult now; wet tests open in spring." },
     interest: "swim-spa",
-    hero: { kicker: "Swim spas · Cal Spas Swim Pro", title: { before: "Swim all year. ", emphasis: "In the backyard." }, lead: "A current to swim against, a place to train and a place to soak, in a fraction of a pool's space. Plan it this winter, swim this spring.", image: IMG.csSwimPro, alt: "A Cal Spas Swim Pro swim spa in a backyard garden", cta: "Book a swim spa consult" },
+    hero: { kicker: "Swim spas · Cal Spas Swim Pro", title: { before: "Swim all year. ", emphasis: "In the backyard." }, lead: "A current to swim against, a place to train and a place to soak, in a fraction of a pool's space. Plan it this winter, swim this spring.", image: IMG.csSwimCommander, alt: "A Cal Spas Commander swim spa on a backyard patio", cta: "Book a swim spa consult" },
     points: { title: "Pool fitness, hot tub warmth.", items: [
       { title: "Train in any weather", body: "Adjustable current for swimming, water walking and low-impact workouts." },
       { title: "Therapy built in", body: "Jets and warm water for recovery after a long day." },

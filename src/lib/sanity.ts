@@ -5,11 +5,13 @@ import { SETTINGS } from "@/content/settings";
 import { DEMO_PRE_OWNED } from "@/content/pre-owned";
 import { JUST_ARRIVED_DAYS, RECENTLY_SOLD_DAYS, RECON_CHECKLIST } from "@/content/pre-owned-checklist";
 import { BRANDS } from "@/content/brands";
+import { RETIRED_LANDING_HERO_IMAGES } from "@/content/retired-heroes";
 import { AREAS, type AreaContent } from "@/content/areas";
 import { LANDING_PAGES, type LandingContent } from "@/content/landing";
 import { REVIEW_PAGE, type ReviewPageContent } from "@/content/review";
 import { GUIDES, type Guide } from "@/content/guides";
 import type { BrandContent, HomeContent, PageContent, PreOwnedSpa, PreOwnedStatus, SiteSettings } from "@/content/types";
+import { applyRetiredPageHero } from "./coerce-heroes";
 import { applyFireplaceSplitToAreaLines, applyFireplaceSplitToHome, applyFireplaceSplitToSettings } from "./fireplace-split";
 import { mergeContent } from "./merge";
 import { withDarkSectionsHidden } from "./sections";
@@ -59,6 +61,9 @@ export async function getPage<T extends PageContent>(pageId: string): Promise<T>
   let merged = mergeContent(fallback, await fetchDoc(pageDocId(pageId)));
   if (pageId === "/") {
     merged = applyFireplaceSplitToHome(merged as HomeContent, fallback as HomeContent) as T;
+  }
+  if ("hero" in merged && merged.hero && "hero" in fallback && fallback.hero) {
+    merged = applyRetiredPageHero(pageId, merged, fallback) as T;
   }
   return merged;
 }
@@ -229,7 +234,10 @@ export async function getReviewPage(): Promise<ReviewPageContent> {
 export async function getLanding(slug: string): Promise<LandingContent | null> {
   const fallback = LANDING_PAGES.find((p) => p.slug === slug);
   if (!fallback) return null;
-  return mergeContent(fallback, await fetchDoc(`landingPage-${slug}`));
+  const merged = mergeContent(fallback, await fetchDoc(`landingPage-${slug}`));
+  const retired = RETIRED_LANDING_HERO_IMAGES[slug];
+  if (retired?.has(merged.hero.image)) return { ...merged, hero: fallback.hero };
+  return merged;
 }
 
 // ---- Lead-magnet guides (/guides/[slug]) ----
