@@ -79,8 +79,8 @@ export const HOME: HomeContent = {
   hotTubs: {
     kicker: "Water · Cal Spas hot tubs",
     title: "Sit in one before you buy it.",
-    body: "We're an official Cal Spas dealer, with tubs on the showroom floor. We deliver and set up every tub we sell, and we're a phone call away for water care and service after the sale.",
-    bullets: ["Try one in the showroom", "Delivered and set up by our crew", "Water care and supplies at the counter"],
+    body: "We're an official Cal Spas dealer, with tubs on the showroom floor. Our crew delivers, places and starts up every tub we sell; we do not run new electrical wiring, and spa electrical hook-up or disconnect is an add-on only when the right circuit is already in place.",
+    bullets: ["Try one in the showroom", "Delivered and placed by our crew", "Water care and supplies at the counter"],
     image: IMG.csMountain,
     alt: "A Cal Spas hot tub on a stone patio with mountains behind",
     cta: "See Cal Spas hot tubs",
@@ -116,7 +116,7 @@ export const HOME: HomeContent = {
   venting: {
     kicker: "Venting",
     title: "A stove is only as good as its venting.",
-    body: `We started as Chim Chimney in ${FOUNDED}, and venting is still the heart of the trade. We design and install the venting for every stove and insert we sell, inspect the venting you already have, and keep a venting parts counter stocked with the common pipe, caps and fittings.`,
+    body: `The region's Venting Counter: come up and design with us. We started as Chim Chimney in ${FOUNDED}, and venting is still the heart of the trade—Comfort, Safety, and Leisure, with safety first. We stock DuraVent, Selkirk, AmeriVent and Excel (HeatFab by special order), design and install venting for every stove and insert we sell, and inspect what you already have.`,
     cta: "Book a venting consult",
     cards: [
       { icon: "shield", title: "Sized and installed to code", body: "Venting and clearances matched to the appliance." },
@@ -171,7 +171,7 @@ export const LINES: LineContent[] = [
     hero: { kicker: "Hot tubs · Official Cal Spas dealer", title: { before: "The winter soak, ", emphasis: "every night." }, lead: "January in the valley is made for this. Sit in a running Cal Spas tub at the showroom before you decide, then let us deliver, set up and show you how to care for it.", image: IMG.csPlatinum, alt: "A Cal Spas Platinum hot tub on a garden patio", cta: "Book a try-out" },
     points: { kicker: "Why buy here", title: "The tub is half of it. The rest is us.", lead: "A hot tub is a ten-year decision. Buy it from people who'll still pick up the phone in year eight.", items: [
       { title: "Try before you buy", body: "Models filled and running in the showroom. Bring a swimsuit if you like." },
-      { title: "Delivered and set up", body: "Site prep, pads and electrical planning, delivery, placement and start-up." },
+      { title: "Delivered and set up", body: "Our crew handles pads and access planning, delivery, placement and start-up. Spa electrical hook-up or disconnect is an add-on only when the right circuit is already in place—we do not run new electrical wiring." },
       { title: "Orientation for every buyer", body: "We walk you through water care, filters and settings so it stays easy." },
     ] },
     models: { kicker: "Cal Spas", title: "A tub for every backyard.", lead: "Cal Spas builds hot tubs and swim spas around one idea: turn your backyard into a home resort. We'll help you match seats, jets and size to how you'll actually use it.", items: [
@@ -202,7 +202,7 @@ export const LINES: LineContent[] = [
       { tag: "Everyday fitness", name: "Swim Pro", body: "For families, light swimmers and anyone who wants a low-impact way to stay active, with a smooth, steady current and seats for a soak.", bullets: ["Multi-speed swim jet system", "Hydrotherapy seating", "LED lighting and touch controls", "Energy-efficient insulation"] },
       { tag: "Performance", name: "Swim Pro X", body: "For serious swimmers: more power, more control and a deeper channel for full-body movement.", bullets: ["Elite Pro swim jets with higher resistance", "Deeper swim channel", "Upgraded controls and monitoring", "Reinforced shell and frame"] },
     ] },
-    feature: { kicker: "How we sell swim spas", title: "Dry consult now. Wet test in spring.", body: "Over the winter we do dry consults: sizing, placement, electrical and delivery. Wet tests run April through September, and the waitlist opens in February.", bullets: ["Site and access check", "Electrical and base planning", "Spring wet-test waitlist"], image: IMG.csSwimCommander, alt: "A Cal Spas Commander swim spa on a backyard patio" },
+    feature: { kicker: "How we sell swim spas", title: "Dry consult now. Wet test in spring.", body: "Over the winter we do dry consults: sizing, placement, delivery and what your site needs for power. Our crew delivers and places the spa; we do not run new electrical wiring—hook-up or disconnect is an add-on only when the right circuit is already in place. Wet tests run April through September, and the waitlist opens in February.", bullets: ["Site and access check", "Base and electrical planning with your electrician", "Spring wet-test waitlist"], image: IMG.csSwimCommander, alt: "A Cal Spas Commander swim spa on a backyard patio" },
     magnet: { title: "Swim spa vs. pool: the honest comparison.", body: "Cost, space, upkeep and what each is actually good for. No sales pitch." },
     closing: { title: "Plan it this winter, swim this spring.", body: "Book a dry consult and you'll be first on the wet-test list.", cta: "Book a swim spa consult" },
   }),
@@ -214,7 +214,7 @@ export const LINES: LineContent[] = [
     points: { kicker: "How it works", title: "From trade-in to your backyard.", lead: "Pre-owned spas move fast, especially in winter. Every price is posted here, and the arrival alert is the best way to see new tubs first.", items: [
       { title: "Inspected", body: "Our techs check pumps, heater, controls, jets and shell before anything is listed." },
       { title: "Repaired and cleaned", body: "Worn parts replaced, lines flushed and the tub cleaned and sanitized." },
-      { title: "Delivered", body: "We deliver and set it up the same way we do a new tub." },
+      { title: "Delivered", body: "Our crew delivers, places and starts it up like a new tub. Electrical hook-up is an add-on only when the right circuit is already in place—we do not run new electrical wiring." },
     ] },
     feature: { kicker: "Trading up?", title: "Your old tub is worth something.", body: "If your tub is getting older, ask about trading it in toward a new Cal Spas tub or a pre-owned unit. We'll take a look and give you a straight number.", bullets: ["Trade-in toward new or pre-owned", "We haul the old one away", "Straight answers on repair vs. replace"], image: IMG.csMountain, alt: "A new Cal Spas hot tub on a stone patio" },
     magnet: { title: "See pre-owned arrivals first.", body: "Subscribers to the note hear about pre-owned tubs before they're posted anywhere else." },
@@ -300,9 +300,9 @@ export const LINES: LineContent[] = [
     pageId: "/hearth-supplies",
     seo: { title: "Hearth Products & Venting Supplies", description: `Venting pipe and parts, mantels, screens, stove paint, gaskets and cleaners in Wenatchee, with venting design from the crew that has done it since ${FOUNDED}.` },
     interest: "venting",
-    hero: { kicker: "Fire · Hearth & venting supplies", title: { before: "The valley's ", emphasis: "venting counter." }, lead: "Venting pipe, caps, fittings and parts on the shelf, plus mantels, screens and the maintenance essentials that keep a stove or fireplace looking and working right.", image: IMG.mantelBrick, alt: "A white brick fireplace with a mantel", cta: "Get help with venting" },
-    points: { kicker: "On the shelves", title: "Parts, finish and know-how.", lead: "Whether you're a homeowner or a contractor, come in with a question and leave with the right part.", items: [
-      { title: "Venting & parts", body: "Pipe, caps and fittings, with help designing the system for your appliance." },
+    hero: { kicker: "Fire · Hearth & venting supplies", title: { before: "The region's ", emphasis: "Venting Counter." }, lead: "Come up and design with us. DuraVent, Selkirk, AmeriVent and Excel on the shelf—HeatFab by special order—plus mantels, screens and the maintenance essentials that keep a stove or fireplace looking and working right.", image: IMG.mantelBrick, alt: "A white brick fireplace with a mantel", cta: "Get help with venting" },
+    points: { kicker: "On the shelves", title: "Parts, finish and know-how.", lead: "Comfort, Safety, and Leisure—with safety first in every venting plan. Homeowner or contractor: bring your question and leave with the right part.", items: [
+      { title: "Venting & parts", body: "DuraVent, Selkirk, AmeriVent, Excel and common fittings, with help designing the system for your appliance." },
       { title: "Mantels & screens", body: "Non-combustible and handcrafted wood mantels, and decorative screens to finish the hearth." },
       { title: "Maintenance essentials", body: "High-temp stove paint, gaskets, glass cleaner and the accessories that keep a stove in shape." },
     ] },
@@ -358,11 +358,11 @@ export const SERVICE: ServiceContent = {
   _type: "servicePage",
   pageId: "/service",
   seo: { title: "Stove & Fireplace Venting", description: `Venting design, installation and inspections plus a parts counter for stoves, inserts and fireplaces in Wenatchee, from the crew behind Chim Chimney since ${FOUNDED}.` },
-  hero: { kicker: "Venting & service", title: { before: "Venting, ", emphasis: "done right." }, lead: `We started as Chim Chimney in ${FOUNDED}, and venting is still the heart of the trade. A stove or insert burns only as well as its venting, so we design it, install it and inspect it ourselves.`, image: IMG.stoveLiving, alt: "A wood stove with its flue pipe rising up a tiled wall", position: "center 70%", cta: "Request service", secondaryCta: "Venting parts & supplies" },
+  hero: { kicker: "Venting & service", title: { before: "The region's ", emphasis: "Venting Counter." }, lead: `Come up and design with us. We started as Chim Chimney in ${FOUNDED}, and venting is still the heart of the trade—Comfort, Safety, and Leisure, with safety first. We carry DuraVent, Selkirk, AmeriVent and Excel (HeatFab by special order), design and install venting for stoves and inserts, and solve venting problems others walk past.`, image: IMG.stoveLiving, alt: "A wood stove with its flue pipe rising up a tiled wall", position: "center 70%", cta: "Request service", secondaryCta: "Venting parts & supplies" },
   services: { kicker: "What we do", title: "Service for every season.", items: [
     { icon: "ruler", title: "Venting design & install", body: "New venting for stoves, inserts and fireplaces, sized to the appliance and installed to code." },
     { icon: "shield", title: "Venting inspections", body: "A clear look at your existing venting before you buy, sell, add an insert or light the first fire of the season." },
-    { icon: "layers", title: "Venting parts counter", body: "Pipe, caps and fittings on the shelf, with help working out the right system for your appliance." },
+    { icon: "layers", title: "Venting parts counter", body: "DuraVent, Selkirk, AmeriVent, Excel and common pipe, caps and fittings on the shelf (HeatFab by special order), with help working out the right system." },
     { icon: "sparkle", title: "Insert installs", body: "Turn an open fireplace into an efficient heater with a wood, gas or electric insert, vented properly." },
     { icon: "hands", title: "Hot tub service", body: "Start-ups, repairs, water care help and winterizing for the tubs we sell and many we don't." },
     { icon: "compass", title: "Seasonal open & close", body: "For second homes around Chelan and Leavenworth: we open in spring and close down in fall." },
@@ -393,7 +393,7 @@ export const ABOUT: AboutContent = {
     { year: "2024", title: "Focused on what we do best", body: "We simplified the business to focus on fire and water: stoves, venting, spas and pools." },
     { year: "Today", title: "Seasonally Living", body: "Doing business as Seasonally Living by Chim Chimney, next door to Home Depot." },
   ] },
-  values: { kicker: "What we believe", title: "Comfort, safety and leisure.", body: "We're a turn-key business. We help you choose, we install it, and we're still here to service it. That's how a family business lasts more than forty years in one valley.", bullets: ["Stoves, fireplaces, inserts and venting", "Cal Spas hot tubs, swim spas and pre-owned spas", "Swimming pools installed by our own crew"], image: IMG.stoveLiving, alt: "A wood stove warming a living room" },
+  values: { kicker: "What we believe", title: "Comfort, Safety, and Leisure.", body: "Safety first—in venting design especially. We're a turn-key business: we help you choose, we install it, and we're still here to service it. That's how a family business lasts more than forty years in one valley.", bullets: ["Stoves, fireplaces, inserts and venting", "Cal Spas hot tubs, swim spas and pre-owned spas", "Swimming pools installed by our own crew"], image: IMG.stoveLiving, alt: "A wood stove warming a living room" },
   closing: { title: "Come meet us next door to Home Depot.", body: "The showroom is open Tuesday to Saturday, 10 to 4. Sundays and Mondays by appointment." },
 };
 
