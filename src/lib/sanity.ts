@@ -10,10 +10,11 @@ import { AREAS, type AreaContent } from "@/content/areas";
 import { LANDING_PAGES, type LandingContent } from "@/content/landing";
 import { REVIEW_PAGE, type ReviewPageContent } from "@/content/review";
 import { GUIDES, type Guide } from "@/content/guides";
-import type { BrandContent, HomeContent, PageContent, PreOwnedSpa, PreOwnedStatus, SiteSettings } from "@/content/types";
+import type { BrandContent, HomeContent, LineContent, PageContent, PreOwnedSpa, PreOwnedStatus, SiteSettings } from "@/content/types";
 import { applyRetiredPageHero } from "./coerce-heroes";
 import { applyFireplaceSplitToAreaLines, applyFireplaceSplitToHome, applyFireplaceSplitToSettings } from "./fireplace-split";
 import { mergeContent } from "./merge";
+import { applySl63ToHotTubsPage, applySl63ToSaunasPage, applySl63ToSettings } from "./sl-63-therapy-saunas";
 import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
 import { SPA_FIELDS, publicPrice } from "./pre-owned-public";
@@ -61,6 +62,10 @@ export async function getPage<T extends PageContent>(pageId: string): Promise<T>
   let merged = mergeContent(fallback, await fetchDoc(pageDocId(pageId)));
   if (pageId === "/") {
     merged = applyFireplaceSplitToHome(merged as HomeContent, fallback as HomeContent) as T;
+  } else if (pageId === "/saunas") {
+    merged = applySl63ToSaunasPage(merged as LineContent, fallback as LineContent) as T;
+  } else if (pageId === "/hot-tubs") {
+    merged = applySl63ToHotTubsPage(merged as LineContent, fallback as LineContent) as T;
   }
   if ("hero" in merged && merged.hero && "hero" in fallback && fallback.hero) {
     merged = applyRetiredPageHero(pageId, merged, fallback) as T;
@@ -69,7 +74,8 @@ export async function getPage<T extends PageContent>(pageId: string): Promise<T>
 }
 
 export async function getSettings(): Promise<SiteSettings> {
-  const merged = applyFireplaceSplitToSettings(mergeContent(SETTINGS, await fetchDoc("siteSettings")), SETTINGS);
+  const base = mergeContent(SETTINGS, await fetchDoc("siteSettings"));
+  const merged = applySl63ToSettings(applyFireplaceSplitToSettings(base, SETTINGS), SETTINGS);
   return withDarkSectionsHidden(merged);
 }
 
