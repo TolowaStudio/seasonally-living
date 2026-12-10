@@ -246,7 +246,6 @@ for (const brand of SL61_HEARTH_BRANDS) {
   }
 }
 for (const [url, makerUrl] of specLinks) {
-  const referer = specReferer(url, makerUrl);
   assert.ok(await specUrlOk(url, makerUrl), `maker spec URL must return HTTP 200: ${url}`);
   await sleep(800);
 }
