@@ -9,7 +9,8 @@ import { AREAS, type AreaContent } from "@/content/areas";
 import { LANDING_PAGES, type LandingContent } from "@/content/landing";
 import { REVIEW_PAGE, type ReviewPageContent } from "@/content/review";
 import { GUIDES, type Guide } from "@/content/guides";
-import type { BrandContent, PageContent, PreOwnedSpa, PreOwnedStatus, SiteSettings } from "@/content/types";
+import type { BrandContent, FireplacesContent, PageContent, PreOwnedSpa, PreOwnedStatus, SiteSettings } from "@/content/types";
+import { applySl61ToFireplacesPage, applySl61ToSettings } from "./hearth-catalog-sl61";
 import { mergeContent } from "./merge";
 import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
@@ -55,11 +56,16 @@ const fetchDoc = cache(async (id: string): Promise<unknown> => {
 export async function getPage<T extends PageContent>(pageId: string): Promise<T> {
   const fallback = ALL_PAGES.find((p) => p.pageId === pageId) as T | undefined;
   if (!fallback) throw new Error(`No default content for ${pageId}`);
-  return mergeContent(fallback, await fetchDoc(pageDocId(pageId)));
+  let merged = mergeContent(fallback, await fetchDoc(pageDocId(pageId)));
+  if (pageId === "/fireplaces") {
+    merged = applySl61ToFireplacesPage(merged as FireplacesContent, fallback as FireplacesContent) as T;
+  }
+  return merged;
 }
 
 export async function getSettings(): Promise<SiteSettings> {
-  return withDarkSectionsHidden(mergeContent(SETTINGS, await fetchDoc("siteSettings")));
+  const merged = applySl61ToSettings(mergeContent(SETTINGS, await fetchDoc("siteSettings")), SETTINGS);
+  return withDarkSectionsHidden(merged);
 }
 
 // ---- Pre-owned spas ("on the floor") ----

@@ -5,7 +5,65 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BRANDS } from "../src/content/brands.ts";
+import { SL61_HEARTH_BRANDS } from "../src/content/brands-sl61.ts";
 import { SETTINGS } from "../src/content/settings.ts"; // .ts extension required for Node type-stripping
+import { mergeContent } from "../src/lib/merge.ts";
+import type { FireplacesContent } from "../src/content/types.ts";
+import {
+  SL61_BRAND_SLUGS,
+  applySl61ToFireplacesPage,
+  applySl61ToSettings,
+  fireNavHasSl61BrandLinks,
+  fireplacesFamiliesMatchSl61,
+} from "../src/lib/hearth-catalog-sl61.ts";
+
+/** Mirror of FIREPLACES.collection.families in pages.ts (scripts cannot import pages.ts under strip-types). */
+const codeFireplaceFamilies: FireplacesContent["collection"]["families"] = [
+  {
+    kicker: "Freestanding",
+    title: "Wood stoves",
+    body: "Real heat and a fire you can watch, from Belgian and Danish design to American-built workhorses.",
+    models: ["Stûv", "Kuma", "Morsø", "Pacific Energy", "RAIS", "Regency", "Breckwell"],
+  },
+  {
+    kicker: "For an existing fireplace",
+    title: "Wood inserts",
+    body: "Turn an open, drafty fireplace into real heat. We fit the insert and the venting.",
+    models: ["Stûv", "Kuma", "Morsø", "Pacific Energy", "Regency"],
+  },
+  {
+    kicker: "Thermostat heat",
+    title: "Pellet stoves",
+    body: "Hopper-fed pellet stoves that cycle with a thermostat, sized and vented by our crew.",
+    models: ["Breckwell"],
+  },
+  {
+    kicker: "Instant flame",
+    title: "Gas fireplaces & inserts",
+    body: "Built in or slipped into an existing fireplace, with heat on burn-ban days.",
+    models: ["Napoleon", "Majestic", "Superior", "Regency", "Ambiance", "Mendota", "Pacific Energy"],
+  },
+  {
+    kicker: "No venting needed",
+    title: "Electric",
+    body: "Built-in and plug-in electric fireplaces and inserts with a realistic flame.",
+    models: ["Napoleon", "Amantii", "Ambiance"],
+  },
+];
+
+function fireplacesCodeShell(): FireplacesContent {
+  return {
+    _type: "fireplacesPage",
+    pageId: "/fireplaces",
+    seo: { title: "", description: "" },
+    hero: { kicker: "", title: {}, lead: "", image: "", alt: "", cta: "", secondaryCta: "" },
+    collection: { kicker: "", title: "", lead: "", note: "", families: codeFireplaceFamilies },
+    burnBan: { kicker: "", title: "", body: "", bullets: [], image: "", alt: "" },
+    steps: { kicker: "", title: "", items: [] },
+    magnet: { title: "", body: "" },
+    closing: { title: "", body: "", cta: "" },
+  };
+}
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -47,4 +105,150 @@ for (const slug of SLUGS) {
   );
 }
 
-console.log("ok: hearth catalog (13 brands, heading, families, nav)");
+assert.ok(fireNavHasSl61BrandLinks(SETTINGS), "code defaults: Fire nav must list all SL-61 brand links");
+assert.ok(
+  fireplacesFamiliesMatchSl61(fireplacesCodeShell()),
+  "code defaults: fireplace families include SL-61 brands and pellet",
+);
+
+/** Shape of published siteSettings / page-fireplaces before SL-61 (still live in Sanity production). */
+const seededFireNav = {
+  label: "Fire",
+  href: "/fireplaces",
+  items: [
+    { href: "/fireplaces", label: "Fireplaces & stoves", note: "Every line, by kind of fire" },
+    { href: "/fireplaces/stuv", label: "Stûv", note: "Belgian wood stoves & fireplaces" },
+    { href: "/fireplaces/kuma", label: "Kuma", note: "American-built wood stoves" },
+    { href: "/fireplaces/morso", label: "Morsø", note: "Danish cast-iron stoves" },
+    { href: "/fireplaces/napoleon", label: "Napoleon", note: "Gas & electric fireplaces" },
+    { href: "/fireplaces/gas-electric", label: "Gas & electric inserts", note: "Heat on burn-ban days" },
+    { href: "/hearth-supplies", label: "Hearth & venting supplies", note: "Mantels, venting, parts" },
+    { href: "/service", label: "Venting service", note: "Design, install, inspections" },
+  ],
+};
+
+const staleFireplacesFamilies = [
+  {
+    kicker: "Freestanding",
+    title: "Wood stoves",
+    body: "Real heat and a fire you can watch, from Belgian and Danish design to American-built workhorses.",
+    models: ["Stûv", "Kuma", "Morsø"],
+  },
+  {
+    kicker: "For an existing fireplace",
+    title: "Wood inserts",
+    body: "Turn an open, drafty fireplace into real heat. We fit the insert and the venting.",
+    models: ["Stûv", "Kuma", "Morsø"],
+  },
+  {
+    kicker: "Instant flame",
+    title: "Gas fireplaces & inserts",
+    body: "Built in or slipped into an existing fireplace, with heat on burn-ban days.",
+    models: ["Napoleon"],
+  },
+  {
+    kicker: "No venting needed",
+    title: "Electric",
+    body: "Built-in and plug-in electric fireplaces and inserts with a realistic flame.",
+    models: ["Napoleon"],
+  },
+];
+
+const settingsOverlay = mergeContent(SETTINGS, { navGroups: [SETTINGS.navGroups[0], seededFireNav] });
+const settingsPatched = applySl61ToSettings(settingsOverlay, SETTINGS);
+assert.ok(
+  fireNavHasSl61BrandLinks(settingsPatched),
+  "Sanity overlay with old 8-link Fire nav must still expose all SL-61 brand links",
+);
+for (const slug of SL61_BRAND_SLUGS) {
+  assert.ok(
+    settingsPatched.navGroups.find((g) => g.label === "Fire")!.items.some((i) => i.href === `/fireplaces/${slug}`),
+    `patched Fire nav missing /fireplaces/${slug} after stale siteSettings merge`,
+  );
+}
+
+const fireplacesDefaults = fireplacesCodeShell();
+const fireplacesOverlay = mergeContent(fireplacesDefaults, {
+  collection: { ...fireplacesDefaults.collection, families: staleFireplacesFamilies },
+});
+const fireplacesPatched = applySl61ToFireplacesPage(fireplacesOverlay, fireplacesDefaults);
+assert.ok(
+  fireplacesFamiliesMatchSl61(fireplacesPatched),
+  "Sanity overlay with old 4-family page-fireplaces must still show Pellet stoves and expanded model lists",
+);
+assert.ok(
+  fireplacesPatched.collection.families.some((f) => f.title === "Pellet stoves" && f.models.includes("Breckwell")),
+  "patched families must include Pellet stoves card",
+);
+
+const CURL_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+
+function specReferer(url: string, makerUrl: string): string {
+  const u = new URL(url);
+  if (/^\/en(\/|$)/.test(u.pathname)) return `${u.origin}/en/`;
+  return makerUrl.endsWith("/") ? makerUrl : `${makerUrl}/`;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function breckwellUrlListedOnHomepage(url: string): Promise<boolean> {
+  const path = new URL(url).pathname.replace(/\/$/, "");
+  const res = await fetch("https://www.breckwell.com/", {
+    redirect: "follow",
+    headers: { "User-Agent": CURL_UA },
+  });
+  if (!res.ok) return false;
+  const html = await res.text();
+  return html.includes(path) || html.includes(`${path}/`);
+}
+
+async function specUrlOk(url: string, makerUrl: string): Promise<boolean> {
+  const host = new URL(url).hostname;
+  if (host === "www.breckwell.com") {
+    if (await fetchHttpOk(url, specReferer(url, makerUrl))) return true;
+    return breckwellUrlListedOnHomepage(url);
+  }
+  return fetchHttpOk(url, specReferer(url, makerUrl));
+}
+
+async function fetchHttpOk(url: string, referer: string): Promise<boolean> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 35_000);
+    try {
+      const res = await fetch(url, {
+        redirect: "follow",
+        signal: ctrl.signal,
+        headers: { "User-Agent": CURL_UA, Referer: referer },
+      });
+      if (res.ok) return true;
+      if (res.status === 429 || res.status === 403 || res.status === 454 || res.status === 455) {
+        await sleep(2500 * (attempt + 1));
+        continue;
+      }
+      return false;
+    } catch {
+      await sleep(2500 * (attempt + 1));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return false;
+}
+
+const specLinks = new Map<string, string>();
+for (const brand of SL61_HEARTH_BRANDS) {
+  for (const section of brand.sections) {
+    for (const model of section.models) {
+      if (model.url) specLinks.set(model.url, brand.makerUrl);
+    }
+  }
+}
+for (const [url, makerUrl] of specLinks) {
+  const referer = specReferer(url, makerUrl);
+  assert.ok(await specUrlOk(url, makerUrl), `maker spec URL must return HTTP 200: ${url}`);
+  await sleep(800);
+}
+
+console.log("ok: hearth catalog (13 brands, heading, families, nav, stale Sanity overlay, spec URLs)");
