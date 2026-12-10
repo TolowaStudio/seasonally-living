@@ -6,7 +6,7 @@ import { getBrand, getBrands } from "@/lib/sanity";
 import { SITE_TITLE_SUFFIX, socialMeta } from "@/lib/seo";
 
 // One page per hearth brand. Content: Sanity "hearthBrand" documents (fallback: src/content/brands.ts).
-// The static /fireplaces/gas-electric route takes precedence over this dynamic segment.
+// Static /fireplaces/gas and /fireplaces/electric routes take precedence over this dynamic segment.
 export const revalidate = 60;
 // A brand added in the Studio after the build renders on first visit; unknown slugs 404 via notFound().
 export const dynamicParams = true;

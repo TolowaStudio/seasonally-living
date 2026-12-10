@@ -14,7 +14,7 @@ import { getPage } from "@/lib/sanity";
 import { SITE_TITLE_SUFFIX, socialMeta } from "@/lib/seo";
 import type { LineContent } from "@/content/types";
 
-/** "/fireplaces/gas-electric" -> "fireplaces-gas-electric" (the /og/<key> share image). */
+/** "/fireplaces/gas" -> "fireplaces-gas" (the /og/<key> share image). */
 export const ogKeyOf = (pageId: string) => (pageId === "/" ? "home" : pageId.replace(/^\//, "").replace(/\//g, "-"));
 
 export async function lineMetadata(pageId: string): Promise<Metadata> {
