@@ -49,6 +49,7 @@ export function waterNavHasTherapySpas(settings: SiteSettings): boolean {
   return !!water?.items.some((i) => i.href === THERAPY_SPAS_HREF || /therapy\s*spa/i.test(i.label));
 }
 
+/** True when stale Sanity still lists /saunas under Fire (pre–SL-76). */
 export function fireNavHasSaunas(settings: SiteSettings): boolean {
   const fire = settings.navGroups.find((g) => g.label === "Fire");
   return !!fire?.items.some((i) => i.href === SAUNAS_HREF);
@@ -71,22 +72,14 @@ function waterTherapyLink(defaults: SiteSettings): NavLink | null {
   return water?.items.find((i) => i.href === THERAPY_SPAS_HREF) ?? null;
 }
 
-function fireSaunasLink(defaults: SiteSettings): NavLink | null {
-  const fire = defaults.navGroups.find((g) => g.label === "Fire");
-  return fire?.items.find((i) => i.href === SAUNAS_HREF) ?? null;
-}
-
+/** @deprecated SL-76 moved saunas to Wellness — use applySl76ToSettings from sl-76-wellness-section. */
 export function applySl63ToSettings(merged: SiteSettings, defaults: SiteSettings): SiteSettings {
   const therapy = waterTherapyLink(defaults);
-  const saunas = fireSaunasLink(defaults);
   return {
     ...merged,
     navGroups: merged.navGroups.map((g) => {
       if (g.label === "Water" && therapy) {
         return { ...g, items: insertNavItemIfMissing(g.items, "/hot-tubs", therapy) };
-      }
-      if (g.label === "Fire" && saunas) {
-        return { ...g, items: insertNavItemIfMissing(g.items, "/fireplaces", saunas) };
       }
       return g;
     }),

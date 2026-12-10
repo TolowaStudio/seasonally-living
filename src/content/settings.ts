@@ -59,7 +59,6 @@ export const SETTINGS: SiteSettings = {
       href: "/fireplaces",
       items: [
         { href: "/fireplaces", label: "Fireplaces & stoves", note: "Every line, by kind of fire" },
-        { href: "/saunas", label: "Saunas & wellness", note: "Outdoor, indoor & red light" },
         { href: "/fireplaces/stuv", label: "Stûv", note: "Belgian wood stoves & fireplaces" },
         { href: "/fireplaces/kuma", label: "Kuma", note: "American-built wood stoves" },
         { href: "/fireplaces/morso", label: "Morsø", note: "Danish cast-iron stoves" },
@@ -77,6 +76,13 @@ export const SETTINGS: SiteSettings = {
         { href: "/fireplaces/electric", label: "Electric fireplaces", note: "No venting needed" },
         { href: "/hearth-supplies", label: "Hearth & venting supplies", note: "Mantels, venting, parts" },
         { href: "/service", label: "Venting service", note: "Design, install, inspections" },
+      ],
+    },
+    {
+      label: "Wellness",
+      href: "/saunas",
+      items: [
+        { href: "/saunas", label: "Saunas & red light", note: "Cal Spas Solara & Cal Aura" },
       ],
     },
   ],

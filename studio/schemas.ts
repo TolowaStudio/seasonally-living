@@ -157,7 +157,12 @@ export const schemaTypes = [
       str("interest", "Lead-form interest tag", { readOnly: true }),
       obj("hero", "Hero", heroFields),
       obj("points", "Why / how (3 points)", [str("kicker"), str("title"), txt("lead"), list("items", "Points", itemFields)]),
-      obj("models", "Models / options", [str("kicker"), str("title"), txt("lead"), list("items", "Models", [str("tag"), req("name"), txt("body"), strings("bullets")], "name")]),
+      obj("models", "Models / options", [
+        str("kicker"),
+        str("title"),
+        txt("lead"),
+        list("items", "Models", [str("tag"), req("name"), txt("body"), strings("bullets"), str("image", "Product photo (optional)", { description: IMAGE_HELP }), str("alt", "Photo alt text")], "name"),
+      ]),
       obj("feature", "Feature", [str("kicker"), str("title"), txt("body"), strings("bullets"), img(), str("alt")]),
       obj("magnet", "Lead magnet", [str("title"), txt("body")]),
       obj("closing", "Closing call to action", [str("title"), txt("body"), str("cta")]),

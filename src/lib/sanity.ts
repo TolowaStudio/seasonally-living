@@ -24,7 +24,8 @@ import { applyRetiredPageHero } from "./coerce-heroes";
 import { applyFireplaceSplitToAreaLines, applyFireplaceSplitToHome, applyFireplaceSplitToSettings } from "./fireplace-split";
 import { applySl61ToFireplacesPage, applySl61ToSettings } from "./hearth-catalog-sl61";
 import { mergeContent } from "./merge";
-import { applySl63ToHotTubsPage, applySl63ToSaunasPage, applySl63ToSettings } from "./sl-63-therapy-saunas";
+import { applySl63ToHotTubsPage } from "./sl-63-therapy-saunas";
+import { applySl76ToHome, applySl76ToSaunasPage, applySl76ToSettings } from "./sl-76-wellness-section";
 import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
 import { SPA_FIELDS, publicPrice } from "./pre-owned-public";
@@ -71,9 +72,12 @@ export async function getPage<T extends PageContent>(pageId: string): Promise<T>
   if (!fallback) throw new Error(`No default content for ${pageId}`);
   let merged = mergeContent(fallback, await fetchDoc(pageDocId(pageId)));
   if (pageId === "/") {
-    merged = applyFireplaceSplitToHome(merged as HomeContent, fallback as HomeContent) as T;
+    merged = applySl76ToHome(
+      applyFireplaceSplitToHome(merged as HomeContent, fallback as HomeContent) as HomeContent,
+      fallback as HomeContent,
+    ) as T;
   } else if (pageId === "/saunas") {
-    merged = applySl63ToSaunasPage(merged as LineContent, fallback as LineContent) as T;
+    merged = applySl76ToSaunasPage(merged as LineContent, fallback as LineContent) as T;
   } else if (pageId === "/hot-tubs") {
     merged = applySl63ToHotTubsPage(merged as LineContent, fallback as LineContent) as T;
   }
@@ -88,7 +92,7 @@ export async function getPage<T extends PageContent>(pageId: string): Promise<T>
 
 export async function getSettings(): Promise<SiteSettings> {
   const base = mergeContent(SETTINGS, await fetchDoc("siteSettings"));
-  const merged = applySl63ToSettings(
+  const merged = applySl76ToSettings(
     applyFireplaceSplitToSettings(applySl61ToSettings(base, SETTINGS), SETTINGS),
     SETTINGS,
   );

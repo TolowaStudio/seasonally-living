@@ -63,7 +63,13 @@ export default async function LinePage({ pageId, afterHero }: { pageId: string; 
             <SectionHead kicker={models.kicker} title={models.title} lead={models.lead} />
             <div className={models.items.length === 2 ? "grid-2" : "grid-3"} style={{ marginTop: 40 }}>
               {models.items.filter((m) => m.name).map((m) => (
-                <div key={m.name} className="card" style={{ padding: 30 }}>
+                <article key={m.name} className={`card${m.image ? " brand-model" : ""}`} style={{ padding: m.image ? 0 : 30 }}>
+                  {m.image && (
+                    <div className="brand-model-photo">
+                      <Image src={m.image} alt={m.alt ?? m.name} fill sizes="(max-width: 640px) 100vw, (max-width: 940px) 50vw, 33vw" />
+                    </div>
+                  )}
+                  <div style={{ padding: m.image ? 24 : 0 }}>
                   {m.tag && <span className="eyebrow">{m.tag}</span>}
                   <h3 className="h-md" style={{ marginTop: m.tag ? 10 : 0 }}>{m.name}</h3>
                   <p className="body-muted" style={{ marginTop: 10 }}>{m.body}</p>
@@ -74,7 +80,8 @@ export default async function LinePage({ pageId, afterHero }: { pageId: string; 
                       ))}
                     </ul>
                   )}
-                </div>
+                  </div>
+                </article>
               ))}
             </div>
           </div>
