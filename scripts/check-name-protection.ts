@@ -3,7 +3,8 @@
 //   1. the public name stops being "Seasonally Living by Chim Chimney" (it is not a rebrand), or the founding-year history (FOUNDED, src/content/settings.ts) is dropped;
 //   2. showroom hours are stated anywhere in src/ other than the single siteSettings source (the live Squarespace site
 //      says 10-4 in the footer and 10-5 on /contact: one source stops that coming back);
-//   3. a line the owners no longer carry (Cal Saunas, Cal Flame, outdoor kitchens, Marquis, River Pools, ATV swim spas)
+//   3. a line the owners no longer carry (Cal Flame, outdoor kitchens, Marquis, River Pools, ATV swim spas)
+//      Cal Spas infrared saunas use the maker's "Cal Saunas" sub-brand (SL-76) and are allowed.
 //      is offered in public copy;
 //   4. a page the live Squarespace site serves today (inventory 2026-11-15) neither exists nor redirects, so an old
 //      Google result or listing would 404 once seasonallyliving.com points at this site.
@@ -34,7 +35,7 @@ export const LEGACY_SQUARESPACE_PATHS = [
 ];
 
 /** Lines the owners confirmed are no longer carried; public copy must not offer them. */
-export const NOT_CARRIED = [/cal\s?saunas?/i, /cal\s?flame/i, /outdoor kitchens?/i, /marquis/i, /river\s?pools/i, /\bATV\b/, /\batv swim/i];
+export const NOT_CARRIED = [/cal\s?flame/i, /outdoor kitchens?/i, /marquis/i, /river\s?pools/i, /\bATV\b/, /\batv swim/i];
 
 /** Showroom hours belong to siteSettings alone. Matches "10am – 4pm", "10-5", "10:00a-5:00p". */
 export const HOURS_PATTERN = /\b\d{1,2}(?::\d{2})?\s?(?:am|a\.m\.|a)?\s?[–—-]\s?\d{1,2}(?::\d{2})?\s?(?:pm|p\.m\.|p)\b/i;
@@ -110,7 +111,7 @@ export function notCarriedOffers(root: string): string[] {
   assert.ok(HOURS_PATTERN.test("Tuesday - Saturday 10:00a-5:00p"), "hours pattern must catch the live /contact wording");
   assert.ok(HOURS_PATTERN.test("Open 10am – 4pm"), "hours pattern must catch the settings wording");
   assert.ok(!HOURS_PATTERN.test("since 1979 – 1995"), "hours pattern must not fire on year ranges");
-  assert.ok(NOT_CARRIED.some((re) => re.test("Shop Cal Saunas")), "not-carried list must catch Cal Saunas");
+  assert.ok(NOT_CARRIED.some((re) => re.test("Shop Cal Flame grills")), "not-carried list must catch Cal Flame");
 }
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");

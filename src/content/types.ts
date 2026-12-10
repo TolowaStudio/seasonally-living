@@ -25,7 +25,12 @@ export type LineContent = {
   interest: string;
   hero: Hero;
   points: { kicker: string; title: string; lead: string; items: Item[] };
-  models?: { kicker: string; title: string; lead?: string; items: { tag?: string; name: string; body: string; bullets?: string[] }[] };
+  models?: {
+    kicker: string;
+    title: string;
+    lead?: string;
+    items: { tag?: string; name: string; body: string; bullets?: string[]; image?: string; alt?: string }[];
+  };
   feature: { kicker: string; title: string; body: string; bullets: string[]; image: string; alt: string };
   magnet?: { title: string; body: string };
   closing: { title: string; body: string; cta: string };

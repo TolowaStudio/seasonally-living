@@ -1,5 +1,5 @@
 import type { AboutContent, FireplacesContent, HomeContent, LineContent, ServiceContent, SimpleContent, PageContent } from "./types";
-import { FOUNDED } from "./settings";
+import { FOUNDED } from "./settings.ts";
 
 // Default copy for every page. It seeds Sanity (scripts/seed-sanity.ts) and is the fallback
 // if Sanity is unreachable. Edit live copy in the Studio, not here.
@@ -15,6 +15,10 @@ export const IMG = {
   csSwimProX: B + "calspas/swim-pro-x-garden",
   csSwimX: B + "calspas/swim-x-2026",
   csSwimCommander: B + "calspas/swim-commander-f1655",
+  csSaunaSolaraOutdoorHero: B + "calspas/sauna-solara-outdoor-hero",
+  csSaunaSolaraOutdoor: B + "calspas/sauna-solara-outdoor",
+  csSaunaSolara3: B + "calspas/sauna-solara-3",
+  csSaunaCalAura: B + "calspas/sauna-cal-aura",
   /** Showroom building exterior (upload pending); page fallback is csMountain until this asset is live. */
   showroomExterior: B + "showroom/exterior",
   // Licensed stock
@@ -138,7 +142,7 @@ export const HOME: HomeContent = {
       { href: "/pre-owned", kicker: "Soak", title: "Pre-owned spas", body: "Inspected, repaired trade-ins. Browse what's on the floor and ask about any spa.", image: IMG.csPlatinumCourtyard },
       { href: "/pools", kicker: "Swim", title: "Swimming pools", body: "Installed by our own crew, with the surround that finishes it. Spring 2027 installs are planned this winter.", image: IMG.poolBlueHour },
       { href: "/spa-care", kicker: "Care", title: "Pool & spa chemicals", body: "Water care, filters and supplies at the showroom counter. Call ahead and we'll have it ready.", image: IMG.water },
-      { href: "/saunas", kicker: "Fire", title: "Saunas & wellness", body: "Cal Spas outdoor and indoor saunas, Aurora options and red light therapy.", image: IMG.stoveLiving },
+      { href: "/saunas", kicker: "Wellness", title: "Saunas & red light", body: "Cal Spas Solara outdoor and Solara-3 indoor infrared saunas, plus Cal Aura red-light DuoTherapy.", image: IMG.csSaunaSolaraOutdoorHero },
       { href: "/fireplaces", kicker: "Fire", title: "Wood stoves & fireplaces", body: "Stûv, Kuma and Morsø stoves and inserts, installed and vented by our crew.", image: IMG.stoveLiving },
       { href: "/fireplaces/gas", kicker: "Fire", title: "Gas fireplaces & inserts", body: "Turn an old fireplace into clean, instant heat. No ash, and warm on burn-ban days.", image: IMG.gasLinear },
       { href: "/fireplaces/electric", kicker: "Fire", title: "Electric fireplaces", body: "Inserts and built-in units with a realistic flame. No venting, no ash, warm on burn-ban days.", image: IMG.electricMantel },
@@ -200,48 +204,87 @@ export const LINES: LineContent[] = [
     seo: {
       title: "Saunas & Red Light Therapy",
       description:
-        "Cal Spas outdoor and 3-person indoor saunas, Aurora sauna options and red light therapy at Seasonally Living in Wenatchee. Book a showroom consult.",
+        "Cal Spas Solara outdoor and Solara-3 indoor infrared saunas and Cal Aura red-light therapy at Seasonally Living in Wenatchee. Book a showroom consult.",
     },
     interest: "sauna",
     hero: {
-      kicker: "Fire · Saunas & wellness",
-      title: { before: "Heat that ", emphasis: "feels intentional." },
-      lead: "Dry sauna heat for recovery and calm, plus red light therapy for the wellness side of the home resort. We'll help you match outdoor cedar, a compact indoor cabin or Aurora options to your space.",
-      image: IMG.stoveLiving,
-      alt: "A wood stove warming a living room beside a window with winter light",
+      kicker: "Wellness · Saunas & red light",
+      title: { before: "Recovery you can ", emphasis: "repeat daily." },
+      lead: "Infrared sauna heat for calm, sore-muscle recovery and better sleep rhythms — plus Cal Aura red light for the minutes after. We'll match Solara outdoor on the patio, Solara-3 indoors, or both to how you actually unwind.",
+      image: IMG.csSaunaSolaraOutdoorHero,
+      alt: "A Canadian Hemlock outdoor sauna in a garden beside greenery",
       cta: "Book a sauna consult",
     },
     points: {
       kicker: "Why sauna here",
-      title: "Fire and wellness from one showroom.",
-      lead: "You already trust us for stoves and venting. Saunas sit naturally beside that: real heat, sized for your room or patio, with delivery and setup by our crew.",
+      title: "Wellness that fits real routines.",
+      lead: "A short sauna session and a few minutes of red light can bookend the day — after training, before bed, or between work and family time. We size placement, power and delivery so it stays easy.",
       items: [
-        { title: "See it in person", body: "Compare outdoor cedar and indoor models on the floor and talk through electrical and placement." },
-        { title: "Sized to your space", body: "From a backyard cedar barrel to a three-person indoor cabin, we match footprint and access." },
-        { title: "Wellness add-ons", body: "Aurora sauna options and red light therapy pair with the soak side of the home resort." },
+        { title: "See it in person", body: "Walk the Solara line on the floor, feel bench height and glass doors, and talk through patio or room layout." },
+        { title: "Sized to your space", body: "Outdoor pitched-roof hemlock for the backyard, or a three-person indoor cabin with a dedicated 15A circuit." },
+        { title: "Light therapy add-on", body: "Cal Aura DuoTherapy panels mount inside either sauna for collagen-friendly red and near-infrared after your heat session." },
       ],
     },
     models: {
-      kicker: "Cal Spas & Aurora",
-      title: "Outdoor, indoor and light therapy.",
-      lead: "Every model below is something we can quote and deliver from the showroom, not a redirect to another category.",
+      kicker: "Cal Spas · Cal Saunas",
+      title: "The Solara line + Cal Aura.",
+      lead: "Official Cal Spas / Cal Saunas infrared models we quote from the showroom — outdoor, indoor, and the red-light panel both saunas support.",
       items: [
-        { tag: "Outdoor", name: "Cal Spas outdoor sauna", body: "Cedar outdoor saunas built for four-season use on a deck or near the hot tub." },
-        { tag: "Indoor", name: "Cal Spas 3-person indoor sauna", body: "A compact indoor cabin for dedicated dry heat without leaving the house." },
-        { tag: "Aurora", name: "Aurora sauna options", body: "Aurora configurations when you want a specific layout, lighting or door orientation." },
-        { tag: "Wellness", name: "Red light therapy", body: "Red light panels and sessions sized for recovery alongside sauna heat." },
+        {
+          tag: "Outdoor",
+          name: "Solara-Outdoor",
+          body: "3-person outdoor infrared sauna with pitched roof, weather-resistant Canadian Hemlock, glass door and double-wall insulation.",
+          image: IMG.csSaunaSolaraOutdoor,
+          alt: "Cal Spas Solara outdoor infrared sauna",
+          bullets: [
+            "9 ceramic heaters, 120V",
+            "59\" × 41\" × 98\", 610 lbs",
+            "LED light therapy and Bluetooth sound",
+            "2-year heater / 1-year wood warranty",
+          ],
+        },
+        {
+          tag: "Indoor",
+          name: "Solara-3",
+          body: "3-person indoor infrared sauna in Canadian Hemlock with glass door, double-wall insulation and near/mid/far carbon infrared.",
+          image: IMG.csSaunaSolara3,
+          alt: "Cal Spas Solara-3 indoor infrared sauna",
+          bullets: [
+            "9 carbon heaters; low EMF 5–10 mG at ~2 in from heaters",
+            "59\" × 43\" × 75\", 480 lbs; 120V, 15A dedicated circuit",
+            "Reading light, LED strip & therapy, Bluetooth sound",
+            "2-year heater / 1-year wood warranty",
+          ],
+        },
+        {
+          tag: "Red light",
+          name: "Cal Aura Red Light DuoTherapy",
+          body: "The red-light add-in featured on Cal Saunas Solara models: high-density LEDs for skin, recovery and sleep support inside your sauna session.",
+          image: IMG.csSaunaCalAura,
+          alt: "Cal Aura red light DuoTherapy panel",
+          bullets: [
+            "660nm red + 850nm near-infrared; 240 LEDs, 350W",
+            "100–240V input with auto shut-off timer",
+            "Panel 38.9\" × 8.2\" × 2.5\"",
+            "Benefits: collagen support, post-exercise recovery, melatonin/sleep",
+          ],
+        },
       ],
     },
     feature: {
-      kicker: "With your hearth or tub",
+      kicker: "With your soak",
       title: "Stack the home resort.",
-      body: "Many customers plan sauna heat beside a Cal Spas hot tub or a Stûv stove. We coordinate delivery, electrical and placement so everything lands ready to use.",
-      bullets: ["Outdoor sauna beside the tub", "Indoor sauna in a bath or gym room", "Red light in the same wellness corner"],
+      body: "Many customers plan sauna heat beside a Cal Spas hot tub — heat, soak and red light in one backyard rhythm. We coordinate delivery, electrical and placement so everything lands ready to use.",
+      bullets: ["Outdoor Solara beside the tub", "Indoor Solara-3 in a bath or gym room", "Cal Aura in the same wellness corner"],
       image: IMG.hotTubSnowPeople,
       alt: "Two people in a steaming hot tub above a snowy forest",
     },
     magnet: { title: "Get the sauna and red light guide.", body: "Sizing, electrical, maintenance and what pairs well with a hot tub. One email when you want it." },
-    closing: { title: "Plan the heat.", body: "Bring a photo of the room or patio. We'll walk outdoor, indoor and Aurora options on the floor.", cta: "Book a sauna consult" },
+    closing: {
+      title: "Plan your ritual.",
+      body: "Bring a photo of the room or patio. We'll walk Solara outdoor, Solara-3 indoor and Cal Aura options on the floor.",
+      cta: "Book a sauna consult",
+    },
     quickLinks: [
       { label: "Cal Spas hot tubs", href: "/hot-tubs" },
       { label: "Therapy spas", href: "/hot-tubs#therapy" },
