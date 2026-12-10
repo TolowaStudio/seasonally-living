@@ -212,7 +212,7 @@ export const LINES: LineContent[] = [
       title: { before: "Recovery you can ", emphasis: "repeat daily." },
       lead: "Infrared sauna heat for calm, sore-muscle recovery and better sleep rhythms — plus Cal Aura red light for the minutes after. We'll match Solara outdoor on the patio, Solara-3 indoors, or both to how you actually unwind.",
       image: IMG.csSaunaSolaraOutdoorHero,
-      alt: "A cedar outdoor sauna in a garden beside greenery",
+      alt: "A Canadian Hemlock outdoor sauna in a garden beside greenery",
       cta: "Book a sauna consult",
     },
     points: {

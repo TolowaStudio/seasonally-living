@@ -33,6 +33,7 @@ assert.deepEqual(navLabels.slice(0, 5), ["Water", "Fire", "Wellness", "Builders"
 
 assert.ok(saunasPageShowsSl76Catalog(saunasDefault), "code defaults: /saunas must list SL-76 Solara catalog");
 assert.ok(!pageMentionsAurora(saunasDefault), "code defaults: /saunas must not mention Aurora");
+assert.ok(!/\bcedar\b/i.test(JSON.stringify(saunasDefault)), "code defaults: /saunas must not describe cedar (Solara is Canadian Hemlock)");
 assert.ok(saunasDefault.hero.image.includes(SL76_HERO_IMAGE_SUFFIX), "hero must use Solara outdoor hero image");
 
 for (const name of SL76_SAUNA_MODEL_NAMES) {
