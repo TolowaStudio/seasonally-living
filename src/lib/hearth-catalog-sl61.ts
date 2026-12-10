@@ -50,7 +50,7 @@ export function applySl61ToFireplacesPage(merged: FireplacesContent, defaults: F
   const mergedFamilies = merged.collection.families;
   const families = defFamilies.map((defFamily) => {
     const fromMerged = mergedFamilies.find((f) => f.title === defFamily.title);
-    return fromMerged ? { ...fromMerged, models: defFamily.models } : defFamily;
+    return fromMerged ? { ...fromMerged, models: defFamily.models, fuel: defFamily.fuel } : defFamily;
   });
   return {
     ...merged,

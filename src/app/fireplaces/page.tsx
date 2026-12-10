@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import Icon from "@/components/Icon";
 import Reveal from "@/components/RevealWrapper";
 import PageHero from "@/components/PageHero";
+import FireplacesCollection from "@/components/FireplacesCollection";
 import { HERO_ART } from "@/content/heroes";
 import SectionHead from "@/components/SectionHead";
 import CtaBand from "@/components/CtaBand";
@@ -31,6 +33,16 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function FireplacesPage() {
   const [c, brands] = await Promise.all([getPage<FireplacesContent>("/fireplaces"), getBrands()]);
   const book = "/visit?interest=hearth#book";
+  const familyCards = c.collection.families.map((f) => ({
+    kicker: f.kicker,
+    title: f.title,
+    body: f.body,
+    fuel: f.fuel,
+    models: f.models.map((m) => {
+      const href = brandHref(brands, m);
+      return { name: m, href };
+    }),
+  }));
   return (
     <main>
       <Crumbs path="/fireplaces" />
@@ -64,33 +76,29 @@ export default async function FireplacesPage() {
 
       <section className="section" id="collection">
         <div className="wrap">
-          <SectionHead kicker={c.collection.kicker} title={c.collection.title} lead={c.collection.lead} />
-          <div className="grid-4" style={{ marginTop: 56 }}>
-            {c.collection.families.map((f, i) => (
-              <Reveal key={f.title} delay={i * 90} className="card" style={{ padding: 30, display: "flex", flexDirection: "column" }}>
-                <span className="eyebrow">{f.kicker}</span>
-                <h3 className="h-md" style={{ marginTop: 12 }}>{f.title}</h3>
-                <p className="body-muted" style={{ marginTop: 12, flex: 1 }}>{f.body}</p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 22 }}>
-                  {f.models.map((m) => {
-                    const href = brandHref(brands, m);
-                    return href ? (
-                      <Link key={m} href={href} className="chip">{m}</Link>
-                    ) : (
-                      <span key={m} className="chip" style={{ cursor: "default" }}>{m}</span>
-                    );
-                  })}
+          <Suspense
+            fallback={
+              <>
+                <SectionHead kicker={c.collection.kicker} title={c.collection.title} lead={c.collection.lead} />
+                <div className="grid-4" style={{ marginTop: 56 }}>
+                  {familyCards.map((f) => (
+                    <div key={f.title} className="card" style={{ padding: 30 }}>
+                      <span className="eyebrow">{f.kicker}</span>
+                      <h3 className="h-md" style={{ marginTop: 12 }}>{f.title}</h3>
+                    </div>
+                  ))}
                 </div>
-              </Reveal>
-            ))}
-          </div>
-          <p className="small body-muted" style={{ marginTop: 22 }}>{c.collection.note}</p>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 28 }}>
-            <Link href="/fireplaces/gas" className="btn btn-outline">Gas fireplaces & inserts</Link>
-            <Link href="/fireplaces/electric" className="btn btn-outline">Electric fireplaces</Link>
-            <Link href="/hearth-supplies" className="btn btn-outline">Mantels & venting supplies</Link>
-            <Link href="/service" className="btn btn-outline">Venting service</Link>
-          </div>
+              </>
+            }
+          >
+            <FireplacesCollection
+              kicker={c.collection.kicker}
+              title={c.collection.title}
+              lead={c.collection.lead}
+              note={c.collection.note}
+              families={familyCards}
+            />
+          </Suspense>
         </div>
       </section>
 
