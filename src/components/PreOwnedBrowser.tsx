@@ -114,7 +114,11 @@ export default function PreOwnedBrowser({ spas }: { spas: PreOwnedSpa[] }) {
           {shown.map((s, n) => {
             const photo = s.photos?.[0];
             return (
-              <Link key={s.slug} href={`/pre-owned/${s.slug}`} className={`card hoverable po-card${s.status === "reserved" ? " po-card-reserved" : ""}`}>
+              <Link
+                key={s.slug}
+                href={s.status === "reserved" ? `/pre-owned/${s.slug}` : `/pre-owned/${s.slug}#inquire`}
+                className={`card hoverable po-card${s.status === "reserved" ? " po-card-reserved" : ""}`}
+              >
                 <div className="photo po-photo">
                   {photo && (
                     <Image src={photo.image} alt={photo.alt || s.title} fill priority={n < 3} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" />
@@ -129,7 +133,7 @@ export default function PreOwnedBrowser({ spas }: { spas: PreOwnedSpa[] }) {
                   <p className="body-muted small" style={{ marginTop: 6 }}>{specLine(s)}</p>
                   {s.features && s.features.length > 0 && <p className="po-tags">{s.features.slice(0, 3).join(" · ")}</p>}
                   {s.price !== undefined && <p className="po-price">{formatPrice(s.price)}</p>}
-                  <span className="po-cta">{s.status === "reserved" ? "See details" : "See details and call to purchase"} <Icon name="arrow" size={16} /></span>
+                  <span className="po-cta">{s.status === "reserved" ? "See details" : "I'm Interested"} <Icon name="arrow" size={16} /></span>
                 </div>
               </Link>
             );
