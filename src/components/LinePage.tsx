@@ -58,7 +58,7 @@ export default async function LinePage({ pageId, afterHero }: { pageId: string; 
       </section>
 
       {models && models.items?.some((m) => m.name) && (
-        <section className="section-sm" style={{ paddingTop: 0 }}>
+        <section className="section-sm" id={pageId === "/hot-tubs" ? "therapy" : undefined} style={{ paddingTop: 0, scrollMarginTop: pageId === "/hot-tubs" ? "var(--nav-h)" : undefined }}>
           <div className="wrap">
             <SectionHead kicker={models.kicker} title={models.title} lead={models.lead} />
             <div className={models.items.length === 2 ? "grid-2" : "grid-3"} style={{ marginTop: 40 }}>

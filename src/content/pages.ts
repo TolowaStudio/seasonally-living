@@ -82,9 +82,9 @@ export const HOME: HomeContent = {
     secondaryHref: "/service",
   },
   hotTubs: {
-    kicker: "Water · Cal Spas hot tubs",
+    kicker: "Water · Cal Spas hot tubs & therapy spas",
     title: "Sit in one before you buy it.",
-    body: "We're an official Cal Spas dealer, with tubs on the showroom floor. Our crew delivers, places and starts up every tub we sell; we do not run new electrical wiring, and spa electrical hook-up or disconnect is an add-on only when the right circuit is already in place.",
+    body: "We're an official Cal Spas dealer, with hot tubs and therapy spas on the showroom floor. Our crew delivers, places and starts up every tub we sell; we do not run new electrical wiring, and spa electrical hook-up or disconnect is an add-on only when the right circuit is already in place.",
     bullets: ["Try one in the showroom", "Delivered and placed by our crew", "Water care and supplies at the counter"],
     image: IMG.csMountain,
     alt: "A Cal Spas hot tub on a stone patio with mountains behind",
@@ -133,11 +133,12 @@ export const HOME: HomeContent = {
     title: "Soak, swim and fire.",
     lead: "Ten ways to live for the season. Everything we sell, we deliver, install and service ourselves.",
     items: [
-      { href: "/hot-tubs", kicker: "Soak", title: "Cal Spas hot tubs", body: "Try one in the showroom. Delivery, setup and orientation with every tub.", image: IMG.csEscape },
+      { href: "/hot-tubs", kicker: "Soak", title: "Cal Spas hot tubs & therapy spas", body: "Try one in the showroom. Delivery, setup and orientation with every tub.", image: IMG.csEscape },
       { href: "/swim-spas", kicker: "Swim", title: "Swim spas", body: "Cal Spas Swim Pro and Swim Pro X. Dry consults now, wet tests in spring.", image: IMG.csSwimX },
       { href: "/pre-owned", kicker: "Soak", title: "Pre-owned spas", body: "Inspected, repaired trade-ins. Browse what's on the floor and ask about any spa.", image: IMG.csPlatinumCourtyard },
       { href: "/pools", kicker: "Swim", title: "Swimming pools", body: "Installed by our own crew, with the surround that finishes it. Spring 2027 installs are planned this winter.", image: IMG.poolBlueHour },
       { href: "/spa-care", kicker: "Care", title: "Pool & spa chemicals", body: "Water care, filters and supplies at the showroom counter. Call ahead and we'll have it ready.", image: IMG.water },
+      { href: "/saunas", kicker: "Fire", title: "Saunas & wellness", body: "Cal Spas outdoor and indoor saunas, Aurora options and red light therapy.", image: IMG.stoveLiving },
       { href: "/fireplaces", kicker: "Fire", title: "Wood stoves & fireplaces", body: "Stûv, Kuma and Morsø stoves and inserts, installed and vented by our crew.", image: IMG.stoveLiving },
       { href: "/fireplaces/gas", kicker: "Fire", title: "Gas fireplaces & inserts", body: "Turn an old fireplace into clean, instant heat. No ash, and warm on burn-ban days.", image: IMG.gasLinear },
       { href: "/fireplaces/electric", kicker: "Fire", title: "Electric fireplaces", body: "Inserts and built-in units with a realistic flame. No venting, no ash, warm on burn-ban days.", image: IMG.electricMantel },
@@ -173,7 +174,7 @@ export const LINES: LineContent[] = [
     pageId: "/hot-tubs",
     seo: { title: "Cal Spas Hot Tubs", description: "Try a Cal Spas hot tub in our Wenatchee showroom. Official Cal Spas dealer: delivery, setup, orientation and service from Seasonally Living." },
     interest: "hot-tub",
-    hero: { kicker: "Hot tubs · Official Cal Spas dealer", title: { before: "The winter soak, ", emphasis: "every night." }, lead: "January in the valley is made for this. Sit in a running Cal Spas tub at the showroom before you decide, then let us deliver, set up and show you how to care for it.", image: IMG.csPlatinum, alt: "A Cal Spas Platinum hot tub on a garden patio", cta: "Book a try-out" },
+    hero: { kicker: "Hot tubs & therapy spas · Official Cal Spas dealer", title: { before: "The winter soak, ", emphasis: "every night." }, lead: "January in the valley is made for this. Sit in a running Cal Spas hot tub or therapy spa at the showroom before you decide, then let us deliver, set up and show you how to care for it.", image: IMG.csPlatinum, alt: "A Cal Spas Platinum hot tub on a garden patio", cta: "Book a try-out" },
     points: { kicker: "Why buy here", title: "The tub is half of it. The rest is us.", lead: "A hot tub is a ten-year decision. Buy it from people who'll still pick up the phone in year eight.", items: [
       { title: "Try before you buy", body: "Models filled and running in the showroom. Bring a swimsuit if you like." },
       { title: "Delivered and set up", body: "Our crew handles pads and access planning, delivery, placement and start-up. Spa electrical hook-up or disconnect is an add-on only when the right circuit is already in place—we do not run new electrical wiring." },
@@ -188,9 +189,63 @@ export const LINES: LineContent[] = [
     magnet: { title: "Get the winter hot tub care guide.", body: "Freeze protection, water care in the cold, and when to call us. Pick pre-owned too and you'll see arrivals first." },
     closing: { title: "Come sit in one.", body: "The fastest way to choose a tub is to try a few. Book a time and we'll have them warm.", cta: "Book a try-out" },
     quickLinks: [
+      { label: "Therapy spas", href: "/hot-tubs#therapy" },
       { label: "See pre-owned spas", href: "/pre-owned" },
       { label: "Pool & spa care", href: "/spa-care" },
       { label: "Compare swim spas", href: "/swim-spas" },
+    ],
+  }),
+  line({
+    pageId: "/saunas",
+    seo: {
+      title: "Saunas & Red Light Therapy",
+      description:
+        "Cal Spas outdoor and 3-person indoor saunas, Aurora sauna options and red light therapy at Seasonally Living in Wenatchee. Book a showroom consult.",
+    },
+    interest: "sauna",
+    hero: {
+      kicker: "Fire · Saunas & wellness",
+      title: { before: "Heat that ", emphasis: "feels intentional." },
+      lead: "Dry sauna heat for recovery and calm, plus red light therapy for the wellness side of the home resort. We'll help you match outdoor cedar, a compact indoor cabin or Aurora options to your space.",
+      image: IMG.stoveLiving,
+      alt: "A wood stove warming a living room beside a window with winter light",
+      cta: "Book a sauna consult",
+    },
+    points: {
+      kicker: "Why sauna here",
+      title: "Fire and wellness from one showroom.",
+      lead: "You already trust us for stoves and venting. Saunas sit naturally beside that: real heat, sized for your room or patio, with delivery and setup by our crew.",
+      items: [
+        { title: "See it in person", body: "Compare outdoor cedar and indoor models on the floor and talk through electrical and placement." },
+        { title: "Sized to your space", body: "From a backyard cedar barrel to a three-person indoor cabin, we match footprint and access." },
+        { title: "Wellness add-ons", body: "Aurora sauna options and red light therapy pair with the soak side of the home resort." },
+      ],
+    },
+    models: {
+      kicker: "Cal Spas & Aurora",
+      title: "Outdoor, indoor and light therapy.",
+      lead: "Every model below is something we can quote and deliver from the showroom, not a redirect to another category.",
+      items: [
+        { tag: "Outdoor", name: "Cal Spas outdoor sauna", body: "Cedar outdoor saunas built for four-season use on a deck or near the hot tub." },
+        { tag: "Indoor", name: "Cal Spas 3-person indoor sauna", body: "A compact indoor cabin for dedicated dry heat without leaving the house." },
+        { tag: "Aurora", name: "Aurora sauna options", body: "Aurora configurations when you want a specific layout, lighting or door orientation." },
+        { tag: "Wellness", name: "Red light therapy", body: "Red light panels and sessions sized for recovery alongside sauna heat." },
+      ],
+    },
+    feature: {
+      kicker: "With your hearth or tub",
+      title: "Stack the home resort.",
+      body: "Many customers plan sauna heat beside a Cal Spas hot tub or a Stûv stove. We coordinate delivery, electrical and placement so everything lands ready to use.",
+      bullets: ["Outdoor sauna beside the tub", "Indoor sauna in a bath or gym room", "Red light in the same wellness corner"],
+      image: IMG.hotTubSnowPeople,
+      alt: "Two people in a steaming hot tub above a snowy forest",
+    },
+    magnet: { title: "Get the sauna and red light guide.", body: "Sizing, electrical, maintenance and what pairs well with a hot tub. One email when you want it." },
+    closing: { title: "Plan the heat.", body: "Bring a photo of the room or patio. We'll walk outdoor, indoor and Aurora options on the floor.", cta: "Book a sauna consult" },
+    quickLinks: [
+      { label: "Cal Spas hot tubs", href: "/hot-tubs" },
+      { label: "Therapy spas", href: "/hot-tubs#therapy" },
+      { label: "Fireplaces & stoves", href: "/fireplaces" },
     ],
   }),
   line({

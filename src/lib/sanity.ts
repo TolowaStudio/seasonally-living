@@ -14,6 +14,7 @@ import type {
   BrandContent,
   FireplacesContent,
   HomeContent,
+  LineContent,
   PageContent,
   PreOwnedSpa,
   PreOwnedStatus,
@@ -23,6 +24,7 @@ import { applyRetiredPageHero } from "./coerce-heroes";
 import { applyFireplaceSplitToAreaLines, applyFireplaceSplitToHome, applyFireplaceSplitToSettings } from "./fireplace-split";
 import { applySl61ToFireplacesPage, applySl61ToSettings } from "./hearth-catalog-sl61";
 import { mergeContent } from "./merge";
+import { applySl63ToHotTubsPage, applySl63ToSaunasPage, applySl63ToSettings } from "./sl-63-therapy-saunas";
 import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
 import { SPA_FIELDS, publicPrice } from "./pre-owned-public";
@@ -70,6 +72,10 @@ export async function getPage<T extends PageContent>(pageId: string): Promise<T>
   let merged = mergeContent(fallback, await fetchDoc(pageDocId(pageId)));
   if (pageId === "/") {
     merged = applyFireplaceSplitToHome(merged as HomeContent, fallback as HomeContent) as T;
+  } else if (pageId === "/saunas") {
+    merged = applySl63ToSaunasPage(merged as LineContent, fallback as LineContent) as T;
+  } else if (pageId === "/hot-tubs") {
+    merged = applySl63ToHotTubsPage(merged as LineContent, fallback as LineContent) as T;
   }
   if (pageId === "/fireplaces") {
     merged = applySl61ToFireplacesPage(merged as FireplacesContent, fallback as FireplacesContent) as T;
@@ -82,7 +88,10 @@ export async function getPage<T extends PageContent>(pageId: string): Promise<T>
 
 export async function getSettings(): Promise<SiteSettings> {
   const base = mergeContent(SETTINGS, await fetchDoc("siteSettings"));
-  const merged = applyFireplaceSplitToSettings(applySl61ToSettings(base, SETTINGS), SETTINGS);
+  const merged = applySl63ToSettings(
+    applyFireplaceSplitToSettings(applySl61ToSettings(base, SETTINGS), SETTINGS),
+    SETTINGS,
+  );
   return withDarkSectionsHidden(merged);
 }
 
