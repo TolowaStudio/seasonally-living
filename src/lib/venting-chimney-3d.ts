@@ -122,17 +122,22 @@ export function buildPartGroup(id: VentingPartId, baseMaterial: THREE.MeshStanda
       break;
     }
     case "wall-thimble": {
-      const plate = boxPart(0.9, 0.14, 0.9);
-      plate.position.y = h / 2;
+      // Through-wall thimble: narrow sleeve + small square flange (not roof-scale).
+      const sleeve = pipeSegment(h * 0.72, 0.3, 0.34);
+      sleeve.position.y = (h * 0.72) / 2;
+      add(sleeve);
+      const plate = boxPart(0.52, 0.1, 0.52);
+      plate.position.y = h * 0.72 + 0.05;
       add(plate);
-      const bore = pipeSegment(h + 0.05, 0.26);
-      bore.position.y = h / 2;
-      add(bore);
       break;
     }
     case "flashing": {
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.62, h, 20, 1, true));
-      cone.position.y = h / 2;
+      // Closed roof flashing — must raycast as Part 10 (open cones let clicks pass through to thimble).
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.06, 24));
+      base.position.y = 0.03;
+      add(base);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.62, h - 0.06, 20));
+      cone.position.y = 0.06 + (h - 0.06) / 2;
       add(cone);
       break;
     }
@@ -178,3 +183,38 @@ export function stackPartIds(): VentingPartId[] {
 export function explodeSpacing(): number {
   return 0.85;
 }
+
+const CAMERA_FOV_DEG = 42;
+const FIT_MARGIN = 1.22;
+
+/** Horizontal reach of the assembled stack at explode=0 (scene units). */
+export function assembledStackHalfWidth(): number {
+  return 0.58;
+}
+
+/** Total vertical extent of the stack before Y centering (explode=0). */
+export function assembledStackHeight(): number {
+  let top = 0;
+  for (const id of STACK_ORDER) {
+    top = Math.max(top, (restOffsets().get(id) ?? 0) + PART_HEIGHT[id]);
+  }
+  return top;
+}
+
+/**
+ * Camera distance so the full stack fits in a perspective view (matches explorer camera).
+ * Used on load and resize for desktop and phone aspects.
+ */
+export function fitCameraDistanceForAspect(aspect: number, explodeT = 0): number {
+  if (!(aspect > 0)) return 8;
+  const height =
+    assembledStackHeight() + Math.max(0, explodeT) * (STACK_ORDER.length - 1) * explodeSpacing();
+  const halfW = assembledStackHalfWidth();
+  const fovRad = (CAMERA_FOV_DEG * Math.PI) / 180;
+  const fitHeight = height / 2 / Math.tan(fovRad / 2);
+  const fitWidth = halfW / Math.tan(fovRad / 2) / aspect;
+  return Math.max(fitHeight, fitWidth) * FIT_MARGIN;
+}
+
+export const ventingExplorerCameraFovDeg = CAMERA_FOV_DEG;
+export const ventingExplorerFitMargin = FIT_MARGIN;
