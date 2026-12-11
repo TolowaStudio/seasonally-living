@@ -1,5 +1,5 @@
 // Run: node --experimental-strip-types scripts/check-hearth-catalog.ts   (SL-61)
-// Hearth catalog must list 13 makers, the /fireplaces grid heading, and pellet stoves (brands live on /fireplaces, not Fire nav — SL-77).
+// Hearth catalog must list 13 makers, the /fireplaces grid heading, pellet stoves, and SL-77 Fire nav (no brand rows in nav).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,7 +14,13 @@ import {
   applySl61ToSettings,
   fireplacesFamiliesMatchSl61,
 } from "../src/lib/hearth-catalog-sl61.ts";
-import { fireNavMatchesSl77 } from "../src/lib/sl-77-fire-nav.ts";
+import { applyFireplaceSplitToSettings } from "../src/lib/fireplace-split.ts";
+import { applySl76ToSettings } from "../src/lib/sl-76-wellness-section.ts";
+import {
+  applySl77ToSettings,
+  fireNavHasBrandHrefs,
+  fireNavMatchesSl77Contract,
+} from "../src/lib/sl-77-fire-nav.ts";
 
 /** Mirror of FIREPLACES.collection.families in pages.ts (scripts cannot import pages.ts under strip-types). */
 const codeFireplaceFamilies: FireplacesContent["collection"]["families"] = [
@@ -100,7 +106,8 @@ const pagesTs = readFileSync(join(root, "src/content/pages.ts"), "utf8");
 assert.match(pagesTs, /title:\s*"Pellet stoves"/, "collection needs a Pellet stoves family card");
 assert.match(pagesTs, /Pellet stoves[\s\S]*models:\s*\["Breckwell"\]/, "pellet family lists Breckwell");
 
-assert.ok(fireNavMatchesSl77(SETTINGS), "code defaults: Fire nav must be SL-77 fuel menu (brands on /fireplaces only)");
+assert.ok(fireNavMatchesSl77Contract(SETTINGS, SETTINGS), "code defaults: Fire nav must match SL-77 six-item contract");
+assert.ok(!fireNavHasBrandHrefs(SETTINGS), "code defaults: Fire nav must not list per-brand hrefs (brands live on /fireplaces grid)");
 assert.ok(
   fireplacesFamiliesMatchSl61(fireplacesCodeShell()),
   "code defaults: fireplace families include SL-61 brands and pellet",
@@ -150,11 +157,18 @@ const staleFireplacesFamilies = [
 ];
 
 const settingsOverlay = mergeContent(SETTINGS, { navGroups: [SETTINGS.navGroups[0], seededFireNav] });
-const settingsPatched = applySl61ToSettings(settingsOverlay, SETTINGS);
-assert.ok(
-  fireNavMatchesSl77(settingsPatched),
-  "after SL-61 merge, Fire nav items still follow code defaults (SL-77 fuel menu)",
+const settingsPatched = applySl77ToSettings(
+  applySl76ToSettings(
+    applyFireplaceSplitToSettings(applySl61ToSettings(settingsOverlay, SETTINGS), SETTINGS),
+    SETTINGS,
+  ),
+  SETTINGS,
 );
+assert.ok(
+  fireNavMatchesSl77Contract(settingsPatched, SETTINGS),
+  "Sanity overlay with old brand-heavy Fire nav must still resolve to SL-77 six-item menu",
+);
+assert.ok(!fireNavHasBrandHrefs(settingsPatched), "patched Fire nav must not keep stale brand hrefs");
 
 const fireplacesDefaults = fireplacesCodeShell();
 const fireplacesOverlay = mergeContent(fireplacesDefaults, {
