@@ -126,7 +126,7 @@ export default function VentingScrollAssembly({ steps }: Props) {
           const part = steps[i];
           const visible = i <= activeIndex;
           return (
-            <div key={id} className="venting-poster-cell" style={{ opacity: visible ? 1 : 0.35 }}>
+            <div key={id} className={`venting-poster-cell${visible ? "" : " venting-poster-cell-inactive"}`}>
               <VentingPartSvg partId={id} reveal={visible ? 1 : 0.25} />
               <span className="eyebrow" style={{ fontSize: 11 }}>{part.officialName}</span>
             </div>

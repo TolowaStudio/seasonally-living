@@ -973,6 +973,8 @@ header.over-photo .nav-dd-panel { --clay: #0b5d6b; }
 .venting-poster-moment { position: sticky; top: calc(var(--nav-h) + 8px); z-index: 2; background: var(--paper); padding-bottom: 16px; }
 .venting-poster-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 88px; text-align: center; }
 .venting-poster-cell svg { width: 72px; height: auto; }
+.venting-poster-cell-inactive .eyebrow { color: var(--muted); }
+.venting-poster-cell-inactive svg { opacity: 0.45; }
 .venting-assembly-grid {
   display: grid;
   grid-template-columns: minmax(200px, 36%) 1fr;

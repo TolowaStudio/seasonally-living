@@ -17,6 +17,7 @@ import { mergeContent } from "../src/lib/merge.ts";
 import {
   applySl78ToHearthSupplies,
   applySl78ToSettings,
+  applySl78ToVentingPage,
   ventingPageAfterSanityMerge,
 } from "../src/lib/sl-78-venting.ts";
 import { applySl77ToSettings } from "../src/lib/sl-77-fire-nav.ts";
@@ -97,6 +98,34 @@ const staleVentingOverlay = { hook: { title: "Stale hook from CMS", lead: "Stale
 const mergedVenting = ventingPageAfterSanityMerge(mergeContent(VENTING, staleVentingOverlay));
 assert.equal(mergedVenting.hook.title, "Stale hook from CMS", "venting sanity overlay merges hook");
 assert.equal(mergedVenting.brands.items[0]?.name, "DuraVent", "brand order preserved after overlay");
+
+/** PR #68 legacy ventingPage shape (hook.body, failures, connectorExplainer). */
+const legacyVentingSanity = {
+  hook: { title: "CMS hook title", body: "CMS hook body from Studio" },
+  system: { body: "CMS system body" },
+  failures: { kicker: "Bad", title: "Failures", items: [{ title: "Bad flue", body: "Smoke rolls out." }] },
+  connectorExplainer: {
+    kicker: "Connector",
+    title: "Explainer",
+    body: "Connector stays in the room.",
+    connectorNote: "DVL is connector only.",
+    classANote: "Class A is insulated.",
+  },
+  faq: { items: [{ title: "Mix brands?", body: "No." }] },
+  brands: { kicker: "Brands", title: "Counter", lead: "Lead", items: [{ name: "OnlyOne", note: "Short list" }] },
+};
+const legacyMerged = applySl78ToVentingPage(mergeContent(VENTING, legacyVentingSanity), VENTING, legacyVentingSanity);
+assert.equal(legacyMerged.hook.lead, "CMS hook body from Studio");
+assert.equal(legacyMerged.system.lead, "CMS system body");
+assert.equal(legacyMerged.wrongLooks.items[0]?.title, "Bad flue");
+assert.equal(legacyMerged.connectorVsChimney.bullets[0], "DVL is connector only.");
+assert.equal(legacyMerged.faq[0]?.question, "Mix brands?");
+assert.equal(legacyMerged.brands.items[0]?.name, "DuraVent", "partial brand list must fall back to code defaults");
+
+const schemas = readFileSync(join(root, "studio/schemas.ts"), "utf8");
+assert.match(schemas, /wrongLooks/, "Studio ventingPage must expose wrongLooks");
+assert.match(schemas, /connectorVsChimney/, "Studio ventingPage must expose connectorVsChimney");
+assert.match(schemas, /safetyTagline/, "Studio ventingPage must expose safetyTagline");
 
 const fireVenting = SETTINGS.navGroups.find((g) => g.label === "Fire")?.items.find((i) => i.label === "Venting & Chimney");
 assert.equal(fireVenting?.href, "/venting", "Fire nav Venting & Chimney must point at /venting");
