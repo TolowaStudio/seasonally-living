@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { VentingPartId } from "@/content/venting-parts";
@@ -31,14 +31,6 @@ function setHighlight(group: THREE.Group, on: boolean) {
 
 export default function VentingChimneyExplorer({ selectedId, onSelect, explode }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
-  const selectedIdRef = useRef(selectedId);
-  const explodeRef = useRef(explode);
-  useEffect(() => {
-    selectedIdRef.current = selectedId;
-  }, [selectedId]);
-  useEffect(() => {
-    explodeRef.current = explode;
-  }, [explode]);
   const onSelectRef = useRef(onSelect);
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -74,13 +66,17 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
     }
   }, []);
 
-  useEffect(() => {
-    applyExplode(explode);
-  }, [explode, applyExplode]);
+  const [sceneReady, setSceneReady] = useState(false);
 
   useEffect(() => {
+    if (!sceneReady) return;
+    applyExplode(explode);
+  }, [sceneReady, explode, applyExplode]);
+
+  useEffect(() => {
+    if (!sceneReady) return;
     applySelection(selectedId);
-  }, [selectedId, applySelection]);
+  }, [sceneReady, selectedId, applySelection]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -145,8 +141,7 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
     const pointer = new THREE.Vector2();
 
     sceneRef.current = { renderer, camera, controls, groups, raycaster, pointer };
-    applySelection(selectedIdRef.current);
-    applyExplode(explodeRef.current);
+    setSceneReady(true);
 
     let frame = 0;
     const animate = () => {
@@ -193,6 +188,7 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
 
     return () => {
+      setSceneReady(false);
       cancelAnimationFrame(frame);
       ro.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
@@ -201,8 +197,6 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
       mount.removeChild(renderer.domElement);
       sceneRef.current = null;
     };
-    // Scene mounts once; applySelection/applyExplode are stable and read sceneRef at call time.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional single mount
   }, []);
 
   return (

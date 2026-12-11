@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useSyncExternalStore } from "react";
 import { VENTING_PARTS_BY_ORDER } from "@/content/venting-parts";
+import { probeWebglAvailable } from "@/lib/webgl-probe";
 import {
   useVentingExplorerState,
   VentingExplorerTeachingCard,
@@ -17,24 +18,12 @@ const VentingChimneyExplorer = dynamic(() => import("@/components/VentingChimney
   ),
 });
 
-function webglAvailable(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return !!(
-      window.WebGLRenderingContext &&
-      (canvas.getContext("webgl") || canvas.getContext("experimental-webgl"))
-    );
-  } catch {
-    return false;
-  }
-}
-
 function subscribeWebgl() {
   return () => {};
 }
 
 function getWebglSnapshot() {
-  return webglAvailable();
+  return probeWebglAvailable();
 }
 
 function getWebglServerSnapshot() {

@@ -32,7 +32,9 @@ assert.match(
 const sectionSrc = readFileSync(join(root, "src/components/VentingExplorerSection.tsx"), "utf8");
 assert.match(sectionSrc, /dynamic\s*\(/, "explorer lazy-loads the WebGL bundle");
 assert.match(sectionSrc, /ssr:\s*false/, "Three.js chunk is client-only");
-assert.match(sectionSrc, /webglAvailable/, "graceful skip when WebGL is unavailable");
+assert.match(sectionSrc, /probeWebglAvailable/, "graceful skip when WebGL is unavailable");
+const probeSrc = readFileSync(join(root, "src/lib/webgl-probe.ts"), "utf8");
+assert.match(probeSrc, /let cached/, "WebGL probe result is cached once, not per render");
 assert.match(sectionSrc, /VENTING_PARTS_BY_ORDER/, "part picker reads shared data module");
 
 const uiSrc = readFileSync(join(root, "src/components/VentingExplorerUi.tsx"), "utf8");
@@ -59,6 +61,7 @@ assert.match(
 assert.match(explorerSrc, /OrbitControls/, "orbit controls for mouse and touch");
 assert.match(explorerSrc, /pointerdown/, "click/tap selection on canvas");
 assert.match(explorerSrc, /explodeSpacing/, "explode along stack axis");
+assert.match(explorerSrc, /sceneReady/, "explode/highlight sync after Three.js scene is ready");
 
 const assemblySrc = readFileSync(join(root, "src/components/VentingScrollAssembly.tsx"), "utf8");
 assert.match(assemblySrc, /data-part=\{part\.id\}/, "intersection observer targets step wrapper with data-part");
