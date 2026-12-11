@@ -60,7 +60,7 @@ const aspects = [
   { name: "desktop", value: 16 / 9 },
   { name: "phone", value: 9 / 16 },
 ];
-const explodeSamples = [0, 0.2, 0.5, 1];
+const explodeSamples = [0, 0.2, 0.25, 0.5, 1];
 
 for (const aspect of aspects) {
   for (const explodeT of explodeSamples) {
