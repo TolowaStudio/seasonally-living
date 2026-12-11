@@ -57,6 +57,9 @@ const assembly = readFileSync(join(root, "src/components/VentingScrollAssembly.t
 const ventingPageTsx = readFileSync(join(root, "src/app/venting/page.tsx"), "utf8");
 assert.match(assembly, /officialName/, "assembly must render official DuraVent names from shared data");
 assert.match(assembly, /vent-assembly-static-fallback/, "reduced-motion / no-JS fallback stack required");
+const globalsCss = readFileSync(join(root, "src/app/globals.css"), "utf8");
+assert.match(globalsCss, /\.vent-assembly-body/, "scroll assembly layout CSS must exist in globals.css");
+assert.match(globalsCss, /\.vent-part-svg/, "part SVG sizing must exist in globals.css");
 assert.match(ventingPageTsx, /VentingExplorerSection/, "/venting must include SL-79 3D explorer after scroll assembly");
 assert.match(ventingPageTsx, /VentingSupplementalParts/, "motion visitors must see supplemental parts on the page");
 assert.equal(
@@ -122,6 +125,20 @@ assert.equal(legacyMerged.wrongLooks.items[0]?.title, "Bad flue");
 assert.equal(legacyMerged.connectorVsChimney.bullets[0], "DVL is connector only.");
 assert.equal(legacyMerged.faq[0]?.question, "Mix brands?");
 assert.equal(legacyMerged.brands.items[0]?.name, "DuraVent", "partial brand list must fall back to code defaults");
+
+const studioOverlay = {
+  ...legacyVentingSanity,
+  wrongLooks: { kicker: "Studio", title: "Wrong looks", items: [{ title: "Studio card", body: "From Studio." }] },
+  connectorVsChimney: {
+    kicker: "Studio",
+    title: "Connector",
+    body: "Studio connector copy.",
+    bullets: ["Studio bullet."],
+  },
+};
+const modernFieldsWin = applySl78ToVentingPage(mergeContent(VENTING, studioOverlay), VENTING, studioOverlay);
+assert.equal(modernFieldsWin.wrongLooks.items[0]?.title, "Studio card");
+assert.equal(modernFieldsWin.connectorVsChimney.bullets[0], "Studio bullet.");
 
 const schemas = readFileSync(join(root, "studio/schemas.ts"), "utf8");
 assert.match(schemas, /wrongLooks/, "Studio ventingPage must expose wrongLooks");

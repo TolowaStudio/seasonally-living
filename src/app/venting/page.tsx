@@ -80,12 +80,9 @@ export default async function VentingPage() {
         </div>
       </section>
 
-      <section className="section" id="class-a-assembly">
-        <h2 className="sr-only">Class A assembly scroll and 3D explorer</h2>
-        <VentingScrollAssembly />
-        <VentingSupplementalParts />
-        <VentingExplorerSection />
-      </section>
+      <VentingScrollAssembly />
+      <VentingSupplementalParts />
+      <VentingExplorerSection />
 
       <section className="section bg-paper2" id="what-wrong-looks-like">
         <div className="wrap">
@@ -102,7 +99,6 @@ export default async function VentingPage() {
       </section>
 
       <section className="section" id="connector-vs-chimney">
-        <h2 className="sr-only">Connector versus chimney</h2>
         <div className="wrap split">
           <div>
             <span className="kicker">{c.connectorVsChimney.kicker}</span>

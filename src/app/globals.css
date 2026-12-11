@@ -959,66 +959,41 @@ header.over-photo .nav-book:hover { background: #fff; color: #131313; }
 header.over-photo { --clay: var(--glow); }
 header.over-photo .nav-dd-panel { --clay: #0b5d6b; }
 
-/* SL-78: /venting Class A scroll assembly */
+/* SL-78: /venting scroll-built Class A assembly */
 .wrap.narrow { max-width: 720px; }
-.venting-poster-line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-  justify-content: center;
-  padding: 24px 0 8px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 32px;
+.vent-part-svg { width: 72px; height: 72px; display: block; }
+.vent-assembly-poster-list {
+  display: flex; gap: 14px; overflow-x: auto; padding: 16px 0 8px; margin: 0; list-style: none;
+  scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
 }
-.venting-poster-moment { position: sticky; top: calc(var(--nav-h) + 8px); z-index: 2; background: var(--paper); padding-bottom: 16px; }
-.venting-poster-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 88px; text-align: center; }
-.venting-poster-cell svg { width: 72px; height: auto; }
-.venting-poster-cell-inactive .eyebrow { color: var(--muted); }
-.venting-poster-cell-inactive svg { opacity: 0.45; }
-.venting-assembly-grid {
-  display: grid;
-  grid-template-columns: minmax(200px, 36%) 1fr;
-  gap: clamp(24px, 4vw, 56px);
-  align-items: start;
+.vent-assembly-poster-list li {
+  flex: 0 0 auto; scroll-snap-align: start; display: grid; gap: 8px; justify-items: center; max-width: 88px; text-align: center;
 }
-.venting-assembly-visual { position: relative; }
-.venting-stack-stage {
-  position: sticky;
-  top: calc(var(--nav-h) + 120px);
-  min-height: clamp(280px, 45vh, 420px);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+.vent-assembly-body { margin-top: 40px; }
+.vent-assembly-body.motion-on {
+  display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 48px); align-items: start;
 }
-.venting-stack-layer {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 120px;
+.vent-assembly-sticky { position: sticky; top: calc(var(--nav-h) + 24px); min-height: 320px; }
+.vent-assembly-visual {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 24px; border-radius: var(--radius);
+  background: var(--bone); border: 1px solid var(--line);
 }
-.venting-stack-layer svg { width: 100%; height: auto; }
-.venting-step {
-  padding: 28px 0 28px 16px;
-  border-bottom: 1px solid var(--line-soft);
-  border-left: 3px solid transparent;
-  transition: border-color 0.25s ease, background-color 0.25s ease;
-}
-.venting-step-active {
-  border-left-color: var(--clay);
-  background-color: var(--paper-2);
-}
-.venting-step-list { list-style: decimal; padding-left: 1.25rem; display: grid; gap: 20px; }
-.venting-brand-list { list-style: none; display: grid; gap: 22px; }
+.vent-assembly-layer { opacity: 0.22; transform: scale(0.92); transition: opacity .35s var(--ease), transform .35s var(--ease); }
+.vent-assembly-layer.is-on { opacity: 1; transform: scale(1); }
+.vent-assembly-steps { display: grid; gap: 20px; }
+.vent-assembly-body.motion-on .vent-assembly-step { min-height: min(88vh, 720px); display: flex; flex-direction: column; justify-content: center; }
+.vent-assembly-step-svg { margin-top: 16px; max-width: 100px; }
+.vent-assembly-ol { padding-left: 1.25rem; display: grid; gap: 10px; }
+.venting-brand-list { list-style: none; display: grid; gap: 22px; padding: 0; margin: 0; }
 .venting-brand-list li { display: flex; gap: 20px; align-items: flex-start; }
-@media (max-width: 900px) {
-  .venting-assembly-grid { grid-template-columns: 1fr; }
-  .venting-stack-stage { position: relative; top: 0; min-height: 240px; margin-bottom: 12px; }
-  .venting-poster-moment { position: relative; top: 0; }
+@media (max-width: 820px) {
+  .vent-assembly-body.motion-on { grid-template-columns: 1fr; }
+  .vent-assembly-sticky { position: relative; top: auto; order: -1; }
+  .vent-assembly-body.motion-on .vent-assembly-step { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .venting-step { transition: none; }
-  .venting-poster-moment { position: relative; }
-  .venting-stack-stage { position: relative; top: 0; }
+  .vent-assembly-layer { transition: none; }
+  .vent-assembly-body.motion-on .vent-assembly-step { min-height: 0; }
 }
 
 /* SL-79: /venting Three.js chimney explorer */

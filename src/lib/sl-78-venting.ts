@@ -19,6 +19,8 @@ type LegacyVentingSanity = {
     classANote?: string;
   };
   failures?: { kicker?: string; title?: string; items?: { title: string; body: string }[] };
+  wrongLooks?: VentingPageContent["wrongLooks"];
+  connectorVsChimney?: VentingPageContent["connectorVsChimney"];
   faq?: { kicker?: string; title?: string; items?: { title: string; body: string }[] };
   brands?: VentingPageContent["brands"];
 };
@@ -67,7 +69,8 @@ export function applySl78ToVentingPage(
     };
   }
 
-  if (raw?.failures?.items?.length) {
+  const hasWrongLooks = Boolean(raw?.wrongLooks?.items?.length);
+  if (!hasWrongLooks && raw?.failures?.items?.length) {
     patches.wrongLooks = {
       kicker: raw.failures.kicker ?? defaults.wrongLooks.kicker,
       title: raw.failures.title ?? defaults.wrongLooks.title,
@@ -75,7 +78,8 @@ export function applySl78ToVentingPage(
     };
   }
 
-  if (raw?.connectorExplainer) {
+  const hasConnectorVsChimney = Boolean(raw?.connectorVsChimney?.body || raw?.connectorVsChimney?.bullets?.length);
+  if (!hasConnectorVsChimney && raw?.connectorExplainer) {
     const cx = raw.connectorExplainer;
     const notes = [cx.connectorNote, cx.classANote].filter((x): x is string => Boolean(x));
     patches.connectorVsChimney = {
