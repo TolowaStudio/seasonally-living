@@ -1,36 +1,31 @@
 import Image from "next/image";
-import { VENTING_SHOWCASE } from "@/content/venting-showcase";
+import { VENTING_PHOTOREAL_INSTALLED_ALT, VENTING_PHOTOREAL_INSTALLED_ID } from "@/lib/sl-90-venting-renders";
 
 export default function VentingInstalledShowcase() {
-  const { photorealInstalled } = VENTING_SHOWCASE;
-
   return (
-    <section
-      className="section vent-installed-showcase"
-      id="installed-showcase"
-      style={{ scrollMarginTop: "var(--nav-h)" }}
-      aria-labelledby="vent-installed-heading"
-    >
+    <section className="section" id="installed-class-a" aria-labelledby="venting-installed-heading">
       <div className="wrap">
-        <span className="kicker">Installed correctly</span>
-        <h2 id="vent-installed-heading" className="h-lg" style={{ marginTop: 14, maxWidth: "32ch" }}>
-          Class A above the roofline — cap, pipe, collar, and flashing.
+        <span className="kicker">Above the roofline</span>
+        <h2 id="venting-installed-heading" className="h-lg" style={{ marginTop: 14, maxWidth: "28ch" }}>
+          What a Class A install looks like in the field.
         </h2>
-        <p className="body-muted" style={{ marginTop: 12, maxWidth: "58ch" }}>
-          The visible run is only part of the system; everything below the deck still has to meet code. This is the
-          finished look we aim for on every install in the valley.
+        <p className="body-muted" style={{ marginTop: 12, maxWidth: "56ch" }}>
+          A DuraTech Class A system through a composition-shingle roof — chimney cap, pipe, storm collar,
+          and flashing sealed above the roofline so weather stays outside the chase.
         </p>
-        <figure
-          className="vent-installed-photo"
-          style={{ aspectRatio: `${photorealInstalled.width} / ${photorealInstalled.height}` }}
-        >
-          <Image
-            src={photorealInstalled.image}
-            alt={photorealInstalled.alt}
-            fill
-            sizes="(max-width: 940px) 100vw, min(1100px, 92vw)"
-            loading="lazy"
-          />
+        <figure className="venting-installed-figure" style={{ marginTop: 32 }}>
+          <div className="photo venting-installed-photo" style={{ aspectRatio: "16 / 10", position: "relative" }}>
+            <Image
+              src={VENTING_PHOTOREAL_INSTALLED_ID}
+              alt={VENTING_PHOTOREAL_INSTALLED_ALT}
+              fill
+              sizes="(max-width: 940px) 100vw, min(1200px, 92vw)"
+            />
+          </div>
+          <figcaption className="small body-muted" style={{ marginTop: 12 }}>
+            DuraTech Class A chimney components above the roofline: chimney cap, insulated chimney pipe,
+            storm collar, and roof flashing.
+          </figcaption>
         </figure>
       </div>
     </section>

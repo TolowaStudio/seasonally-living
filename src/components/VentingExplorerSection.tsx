@@ -1,9 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import { useSyncExternalStore } from "react";
-import { VENTING_SHOWCASE } from "@/content/venting-showcase";
+import VentingExplodedPoster from "@/components/VentingExplodedPoster";
 import { VENTING_PARTS_BY_ORDER } from "@/content/venting-parts";
 import {
   getClientHydratedServerSnapshot,
@@ -37,30 +36,36 @@ function getWebglServerSnapshot() {
   return false;
 }
 
-function VentingExplodedPoster({ prominent }: { prominent: boolean }) {
-  const { explodedFlyouts } = VENTING_SHOWCASE;
-  return (
-    <figure className={`vent-explorer-poster${prominent ? " vent-explorer-poster--primary" : ""}`}>
-      <div
-        className="vent-explorer-poster-frame"
-        style={{ aspectRatio: `${explodedFlyouts.width} / ${explodedFlyouts.height}` }}
-      >
-        <Image
-          src={explodedFlyouts.image}
-          alt={explodedFlyouts.alt}
-          fill
-          sizes={
-            prominent
-              ? "(max-width: 900px) 100vw, min(720px, 92vw)"
-              : "(max-width: 900px) 100vw, min(640px, 58vw)"
-          }
-          loading="lazy"
-        />
+function ExplorerVisual({
+  webglProbed,
+  canWebgl,
+  selectedId,
+  onSelect,
+  explode,
+}: {
+  webglProbed: boolean;
+  canWebgl: boolean;
+  selectedId: ReturnType<typeof useVentingExplorerState>["selectedId"];
+  onSelect: ReturnType<typeof useVentingExplorerState>["setSelectedId"];
+  explode: number;
+}) {
+  if (!webglProbed) {
+    return (
+      <div className="vent-explorer-canvas vent-explorer-canvas--loading" aria-busy="true">
+        <p className="body-muted">Loading interactive explorer…</p>
       </div>
-      <figcaption className="small body-muted vent-explorer-poster-caption">
-        Exploded reference — same twelve parts as the scroll diagram. Print-friendly when 3D is unavailable.
-      </figcaption>
-    </figure>
+    );
+  }
+
+  if (!canWebgl) {
+    return <VentingExplodedPoster className="vent-explorer-poster vent-explorer-poster--fallback" />;
+  }
+
+  return (
+    <div className="vent-explorer-visual-stack">
+      <VentingExplodedPoster className="vent-explorer-poster vent-explorer-poster--inline" />
+      <VentingChimneyExplorer selectedId={selectedId} onSelect={onSelect} explode={explode} />
+    </div>
   );
 }
 
@@ -75,7 +80,6 @@ export default function VentingExplorerSection() {
 
   const webglProbed = clientReady;
   const staticFallback = webglProbed && !canWebgl;
-  const mount3d = webglProbed && canWebgl;
 
   return (
     <section
@@ -101,7 +105,7 @@ export default function VentingExplorerSection() {
               <p className="body-muted small" aria-busy="true">
                 Loading interactive explorer…
               </p>
-            ) : canWebgl ? (
+            ) : (
               <label className="vent-explorer-explode" htmlFor="vent-explode-range">
                 <span className="h-md" style={{ fontSize: 18 }}>
                   Explode
@@ -114,30 +118,26 @@ export default function VentingExplorerSection() {
                   value={Math.round(explode * 100)}
                   onChange={(e) => setExplode(Number(e.target.value) / 100)}
                   className="vent-explorer-slider"
+                  disabled={!canWebgl}
                 />
               </label>
-            ) : (
-              <p className="body-muted small">
-                Interactive 3D needs WebGL. Use the exploded diagram and the part list below — same teaching content.
-              </p>
             )}
             <VentingExplorerTeachingCard partId={selectedId} />
           </div>
-          <div className={`vent-explorer-visuals${staticFallback ? " vent-explorer-visuals--static" : ""}`}>
-            {!webglProbed ? (
-              <div className="vent-explorer-canvas vent-explorer-canvas--loading" aria-busy="true">
-                <p className="body-muted">Loading interactive explorer…</p>
-              </div>
-            ) : mount3d ? (
-              <VentingChimneyExplorer selectedId={selectedId} onSelect={setSelectedId} explode={explode} />
-            ) : null}
-            <VentingExplodedPoster prominent={staticFallback} />
-          </div>
+          <ExplorerVisual
+            webglProbed={webglProbed}
+            canWebgl={canWebgl}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            explode={explode}
+          />
         </div>
 
-        {webglProbed && canWebgl ? (
+        {(webglProbed && canWebgl) || staticFallback ? (
           <p className="small body-muted vent-explorer-hint">
-            Drag to orbit · Scroll or pinch to zoom · Click the model or a part name below
+            {webglProbed && canWebgl
+              ? "Drag to orbit · Scroll or pinch to zoom · Click the model or a part name below"
+              : "Interactive 3D is unavailable here — use the labeled poster above and the part list below."}
           </p>
         ) : null}
 

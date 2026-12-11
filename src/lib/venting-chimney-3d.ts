@@ -41,6 +41,32 @@ function boxPart(w: number, h: number, d: number): THREE.Mesh {
   return new THREE.Mesh(new THREE.BoxGeometry(w, h, d));
 }
 
+/** Per-part PBR materials for the explorer (visual only — geometry unchanged). */
+export function ventingPartRenderMaterial(id: VentingPartId): THREE.MeshStandardMaterial {
+  switch (id) {
+    case "appliance-adapter":
+    case "connector-pipe":
+      return new THREE.MeshStandardMaterial({
+        color: 0x1c1c1c,
+        metalness: 0.38,
+        roughness: 0.72,
+      });
+    case "flashing":
+    case "storm-collar":
+      return new THREE.MeshStandardMaterial({
+        color: 0x8f8a7e,
+        metalness: 0.48,
+        roughness: 0.52,
+      });
+    default:
+      return new THREE.MeshStandardMaterial({
+        color: 0xc4bfb4,
+        metalness: 0.62,
+        roughness: 0.34,
+      });
+  }
+}
+
 /** Builds a labeled mesh group for one stack part (geometry origin at group base). */
 export function buildPartGroup(id: VentingPartId, baseMaterial: THREE.MeshStandardMaterial): THREE.Group {
   const group = new THREE.Group();

@@ -84,6 +84,7 @@ export default async function VentingPage() {
       <VentingInstalledShowcase />
 
       <VentingScrollAssembly />
+      <VentingInstalledShowcase />
       <VentingSupplementalParts />
       <VentingExplorerSection />
 
