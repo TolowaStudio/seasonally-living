@@ -26,6 +26,7 @@ import { applySl61ToFireplacesPage, applySl61ToSettings } from "./hearth-catalog
 import { mergeContent } from "./merge";
 import { applySl63ToHotTubsPage } from "./sl-63-therapy-saunas";
 import { applySl76ToHome, applySl76ToSaunasPage, applySl76ToSettings } from "./sl-76-wellness-section";
+import { applySl77ToSettings } from "./sl-77-fire-nav";
 import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
 import { SPA_FIELDS, publicPrice } from "./pre-owned-public";
@@ -92,8 +93,11 @@ export async function getPage<T extends PageContent>(pageId: string): Promise<T>
 
 export async function getSettings(): Promise<SiteSettings> {
   const base = mergeContent(SETTINGS, await fetchDoc("siteSettings"));
-  const merged = applySl76ToSettings(
-    applyFireplaceSplitToSettings(applySl61ToSettings(base, SETTINGS), SETTINGS),
+  const merged = applySl77ToSettings(
+    applySl76ToSettings(
+      applyFireplaceSplitToSettings(applySl61ToSettings(base, SETTINGS), SETTINGS),
+      SETTINGS,
+    ),
     SETTINGS,
   );
   return withDarkSectionsHidden(merged);

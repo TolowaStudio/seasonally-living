@@ -9,9 +9,11 @@ import { mergeContent } from "../src/lib/merge.ts";
 import {
   LEGACY_FIREPLACE_COMBINED,
   applyFireplaceSplitToSettings,
-  fireNavHasSplitEntries,
   splitLegacyGasElectricHrefItems,
 } from "../src/lib/fireplace-split.ts";
+import { applySl61ToSettings } from "../src/lib/hearth-catalog-sl61.ts";
+import { applySl76ToSettings } from "../src/lib/sl-76-wellness-section.ts";
+import { applySl77ToSettings, fireNavMatchesSl77Contract } from "../src/lib/sl-77-fire-nav.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
@@ -27,7 +29,10 @@ function lineBlockFor(src: string, pageId: string): string {
   return src.slice(open, close + "\n  }),".length);
 }
 
-assert.ok(fireNavHasSplitEntries(SETTINGS), "code defaults: Fire nav must list gas and electric separately");
+const fireNav = SETTINGS.navGroups.find((g) => g.label === "Fire")!;
+const fuelHrefs = fireNav.items.map((i) => i.href);
+assert.ok(fuelHrefs.includes("/fireplaces?fuel=gas") && fuelHrefs.includes("/fireplaces?fuel=electric"), "code defaults: Fire nav uses fuel filters for gas and electric");
+assert.ok(fireNavMatchesSl77Contract(SETTINGS, SETTINGS), "code defaults: Fire nav matches SL-77 contract");
 
 /** Seeded production siteSettings before SL-62: one combined gas-electric nav item, no electric row. */
 const seededFireNav = {
@@ -46,15 +51,20 @@ const seededFireNav = {
 };
 
 const overlay = mergeContent(SETTINGS, { navGroups: [SETTINGS.navGroups[0], seededFireNav] });
-const patched = applyFireplaceSplitToSettings(overlay, SETTINGS);
+const patched = applySl77ToSettings(
+  applySl76ToSettings(
+    applyFireplaceSplitToSettings(applySl61ToSettings(overlay, SETTINGS), SETTINGS),
+    SETTINGS,
+  ),
+  SETTINGS,
+);
 assert.ok(
-  fireNavHasSplitEntries(patched),
-  "Sanity overlay with legacy gas-electric must still expose /fireplaces/gas and /fireplaces/electric",
+  fireNavMatchesSl77Contract(patched, SETTINGS),
+  "Sanity overlay with legacy gas-electric and brand links must resolve to SL-77 Fire nav",
 );
 
-const fire = SETTINGS.navGroups.find((g) => g.label === "Fire")!;
-const gasNav = fire.items.find((i) => i.href === "/fireplaces/gas")!;
-const electricNav = fire.items.find((i) => i.href === "/fireplaces/electric")!;
+const gasNav = { href: "/fireplaces/gas", label: "Gas fireplaces & inserts", note: "Heat on burn-ban days" };
+const electricNav = { href: "/fireplaces/electric", label: "Electric fireplaces", note: "No venting needed" };
 const legacyAndElectric = [
   ...seededFireNav.items.slice(0, 6),
   electricNav,
