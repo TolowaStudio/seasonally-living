@@ -61,11 +61,37 @@ function assertRefitBodyOrdering(refitBody: string): void {
   assert.match(refitBody, /explodedStackWorldBounds\(params\.explodeT\)/, "refit uses explode bounds centerY");
 }
 
-function assertApplyFitWrapper(explorer: string): void {
-  const inner = explorer.match(/function applyFitToStack\([\s\S]*?\n\}/);
-  assert.ok(inner, "applyFitToStack wrapper present");
-  assert.match(inner![0], /refitExploredStackCamera\(/, "explorer delegates refit to shared helper");
-  assert.match(inner![0], /controls\.target\.copy\(fit\.target\)/, "explorer applies refit target");
+function extractApplyFitToStackBody(explorer: string): string {
+  const start = explorer.indexOf("function applyFitToStack");
+  assert.ok(start >= 0, "applyFitToStack present");
+  const braceStart = explorer.indexOf("{", start);
+  let depth = 0;
+  for (let i = braceStart; i < explorer.length; i++) {
+    if (explorer[i] === "{") depth++;
+    else if (explorer[i] === "}") {
+      depth--;
+      if (depth === 0) return explorer.slice(start, i + 1);
+    }
+  }
+  throw new Error("unclosed applyFitToStack");
+}
+
+/** Explorer must apply explode-centered target and refit before mutating controls.target. */
+function assertApplyFitBodyScoped(applyBody: string): void {
+  assert.match(
+    applyBody,
+    /controls\.target\.copy\(fit\.target\)/,
+    "applyFitToStack applies bounds-centered target from refit (not a fixed origin)",
+  );
+  assert.match(applyBody, /refitExploredStackCamera\(/, "applyFitToStack calls refit helper");
+  assert.match(
+    applyBody,
+    /target:\s*controls\.target/,
+    "refit samples view offset from the pre-refit orbit target",
+  );
+  const refitIdx = applyBody.indexOf("refitExploredStackCamera");
+  const applyTargetIdx = applyBody.indexOf("controls.target.copy(fit.target)");
+  assert.ok(refitIdx >= 0 && applyTargetIdx > refitIdx, "refit runs before controls.target gets the new center");
 }
 
 function assertResizeHandler(explorer: string): void {
@@ -164,30 +190,51 @@ function assertBearingStableOnExplodeSteps(): void {
 }
 
 function runMutationGuardTests(): void {
-  const refitBody = extractFunctionBody(chimney3d, "refitExploredStackCamera");
-  const badOrder = refitBody.replace(
-    "const viewOffset = params.cameraPosition.clone().sub(params.target);\n  const newTarget = new THREE.Vector3(0, centerY, 0);",
-    "const newTarget = new THREE.Vector3(0, centerY, 0);\n  const viewOffset = params.cameraPosition.clone().sub(newTarget);",
+  const pinExplorerTarget = explorerSrc.replace(
+    "controls.target.copy(fit.target);",
+    "controls.target.set(0, 0, 0);",
   );
-  assertMutationFails(() => assertRefitBodyOrdering(badOrder), "offset sampled before target (wrong order)");
+  assertMutationFails(
+    () => assertApplyFitBodyScoped(extractApplyFitToStackBody(pinExplorerTarget)),
+    "MUTATION 1 explorer target pin",
+  );
 
-  const pinnedTarget = refitBody.replace(
-    "const newTarget = new THREE.Vector3(0, centerY, 0);",
-    "const newTarget = new THREE.Vector3(0, 0, 0);",
+  const targetBeforeRefit = explorerSrc
+    .replace("controls.target.copy(fit.target);", "/*TARGET_COPY*/")
+    .replace(
+      "const fit = refitExploredStackCamera({",
+      "controls.target.copy(fit.target);\n  const fit = refitExploredStackCamera({",
+    )
+    .replace("/*TARGET_COPY*/", "");
+  assertMutationFails(
+    () => assertApplyFitBodyScoped(extractApplyFitToStackBody(targetBeforeRefit)),
+    "MUTATION 2 target apply before refit",
   );
-  assertMutationFails(() => assertRefitBodyOrdering(pinnedTarget), "target pinned to origin");
 
   const noResize = explorerSrc.replace(
     "      applyFitToStack(camera, controls, w / h, explodeFitRef.current, true);\n",
     "",
   );
-  assertMutationFails(() => assertResizeHandler(noResize), "resize fit call removed");
+  assertMutationFails(() => assertResizeHandler(noResize), "MUTATION 3 resize fit call removed");
 
-  const openCone = chimney3d.replace(
+  const openConeH = chimney3d.replace(
+    "const cone = new THREE.Mesh(new THREE.ConeGeometry(0.62, h - 0.06, 20));",
+    "const coneH = h - 0.06;\n      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.62, coneH, 24, 1, true));",
+  );
+  assertMutationFails(() => assertFlashingCaseBlock(openConeH), "MUTATION 4 open cone (h - 0.06 spelling)");
+
+  const openConeLiteral = chimney3d.replace(
     "const cone = new THREE.Mesh(new THREE.ConeGeometry(0.62, h - 0.06, 20));",
     "const cone = new THREE.Mesh(new THREE.ConeGeometry(0.62, h - 0.06, 20, 1, true));",
   );
-  assertMutationFails(() => assertFlashingCaseBlock(openCone), "open flashing cone");
+  assertMutationFails(() => assertFlashingCaseBlock(openConeLiteral), "MUTATION 5 open cone (literal)");
+
+  const refitBody = extractFunctionBody(chimney3d, "refitExploredStackCamera");
+  const badRefitOrder = refitBody.replace(
+    "const viewOffset = params.cameraPosition.clone().sub(params.target);\n  const newTarget = new THREE.Vector3(0, centerY, 0);",
+    "const newTarget = new THREE.Vector3(0, centerY, 0);\n  const viewOffset = params.cameraPosition.clone().sub(newTarget);",
+  );
+  assertMutationFails(() => assertRefitBodyOrdering(badRefitOrder), "refit library wrong offset order");
 }
 
 function assertMutationFails(fn: () => void, label: string): void {
@@ -201,7 +248,7 @@ function assertMutationFails(fn: () => void, label: string): void {
 
 // --- main checks ---
 assertRefitBodyOrdering(extractFunctionBody(chimney3d, "refitExploredStackCamera"));
-assertApplyFitWrapper(explorerSrc);
+assertApplyFitBodyScoped(extractApplyFitToStackBody(explorerSrc));
 assertResizeHandler(explorerSrc);
 assertFlashingCaseBlock(chimney3d);
 
