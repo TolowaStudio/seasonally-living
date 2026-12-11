@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { VENTING_PARTS_BY_ORDER } from "@/content/venting-parts";
 import {
   useVentingExplorerState,
@@ -18,7 +18,6 @@ const VentingChimneyExplorer = dynamic(() => import("@/components/VentingChimney
 });
 
 function webglAvailable(): boolean {
-  if (typeof window === "undefined") return false;
   try {
     const canvas = document.createElement("canvas");
     return !!(
@@ -30,13 +29,21 @@ function webglAvailable(): boolean {
   }
 }
 
-export default function VentingExplorerSection() {
-  const [canWebgl, setCanWebgl] = useState(false);
-  const { selectedId, setSelectedId, explode, setExplode } = useVentingExplorerState();
+function subscribeWebgl() {
+  return () => {};
+}
 
-  useEffect(() => {
-    setCanWebgl(webglAvailable());
-  }, []);
+function getWebglSnapshot() {
+  return webglAvailable();
+}
+
+function getWebglServerSnapshot() {
+  return false;
+}
+
+export default function VentingExplorerSection() {
+  const canWebgl = useSyncExternalStore(subscribeWebgl, getWebglSnapshot, getWebglServerSnapshot);
+  const { selectedId, setSelectedId, explode, setExplode } = useVentingExplorerState();
 
   if (!canWebgl) {
     return null;
@@ -84,14 +91,13 @@ export default function VentingExplorerSection() {
           Drag to orbit · Scroll or pinch to zoom · Click the model or a part name below
         </p>
 
-        <div className="vent-explorer-parts" role="list">
+        <div className="vent-explorer-parts">
           {VENTING_PARTS_BY_ORDER.map((part) => {
             const active = part.id === selectedId;
             return (
               <button
                 key={part.id}
                 type="button"
-                role="listitem"
                 className={`vent-explorer-part-btn${active ? " is-active" : ""}`}
                 aria-pressed={active}
                 onClick={() => setSelectedId(part.id)}

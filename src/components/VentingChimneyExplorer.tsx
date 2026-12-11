@@ -32,7 +32,9 @@ function setHighlight(group: THREE.Group, on: boolean) {
 export default function VentingChimneyExplorer({ selectedId, onSelect, explode }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const onSelectRef = useRef(onSelect);
-  onSelectRef.current = onSelect;
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+  });
   const sceneRef = useRef<{
     renderer: THREE.WebGLRenderer;
     camera: THREE.PerspectiveCamera;
