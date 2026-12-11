@@ -960,6 +960,7 @@ header.over-photo { --clay: var(--glow); }
 header.over-photo .nav-dd-panel { --clay: #0b5d6b; }
 
 /* SL-78: /venting scroll-built Class A assembly */
+.wrap.narrow { max-width: 720px; }
 .vent-part-svg { width: 72px; height: 72px; display: block; }
 .vent-assembly-poster-list {
   display: flex; gap: 14px; overflow-x: auto; padding: 16px 0 8px; margin: 0; list-style: none;
@@ -983,7 +984,8 @@ header.over-photo .nav-dd-panel { --clay: #0b5d6b; }
 .vent-assembly-body.motion-on .vent-assembly-step { min-height: min(88vh, 720px); display: flex; flex-direction: column; justify-content: center; }
 .vent-assembly-step-svg { margin-top: 16px; max-width: 100px; }
 .vent-assembly-ol { padding-left: 1.25rem; display: grid; gap: 10px; }
-.vent-brand-list { list-style: none; padding: 0; margin: 0; }
+.venting-brand-list { list-style: none; display: grid; gap: 22px; padding: 0; margin: 0; }
+.venting-brand-list li { display: flex; gap: 20px; align-items: flex-start; }
 @media (max-width: 820px) {
   .vent-assembly-body.motion-on { grid-template-columns: 1fr; }
   .vent-assembly-sticky { position: relative; top: auto; order: -1; }

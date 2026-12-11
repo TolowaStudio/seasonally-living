@@ -21,6 +21,7 @@ import {
   fireNavHasBrandHrefs,
   fireNavMatchesSl77Contract,
 } from "../src/lib/sl-77-fire-nav.ts";
+import { applySl78ToSettings } from "../src/lib/sl-78-venting.ts";
 
 /** Mirror of FIREPLACES.collection.families in pages.ts (scripts cannot import pages.ts under strip-types). */
 const codeFireplaceFamilies: FireplacesContent["collection"]["families"] = [
@@ -157,9 +158,12 @@ const staleFireplacesFamilies = [
 ];
 
 const settingsOverlay = mergeContent(SETTINGS, { navGroups: [SETTINGS.navGroups[0], seededFireNav] });
-const settingsPatched = applySl77ToSettings(
-  applySl76ToSettings(
-    applyFireplaceSplitToSettings(applySl61ToSettings(settingsOverlay, SETTINGS), SETTINGS),
+const settingsPatched = applySl78ToSettings(
+  applySl77ToSettings(
+    applySl76ToSettings(
+      applyFireplaceSplitToSettings(applySl61ToSettings(settingsOverlay, SETTINGS), SETTINGS),
+      SETTINGS,
+    ),
     SETTINGS,
   ),
   SETTINGS,

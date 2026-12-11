@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { VentingPart, VentingPartId } from "@/content/venting-parts";
-import { SCROLL_ASSEMBLY_PARTS, VENTING_PARTS_BY_ORDER, WALL_VARIANT_PARTS } from "@/content/venting-parts";
+import { SCROLL_ASSEMBLY_PARTS, VENTING_PARTS_BY_ORDER } from "@/content/venting-parts";
 import { VentingPartSvg } from "./VentingPartSvg";
 
 function PartCard({ part }: { part: VentingPart }) {
@@ -149,20 +149,6 @@ export default function VentingScrollAssembly() {
           </div>
         </div>
 
-        <div className="vent-assembly-wall" style={{ marginTop: 48 }}>
-          <span className="kicker">Through-the-wall variant</span>
-          <h3 className="h-md" style={{ marginTop: 12, fontSize: 26 }}>
-            Same system — different turns.
-          </h3>
-          <p className="body-muted" style={{ marginTop: 10, maxWidth: "52ch" }}>
-            When the run exits a wall instead of the roof, these listed parts join the stack: Wall thimble, Tee + tee cap / tee support, Elbow + elbow strap.
-          </p>
-          <div className="grid-3" style={{ marginTop: 28 }}>
-            {WALL_VARIANT_PARTS.map((part) => (
-              <PartCard key={part.id} part={part} />
-            ))}
-          </div>
-        </div>
       </div>
     </section>
   );
