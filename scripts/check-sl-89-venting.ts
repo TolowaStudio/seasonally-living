@@ -76,6 +76,7 @@ function assertStackVisualInteractive(stackVisual: string): void {
     "StackVisual maps each scroll part to a button",
   );
   assert.match(stackVisual, /onSelectPart\(p\.id, i\)/, "click passes part id and scrollParts map index");
+  assert.match(stackVisual, /aria-current=\{p\.id === activeId \? "true" : undefined\}/, "active layer exposes current part to assistive tech");
 }
 
 function assertClickPath(selectBody: string): void {
@@ -83,6 +84,7 @@ function assertClickPath(selectBody: string): void {
   assert.match(selectBody, /setActiveId\(id\)/, "selectPart sets activeId to the clicked part id");
   assert.match(selectBody, /const step = stepRefs\.current\[index\]/, "selectPart resolves the scrolled step by click index");
   assert.match(selectBody, /step\.scrollIntoView/, "selectPart scrolls the resolved step element");
+  assert.match(selectBody, /block: "center"/, "selectPart scroll lands step in observer band (not top-parked start)");
   assert.match(selectBody, /behavior: motionOk \? "smooth" : "auto"/, "selectPart scroll honors reduced motion");
 }
 
@@ -148,6 +150,15 @@ const alwaysSmooth = assembly.replace(
   'behavior: "smooth"',
 );
 assertMutationFails(() => assertClickPath(extractSelectPartBody(alwaysSmooth)), "MUTATION hard-coded smooth scroll");
+
+const parkAtStart = assembly.replace('block: "center"', 'block: "start"');
+assertMutationFails(() => assertClickPath(extractSelectPartBody(parkAtStart)), "MUTATION scroll block start (observer band mismatch)");
+
+const noOnClick = assembly.replace(/\s+onClick=\{\(\) => onSelectPart\(p\.id, i\)\}\n/, "\n");
+assertMutationFails(
+  () => assertStackVisualInteractive(extractStackVisualBlock(noOnClick)),
+  "MUTATION layer button onClick removed",
+);
 
 const noClickActive = assembly.replace(
   "  const selectPart = (id: VentingPartId, index: number) => {\n    setActiveId(id);\n",

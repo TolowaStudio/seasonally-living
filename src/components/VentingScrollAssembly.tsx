@@ -66,6 +66,7 @@ function StackVisual({
             key={p.id}
             type="button"
             className={`vent-assembly-layer${show ? " is-on" : ""}`}
+            aria-current={p.id === activeId ? "true" : undefined}
             aria-label={`Part ${orderLabel}: ${p.officialName}, show this part's card`}
             onClick={() => onSelectPart(p.id, i)}
           >
@@ -116,7 +117,7 @@ export default function VentingScrollAssembly() {
     setActiveId(id);
     const step = stepRefs.current[index];
     if (step) {
-      step.scrollIntoView({ behavior: motionOk ? "smooth" : "auto", block: "start" });
+      step.scrollIntoView({ behavior: motionOk ? "smooth" : "auto", block: "center" });
     }
   };
 
