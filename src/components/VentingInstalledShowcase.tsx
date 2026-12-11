@@ -10,8 +10,8 @@ export default function VentingInstalledShowcase() {
           What a Class A install looks like in the field.
         </h2>
         <p className="body-muted" style={{ marginTop: 12, maxWidth: "56ch" }}>
-          A DuraTech Class A system run through a cedar-shake roof — capped, collared, and flashed so
-          weather stays outside the chase.
+          A DuraTech Class A system through a composition-shingle roof — chimney cap, pipe, storm collar,
+          and flashing sealed above the roofline so weather stays outside the chase.
         </p>
         <figure className="venting-installed-figure" style={{ marginTop: 32 }}>
           <div className="photo venting-installed-photo" style={{ aspectRatio: "16 / 10", position: "relative" }}>
