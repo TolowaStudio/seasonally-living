@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...AREAS.map((a) => `/areas/${a.slug}`),
       "/journal",
       "/privacy",
+      "/venting",
     ]),
   ];
   // TS-5000: journal and guides stay out until the "live" switch is on in Site settings.
