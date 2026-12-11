@@ -22,7 +22,7 @@ export const VENTING: VentingPageContent = {
   },
   hook: {
     title: "Stovepipe is one part. A chimney is a system.",
-    lead: "Most people call everything stovepipe. In the trade, connector pipe is only the single-wall run you see from the stove to the ceiling. Above that is Class A insulated chimney — sized, supported, and listed as a set.",
+    lead: "Most people call everything stovepipe. In the trade, connector pipe is only the listed run in the room (DVL double-wall or DuraBlack single-wall) from the stove to the ceiling support. Above that is Class A insulated chimney — sized, supported, and listed as a set.",
     bullets: [
       "UL 103 HT listing covers the engineered chimney system, not generic pipe.",
       "DuraVent DuraTech is the teaching system on our counter — official Installation Key, part by part.",

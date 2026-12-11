@@ -9,6 +9,7 @@ export const SL78_HEARTH_VENTING_HREF = "/venting";
 /** Pre-SL-78-review Sanity ventingPage shape shipped in PR #68. */
 type LegacyVentingSanity = {
   tagline?: { before?: string; emphasis?: string; after?: string };
+  safetyTagline?: string;
   hook?: { kicker?: string; title?: string; body?: string; lead?: string; bullets?: string[] };
   system?: { kicker?: string; title?: string; body?: string; lead?: string };
   connectorExplainer?: {
@@ -96,7 +97,8 @@ export function applySl78ToVentingPage(
     patches.faq = ventingFaqFromLegacy(legacy.faq, merged.faq, defaults.faq);
   }
 
-  if (raw?.tagline) {
+  const hasSafetyTagline = Boolean(raw?.safetyTagline?.trim());
+  if (!hasSafetyTagline && raw?.tagline) {
     const parts = [raw.tagline.before, raw.tagline.emphasis, raw.tagline.after].filter(Boolean);
     if (parts.length) patches.safetyTagline = parts.join(" ");
   }

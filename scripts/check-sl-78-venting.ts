@@ -140,6 +140,17 @@ const modernFieldsWin = applySl78ToVentingPage(mergeContent(VENTING, studioOverl
 assert.equal(modernFieldsWin.wrongLooks.items[0]?.title, "Studio card");
 assert.equal(modernFieldsWin.connectorVsChimney.bullets[0], "Studio bullet.");
 
+const taglineOverlay = {
+  tagline: { before: "Old ", emphasis: "legacy", after: " tagline" },
+  safetyTagline: "Studio safety line wins.",
+};
+const safetyWins = applySl78ToVentingPage(mergeContent(VENTING, taglineOverlay), VENTING, taglineOverlay);
+assert.equal(safetyWins.safetyTagline, "Studio safety line wins.");
+const legacyTaglineOnly = applySl78ToVentingPage(mergeContent(VENTING, { tagline: taglineOverlay.tagline }), VENTING, {
+  tagline: taglineOverlay.tagline,
+});
+assert.match(legacyTaglineOnly.safetyTagline, /legacy/);
+
 const schemas = readFileSync(join(root, "studio/schemas.ts"), "utf8");
 assert.match(schemas, /wrongLooks/, "Studio ventingPage must expose wrongLooks");
 assert.match(schemas, /connectorVsChimney/, "Studio ventingPage must expose connectorVsChimney");
