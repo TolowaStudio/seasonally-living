@@ -298,3 +298,28 @@ export function fitCameraDistanceForAspect(aspect: number, explodeT = 0): number
 export const ventingExplorerCameraFovDeg = CAMERA_FOV_DEG;
 export const ventingExplorerFitMargin = FIT_MARGIN;
 export const ventingExplorerNdcFrameLimit = NDC_FRAME_LIMIT;
+
+/** Shared refit math for explorer and SL-80 behavioral checks. */
+export function refitExploredStackCamera(params: {
+  cameraPosition: THREE.Vector3;
+  target: THREE.Vector3;
+  aspect: number;
+  explodeT: number;
+  preserveViewDirection: boolean;
+}): { cameraPosition: THREE.Vector3; target: THREE.Vector3; distance: number } {
+  const distance = fitCameraDistanceForAspect(params.aspect, params.explodeT);
+  const { centerY } = explodedStackWorldBounds(params.explodeT);
+  const viewOffset = params.cameraPosition.clone().sub(params.target);
+  const newTarget = new THREE.Vector3(0, centerY, 0);
+  if (!params.preserveViewDirection || viewOffset.lengthSq() < 1e-6) {
+    viewOffset.copy(ventingExplorerDefaultViewDir).multiplyScalar(distance);
+  } else {
+    viewOffset.setLength(distance);
+  }
+  const cameraPosition = newTarget.clone().add(viewOffset);
+  return { cameraPosition, target: newTarget, distance };
+}
+
+export function viewDirectionUnit(from: THREE.Vector3, to: THREE.Vector3): THREE.Vector3 {
+  return to.clone().sub(from).normalize();
+}

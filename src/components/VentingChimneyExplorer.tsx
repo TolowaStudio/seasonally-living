@@ -6,14 +6,12 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { VentingPartId } from "@/content/venting-parts";
 import {
   buildPartGroup,
-  explodedStackWorldBounds,
   explodeSpacing,
-  fitCameraDistanceForAspect,
   PART_HEIGHT,
+  refitExploredStackCamera,
   restOffsets,
   stackPartIds,
   ventingExplorerCameraFovDeg,
-  ventingExplorerDefaultViewDir,
 } from "@/lib/venting-chimney-3d";
 
 type Props = {
@@ -40,21 +38,17 @@ function applyFitToStack(
   explodeT: number,
   preserveViewDirection: boolean,
 ) {
-  const distance = fitCameraDistanceForAspect(aspect, explodeT);
-  const target = controls.target;
-  const { centerY } = explodedStackWorldBounds(explodeT);
-
-  const viewOffset = camera.position.clone().sub(target);
-  target.set(0, centerY, 0);
-  if (!preserveViewDirection || viewOffset.lengthSq() < 1e-6) {
-    viewOffset.copy(ventingExplorerDefaultViewDir).multiplyScalar(distance);
-  } else {
-    viewOffset.setLength(distance);
-  }
-  camera.position.copy(target).add(viewOffset);
-
-  controls.minDistance = distance * 0.45;
-  controls.maxDistance = distance * 2.4;
+  const fit = refitExploredStackCamera({
+    cameraPosition: camera.position,
+    target: controls.target,
+    aspect,
+    explodeT,
+    preserveViewDirection,
+  });
+  controls.target.copy(fit.target);
+  camera.position.copy(fit.cameraPosition);
+  controls.minDistance = fit.distance * 0.45;
+  controls.maxDistance = fit.distance * 2.4;
   controls.update();
 }
 

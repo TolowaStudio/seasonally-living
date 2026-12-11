@@ -4,57 +4,222 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import * as THREE from "three";
 import { VENTING_PARTS_BY_ORDER } from "../src/content/venting-parts.ts";
 import {
   assembledStackHeight,
+  buildPartGroup,
   explodedStackWorldBounds,
   fitCameraDistanceForAspect,
   maxAbsNdcForFittedCamera,
+  PART_HEIGHT,
+  refitExploredStackCamera,
   restOffsets,
   stackPartIds,
+  ventingExplorerDefaultViewDir,
   ventingExplorerNdcFrameLimit,
+  viewDirectionUnit,
 } from "../src/lib/venting-chimney-3d.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-const chimney3d = readFileSync(join(root, "src/lib/venting-chimney-3d.ts"), "utf8");
-const explorerSrc = readFileSync(join(root, "src/components/VentingChimneyExplorer.tsx"), "utf8");
+const chimney3dPath = join(root, "src/lib/venting-chimney-3d.ts");
+const explorerPath = join(root, "src/components/VentingChimneyExplorer.tsx");
+const chimney3d = readFileSync(chimney3dPath, "utf8");
+const explorerSrc = readFileSync(explorerPath, "utf8");
 
-const flashingCase = chimney3d.match(/case "flashing":\s*\{([\s\S]*?)\n\s*break;\s*\n\s*\}/);
-assert.ok(flashingCase, "flashing mesh construction present");
-assert.doesNotMatch(
-  flashingCase![1],
-  /ConeGeometry\([^)]*,\s*1,\s*true\s*\)/,
-  "roof flashing must not use an open-ended cone",
-);
-assert.doesNotMatch(flashingCase![1], /openEnded:\s*true/, "roof flashing must be a closed solid");
-assert.match(
-  flashingCase![1],
-  /CylinderGeometry/,
-  "flashing includes a roof base disc distinct from wall thimble",
-);
+function extractFunctionBody(src: string, name: string): string {
+  const marker = `export function ${name}`;
+  const start = src.indexOf(marker);
+  assert.ok(start >= 0, `${name} function present`);
+  const fnTail = src.indexOf("distance: number } {", start);
+  assert.ok(fnTail >= 0, `${name} function body brace`);
+  const braceStart = fnTail + "distance: number } ".length;
+  let depth = 0;
+  let began = false;
+  for (let i = braceStart; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === "{") {
+      depth++;
+      began = true;
+    } else if (ch === "}") {
+      depth--;
+      if (began && depth === 0) {
+        return src.slice(start, i + 1);
+      }
+    }
+  }
+  throw new Error(`unclosed ${name}`);
+}
+
+function assertRefitBodyOrdering(refitBody: string): void {
+  const offsetIdx = refitBody.indexOf(".sub(params.target)");
+  const newTargetIdx = refitBody.indexOf("const newTarget = new THREE.Vector3(0, centerY, 0)");
+  assert.ok(offsetIdx >= 0, "refit samples view offset from previous target");
+  assert.ok(newTargetIdx > offsetIdx, "refit assigns new target after sampling offset");
+  assert.ok(newTargetIdx >= 0, "refit targets explode centerY");
+  assert.match(refitBody, /explodedStackWorldBounds\(params\.explodeT\)/, "refit uses explode bounds centerY");
+}
+
+function assertApplyFitWrapper(explorer: string): void {
+  const inner = explorer.match(/function applyFitToStack\([\s\S]*?\n\}/);
+  assert.ok(inner, "applyFitToStack wrapper present");
+  assert.match(inner![0], /refitExploredStackCamera\(/, "explorer delegates refit to shared helper");
+  assert.match(inner![0], /controls\.target\.copy\(fit\.target\)/, "explorer applies refit target");
+}
+
+function assertResizeHandler(explorer: string): void {
+  const resizeHandler = explorer.match(/const onResize = \(\) => \{([\s\S]*?)\n    \};/);
+  assert.ok(resizeHandler, "ResizeObserver handler present");
+  assert.match(
+    resizeHandler![1],
+    /applyFitToStack\(camera, controls, w \/ h, explodeFitRef\.current, true\)/,
+    "viewport resize handler re-fits the stack",
+  );
+}
+
+function assertFlashingCaseBlock(chimney: string): void {
+  const flashingCase = chimney.match(/case "flashing":\s*\{([\s\S]*?)\n\s*break;\s*\n\s*\}/);
+  assert.ok(flashingCase, "flashing mesh construction present");
+  assert.doesNotMatch(flashingCase![1], /,\s*1,\s*true\s*\)/, "no openEnded cone in flashing case");
+  assert.doesNotMatch(flashingCase![1], /openEnded:\s*true/, "roof flashing must be a closed solid");
+  assert.match(flashingCase![1], /CylinderGeometry/, "flashing includes a roof base disc");
+}
+
+function raycastPartId(groups: THREE.Object3D[], origin: THREE.Vector3, direction: THREE.Vector3): string | undefined {
+  const raycaster = new THREE.Raycaster(origin, direction.normalize());
+  const hits = raycaster.intersectObjects(groups, true);
+  const hit = hits[0]?.object;
+  if (!hit) return undefined;
+  let id = hit.userData?.partId as string | undefined;
+  if (id) return id;
+  let p: THREE.Object3D | null = hit;
+  while (p && !id) {
+    id = p.userData?.partId as string | undefined;
+    p = p.parent;
+  }
+  return id;
+}
+
+function assertFlashingThimbleRaycasts(): void {
+  const mat = new THREE.MeshStandardMaterial({ color: 0x8a847a });
+  const flashing = buildPartGroup("flashing", mat);
+  const thimble = buildPartGroup("wall-thimble", mat);
+  const offsets = restOffsets();
+  const stackShift = -assembledStackHeight() / 2;
+  flashing.position.y = (offsets.get("flashing") ?? 0) + stackShift;
+  thimble.position.y = (offsets.get("wall-thimble") ?? 0) + stackShift;
+  flashing.updateMatrixWorld(true);
+  thimble.updateMatrixWorld(true);
+
+  const flashY = flashing.position.y + PART_HEIGHT.flashing / 2;
+  const thimbleY = thimble.position.y + PART_HEIGHT["wall-thimble"] * 0.35;
+  assert.equal(
+    raycastPartId([flashing], new THREE.Vector3(0, flashY + 2, 0), new THREE.Vector3(0, -1, 0)),
+    "flashing",
+    "axis ray on flashing hits Part 10",
+  );
+  assert.equal(
+    raycastPartId([thimble], new THREE.Vector3(0.35, thimbleY, 0), new THREE.Vector3(-1, 0, 0)),
+    "wall-thimble",
+    "side ray on thimble sleeve hits Part 09",
+  );
+}
+
+function assertBearingStableOnExplodeSteps(): void {
+  const aspect = 16 / 9;
+  let cameraPosition = ventingExplorerDefaultViewDir.clone().multiplyScalar(fitCameraDistanceForAspect(aspect, 0));
+  let target = new THREE.Vector3(0, 0, 0);
+  const dir0 = viewDirectionUnit(cameraPosition, target);
+
+  for (const t of [0.2, 0.5, 1]) {
+    const fit = refitExploredStackCamera({
+      cameraPosition,
+      target,
+      aspect,
+      explodeT: t,
+      preserveViewDirection: true,
+    });
+    const dirN = viewDirectionUnit(fit.cameraPosition, fit.target);
+    const dot = dir0.dot(dirN);
+    assert.ok(dot > 0.9999, `bearing stable at explode=${t} (dot=${dot.toFixed(6)})`);
+    cameraPosition = fit.cameraPosition;
+    target = fit.target;
+  }
+
+  cameraPosition = ventingExplorerDefaultViewDir.clone().multiplyScalar(fitCameraDistanceForAspect(aspect, 0) * 0.7);
+  target = new THREE.Vector3(0, 0, 0);
+  const yaw = new THREE.Matrix4().makeRotationY((50 * Math.PI) / 180);
+  cameraPosition.sub(target).applyMatrix4(yaw).add(target);
+  const dirYaw = viewDirectionUnit(cameraPosition, target);
+  const fitExploded = refitExploredStackCamera({
+    cameraPosition,
+    target,
+    aspect,
+    explodeT: 1,
+    preserveViewDirection: true,
+  });
+  const dirAfter = viewDirectionUnit(fitExploded.cameraPosition, fitExploded.target);
+  assert.ok(dirYaw.dot(dirAfter) > 0.9999, "yawed/zoomed bearing stable at full explode");
+}
+
+function runMutationGuardTests(): void {
+  const refitBody = extractFunctionBody(chimney3d, "refitExploredStackCamera");
+  const badOrder = refitBody.replace(
+    "const viewOffset = params.cameraPosition.clone().sub(params.target);\n  const newTarget = new THREE.Vector3(0, centerY, 0);",
+    "const newTarget = new THREE.Vector3(0, centerY, 0);\n  const viewOffset = params.cameraPosition.clone().sub(newTarget);",
+  );
+  assertMutationFails(() => assertRefitBodyOrdering(badOrder), "offset sampled before target (wrong order)");
+
+  const pinnedTarget = refitBody.replace(
+    "const newTarget = new THREE.Vector3(0, centerY, 0);",
+    "const newTarget = new THREE.Vector3(0, 0, 0);",
+  );
+  assertMutationFails(() => assertRefitBodyOrdering(pinnedTarget), "target pinned to origin");
+
+  const noResize = explorerSrc.replace(
+    "      applyFitToStack(camera, controls, w / h, explodeFitRef.current, true);\n",
+    "",
+  );
+  assertMutationFails(() => assertResizeHandler(noResize), "resize fit call removed");
+
+  const openCone = chimney3d.replace(
+    "const cone = new THREE.Mesh(new THREE.ConeGeometry(0.62, h - 0.06, 20));",
+    "const cone = new THREE.Mesh(new THREE.ConeGeometry(0.62, h - 0.06, 20, 1, true));",
+  );
+  assertMutationFails(() => assertFlashingCaseBlock(openCone), "open flashing cone");
+}
+
+function assertMutationFails(fn: () => void, label: string): void {
+  try {
+    fn();
+    assert.fail(`mutation should fail: ${label}`);
+  } catch (err) {
+    assert.ok(err instanceof assert.AssertionError, `mutation ${label} threw`);
+  }
+}
+
+// --- main checks ---
+assertRefitBodyOrdering(extractFunctionBody(chimney3d, "refitExploredStackCamera"));
+assertApplyFitWrapper(explorerSrc);
+assertResizeHandler(explorerSrc);
+assertFlashingCaseBlock(chimney3d);
 
 const thimbleCase = chimney3d.match(/case "wall-thimble":\s*\{([\s\S]*?)\n\s*break;\s*\n\s*\}/);
 assert.ok(thimbleCase, "wall thimble mesh construction present");
 assert.match(thimbleCase![1], /0\.52/, "wall thimble uses a smaller through-wall flange than roof flashing");
 
+assertFlashingThimbleRaycasts();
+assertBearingStableOnExplodeSteps();
+
 const offsets = restOffsets();
 const thimbleY = offsets.get("wall-thimble") ?? -1;
 const flashingY = offsets.get("flashing") ?? -1;
 assert.ok(thimbleY < flashingY, "wall thimble sits below flashing in stack order per venting-parts");
-assert.equal(
-  VENTING_PARTS_BY_ORDER.find((p) => p.id === "wall-thimble")?.stackOrder,
-  9,
-  "shared data: wall thimble is Part 09",
-);
-assert.equal(
-  VENTING_PARTS_BY_ORDER.find((p) => p.id === "flashing")?.stackOrder,
-  10,
-  "shared data: flashing is Part 10",
-);
+assert.equal(VENTING_PARTS_BY_ORDER.find((p) => p.id === "wall-thimble")?.stackOrder, 9);
+assert.equal(VENTING_PARTS_BY_ORDER.find((p) => p.id === "flashing")?.stackOrder, 10);
 
-const stackHeight = assembledStackHeight();
-assert.ok(stackHeight > 6, "assembled stack height is computed from shared part heights");
+assert.ok(assembledStackHeight() > 6);
 
 const aspects = [
   { name: "desktop", value: 16 / 9 },
@@ -66,49 +231,19 @@ for (const aspect of aspects) {
   for (const explodeT of explodeSamples) {
     const distance = fitCameraDistanceForAspect(aspect.value, explodeT);
     const ndc = maxAbsNdcForFittedCamera(aspect.value, explodeT, distance);
-    assert.ok(
-      ndc.maxAbsX <= ventingExplorerNdcFrameLimit + 1e-4,
-      `${aspect.name} explode=${explodeT}: |NDC x| ${ndc.maxAbsX.toFixed(3)} within frame`,
-    );
-    assert.ok(
-      ndc.maxAbsY <= ventingExplorerNdcFrameLimit + 1e-4,
-      `${aspect.name} explode=${explodeT}: |NDC y| ${ndc.maxAbsY.toFixed(3)} within frame`,
-    );
+    assert.ok(ndc.maxAbsX <= ventingExplorerNdcFrameLimit + 1e-4);
+    assert.ok(ndc.maxAbsY <= ventingExplorerNdcFrameLimit + 1e-4);
   }
 }
 
 const boundsExploded = explodedStackWorldBounds(1);
 const boundsRest = explodedStackWorldBounds(0);
-assert.ok(boundsExploded.height > boundsRest.height, "exploded stack height exceeds rest height");
-assert.ok(
-  boundsExploded.centerY > boundsRest.centerY,
-  "explode shifts world bounds upward so orbit target must move",
-);
-assert.ok(
-  fitCameraDistanceForAspect(16 / 9, 1) > fitCameraDistanceForAspect(16 / 9, 0),
-  "full explode needs a farther camera than assembled rest",
-);
+assert.ok(boundsExploded.height > boundsRest.height);
+assert.ok(boundsExploded.centerY > boundsRest.centerY);
+assert.ok(fitCameraDistanceForAspect(16 / 9, 1) > fitCameraDistanceForAspect(16 / 9, 0));
 
-assert.match(explorerSrc, /fitCameraDistanceForAspect/, "explorer derives camera distance from stack bounds");
-assert.match(
-  explorerSrc,
-  /explodedStackWorldBounds/,
-  "fit-to-view centers orbit on explode-adjusted stack bounds",
-);
-assert.match(
-  explorerSrc,
-  /preserveViewDirection:\s*boolean/,
-  "resize/refit preserves user orbit direction",
-);
+assert.equal(stackPartIds().length, VENTING_PARTS_BY_ORDER.length);
 
-const resizeHandler = explorerSrc.match(/const onResize = \(\) => \{([\s\S]*?)\n    \};/);
-assert.ok(resizeHandler, "ResizeObserver handler present");
-assert.match(
-  resizeHandler![1],
-  /applyFitToStack\(camera, controls, w \/ h, explodeFitRef\.current, true\)/,
-  "viewport resize handler re-fits the stack",
-);
-
-assert.equal(stackPartIds().length, VENTING_PARTS_BY_ORDER.length, "3D stack still covers all parts");
+runMutationGuardTests();
 
 console.log("check-sl-80-venting: ok");
