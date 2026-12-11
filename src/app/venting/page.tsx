@@ -9,6 +9,7 @@ import PageHero from "@/components/PageHero";
 import RichTitle from "@/components/RichTitle";
 import SectionHead from "@/components/SectionHead";
 import VentingExplorerSection from "@/components/VentingExplorerSection";
+import VentingInstalledShowcase from "@/components/VentingInstalledShowcase";
 import VentingScrollAssembly from "@/components/VentingScrollAssembly";
 import VentingSupplementalParts from "@/components/venting/VentingSupplementalParts";
 import { HERO_ART } from "@/content/heroes";
@@ -81,6 +82,7 @@ export default async function VentingPage() {
       </section>
 
       <VentingScrollAssembly />
+      <VentingInstalledShowcase />
       <VentingSupplementalParts />
       <VentingExplorerSection />
 

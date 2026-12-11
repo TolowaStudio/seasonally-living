@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useSyncExternalStore } from "react";
+import VentingExplodedPoster from "@/components/VentingExplodedPoster";
 import { VENTING_PARTS_BY_ORDER } from "@/content/venting-parts";
 import { probeWebglAvailable } from "@/lib/webgl-probe";
 import {
@@ -30,13 +31,32 @@ function getWebglServerSnapshot() {
   return false;
 }
 
+function ExplorerVisual({
+  canWebgl,
+  selectedId,
+  onSelect,
+  explode,
+}: {
+  canWebgl: boolean;
+  selectedId: ReturnType<typeof useVentingExplorerState>["selectedId"];
+  onSelect: ReturnType<typeof useVentingExplorerState>["setSelectedId"];
+  explode: number;
+}) {
+  if (!canWebgl) {
+    return <VentingExplodedPoster className="vent-explorer-poster vent-explorer-poster--fallback" />;
+  }
+
+  return (
+    <div className="vent-explorer-visual-stack">
+      <VentingExplodedPoster className="vent-explorer-poster vent-explorer-poster--inline" />
+      <VentingChimneyExplorer selectedId={selectedId} onSelect={onSelect} explode={explode} />
+    </div>
+  );
+}
+
 export default function VentingExplorerSection() {
   const canWebgl = useSyncExternalStore(subscribeWebgl, getWebglSnapshot, getWebglServerSnapshot);
   const { selectedId, setSelectedId, explode, setExplode } = useVentingExplorerState();
-
-  if (!canWebgl) {
-    return null;
-  }
 
   return (
     <section
@@ -69,15 +89,23 @@ export default function VentingExplorerSection() {
                 value={Math.round(explode * 100)}
                 onChange={(e) => setExplode(Number(e.target.value) / 100)}
                 className="vent-explorer-slider"
+                disabled={!canWebgl}
               />
             </label>
             <VentingExplorerTeachingCard partId={selectedId} />
           </div>
-          <VentingChimneyExplorer selectedId={selectedId} onSelect={setSelectedId} explode={explode} />
+          <ExplorerVisual
+            canWebgl={canWebgl}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            explode={explode}
+          />
         </div>
 
         <p className="small body-muted vent-explorer-hint">
-          Drag to orbit · Scroll or pinch to zoom · Click the model or a part name below
+          {canWebgl
+            ? "Drag to orbit · Scroll or pinch to zoom · Click the model or a part name below"
+            : "Interactive 3D is unavailable here — use the labeled poster above and the part list below."}
         </p>
 
         <div className="vent-explorer-parts">

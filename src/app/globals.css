@@ -1007,7 +1007,48 @@ button.vent-assembly-layer .vent-assembly-layer-glyph { display: block; pointer-
   .vent-assembly-body.motion-on .vent-assembly-step { min-height: 0; }
 }
 
+/* SL-90: installed showcase + explorer poster */
+.venting-installed-photo {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.venting-installed-figure { margin: 0; }
+
 /* SL-79: /venting Three.js chimney explorer */
+.vent-explorer {
+  background: linear-gradient(180deg, var(--paper2) 0%, var(--paper) 100%);
+}
+.vent-explorer-visual-stack {
+  display: grid;
+  grid-template-rows: auto minmax(280px, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+.vent-explorer-poster { margin: 0; }
+.vent-explorer-poster-frame {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--bone);
+}
+.vent-explorer-poster-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.vent-explorer-poster-caption { margin-top: 10px; }
+.vent-explorer-poster--fallback .vent-explorer-poster-frame {
+  min-height: clamp(280px, 42vw, 520px);
+}
+.vent-explorer-poster--fallback .vent-explorer-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.vent-explorer-canvas {
+  background: #141210;
+}
 .vent-explorer-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
@@ -1024,11 +1065,10 @@ button.vent-assembly-layer .vent-assembly-layer-glyph { display: block; pointer-
   cursor: pointer;
 }
 .vent-explorer-canvas {
-  min-height: clamp(280px, 42vw, 520px);
+  min-height: clamp(240px, 36vw, 440px);
   border-radius: var(--radius);
   border: 1px solid var(--line);
   overflow: hidden;
-  background: var(--bone);
   touch-action: none;
 }
 .vent-explorer-canvas canvas { display: block; width: 100% !important; height: 100% !important; }
@@ -1074,5 +1114,11 @@ button.vent-assembly-layer .vent-assembly-layer-glyph { display: block; pointer-
 .vent-explorer-part-name { font-size: clamp(15px, 1.8vw, 17px); line-height: 1.25; }
 @media (max-width: 900px) {
   .vent-explorer-layout { grid-template-columns: 1fr; }
-  .vent-explorer-canvas { order: -1; min-height: 320px; }
+  .vent-explorer-visual-stack { order: -1; }
+  .vent-explorer-canvas { min-height: 320px; }
+  .vent-explorer-poster--inline { display: none; }
+}
+@media print {
+  .vent-explorer-poster--inline { display: block !important; }
+  .vent-explorer-canvas { display: none !important; }
 }
