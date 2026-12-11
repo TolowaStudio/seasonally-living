@@ -980,6 +980,17 @@ header.over-photo .nav-dd-panel { --clay: #0b5d6b; }
 }
 .vent-assembly-layer { opacity: 0.22; transform: scale(0.92); transition: opacity .35s var(--ease), transform .35s var(--ease); }
 .vent-assembly-layer.is-on { opacity: 1; transform: scale(1); }
+button.vent-assembly-layer {
+  display: flex; align-items: center; justify-content: center; width: 100%; margin: 0; padding: 0;
+  font: inherit; color: inherit; background: transparent; border: none; cursor: pointer;
+  min-height: 44px; min-width: 44px; border-radius: var(--radius);
+}
+button.vent-assembly-layer:hover { opacity: 0.85; }
+button.vent-assembly-layer.is-on:hover { opacity: 1; }
+button.vent-assembly-layer:focus-visible {
+  outline: 2px solid var(--clay); outline-offset: 3px;
+}
+button.vent-assembly-layer .vent-assembly-layer-glyph { display: block; pointer-events: none; }
 .vent-assembly-steps { display: grid; gap: 20px; }
 .vent-assembly-body.motion-on .vent-assembly-step { min-height: min(88vh, 720px); display: flex; flex-direction: column; justify-content: center; }
 .vent-assembly-step-svg { margin-top: 16px; max-width: 100px; }
