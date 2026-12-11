@@ -8,8 +8,10 @@ import {
   buildPartGroup,
   explodeSpacing,
   PART_HEIGHT,
+  refitExploredStackCamera,
   restOffsets,
   stackPartIds,
+  ventingExplorerCameraFovDeg,
 } from "@/lib/venting-chimney-3d";
 
 type Props = {
@@ -29,12 +31,37 @@ function setHighlight(group: THREE.Group, on: boolean) {
   });
 }
 
+function applyFitToStack(
+  camera: THREE.PerspectiveCamera,
+  controls: OrbitControls,
+  aspect: number,
+  explodeT: number,
+  preserveViewDirection: boolean,
+) {
+  const fit = refitExploredStackCamera({
+    cameraPosition: camera.position,
+    target: controls.target,
+    aspect,
+    explodeT,
+    preserveViewDirection,
+  });
+  controls.target.copy(fit.target);
+  camera.position.copy(fit.cameraPosition);
+  controls.minDistance = fit.distance * 0.45;
+  controls.maxDistance = fit.distance * 2.4;
+  controls.update();
+}
+
 export default function VentingChimneyExplorer({ selectedId, onSelect, explode }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const onSelectRef = useRef(onSelect);
+  const explodeFitRef = useRef(explode);
   useEffect(() => {
     onSelectRef.current = onSelect;
   });
+  useEffect(() => {
+    explodeFitRef.current = explode;
+  }, [explode]);
   const sceneRef = useRef<{
     renderer: THREE.WebGLRenderer;
     camera: THREE.PerspectiveCamera;
@@ -71,6 +98,14 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
   useEffect(() => {
     if (!sceneReady) return;
     applyExplode(explode);
+    const ctx = sceneRef.current;
+    if (!ctx) return;
+    const mount = mountRef.current;
+    if (!mount) return;
+    const w = mount.clientWidth;
+    const h = mount.clientHeight;
+    if (w < 1 || h < 1) return;
+    applyFitToStack(ctx.camera, ctx.controls, w / h, explode, true);
   }, [sceneReady, explode, applyExplode]);
 
   useEffect(() => {
@@ -88,8 +123,7 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x1c1a18);
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 80);
-    camera.position.set(2.8, 3.2, 3.6);
+    const camera = new THREE.PerspectiveCamera(ventingExplorerCameraFovDeg, width / height, 0.1, 80);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -133,9 +167,7 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 2;
-    controls.maxDistance = 12;
-    controls.target.set(0, 0, 0);
+    applyFitToStack(camera, controls, width / height, explodeFitRef.current, false);
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -158,6 +190,7 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      applyFitToStack(camera, controls, w / h, explodeFitRef.current, true);
     };
     const ro = new ResizeObserver(onResize);
     ro.observe(mount);

@@ -122,17 +122,22 @@ export function buildPartGroup(id: VentingPartId, baseMaterial: THREE.MeshStanda
       break;
     }
     case "wall-thimble": {
-      const plate = boxPart(0.9, 0.14, 0.9);
-      plate.position.y = h / 2;
+      // Through-wall thimble: narrow sleeve + small square flange (not roof-scale).
+      const sleeve = pipeSegment(h * 0.72, 0.3, 0.34);
+      sleeve.position.y = (h * 0.72) / 2;
+      add(sleeve);
+      const plate = boxPart(0.52, 0.1, 0.52);
+      plate.position.y = h * 0.72 + 0.05;
       add(plate);
-      const bore = pipeSegment(h + 0.05, 0.26);
-      bore.position.y = h / 2;
-      add(bore);
       break;
     }
     case "flashing": {
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.62, h, 20, 1, true));
-      cone.position.y = h / 2;
+      // Closed roof flashing — must raycast as Part 10 (open cones let clicks pass through to thimble).
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.06, 24));
+      base.position.y = 0.03;
+      add(base);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.62, h - 0.06, 20));
+      cone.position.y = 0.06 + (h - 0.06) / 2;
       add(cone);
       break;
     }
@@ -177,4 +182,144 @@ export function stackPartIds(): VentingPartId[] {
 
 export function explodeSpacing(): number {
   return 0.85;
+}
+
+const CAMERA_FOV_DEG = 42;
+const FIT_MARGIN = 1.22;
+const NDC_FRAME_LIMIT = 0.98;
+
+/** Same default bearing as VentingChimneyExplorer initial fit. */
+export const ventingExplorerDefaultViewDir = new THREE.Vector3(2.8, 3.2, 3.6).normalize();
+
+/** Horizontal reach of the assembled stack at explode=0 (scene units). */
+export function assembledStackHalfWidth(): number {
+  return 0.58;
+}
+
+/** Total vertical extent of the stack before Y centering (explode=0). */
+export function assembledStackHeight(): number {
+  let top = 0;
+  for (const id of STACK_ORDER) {
+    top = Math.max(top, (restOffsets().get(id) ?? 0) + PART_HEIGHT[id]);
+  }
+  return top;
+}
+
+/** World-space vertical bounds after stack Y centering and explode offsets. */
+export function explodedStackWorldBounds(explodeT = 0): {
+  centerY: number;
+  height: number;
+  halfWidth: number;
+} {
+  const stackTop = assembledStackHeight();
+  const stackCenterY = -stackTop / 2;
+  const gap = explodeSpacing();
+  const offsets = restOffsets();
+  let minLocal = Infinity;
+  let maxLocal = -Infinity;
+  STACK_ORDER.forEach((id, index) => {
+    const base = (offsets.get(id) ?? 0) + index * gap * Math.max(0, explodeT);
+    minLocal = Math.min(minLocal, base);
+    maxLocal = Math.max(maxLocal, base + PART_HEIGHT[id]);
+  });
+  const minY = stackCenterY + minLocal;
+  const maxY = stackCenterY + maxLocal;
+  return {
+    centerY: (minY + maxY) / 2,
+    height: maxY - minY,
+    halfWidth: assembledStackHalfWidth(),
+  };
+}
+
+/** World-space corners used to prove fit against the default elevated camera. */
+export function explodedStackFramingSamplePoints(explodeT = 0): THREE.Vector3[] {
+  const { centerY, height, halfWidth } = explodedStackWorldBounds(explodeT);
+  const minY = centerY - height / 2;
+  const maxY = centerY + height / 2;
+  const hw = halfWidth;
+  return [
+    new THREE.Vector3(0, minY, 0),
+    new THREE.Vector3(0, maxY, 0),
+    new THREE.Vector3(hw, minY, hw),
+    new THREE.Vector3(-hw, minY, -hw),
+    new THREE.Vector3(hw, maxY, hw),
+    new THREE.Vector3(-hw, maxY, -hw),
+    new THREE.Vector3(hw, maxY, -hw),
+    new THREE.Vector3(-hw, minY, hw),
+  ];
+}
+
+/** Max |NDC x| and |NDC y| when the explorer camera frames the stack at this distance. */
+export function maxAbsNdcForFittedCamera(
+  aspect: number,
+  explodeT: number,
+  distance: number,
+): { maxAbsX: number; maxAbsY: number } {
+  const { centerY } = explodedStackWorldBounds(explodeT);
+  const target = new THREE.Vector3(0, centerY, 0);
+  const camera = new THREE.PerspectiveCamera(CAMERA_FOV_DEG, aspect, 0.1, 500);
+  camera.position.copy(target).add(ventingExplorerDefaultViewDir.clone().multiplyScalar(distance));
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true);
+
+  let maxAbsX = 0;
+  let maxAbsY = 0;
+  const ndc = new THREE.Vector3();
+  for (const point of explodedStackFramingSamplePoints(explodeT)) {
+    ndc.copy(point).project(camera);
+    maxAbsX = Math.max(maxAbsX, Math.abs(ndc.x));
+    maxAbsY = Math.max(maxAbsY, Math.abs(ndc.y));
+  }
+  return { maxAbsX, maxAbsY };
+}
+
+/**
+ * Camera distance so the full stack fits in a perspective view (matches explorer camera).
+ * Distance is validated by projecting asymmetric explode bounds through the default view.
+ */
+export function fitCameraDistanceForAspect(aspect: number, explodeT = 0): number {
+  if (!(aspect > 0)) return 8;
+  const { height, halfWidth } = explodedStackWorldBounds(explodeT);
+  const halfH = height / 2;
+  const fovRad = (CAMERA_FOV_DEG * Math.PI) / 180;
+  const fitHeight = halfH / Math.tan(fovRad / 2);
+  const fitWidth = halfWidth / Math.tan(fovRad / 2) / aspect;
+  let distance = Math.max(fitHeight, fitWidth) * FIT_MARGIN;
+
+  let ndc = maxAbsNdcForFittedCamera(aspect, explodeT, distance);
+  while (Math.max(ndc.maxAbsX, ndc.maxAbsY) > NDC_FRAME_LIMIT && distance < 400) {
+    distance *= 1.04;
+    ndc = maxAbsNdcForFittedCamera(aspect, explodeT, distance);
+  }
+  return distance;
+}
+
+export const ventingExplorerCameraFovDeg = CAMERA_FOV_DEG;
+export const ventingExplorerFitMargin = FIT_MARGIN;
+export const ventingExplorerNdcFrameLimit = NDC_FRAME_LIMIT;
+
+/** Shared refit math for explorer and SL-80 behavioral checks. */
+export function refitExploredStackCamera(params: {
+  cameraPosition: THREE.Vector3;
+  target: THREE.Vector3;
+  aspect: number;
+  explodeT: number;
+  preserveViewDirection: boolean;
+}): { cameraPosition: THREE.Vector3; target: THREE.Vector3; distance: number } {
+  const distance = fitCameraDistanceForAspect(params.aspect, params.explodeT);
+  const { centerY } = explodedStackWorldBounds(params.explodeT);
+  const viewOffset = params.cameraPosition.clone().sub(params.target);
+  const newTarget = new THREE.Vector3(0, centerY, 0);
+  if (!params.preserveViewDirection || viewOffset.lengthSq() < 1e-6) {
+    viewOffset.copy(ventingExplorerDefaultViewDir).multiplyScalar(distance);
+  } else {
+    viewOffset.setLength(distance);
+  }
+  const cameraPosition = newTarget.clone().add(viewOffset);
+  return { cameraPosition, target: newTarget, distance };
+}
+
+export function viewDirectionUnit(from: THREE.Vector3, to: THREE.Vector3): THREE.Vector3 {
+  return to.clone().sub(from).normalize();
 }
