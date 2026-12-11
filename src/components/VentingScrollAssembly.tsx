@@ -7,7 +7,7 @@ import { VentingPartSvg } from "./VentingPartSvg";
 
 function PartCard({ part }: { part: VentingPart }) {
   return (
-    <article className="vent-assembly-step card" data-part={part.id} style={{ padding: 28 }}>
+    <article className="vent-assembly-step card" style={{ padding: 28 }}>
       <span className="eyebrow">Part {String(part.stackOrder).padStart(2, "0")}</span>
       <h3 className="h-md" style={{ marginTop: 10, fontSize: 22 }}>
         {part.officialName}
@@ -105,7 +105,11 @@ export default function VentingScrollAssembly() {
           Built piece by piece — listed order.
         </h2>
         <p className="body-muted" style={{ marginTop: 12, maxWidth: "52ch" }}>
-          Scroll the through-the-ceiling Class A stack the way we teach at the counter. Official DuraVent names, in the order they stack.
+          Scroll the through-the-ceiling Class A stack the way we teach at the counter. Official DuraVent names, in the order they stack.{" "}
+          <a href="#explorer" style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>
+            Open the 3D explorer
+          </a>{" "}
+          below to spin and explode the full twelve-part system.
         </p>
 
         <StackPoster parts={scrollParts} />
@@ -134,6 +138,7 @@ export default function VentingScrollAssembly() {
             {scrollParts.map((part, i) => (
               <div
                 key={part.id}
+                data-part={part.id}
                 ref={(el) => {
                   stepRefs.current[i] = el;
                 }}
