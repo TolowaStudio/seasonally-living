@@ -41,12 +41,12 @@ function applyFitToStack(
   explodeT: number,
   preserveViewDirection: boolean,
 ) {
-  const { centerY } = explodedStackWorldBounds(explodeT);
   const distance = fitCameraDistanceForAspect(aspect, explodeT);
   const target = controls.target;
-  target.set(0, centerY, 0);
+  const { centerY } = explodedStackWorldBounds(explodeT);
 
   const viewOffset = camera.position.clone().sub(target);
+  target.set(0, centerY, 0);
   if (!preserveViewDirection || viewOffset.lengthSq() < 1e-6) {
     viewOffset.copy(DEFAULT_VIEW_DIR).multiplyScalar(distance);
   } else {
