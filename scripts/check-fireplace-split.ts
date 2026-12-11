@@ -5,13 +5,11 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SETTINGS } from "../src/content/settings.ts";
-import { mergeContent } from "../src/lib/merge.ts";
 import {
   LEGACY_FIREPLACE_COMBINED,
-  applyFireplaceSplitToSettings,
-  fireNavHasSplitEntries,
   splitLegacyGasElectricHrefItems,
 } from "../src/lib/fireplace-split.ts";
+import { fireNavMatchesSl77 } from "../src/lib/sl-77-fire-nav.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
@@ -27,40 +25,21 @@ function lineBlockFor(src: string, pageId: string): string {
   return src.slice(open, close + "\n  }),".length);
 }
 
-assert.ok(fireNavHasSplitEntries(SETTINGS), "code defaults: Fire nav must list gas and electric separately");
+assert.ok(fireNavMatchesSl77(SETTINGS), "code defaults: Fire nav uses ?fuel= deep links (SL-77), not /fireplaces/gas rows");
 
+const gasNav = { href: "/fireplaces/gas", label: "Gas fireplaces & inserts", note: "Heat on burn-ban days" };
+const electricNav = { href: "/fireplaces/electric", label: "Electric fireplaces", note: "No venting needed" };
 /** Seeded production siteSettings before SL-62: one combined gas-electric nav item, no electric row. */
-const seededFireNav = {
-  label: "Fire",
-  href: "/fireplaces",
-  items: [
-    { href: "/fireplaces", label: "Fireplaces & stoves", note: "Every line, by kind of fire" },
-    { href: "/fireplaces/stuv", label: "Stûv", note: "Belgian wood stoves & fireplaces" },
-    { href: "/fireplaces/kuma", label: "Kuma", note: "American-built wood stoves" },
-    { href: "/fireplaces/morso", label: "Morsø", note: "Danish cast-iron stoves" },
-    { href: "/fireplaces/napoleon", label: "Napoleon", note: "Gas & electric fireplaces" },
-    { href: LEGACY_FIREPLACE_COMBINED, label: "Gas & electric inserts", note: "Heat on burn-ban days" },
-    { href: "/hearth-supplies", label: "Hearth & venting supplies", note: "Mantels, venting, parts" },
-    { href: "/service", label: "Venting service", note: "Design, install, inspections" },
-  ],
-};
-
-const overlay = mergeContent(SETTINGS, { navGroups: [SETTINGS.navGroups[0], seededFireNav] });
-const patched = applyFireplaceSplitToSettings(overlay, SETTINGS);
-assert.ok(
-  fireNavHasSplitEntries(patched),
-  "Sanity overlay with legacy gas-electric must still expose /fireplaces/gas and /fireplaces/electric",
-);
-
-const fire = SETTINGS.navGroups.find((g) => g.label === "Fire")!;
-const gasNav = fire.items.find((i) => i.href === "/fireplaces/gas")!;
-const electricNav = fire.items.find((i) => i.href === "/fireplaces/electric")!;
-const legacyAndElectric = [
-  ...seededFireNav.items.slice(0, 6),
-  electricNav,
-  ...seededFireNav.items.slice(6),
+const legacyFireItems = [
+  { href: "/fireplaces", label: "Fireplaces & stoves", note: "Every line, by kind of fire" },
+  { href: "/fireplaces/stuv", label: "Stûv", note: "Belgian wood stoves & fireplaces" },
+  { href: LEGACY_FIREPLACE_COMBINED, label: "Gas & electric inserts", note: "Heat on burn-ban days" },
+  { href: "/hearth-supplies", label: "Hearth & venting supplies", note: "Mantels, venting, parts" },
 ];
-const deduped = splitLegacyGasElectricHrefItems(legacyAndElectric, [gasNav, electricNav]);
+const deduped = splitLegacyGasElectricHrefItems(
+  [...legacyFireItems.slice(0, 3), electricNav, ...legacyFireItems.slice(3)],
+  [gasNav, electricNav],
+);
 assert.equal(
   deduped.filter((i) => i.href === "/fireplaces/electric").length,
   1,

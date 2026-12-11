@@ -1,5 +1,5 @@
 // Run: node --experimental-strip-types scripts/check-hearth-catalog.ts   (SL-61)
-// Hearth catalog must list 13 makers, the /fireplaces grid heading, pellet stoves, and Fire nav links.
+// Hearth catalog must list 13 makers, the /fireplaces grid heading, and pellet stoves (brands live on /fireplaces, not Fire nav — SL-77).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -10,12 +10,11 @@ import { SETTINGS } from "../src/content/settings.ts"; // .ts extension required
 import { mergeContent } from "../src/lib/merge.ts";
 import type { FireplacesContent } from "../src/content/types.ts";
 import {
-  SL61_BRAND_SLUGS,
   applySl61ToFireplacesPage,
   applySl61ToSettings,
-  fireNavHasSl61BrandLinks,
   fireplacesFamiliesMatchSl61,
 } from "../src/lib/hearth-catalog-sl61.ts";
+import { fireNavMatchesSl77 } from "../src/lib/sl-77-fire-nav.ts";
 
 /** Mirror of FIREPLACES.collection.families in pages.ts (scripts cannot import pages.ts under strip-types). */
 const codeFireplaceFamilies: FireplacesContent["collection"]["families"] = [
@@ -101,16 +100,7 @@ const pagesTs = readFileSync(join(root, "src/content/pages.ts"), "utf8");
 assert.match(pagesTs, /title:\s*"Pellet stoves"/, "collection needs a Pellet stoves family card");
 assert.match(pagesTs, /Pellet stoves[\s\S]*models:\s*\["Breckwell"\]/, "pellet family lists Breckwell");
 
-const fire = SETTINGS.navGroups.find((g) => g.label === "Fire");
-assert.ok(fire, "Fire nav group");
-for (const slug of SLUGS) {
-  assert.ok(
-    fire!.items.some((i) => i.href === `/fireplaces/${slug}`),
-    `Fire nav missing /fireplaces/${slug}`,
-  );
-}
-
-assert.ok(fireNavHasSl61BrandLinks(SETTINGS), "code defaults: Fire nav must list all SL-61 brand links");
+assert.ok(fireNavMatchesSl77(SETTINGS), "code defaults: Fire nav must be SL-77 fuel menu (brands on /fireplaces only)");
 assert.ok(
   fireplacesFamiliesMatchSl61(fireplacesCodeShell()),
   "code defaults: fireplace families include SL-61 brands and pellet",
@@ -162,15 +152,9 @@ const staleFireplacesFamilies = [
 const settingsOverlay = mergeContent(SETTINGS, { navGroups: [SETTINGS.navGroups[0], seededFireNav] });
 const settingsPatched = applySl61ToSettings(settingsOverlay, SETTINGS);
 assert.ok(
-  fireNavHasSl61BrandLinks(settingsPatched),
-  "Sanity overlay with old 8-link Fire nav must still expose all SL-61 brand links",
+  fireNavMatchesSl77(settingsPatched),
+  "after SL-61 merge, Fire nav items still follow code defaults (SL-77 fuel menu)",
 );
-for (const slug of SL61_BRAND_SLUGS) {
-  assert.ok(
-    settingsPatched.navGroups.find((g) => g.label === "Fire")!.items.some((i) => i.href === `/fireplaces/${slug}`),
-    `patched Fire nav missing /fireplaces/${slug} after stale siteSettings merge`,
-  );
-}
 
 const fireplacesDefaults = fireplacesCodeShell();
 const fireplacesOverlay = mergeContent(fireplacesDefaults, {

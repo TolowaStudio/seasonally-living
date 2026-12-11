@@ -92,12 +92,9 @@ export function applySl63ToSettingsWaterOnly(merged: SiteSettings, defaults: Sit
 export function applySl76ToSettings(merged: SiteSettings, defaults: SiteSettings): SiteSettings {
   const withTherapy = applySl63ToSettingsWaterOnly(merged, defaults);
   if (settingsShowSl76Nav(withTherapy, defaults)) return withTherapy;
-  const fireItems = withTherapy.navGroups
-    .find((g) => g.label === "Fire")
-    ?.items.filter((i) => i.href !== SAUNAS_HREF);
   const navGroups = defaults.navGroups.map((def) => {
-    if (def.label === "Fire" && fireItems) {
-      return { ...def, items: fireItems };
+    if (def.label === "Fire") {
+      return { ...def, items: def.items.filter((i) => i.href !== SAUNAS_HREF) };
     }
     return def;
   });
