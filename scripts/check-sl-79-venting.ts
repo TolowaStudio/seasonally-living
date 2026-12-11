@@ -50,18 +50,22 @@ assert.doesNotMatch(
 const explorerSrc = readFileSync(join(root, "src/components/VentingChimneyExplorer.tsx"), "utf8");
 assert.match(
   explorerSrc,
-  /sceneRef\.current\s*=\s*\{[\s\S]*?\};\s*\n\s*applySelection/,
-  "mount applies selection highlight after scene init",
+  /sceneRef\.current\s*=\s*\{[\s\S]*?\};\s*\n\s*setSceneReady\(true\)/,
+  "mount signals scene ready after Three.js init",
 );
 assert.match(
   explorerSrc,
-  /applySelection\(selectedIdRef\.current\);\s*\n\s*applyExplode\(explodeRef\.current\)/,
-  "mount reapplies selection and explode from refs after lazy load",
+  /if \(!sceneReady\) return;\s*\n\s*applyExplode/,
+  "explode updates gated on scene ready",
+);
+assert.match(
+  explorerSrc,
+  /if \(!sceneReady\) return;\s*\n\s*applySelection/,
+  "selection highlight gated on scene ready",
 );
 assert.match(explorerSrc, /OrbitControls/, "orbit controls for mouse and touch");
 assert.match(explorerSrc, /pointerdown/, "click/tap selection on canvas");
 assert.match(explorerSrc, /explodeSpacing/, "explode along stack axis");
-assert.match(explorerSrc, /sceneReady/, "explode/highlight sync after Three.js scene is ready");
 
 const assemblySrc = readFileSync(join(root, "src/components/VentingScrollAssembly.tsx"), "utf8");
 assert.match(assemblySrc, /data-part=\{part\.id\}/, "intersection observer targets step wrapper with data-part");
