@@ -26,8 +26,9 @@ import { applySl61ToFireplacesPage, applySl61ToSettings } from "./hearth-catalog
 import { mergeContent } from "./merge";
 import { applySl63ToHotTubsPage } from "./sl-63-therapy-saunas";
 import { applySl76ToHome, applySl76ToSaunasPage, applySl76ToSettings } from "./sl-76-wellness-section";
+import { applySl77ToSettings } from "./sl-77-fire-nav";
 import { VENTING } from "@/content/venting-page";
-import { applySl78ToHearthSupplies, ventingPageAfterSanityMerge } from "./sl-78-venting";
+import { applySl78ToHearthSupplies, applySl78ToSettings, ventingPageAfterSanityMerge } from "./sl-78-venting";
 import type { VentingPageContent } from "@/content/types";
 import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
@@ -106,8 +107,14 @@ export async function getVentingPage(): Promise<VentingPageContent> {
 
 export async function getSettings(): Promise<SiteSettings> {
   const base = mergeContent(SETTINGS, await fetchDoc("siteSettings"));
-  const merged = applySl76ToSettings(
-    applyFireplaceSplitToSettings(applySl61ToSettings(base, SETTINGS), SETTINGS),
+  const merged = applySl78ToSettings(
+    applySl77ToSettings(
+      applySl76ToSettings(
+        applyFireplaceSplitToSettings(applySl61ToSettings(base, SETTINGS), SETTINGS),
+        SETTINGS,
+      ),
+      SETTINGS,
+    ),
     SETTINGS,
   );
   return withDarkSectionsHidden(merged);

@@ -12,7 +12,13 @@ import {
   ventingScrollSteps,
 } from "../src/content/venting-parts.ts";
 import { mergeContent } from "../src/lib/merge.ts";
-import { applySl78ToHearthSupplies, ventingPageAfterSanityMerge } from "../src/lib/sl-78-venting.ts";
+import {
+  applySl78ToHearthSupplies,
+  applySl78ToSettings,
+  ventingPageAfterSanityMerge,
+} from "../src/lib/sl-78-venting.ts";
+import { applySl77ToSettings } from "../src/lib/sl-77-fire-nav.ts";
+import { SETTINGS } from "../src/content/settings.ts";
 import type { LineContent } from "../src/content/types.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -79,5 +85,27 @@ const staleVentingOverlay = { hook: { title: "Stale hook from CMS", lead: "Stale
 const mergedVenting = ventingPageAfterSanityMerge(mergeContent(VENTING, staleVentingOverlay));
 assert.equal(mergedVenting.hook.title, "Stale hook from CMS", "venting sanity overlay merges hook");
 assert.equal(mergedVenting.brands.items[0]?.name, "DuraVent", "brand order preserved after overlay");
+
+const fireVenting = SETTINGS.navGroups.find((g) => g.label === "Fire")?.items.find((i) => i.label === "Venting & Chimney");
+assert.equal(fireVenting?.href, "/venting", "Fire nav Venting & Chimney must point at /venting");
+
+const staleSl77Venting = applySl77ToSettings(
+  mergeContent(SETTINGS, {
+    navGroups: SETTINGS.navGroups.map((g) =>
+      g.label === "Fire"
+        ? {
+            ...g,
+            items: g.items.map((i) =>
+              i.label === "Venting & Chimney" ? { ...i, href: "/hearth-supplies", note: "Mantels, venting, parts" } : i,
+            ),
+          }
+        : g,
+    ),
+  }),
+  SETTINGS,
+);
+const patchedNav = applySl78ToSettings(staleSl77Venting, SETTINGS);
+const patchedVenting = patchedNav.navGroups.find((g) => g.label === "Fire")?.items.find((i) => i.label === "Venting & Chimney");
+assert.equal(patchedVenting?.href, "/venting", "SL-78 settings overlay must repoint stale Venting & Chimney href");
 
 console.log("check-sl-78-venting: ok");
