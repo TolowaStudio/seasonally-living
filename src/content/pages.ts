@@ -1,4 +1,5 @@
 import type { AboutContent, FireplacesContent, HomeContent, LineContent, ServiceContent, SimpleContent, PageContent } from "./types";
+import { VENTING } from "./venting-page.ts";
 import { FOUNDED } from "./settings.ts";
 
 // Default copy for every page. It seeds Sanity (scripts/seed-sanity.ts) and is the fallback
@@ -405,7 +406,7 @@ export const LINES: LineContent[] = [
     interest: "venting",
     hero: { kicker: "Fire · Hearth & venting supplies", title: { before: "The region's ", emphasis: "Venting Counter." }, lead: "Come up and design with us. DuraVent, Selkirk, AmeriVent and Excel on the shelf—HeatFab by special order—plus mantels, screens and the maintenance essentials that keep a stove or fireplace looking and working right.", image: IMG.stoveMinimal, alt: "A modern wood stove burning in a bright room", cta: "Get help with venting" },
     points: { kicker: "On the shelves", title: "Parts, finish and know-how.", lead: "Comfort, Safety, and Leisure—with safety first in every venting plan. Homeowner or contractor: bring your question and leave with the right part.", items: [
-      { title: "Venting & parts", body: "DuraVent, Selkirk, AmeriVent, Excel and common fittings, with help designing the system for your appliance." },
+      { title: "Venting & parts", body: "Class A systems, connector pipe, and how a chimney stacks — see our venting guide at /venting. DuraVent, Selkirk, AmeriVent and Excel on the shelf; HeatFab by special order." },
       { title: "Mantels & screens", body: "Non-combustible and handcrafted wood mantels, and decorative screens to finish the hearth." },
       { title: "Maintenance essentials", body: "High-temp stove paint, gaskets, glass cleaner and the accessories that keep a stove in shape." },
     ] },
@@ -527,4 +528,4 @@ export const NOTE: SimpleContent = {
   lead: "Pick what you care about and we'll tailor what we send you.",
 };
 
-export const ALL_PAGES: PageContent[] = [HOME, ...LINES, FIREPLACES, SERVICE, ABOUT, VISIT, NOTE];
+export const ALL_PAGES: PageContent[] = [HOME, ...LINES, FIREPLACES, SERVICE, VENTING, ABOUT, VISIT, NOTE];

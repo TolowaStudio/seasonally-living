@@ -26,6 +26,9 @@ import { applySl61ToFireplacesPage, applySl61ToSettings } from "./hearth-catalog
 import { mergeContent } from "./merge";
 import { applySl63ToHotTubsPage } from "./sl-63-therapy-saunas";
 import { applySl76ToHome, applySl76ToSaunasPage, applySl76ToSettings } from "./sl-76-wellness-section";
+import { VENTING } from "@/content/venting-page";
+import { applySl78ToHearthSupplies, ventingPageAfterSanityMerge } from "./sl-78-venting";
+import type { VentingPageContent } from "@/content/types";
 import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
 import { SPA_FIELDS, publicPrice } from "./pre-owned-public";
@@ -80,12 +83,23 @@ export async function getPage<T extends PageContent>(pageId: string): Promise<T>
     merged = applySl76ToSaunasPage(merged as LineContent, fallback as LineContent) as T;
   } else if (pageId === "/hot-tubs") {
     merged = applySl63ToHotTubsPage(merged as LineContent, fallback as LineContent) as T;
+  } else if (pageId === "/hearth-supplies") {
+    merged = applySl78ToHearthSupplies(merged as LineContent) as T;
   }
   if (pageId === "/fireplaces") {
     merged = applySl61ToFireplacesPage(merged as FireplacesContent, fallback as FireplacesContent) as T;
   }
   if ("hero" in merged && merged.hero && "hero" in fallback && fallback.hero) {
     merged = applyRetiredPageHero(pageId, merged, fallback) as T;
+  }
+  return merged;
+}
+
+export async function getVentingPage(): Promise<VentingPageContent> {
+  const overlay = await fetchDoc(pageDocId("/venting"));
+  let merged = ventingPageAfterSanityMerge((overlay && typeof overlay === "object" ? overlay : null) as Partial<VentingPageContent>);
+  if ("hero" in merged && merged.hero) {
+    merged = applyRetiredPageHero("/venting", merged, VENTING) as VentingPageContent;
   }
   return merged;
 }

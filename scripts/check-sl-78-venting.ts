@@ -1,0 +1,83 @@
+// SL-78: /venting page, shared parts data, hearth-supplies link, sitemap — including Sanity merge overlay.
+// Run: node --experimental-strip-types scripts/check-sl-78-venting.ts
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { LINES, ALL_PAGES } from "../src/content/pages.ts";
+import { VENTING } from "../src/content/venting-page.ts";
+import {
+  VENTING_PARTS,
+  VENTING_SCROLL_ASSEMBLY_IDS,
+  ventingScrollSteps,
+} from "../src/content/venting-parts.ts";
+import { mergeContent } from "../src/lib/merge.ts";
+import { applySl78ToHearthSupplies, ventingPageAfterSanityMerge } from "../src/lib/sl-78-venting.ts";
+import type { LineContent } from "../src/content/types.ts";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+assert.ok(existsSync(join(root, "src/app/venting/page.tsx")), "/venting route must exist");
+
+const ventingPage = readFileSync(join(root, "src/app/venting/page.tsx"), "utf8");
+assert.match(ventingPage, /VentingScrollAssembly/, "venting page must render scroll assembly");
+assert.match(ventingPage, /getVentingPage/, "venting page must use merged content path");
+
+const hearthPage = readFileSync(join(root, "src/app/hearth-supplies/page.tsx"), "utf8");
+assert.match(hearthPage, /HearthVentingLink/, "hearth-supplies must link to /venting teaching page");
+const hearthLink = readFileSync(join(root, "src/components/HearthVentingLink.tsx"), "utf8");
+assert.match(hearthLink, /href="\/venting"/, "hearth venting band must link to /venting");
+
+const sitemap = readFileSync(join(root, "src/app/sitemap.ts"), "utf8");
+assert.match(sitemap, /\/venting/, "sitemap must list /venting");
+
+assert.ok(ALL_PAGES.some((p) => p.pageId === "/venting"), "ALL_PAGES must include venting defaults");
+
+assert.equal(VENTING_PARTS.length, 12, "exactly 12 core DuraTech parts");
+for (const part of VENTING_PARTS) {
+  assert.ok(part.id && part.officialName && part.job && part.failureMode && part.teachingLine);
+  assert.ok(typeof part.stackOrder === "number");
+}
+
+const scrollSteps = ventingScrollSteps();
+assert.equal(scrollSteps.length, VENTING_SCROLL_ASSEMBLY_IDS.length);
+const scrollIds = scrollSteps.map((p) => p.id);
+assert.deepEqual(scrollIds, [...VENTING_SCROLL_ASSEMBLY_IDS], "scroll assembly order");
+
+const assembly = readFileSync(join(root, "src/components/venting/VentingScrollAssembly.tsx"), "utf8");
+assert.match(assembly, /officialName/, "assembly must render official DuraVent names from shared data");
+assert.match(assembly, /venting-static-stack/, "reduced-motion / no-JS fallback stack required");
+
+assert.match(VENTING.hero.title.emphasis ?? "", /stovepipe/i, "hook headline");
+assert.equal(VENTING.brands.items[0]?.name, "DuraVent", "DuraVent leads the counter list");
+assert.match(VENTING.brands.items.map((b) => b.name).join(","), /Selkirk,AmeriVent,Excel/);
+assert.ok(VENTING.brands.items.some((b) => /HeatFab/i.test(b.name)), "HeatFab listed");
+
+const hearthDefault = LINES.find((p) => p.pageId === "/hearth-supplies");
+assert.ok(hearthDefault, "hearth defaults exist");
+assert.match(JSON.stringify(hearthDefault.points.items), /\/venting/, "code defaults link venting to /venting");
+
+/** Stale CMS hearth copy that duplicates venting teaching. */
+const staleHearth: LineContent = mergeContent(hearthDefault, {
+  points: {
+    ...hearthDefault.points,
+    items: [
+      {
+        title: "Venting & parts",
+        body: "DuraVent, Selkirk, AmeriVent, Excel and common fittings, with help designing the system for your appliance.",
+      },
+      ...hearthDefault.points.items.slice(1),
+    ],
+  },
+});
+
+const mergedHearth = applySl78ToHearthSupplies(staleHearth);
+const ventingItem = mergedHearth.points.items.find((i) => i.title === "Venting & parts");
+assert.ok(ventingItem?.body.includes("/venting"), "SL-78 overlay must repoint stale hearth venting copy to /venting");
+
+const staleVentingOverlay = { hook: { title: "Stale hook from CMS", lead: "Stale", bullets: [] } };
+const mergedVenting = ventingPageAfterSanityMerge(mergeContent(VENTING, staleVentingOverlay));
+assert.equal(mergedVenting.hook.title, "Stale hook from CMS", "venting sanity overlay merges hook");
+assert.equal(mergedVenting.brands.items[0]?.name, "DuraVent", "brand order preserved after overlay");
+
+console.log("check-sl-78-venting: ok");
