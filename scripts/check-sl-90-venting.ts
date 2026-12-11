@@ -171,7 +171,8 @@ function runSl90Contract(): void {
   assert.match(flyoutsAltMatch![1], /official name/i);
 
   const page = readSrc("src/app/venting/page.tsx");
-  assert.match(page, /VentingInstalledShowcase/, "photoreal showcase on /venting");
+  const showcaseMounts = page.match(/<VentingInstalledShowcase\s*\/>/g) ?? [];
+  assert.equal(showcaseMounts.length, 1, "exactly one photoreal showcase mount on /venting");
   assert.match(
     page,
     /VentingScrollAssembly[\s\S]*VentingInstalledShowcase[\s\S]*VentingExplorerSection/,
@@ -191,6 +192,11 @@ function runSl90Contract(): void {
   const visualBlock = extractExplorerVisualBlock(sectionSrc);
   assert.match(sectionSrc, /subscribeClientHydrated/, "client hydration before WebGL UI branches");
   assert.match(visualBlock, /if \(!webglProbed\)/, "loading shell before Three.js dynamic import");
+  assert.match(
+    visualBlock,
+    /if \(!webglProbed\)[\s\S]*<VentingExplodedPoster/,
+    "exploded poster present during SSR/loading (not only after probe)",
+  );
   assertNoWebglFallbackBranch(extractNoWebglBranch(visualBlock));
   assert.doesNotMatch(visualBlock, /return null/, "explorer section must not vanish when WebGL is off");
 

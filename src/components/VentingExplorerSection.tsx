@@ -51,8 +51,11 @@ function ExplorerVisual({
 }) {
   if (!webglProbed) {
     return (
-      <div className="vent-explorer-canvas vent-explorer-canvas--loading" aria-busy="true">
-        <p className="body-muted">Loading interactive explorer…</p>
+      <div className="vent-explorer-visual-stack">
+        <VentingExplodedPoster className="vent-explorer-poster vent-explorer-poster--inline" />
+        <div className="vent-explorer-canvas vent-explorer-canvas--loading" aria-busy="true">
+          <p className="body-muted">Loading interactive explorer…</p>
+        </div>
       </div>
     );
   }
@@ -101,11 +104,7 @@ export default function VentingExplorerSection() {
 
         <div className="vent-explorer-layout">
           <div className="vent-explorer-side">
-            {!webglProbed ? (
-              <p className="body-muted small" aria-busy="true">
-                Loading interactive explorer…
-              </p>
-            ) : (
+            {webglProbed && canWebgl ? (
               <label className="vent-explorer-explode" htmlFor="vent-explode-range">
                 <span className="h-md" style={{ fontSize: 18 }}>
                   Explode
@@ -121,7 +120,7 @@ export default function VentingExplorerSection() {
                   disabled={!canWebgl}
                 />
               </label>
-            )}
+            ) : null}
             <VentingExplorerTeachingCard partId={selectedId} />
           </div>
           <ExplorerVisual

@@ -349,36 +349,3 @@ export function refitExploredStackCamera(params: {
 export function viewDirectionUnit(from: THREE.Vector3, to: THREE.Vector3): THREE.Vector3 {
   return to.clone().sub(from).normalize();
 }
-
-/** Per-part PBR colors for the SL-81 rendered look (geometry unchanged). */
-export function createExplorerPartMaterial(id: VentingPartId): THREE.MeshStandardMaterial {
-  const blackConnector = () =>
-    new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.52, roughness: 0.42 });
-  const galvanized = () =>
-    new THREE.MeshStandardMaterial({ color: 0xa6a198, metalness: 0.74, roughness: 0.36 });
-  const brushed = () =>
-    new THREE.MeshStandardMaterial({ color: 0x8c877e, metalness: 0.7, roughness: 0.3 });
-
-  switch (id) {
-    case "appliance-adapter":
-    case "connector-pipe":
-      return blackConnector();
-    case "ceiling-support-box":
-    case "chimney-pipe":
-    case "attic-insulation-shield":
-    case "firestop-radiation-shield":
-      return galvanized();
-    case "elbow-strap":
-    case "tee-cap-support":
-    case "wall-thimble":
-    case "flashing":
-    case "storm-collar":
-      return brushed();
-    case "chimney-cap":
-      return new THREE.MeshStandardMaterial({ color: 0x757068, metalness: 0.78, roughness: 0.26 });
-    default: {
-      const _exhaustive: never = id;
-      return _exhaustive;
-    }
-  }
-}
