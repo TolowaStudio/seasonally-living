@@ -55,6 +55,12 @@ assert.match(VENTING.brands.items[4]?.note ?? "", /special order/i, "HeatFab spe
 const assemblySrc = readFileSync(join(root, "src/components/VentingScrollAssembly.tsx"), "utf8");
 assert.match(assemblySrc, /officialName/, "assembly renders officialName from venting-parts");
 assert.match(assemblySrc, /SCROLL_ASSEMBLY_PARTS/, "assembly imports scroll order from venting-parts");
+assert.match(assemblySrc, /\.dataset\.part/, "IntersectionObserver must read part id from intersecting target");
+const observedStep = assemblySrc.match(
+  /scrollParts\.map\(\(part, i\) => \(\s*<div[\s\S]*?stepRefs\.current\[i\] = el[\s\S]*?<PartCard part=\{part\}/,
+)?.[0];
+assert.ok(observedStep, "scroll step map with stepRefs must exist");
+assert.match(observedStep!, /data-part=\{part\.id\}/, "observed scroll step element must expose data-part for the observer");
 
 const ventingPage = readFileSync(join(root, "src/app/venting/page.tsx"), "utf8");
 assert.match(ventingPage, /VentingScrollAssembly/, "venting route renders scroll assembly");
