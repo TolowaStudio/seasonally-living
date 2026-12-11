@@ -41,29 +41,114 @@ function boxPart(w: number, h: number, d: number): THREE.Mesh {
   return new THREE.Mesh(new THREE.BoxGeometry(w, h, d));
 }
 
+type PartPbr = {
+  color: number;
+  metalness: number;
+  roughness: number;
+  envMapIntensity: number;
+};
+
+function partMaterial(params: PartPbr): THREE.MeshStandardMaterial {
+  const mat = new THREE.MeshStandardMaterial({
+    color: params.color,
+    metalness: params.metalness,
+    roughness: params.roughness,
+  });
+  mat.envMapIntensity = params.envMapIntensity;
+  return mat;
+}
+
 /** Per-part PBR materials for the explorer (visual only — geometry unchanged). */
 export function ventingPartRenderMaterial(id: VentingPartId): THREE.MeshStandardMaterial {
   switch (id) {
     case "appliance-adapter":
+      return partMaterial({
+        color: 0x1a1816,
+        metalness: 0.1,
+        roughness: 0.86,
+        envMapIntensity: 0.22,
+      });
     case "connector-pipe":
-      return new THREE.MeshStandardMaterial({
-        color: 0x1c1c1c,
-        metalness: 0.38,
-        roughness: 0.72,
+      return partMaterial({
+        color: 0x101010,
+        metalness: 0.06,
+        roughness: 0.9,
+        envMapIntensity: 0.18,
+      });
+    case "ceiling-support-box":
+      return partMaterial({
+        color: 0x454a52,
+        metalness: 0.16,
+        roughness: 0.58,
+        envMapIntensity: 0.45,
+      });
+    case "chimney-pipe":
+      return partMaterial({
+        color: 0xa6abb0,
+        metalness: 0.74,
+        roughness: 0.26,
+        envMapIntensity: 1.05,
+      });
+    case "attic-insulation-shield":
+      return partMaterial({
+        color: 0x969b9f,
+        metalness: 0.52,
+        roughness: 0.42,
+        envMapIntensity: 0.85,
+      });
+    case "firestop-radiation-shield":
+      return partMaterial({
+        color: 0x3a3834,
+        metalness: 0.14,
+        roughness: 0.68,
+        envMapIntensity: 0.35,
+      });
+    case "elbow-strap":
+      return partMaterial({
+        color: 0x8f9396,
+        metalness: 0.48,
+        roughness: 0.46,
+        envMapIntensity: 0.75,
+      });
+    case "tee-cap-support":
+      return partMaterial({
+        color: 0xaeb3b8,
+        metalness: 0.68,
+        roughness: 0.32,
+        envMapIntensity: 0.95,
+      });
+    case "wall-thimble":
+      return partMaterial({
+        color: 0x6b7076,
+        metalness: 0.32,
+        roughness: 0.52,
+        envMapIntensity: 0.55,
       });
     case "flashing":
+      return partMaterial({
+        color: 0x756f64,
+        metalness: 0.4,
+        roughness: 0.58,
+        envMapIntensity: 0.65,
+      });
     case "storm-collar":
-      return new THREE.MeshStandardMaterial({
-        color: 0x8f8a7e,
-        metalness: 0.48,
-        roughness: 0.52,
+      return partMaterial({
+        color: 0x807a70,
+        metalness: 0.44,
+        roughness: 0.54,
+        envMapIntensity: 0.7,
       });
-    default:
-      return new THREE.MeshStandardMaterial({
-        color: 0xc4bfb4,
-        metalness: 0.62,
-        roughness: 0.34,
+    case "chimney-cap":
+      return partMaterial({
+        color: 0xd2d7db,
+        metalness: 0.8,
+        roughness: 0.2,
+        envMapIntensity: 1.1,
       });
+    default: {
+      const _exhaustive: never = id;
+      return _exhaustive;
+    }
   }
 }
 

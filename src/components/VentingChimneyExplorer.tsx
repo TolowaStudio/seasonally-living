@@ -3,18 +3,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import type { VentingPartId } from "@/content/venting-parts";
 import {
-  buildPartGroup,
   explodeSpacing,
-  PART_HEIGHT,
   refitExploredStackCamera,
   restOffsets,
   stackPartIds,
   ventingExplorerCameraFovDeg,
-  ventingPartRenderMaterial,
 } from "@/lib/venting-chimney-3d";
+import {
+  assembleVentingExplorerStack,
+  buildVentingExplorerPartGroups,
+  configureVentingExplorerRenderer,
+  createVentingExplorerShadowFloor,
+  installVentingExplorerEnvironment,
+  installVentingExplorerLights,
+} from "@/lib/venting-explorer-scene";
 
 type Props = {
   selectedId: VentingPartId;
@@ -123,71 +127,24 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
     const height = mount.clientHeight || 480;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x141210);
 
     const camera = new THREE.PerspectiveCamera(ventingExplorerCameraFovDeg, width / height, 0.1, 80);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    configureVentingExplorerRenderer(renderer);
     mount.appendChild(renderer.domElement);
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
-    scene.environment = envTex;
+    const { pmrem, envTexture: envTex } = installVentingExplorerEnvironment(renderer, scene);
+    installVentingExplorerLights(scene);
+    scene.add(createVentingExplorerShadowFloor());
 
-    const hemi = new THREE.HemisphereLight(0xe8e4dc, 0x1a1816, 0.55);
-    scene.add(hemi);
-    const key = new THREE.DirectionalLight(0xfff8f0, 1.35);
-    key.position.set(4.5, 7, 3.2);
-    key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
-    key.shadow.camera.near = 0.5;
-    key.shadow.camera.far = 24;
-    key.shadow.bias = -0.0002;
-    scene.add(key);
-    const fill = new THREE.DirectionalLight(0xc9a86c, 0.42);
-    fill.position.set(-3.5, 2.5, -2.5);
-    scene.add(fill);
-    const rim = new THREE.DirectionalLight(0x8ab4d4, 0.28);
-    rim.position.set(-1, 4, 4);
-    scene.add(rim);
-
-    const shadowFloor = new THREE.Mesh(
-      new THREE.CircleGeometry(3.2, 48),
-      new THREE.MeshStandardMaterial({ color: 0x0f0e0c, roughness: 0.92, metalness: 0.05 }),
-    );
-    shadowFloor.rotation.x = -Math.PI / 2;
-    shadowFloor.position.y = -3.35;
-    shadowFloor.receiveShadow = true;
-    scene.add(shadowFloor);
-
-    const groups = new Map<VentingPartId, THREE.Group>();
-    const stack = new THREE.Group();
-    for (const id of stackPartIds()) {
-      const g = buildPartGroup(id, ventingPartRenderMaterial(id));
-      groups.set(id, g);
-      stack.add(g);
-      g.traverse((obj) => {
-        const mesh = obj as THREE.Mesh;
-        if (mesh.isMesh) mesh.castShadow = true;
-      });
-    }
-    const offsets = restOffsets();
-    for (const [id, g] of groups) {
-      g.position.y = offsets.get(id) ?? 0;
-    }
-    let stackTop = 0;
-    for (const id of stackPartIds()) {
-      const base = offsets.get(id) ?? 0;
-      stackTop = Math.max(stackTop, base + PART_HEIGHT[id]);
-    }
-    stack.position.y = -stackTop / 2;
+    const groups = buildVentingExplorerPartGroups();
+    const stack = assembleVentingExplorerStack(groups);
     scene.add(stack);
+
+    renderer.compile(scene, camera);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;

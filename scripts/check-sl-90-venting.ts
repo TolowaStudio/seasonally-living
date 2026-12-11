@@ -108,13 +108,13 @@ function assertNoWebglFallbackBranch(noWebglBranch: string): void {
   );
 }
 
-function assertShadowMapEnabledCode(initBody: string): void {
-  const code = stripLineComments(initBody);
-  assert.match(code, /renderer\.shadowMap\.enabled\s*=\s*true/, "shadowMap.enabled assigned true in code");
+function assertShadowMapEnabledInConfigure(): void {
+  const sceneLib = stripLineComments(readSrc("src/lib/venting-explorer-scene.ts"));
+  assert.match(sceneLib, /renderer\.shadowMap\.enabled\s*=\s*true/, "shadowMap.enabled assigned true in configure");
   assert.doesNotMatch(
-    code,
+    sceneLib,
     /renderer\.shadowMap\.enabled\s*=\s*false/,
-    "shadowMap must not be disabled in mount effect",
+    "shadowMap must not be disabled in renderer configure",
   );
 }
 
@@ -194,10 +194,12 @@ function runSl90Contract(): void {
 
   const explorerSrc = readSrc("src/components/VentingChimneyExplorer.tsx");
   const initBody = extractExplorerInitBody(explorerSrc);
-  assert.match(initBody, /ventingPartRenderMaterial\(id\)/, "per-part materials wired in explorer");
-  assert.match(initBody, /RoomEnvironment/, "environment lighting for metal reflections");
-  assertShadowMapEnabledCode(initBody);
-  assert.match(initBody, /scene\.environment/, "IBL environment on scene");
+  assert.match(initBody, /buildVentingExplorerPartGroups\(\)/, "per-part materials wired via explorer part groups");
+  assert.match(initBody, /installVentingExplorerEnvironment/, "environment lighting for metal reflections");
+  assert.match(initBody, /configureVentingExplorerRenderer/, "renderer shadow + tone mapping configured");
+  assertShadowMapEnabledInConfigure();
+  const sceneLib = readSrc("src/lib/venting-explorer-scene.ts");
+  assert.match(sceneLib, /scene\.environment\s*=\s*envTexture/, "IBL environment on scene");
 
   const materialFn = extractMaterialFn(readSrc("src/lib/venting-chimney-3d.ts"));
   assert.match(materialFn, /appliance-adapter/, "matte black appliance adapter material");
@@ -236,13 +238,17 @@ function runMutationGuards(): void {
     "MUTATION empty no-WebGL branch",
   );
 
-  const explorerSrc = readSrc("src/components/VentingChimneyExplorer.tsx");
-  const initBody = extractExplorerInitBody(explorerSrc);
-  const shadowDisabled = initBody.replace(
+  const sceneLib = readSrc("src/lib/venting-explorer-scene.ts");
+  const shadowDisabled = sceneLib.replace(
     "renderer.shadowMap.enabled = true;",
     "renderer.shadowMap.enabled = false; // shadowMap.enabled = true",
   );
-  assertMutationFails(() => assertShadowMapEnabledCode(shadowDisabled), "MUTATION shadowMap disabled with comment bait");
+  assertMutationFails(() => assertShadowMapEnabledInConfigureFrom(shadowDisabled), "MUTATION shadowMap disabled with comment bait");
+}
+
+function assertShadowMapEnabledInConfigureFrom(sceneLib: string): void {
+  const code = stripLineComments(sceneLib);
+  assert.match(code, /renderer\.shadowMap\.enabled\s*=\s*true/, "shadowMap.enabled assigned true in configure");
 }
 
 runSl90Contract();
