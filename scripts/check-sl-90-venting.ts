@@ -14,6 +14,7 @@ const showcaseData = readFileSync(join(root, "src/content/venting-showcase.ts"),
 const sectionSrc = readFileSync(join(root, "src/components/VentingExplorerSection.tsx"), "utf8");
 const chimney3d = readFileSync(join(root, "src/lib/venting-chimney-3d.ts"), "utf8");
 const explorerSrc = readFileSync(join(root, "src/components/VentingChimneyExplorer.tsx"), "utf8");
+const globalsCss = readFileSync(join(root, "src/app/globals.css"), "utf8");
 
 function assertCloudinaryPipeline(src: string, label: string): void {
   assert.doesNotMatch(src, /\.png["'`]/, `${label} must not reference raw PNG paths`);
@@ -22,7 +23,7 @@ function assertCloudinaryPipeline(src: string, label: string): void {
 }
 
 function assertSl90Contract(): void {
-  assert.match(pageSrc, /VentingInstalledShowcase/, "/venting includes photoreal installed showcase");
+  assert.match(pageSrc, /<VentingInstalledShowcase\s*\/>/, "/venting includes photoreal installed showcase");
   assert.match(showcaseSrc, /photorealInstalled\.image/, "showcase uses Cloudinary photoreal id");
   assert.match(showcaseSrc, /photorealInstalled\.alt/, "showcase sets photoreal alt text");
   assertCloudinaryPipeline(showcaseData, "venting-showcase data");
@@ -36,6 +37,12 @@ function assertSl90Contract(): void {
     "WebGL-unavailable path must still render the section (poster fallback)",
   );
   assert.match(sectionSrc, /subscribeClientHydrated/, "WebGL branch waits for client hydration before no-WebGL UI");
+  assert.match(sectionSrc, /mount3d/, "3D mounts only after hydration and positive WebGL probe");
+  assert.match(
+    sectionSrc,
+    /mount3d \?[\s\S]*VentingChimneyExplorer/,
+    "Three.js chunk loads only when mount3d is true",
+  );
   assert.match(sectionSrc, /staticFallback/, "static poster mode only after probe");
   assert.match(sectionSrc, /vent-explorer-visuals--static/, "static layout when WebGL is off");
   assert.doesNotMatch(
@@ -44,6 +51,7 @@ function assertSl90Contract(): void {
     "no live-region false WebGL failure before probe",
   );
   assert.doesNotMatch(sectionSrc, /briefs\/assets-sl90/, "explorer section must not reference local asset bundle");
+  assert.match(globalsCss, /\.vent-explorer-visuals\s*\{[\s\S]*grid-template-columns:\s*1fr/, "canvas and poster stack for readable widths");
 
   assert.match(showcaseData, /composite shingle roof/i, "photoreal alt describes roof covering accurately");
   assert.match(showcaseData, /chimney cap/i, "photoreal alt names chimney cap");
@@ -53,7 +61,12 @@ function assertSl90Contract(): void {
   assert.match(showcaseData, /twelve DuraTech/i, "exploded alt describes labeled 12-part diagram");
 
   assert.match(chimney3d, /export function createExplorerPartMaterial/, "per-part explorer materials exported");
-  assert.match(explorerSrc, /createExplorerPartMaterial/, "explorer applies per-part materials");
+  assert.match(
+    explorerSrc,
+    /buildPartGroup\(id,\s*createExplorerPartMaterial\(id\)\)/,
+    "explorer applies per-part materials at build site",
+  );
+  assert.match(explorerSrc, /RoomEnvironment/, "metallic parts get scene.environment for PBR");
   assert.match(explorerSrc, /shadowMap\.enabled\s*=\s*true/, "soft shadows enabled on renderer");
   assert.match(explorerSrc, /castShadow\s*=\s*true/, "stack meshes cast shadows");
 
@@ -64,32 +77,39 @@ function assertSl90Contract(): void {
   assert.equal(VENTING_SHOWCASE.explodedFlyouts.image, "seasonally-living/venting/exploded-flyouts");
 }
 
-function assertMutationFails(fn: () => void, label: string): void {
-  try {
-    fn();
-    assert.fail(`mutation should fail: ${label}`);
-  } catch (err) {
-    assert.ok(err instanceof assert.AssertionError, `mutation ${label} threw`);
-  }
-}
-
 assertSl90Contract();
 
-const noExplodedPoster = sectionSrc.replace(/\s*<VentingExplodedPoster prominent=\{!canWebgl\} \/>\n/, "");
-assertMutationFails(
-  () => assert.match(noExplodedPoster, /explodedFlyouts\.image/, "explorer section shows exploded poster"),
-  "MUTATION remove exploded poster",
+const noExplodedPoster = sectionSrc.replace(/\s*<VentingExplodedPoster prominent=\{staticFallback\} \/>\n/, "");
+assert.throws(
+  () => assert.match(noExplodedPoster, /<VentingExplodedPoster\b/, "exploded poster mounted in section"),
+  assert.AssertionError,
+  "MUTATION remove exploded poster mount",
 );
 
 const removeShowcaseFromPage = pageSrc.replace(/<VentingInstalledShowcase \/>\s*\n?/, "");
-assertMutationFails(
-  () => assert.match(removeShowcaseFromPage, /VentingInstalledShowcase/, "/venting includes photoreal installed showcase"),
+assert.throws(
+  () =>
+    assert.match(
+      removeShowcaseFromPage,
+      /<VentingInstalledShowcase\s*\/>/,
+      "/venting includes photoreal installed showcase",
+    ),
+  assert.AssertionError,
   "MUTATION remove installed showcase from page",
 );
 
-const singleMaterial = explorerSrc.replace(/createExplorerPartMaterial\(id\)/, "baseMat");
-assertMutationFails(
-  () => assert.match(singleMaterial, /createExplorerPartMaterial/, "explorer applies per-part materials"),
+const singleMaterial = explorerSrc.replace(
+  /buildPartGroup\(id,\s*createExplorerPartMaterial\(id\)\)/,
+  "buildPartGroup(id, baseMat)",
+);
+assert.throws(
+  () =>
+    assert.match(
+      singleMaterial,
+      /buildPartGroup\(id,\s*createExplorerPartMaterial\(id\)\)/,
+      "explorer applies per-part materials at build site",
+    ),
+  assert.AssertionError,
   "MUTATION revert to single base material",
 );
 

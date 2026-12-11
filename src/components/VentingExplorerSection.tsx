@@ -51,8 +51,8 @@ function VentingExplodedPoster({ prominent }: { prominent: boolean }) {
           fill
           sizes={
             prominent
-              ? "(max-width: 900px) 100vw, min(720px, 48vw)"
-              : "(max-width: 900px) 100vw, min(520px, 42vw)"
+              ? "(max-width: 900px) 100vw, min(720px, 92vw)"
+              : "(max-width: 900px) 100vw, min(640px, 58vw)"
           }
           loading="lazy"
         />
@@ -75,7 +75,7 @@ export default function VentingExplorerSection() {
 
   const webglProbed = clientReady;
   const staticFallback = webglProbed && !canWebgl;
-  const show3d = !webglProbed || canWebgl;
+  const mount3d = webglProbed && canWebgl;
 
   return (
     <section
@@ -124,7 +124,11 @@ export default function VentingExplorerSection() {
             <VentingExplorerTeachingCard partId={selectedId} />
           </div>
           <div className={`vent-explorer-visuals${staticFallback ? " vent-explorer-visuals--static" : ""}`}>
-            {show3d ? (
+            {!webglProbed ? (
+              <div className="vent-explorer-canvas vent-explorer-canvas--loading" aria-busy="true">
+                <p className="body-muted">Loading interactive explorer…</p>
+              </div>
+            ) : mount3d ? (
               <VentingChimneyExplorer selectedId={selectedId} onSelect={setSelectedId} explode={explode} />
             ) : null}
             <VentingExplodedPoster prominent={staticFallback} />

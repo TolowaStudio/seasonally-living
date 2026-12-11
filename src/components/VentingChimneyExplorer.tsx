@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import type { VentingPartId } from "@/content/venting-parts";
 import {
   buildPartGroup,
@@ -133,6 +134,12 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     mount.appendChild(renderer.domElement);
 
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envTexture = pmrem.fromScene(roomEnv, 0.04).texture;
+    scene.environment = envTexture;
+    roomEnv.dispose();
+
     const hemi = new THREE.HemisphereLight(0xfff8f0, 0xc8c0b4, 1.05);
     scene.add(hemi);
     const key = new THREE.DirectionalLight(0xffffff, 1.25);
@@ -249,6 +256,8 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
       ro.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       controls.dispose();
+      envTexture.dispose();
+      pmrem.dispose();
       renderer.dispose();
       mount.removeChild(renderer.domElement);
       sceneRef.current = null;

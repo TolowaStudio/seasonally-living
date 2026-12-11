@@ -1020,16 +1020,16 @@ button.vent-assembly-layer .vent-assembly-layer-glyph { display: block; pointer-
 
 .vent-explorer-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 1.58fr);
   gap: clamp(20px, 3vw, 36px);
   margin-top: 32px;
   align-items: stretch;
 }
 .vent-explorer-visuals {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  grid-template-columns: 1fr;
   gap: clamp(14px, 2vw, 20px);
-  align-items: stretch;
+  align-items: start;
   min-width: 0;
 }
 .vent-explorer-visuals--static { grid-template-columns: 1fr; }
