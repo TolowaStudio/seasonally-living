@@ -27,6 +27,7 @@ const ROUTES: Record<string, string> = {
   "/fireplaces/gas": "src/app/fireplaces/gas/page.tsx",
   "/fireplaces/electric": "src/app/fireplaces/electric/page.tsx",
   "/service": "src/app/service/page.tsx",
+  "/venting": "src/app/venting/page.tsx",
   "/hearth-supplies": "src/app/hearth-supplies/page.tsx",
   "/hot-tubs": "src/app/hot-tubs/page.tsx",
   "/swim-spas": "src/app/swim-spas/page.tsx",

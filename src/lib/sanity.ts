@@ -15,6 +15,7 @@ import type {
   FireplacesContent,
   HomeContent,
   LineContent,
+  VentingContent,
   PageContent,
   PreOwnedSpa,
   PreOwnedStatus,
@@ -27,6 +28,7 @@ import { mergeContent } from "./merge";
 import { applySl63ToHotTubsPage } from "./sl-63-therapy-saunas";
 import { applySl76ToHome, applySl76ToSaunasPage, applySl76ToSettings } from "./sl-76-wellness-section";
 import { applySl77ToSettings } from "./sl-77-fire-nav";
+import { applySl78ToVentingPage } from "./sl-78-venting";
 import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
 import { SPA_FIELDS, publicPrice } from "./pre-owned-public";
@@ -84,6 +86,9 @@ export async function getPage<T extends PageContent>(pageId: string): Promise<T>
   }
   if (pageId === "/fireplaces") {
     merged = applySl61ToFireplacesPage(merged as FireplacesContent, fallback as FireplacesContent) as T;
+  }
+  if (pageId === "/venting") {
+    merged = applySl78ToVentingPage(merged as VentingContent, fallback as VentingContent) as T;
   }
   if ("hero" in merged && merged.hero && "hero" in fallback && fallback.hero) {
     merged = applyRetiredPageHero(pageId, merged, fallback) as T;

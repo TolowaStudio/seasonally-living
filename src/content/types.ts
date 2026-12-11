@@ -91,6 +91,28 @@ export type ServiceContent = {
   closing: { title: string; body: string; cta: string };
 };
 
+export type VentingContent = {
+  _type: "ventingPage";
+  pageId: "/venting";
+  seo: Seo;
+  interest: string;
+  hero: Hero;
+  tagline: { before: string; emphasis: string; after: string };
+  hook: { kicker: string; title: string; body: string };
+  system: { kicker: string; title: string; body: string };
+  connectorExplainer: {
+    kicker: string;
+    title: string;
+    body: string;
+    connectorNote: string;
+    classANote: string;
+  };
+  failures: { kicker: string; title: string; items: Item[] };
+  brands: { kicker: string; title: string; lead: string; items: { name: string; note: string }[] };
+  faq: { kicker: string; title: string; items: Item[] };
+  closing: { title: string; body: string; cta: string; phoneDisplay: string };
+};
+
 export type AboutContent = {
   _type: "aboutPage";
   pageId: "/about";
@@ -156,7 +178,14 @@ export type SiteSettings = {
   navLinks: NavLink[];
 };
 
-export type PageContent = LineContent | HomeContent | FireplacesContent | ServiceContent | AboutContent | SimpleContent;
+export type PageContent =
+  | LineContent
+  | HomeContent
+  | FireplacesContent
+  | ServiceContent
+  | VentingContent
+  | AboutContent
+  | SimpleContent;
 
 /** Public status of a pre-owned spa. Intake and reconditioning stages exist in Sanity but never reach the site. */
 export type PreOwnedStatus = "listed" | "reserved" | "sold";

@@ -1,0 +1,165 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { VentingPart, VentingPartId } from "@/content/venting-parts";
+import { SCROLL_ASSEMBLY_PARTS, VENTING_PARTS_BY_ORDER, WALL_VARIANT_PARTS } from "@/content/venting-parts";
+import { VentingPartSvg } from "./VentingPartSvg";
+
+function PartCard({ part }: { part: VentingPart }) {
+  return (
+    <article className="vent-assembly-step card" style={{ padding: 28 }}>
+      <span className="eyebrow">Part {String(part.stackOrder).padStart(2, "0")}</span>
+      <h3 className="h-md" style={{ marginTop: 10, fontSize: 22 }}>
+        {part.officialName}
+      </h3>
+      <p className="body-muted" style={{ marginTop: 10 }}>
+        <strong style={{ color: "var(--ink)", fontWeight: 600 }}>Job:</strong> {part.job}
+      </p>
+      <p className="body-muted" style={{ marginTop: 8 }}>
+        <strong style={{ color: "var(--clay)", fontWeight: 600 }}>What goes wrong:</strong> {part.failureMode}
+      </p>
+      <p className="small body-muted" style={{ marginTop: 10 }}>
+        {part.teachingLine}
+      </p>
+      <div className="vent-assembly-step-svg" aria-hidden>
+        <VentingPartSvg id={part.id} active />
+      </div>
+    </article>
+  );
+}
+
+function StackPoster({ parts }: { parts: VentingPart[] }) {
+  return (
+    <div className="vent-assembly-poster" aria-labelledby="vent-poster-h">
+      <p id="vent-poster-h" className="eyebrow" style={{ marginTop: 36 }}>
+        Exploded lineup — through-the-ceiling route
+      </p>
+      <ul className="vent-assembly-poster-list">
+        {parts.map((p) => (
+          <li key={p.id}>
+            <VentingPartSvg id={p.id} />
+            <span className="small">{p.officialName}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function StackVisual({ parts, activeId }: { parts: VentingPart[]; activeId: string }) {
+  const activeIndex = parts.findIndex((p) => p.id === activeId);
+  return (
+    <div className="vent-assembly-visual" aria-hidden>
+      {parts.map((p, i) => {
+        const show = i <= activeIndex;
+        return (
+          <div key={p.id} className={`vent-assembly-layer${show ? " is-on" : ""}`}>
+            <VentingPartSvg id={p.id} active={p.id === activeId} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export default function VentingScrollAssembly() {
+  const scrollParts = SCROLL_ASSEMBLY_PARTS;
+  const [activeId, setActiveId] = useState<VentingPartId>(scrollParts[0]?.id ?? "appliance-adapter");
+  const [motionOk, setMotionOk] = useState(false);
+  const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setMotionOk(!mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (!motionOk) return;
+    const steps = stepRefs.current.filter(Boolean) as HTMLDivElement[];
+    if (!steps.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        const top = visible[0]?.target as HTMLElement | undefined;
+        const id = top?.dataset.part as VentingPartId | undefined;
+        if (id) setActiveId(id);
+      },
+      { rootMargin: "-35% 0px -45% 0px", threshold: [0.15, 0.4, 0.65] },
+    );
+    for (const el of steps) observer.observe(el);
+    return () => observer.disconnect();
+  }, [motionOk]);
+
+  const staticParts = VENTING_PARTS_BY_ORDER;
+
+  return (
+    <section className="section vent-assembly" id="assembly" style={{ scrollMarginTop: "var(--nav-h)" }}>
+      <div className="wrap">
+        <span className="kicker">The parts</span>
+        <h2 className="h-lg" style={{ marginTop: 14, maxWidth: "22ch" }}>
+          Built piece by piece — listed order.
+        </h2>
+        <p className="body-muted" style={{ marginTop: 12, maxWidth: "52ch" }}>
+          Scroll the through-the-ceiling Class A stack the way we teach at the counter. Official DuraVent names, in the order they stack.
+        </p>
+
+        <StackPoster parts={scrollParts} />
+
+        <details className="vent-assembly-static-fallback">
+          <summary className="btn btn-ghost" style={{ marginTop: 28 }}>
+            View all {staticParts.length} parts stacked (no scroll)
+          </summary>
+          <ol className="vent-assembly-ol" style={{ marginTop: 20 }}>
+            {staticParts.map((part) => (
+              <li key={part.id}>
+                <strong>{part.officialName}</strong>
+                <span className="body-muted"> — {part.job}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
+
+        <div className={`vent-assembly-body${motionOk ? " motion-on" : ""}`}>
+          {motionOk && (
+            <aside className="vent-assembly-sticky">
+              <StackVisual parts={scrollParts} activeId={activeId} />
+            </aside>
+          )}
+          <div className="vent-assembly-steps">
+            {scrollParts.map((part, i) => (
+              <div
+                key={part.id}
+                data-part={part.id}
+                ref={(el) => {
+                  stepRefs.current[i] = el;
+                }}
+              >
+                <PartCard part={part} />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="vent-assembly-wall" style={{ marginTop: 48 }}>
+          <span className="kicker">Through-the-wall variant</span>
+          <h3 className="h-md" style={{ marginTop: 12, fontSize: 26 }}>
+            Same system — different turns.
+          </h3>
+          <p className="body-muted" style={{ marginTop: 10, maxWidth: "52ch" }}>
+            When the run exits a wall instead of the roof, these listed parts join the stack: Wall thimble, Tee + tee cap / tee support, Elbow + elbow strap.
+          </p>
+          <div className="grid-3" style={{ marginTop: 28 }}>
+            {WALL_VARIANT_PARTS.map((part) => (
+              <PartCard key={part.id} part={part} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

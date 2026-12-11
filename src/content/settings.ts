@@ -63,7 +63,7 @@ export const SETTINGS: SiteSettings = {
         { href: "/fireplaces?fuel=electric", label: "Electric", note: "No venting needed" },
         { href: "/fireplaces?fuel=wood", label: "Wood", note: "Stoves and wood inserts" },
         { href: "/fireplaces?fuel=pellet", label: "Pellet", note: "Hopper-fed, thermostat heat" },
-        { href: "/hearth-supplies", label: "Venting & Chimney", note: "Mantels, venting, parts" },
+        { href: "/venting", label: "Venting & Chimney", note: "Mantels, venting, parts" },
       ],
     },
     {

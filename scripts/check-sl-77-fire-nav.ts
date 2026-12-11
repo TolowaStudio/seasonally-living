@@ -25,7 +25,7 @@ assert.deepEqual(
     { href: "/fireplaces?fuel=electric", label: "Electric" },
     { href: "/fireplaces?fuel=wood", label: "Wood" },
     { href: "/fireplaces?fuel=pellet", label: "Pellet" },
-    { href: "/hearth-supplies", label: "Venting & Chimney" },
+    { href: "/venting", label: "Venting & Chimney" },
   ],
   "code defaults: Fire nav labels and hrefs in order",
 );
