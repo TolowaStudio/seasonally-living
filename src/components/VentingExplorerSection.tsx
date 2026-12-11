@@ -1,7 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useSyncExternalStore } from "react";
+import { VENTING_SHOWCASE } from "@/content/venting-showcase";
 import { VENTING_PARTS_BY_ORDER } from "@/content/venting-parts";
 import { probeWebglAvailable } from "@/lib/webgl-probe";
 import {
@@ -30,13 +32,36 @@ function getWebglServerSnapshot() {
   return false;
 }
 
+function VentingExplodedPoster({ prominent }: { prominent: boolean }) {
+  const { explodedFlyouts } = VENTING_SHOWCASE;
+  return (
+    <figure className={`vent-explorer-poster${prominent ? " vent-explorer-poster--primary" : ""}`}>
+      <div
+        className="vent-explorer-poster-frame"
+        style={{ aspectRatio: `${explodedFlyouts.width} / ${explodedFlyouts.height}` }}
+      >
+        <Image
+          src={explodedFlyouts.image}
+          alt={explodedFlyouts.alt}
+          fill
+          sizes={
+            prominent
+              ? "(max-width: 900px) 100vw, min(720px, 48vw)"
+              : "(max-width: 900px) 100vw, min(520px, 42vw)"
+          }
+          loading="lazy"
+        />
+      </div>
+      <figcaption className="small body-muted vent-explorer-poster-caption">
+        Exploded reference — same twelve parts as the scroll diagram. Print-friendly when 3D is unavailable.
+      </figcaption>
+    </figure>
+  );
+}
+
 export default function VentingExplorerSection() {
   const canWebgl = useSyncExternalStore(subscribeWebgl, getWebglSnapshot, getWebglServerSnapshot);
   const { selectedId, setSelectedId, explode, setExplode } = useVentingExplorerState();
-
-  if (!canWebgl) {
-    return null;
-  }
 
   return (
     <section
@@ -57,28 +82,39 @@ export default function VentingExplorerSection() {
 
         <div className="vent-explorer-layout">
           <div className="vent-explorer-side">
-            <label className="vent-explorer-explode" htmlFor="vent-explode-range">
-              <span className="h-md" style={{ fontSize: 18 }}>
-                Explode
-              </span>
-              <input
-                id="vent-explode-range"
-                type="range"
-                min={0}
-                max={100}
-                value={Math.round(explode * 100)}
-                onChange={(e) => setExplode(Number(e.target.value) / 100)}
-                className="vent-explorer-slider"
-              />
-            </label>
+            {canWebgl ? (
+              <label className="vent-explorer-explode" htmlFor="vent-explode-range">
+                <span className="h-md" style={{ fontSize: 18 }}>
+                  Explode
+                </span>
+                <input
+                  id="vent-explode-range"
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={Math.round(explode * 100)}
+                  onChange={(e) => setExplode(Number(e.target.value) / 100)}
+                  className="vent-explorer-slider"
+                />
+              </label>
+            ) : (
+              <p className="body-muted small" role="status">
+                Interactive 3D needs WebGL. Use the exploded diagram and the part list below — same teaching content.
+              </p>
+            )}
             <VentingExplorerTeachingCard partId={selectedId} />
           </div>
-          <VentingChimneyExplorer selectedId={selectedId} onSelect={setSelectedId} explode={explode} />
+          <div className={`vent-explorer-visuals${canWebgl ? "" : " vent-explorer-visuals--static"}`}>
+            {canWebgl ? <VentingChimneyExplorer selectedId={selectedId} onSelect={setSelectedId} explode={explode} /> : null}
+            <VentingExplodedPoster prominent={!canWebgl} />
+          </div>
         </div>
 
-        <p className="small body-muted vent-explorer-hint">
-          Drag to orbit · Scroll or pinch to zoom · Click the model or a part name below
-        </p>
+        {canWebgl ? (
+          <p className="small body-muted vent-explorer-hint">
+            Drag to orbit · Scroll or pinch to zoom · Click the model or a part name below
+          </p>
+        ) : null}
 
         <div className="vent-explorer-parts">
           {VENTING_PARTS_BY_ORDER.map((part) => {

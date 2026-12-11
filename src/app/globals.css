@@ -1008,12 +1008,50 @@ button.vent-assembly-layer .vent-assembly-layer-glyph { display: block; pointer-
 }
 
 /* SL-79: /venting Three.js chimney explorer */
+.vent-installed-photo {
+  position: relative;
+  margin-top: 28px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--bone);
+}
+.vent-installed-photo img { object-fit: cover; }
+
 .vent-explorer-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   gap: clamp(20px, 3vw, 36px);
   margin-top: 32px;
   align-items: stretch;
+}
+.vent-explorer-visuals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  gap: clamp(14px, 2vw, 20px);
+  align-items: stretch;
+  min-width: 0;
+}
+.vent-explorer-visuals--static { grid-template-columns: 1fr; }
+.vent-explorer-poster {
+  margin: 0;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--paper);
+  min-height: 200px;
+}
+.vent-explorer-poster-frame {
+  position: relative;
+  width: 100%;
+  background: var(--paper);
+}
+.vent-explorer-poster-frame img { object-fit: contain; background: var(--paper); }
+.vent-explorer-poster--primary { max-width: min(720px, 100%); margin-inline: auto; }
+.vent-explorer-poster-caption {
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
 }
 .vent-explorer-side { display: grid; gap: 20px; align-content: start; }
 .vent-explorer-explode { display: grid; gap: 12px; }
@@ -1028,7 +1066,7 @@ button.vent-assembly-layer .vent-assembly-layer-glyph { display: block; pointer-
   border-radius: var(--radius);
   border: 1px solid var(--line);
   overflow: hidden;
-  background: var(--bone);
+  background: #ede8df;
   touch-action: none;
 }
 .vent-explorer-canvas canvas { display: block; width: 100% !important; height: 100% !important; }
@@ -1074,5 +1112,6 @@ button.vent-assembly-layer .vent-assembly-layer-glyph { display: block; pointer-
 .vent-explorer-part-name { font-size: clamp(15px, 1.8vw, 17px); line-height: 1.25; }
 @media (max-width: 900px) {
   .vent-explorer-layout { grid-template-columns: 1fr; }
+  .vent-explorer-visuals { grid-template-columns: 1fr; }
   .vent-explorer-canvas { order: -1; min-height: 320px; }
 }

@@ -6,6 +6,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { VentingPartId } from "@/content/venting-parts";
 import {
   buildPartGroup,
+  createExplorerPartMaterial,
   explodeSpacing,
   PART_HEIGHT,
   refitExploredStackCamera,
@@ -121,34 +122,46 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
     const height = mount.clientHeight || 480;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x1c1a18);
+    scene.background = new THREE.Color(0xede8df);
 
     const camera = new THREE.PerspectiveCamera(ventingExplorerCameraFovDeg, width / height, 0.1, 80);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     mount.appendChild(renderer.domElement);
 
-    const hemi = new THREE.HemisphereLight(0xf0ede8, 0x24211e, 0.85);
+    const hemi = new THREE.HemisphereLight(0xfff8f0, 0xc8c0b4, 1.05);
     scene.add(hemi);
-    const key = new THREE.DirectionalLight(0xffffff, 1.1);
-    key.position.set(4, 6, 3);
+    const key = new THREE.DirectionalLight(0xffffff, 1.25);
+    key.position.set(5, 8, 4);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.bias = -0.0004;
+    key.shadow.camera.near = 0.5;
+    key.shadow.camera.far = 30;
+    key.shadow.camera.left = -4;
+    key.shadow.camera.right = 4;
+    key.shadow.camera.top = 6;
+    key.shadow.camera.bottom = -4;
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xd4a55a, 0.35);
-    fill.position.set(-3, 2, -2);
+    const fill = new THREE.DirectionalLight(0xe8c88a, 0.45);
+    fill.position.set(-4, 3, -3);
     scene.add(fill);
-
-    const baseMat = new THREE.MeshStandardMaterial({
-      color: 0x8a847a,
-      metalness: 0.15,
-      roughness: 0.62,
-    });
+    const rim = new THREE.DirectionalLight(0xffffff, 0.35);
+    rim.position.set(-2, 4, 5);
+    scene.add(rim);
 
     const groups = new Map<VentingPartId, THREE.Group>();
     const stack = new THREE.Group();
     for (const id of stackPartIds()) {
-      const g = buildPartGroup(id, baseMat);
+      const g = buildPartGroup(id, createExplorerPartMaterial(id));
+      g.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (mesh.isMesh) mesh.castShadow = true;
+      });
       groups.set(id, g);
       stack.add(g);
     }
@@ -163,6 +176,16 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
     }
     stack.position.y = -stackTop / 2;
     scene.add(stack);
+
+    const groundY = -stackTop / 2 - 0.08;
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(10, 10),
+      new THREE.ShadowMaterial({ opacity: 0.18, color: 0x3a342c }),
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = groundY;
+    ground.receiveShadow = true;
+    scene.add(ground);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
