@@ -9,8 +9,10 @@ import {
   assembledStackHeight,
   explodedStackWorldBounds,
   fitCameraDistanceForAspect,
+  maxAbsNdcForFittedCamera,
   restOffsets,
   stackPartIds,
+  ventingExplorerNdcFrameLimit,
 } from "../src/lib/venting-chimney-3d.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -18,21 +20,23 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const chimney3d = readFileSync(join(root, "src/lib/venting-chimney-3d.ts"), "utf8");
 const explorerSrc = readFileSync(join(root, "src/components/VentingChimneyExplorer.tsx"), "utf8");
 
+const flashingCase = chimney3d.match(/case "flashing":\s*\{([\s\S]*?)\n\s*break;\s*\n\s*\}/);
+assert.ok(flashingCase, "flashing mesh construction present");
 assert.doesNotMatch(
-  chimney3d,
-  /ConeGeometry\(0\.62,\s*h,\s*20,\s*1,\s*true\)/,
-  "roof flashing must be a closed solid so raycasts select Part 10, not pass through to wall thimble",
+  flashingCase![1],
+  /ConeGeometry\([^)]*,\s*1,\s*true\s*\)/,
+  "roof flashing must not use an open-ended cone",
 );
+assert.doesNotMatch(flashingCase![1], /openEnded:\s*true/, "roof flashing must be a closed solid");
 assert.match(
-  chimney3d,
-  /case "flashing":[\s\S]*CylinderGeometry/,
+  flashingCase![1],
+  /CylinderGeometry/,
   "flashing includes a roof base disc distinct from wall thimble",
 );
-assert.match(
-  chimney3d,
-  /case "wall-thimble":[\s\S]*0\.52/,
-  "wall thimble uses a smaller through-wall flange than roof flashing",
-);
+
+const thimbleCase = chimney3d.match(/case "wall-thimble":\s*\{([\s\S]*?)\n\s*break;\s*\n\s*\}/);
+assert.ok(thimbleCase, "wall thimble mesh construction present");
+assert.match(thimbleCase![1], /0\.52/, "wall thimble uses a smaller through-wall flange than roof flashing");
 
 const offsets = restOffsets();
 const thimbleY = offsets.get("wall-thimble") ?? -1;
@@ -51,17 +55,27 @@ assert.equal(
 
 const stackHeight = assembledStackHeight();
 assert.ok(stackHeight > 6, "assembled stack height is computed from shared part heights");
-const desktopDist = fitCameraDistanceForAspect(16 / 9, 0);
-const phoneDist = fitCameraDistanceForAspect(9 / 16, 0);
-assert.ok(
-  desktopDist > 7.5,
-  `desktop fit distance frames full stack (got ${desktopDist.toFixed(2)})`,
-);
-assert.ok(
-  phoneDist > 7.5,
-  `phone fit distance frames full stack (got ${phoneDist.toFixed(2)})`,
-);
-assert.ok(phoneDist >= desktopDist * 0.85, "narrow aspect does not under-frame vs desktop");
+
+const aspects = [
+  { name: "desktop", value: 16 / 9 },
+  { name: "phone", value: 9 / 16 },
+];
+const explodeSamples = [0, 0.2, 0.5, 1];
+
+for (const aspect of aspects) {
+  for (const explodeT of explodeSamples) {
+    const distance = fitCameraDistanceForAspect(aspect.value, explodeT);
+    const ndc = maxAbsNdcForFittedCamera(aspect.value, explodeT, distance);
+    assert.ok(
+      ndc.maxAbsX <= ventingExplorerNdcFrameLimit + 1e-4,
+      `${aspect.name} explode=${explodeT}: |NDC x| ${ndc.maxAbsX.toFixed(3)} within frame`,
+    );
+    assert.ok(
+      ndc.maxAbsY <= ventingExplorerNdcFrameLimit + 1e-4,
+      `${aspect.name} explode=${explodeT}: |NDC y| ${ndc.maxAbsY.toFixed(3)} within frame`,
+    );
+  }
+}
 
 const boundsExploded = explodedStackWorldBounds(1);
 const boundsRest = explodedStackWorldBounds(0);
@@ -86,10 +100,13 @@ assert.match(
   /preserveViewDirection:\s*boolean/,
   "resize/refit preserves user orbit direction",
 );
+
+const resizeHandler = explorerSrc.match(/const onResize = \(\) => \{([\s\S]*?)\n    \};/);
+assert.ok(resizeHandler, "ResizeObserver handler present");
 assert.match(
-  explorerSrc,
-  /applyFitToStack[\s\S]*onResize/,
-  "viewport resize re-fits the stack",
+  resizeHandler![1],
+  /applyFitToStack\(camera, controls, w \/ h, explodeFitRef\.current, true\)/,
+  "viewport resize handler re-fits the stack",
 );
 
 assert.equal(stackPartIds().length, VENTING_PARTS_BY_ORDER.length, "3D stack still covers all parts");

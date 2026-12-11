@@ -186,6 +186,10 @@ export function explodeSpacing(): number {
 
 const CAMERA_FOV_DEG = 42;
 const FIT_MARGIN = 1.22;
+const NDC_FRAME_LIMIT = 0.98;
+
+/** Same default bearing as VentingChimneyExplorer initial fit. */
+export const ventingExplorerDefaultViewDir = new THREE.Vector3(2.8, 3.2, 3.6).normalize();
 
 /** Horizontal reach of the assembled stack at explode=0 (scene units). */
 export function assembledStackHalfWidth(): number {
@@ -227,9 +231,52 @@ export function explodedStackWorldBounds(explodeT = 0): {
   };
 }
 
+/** World-space corners used to prove fit against the default elevated camera. */
+export function explodedStackFramingSamplePoints(explodeT = 0): THREE.Vector3[] {
+  const { centerY, height, halfWidth } = explodedStackWorldBounds(explodeT);
+  const minY = centerY - height / 2;
+  const maxY = centerY + height / 2;
+  const hw = halfWidth;
+  return [
+    new THREE.Vector3(0, minY, 0),
+    new THREE.Vector3(0, maxY, 0),
+    new THREE.Vector3(hw, minY, hw),
+    new THREE.Vector3(-hw, minY, -hw),
+    new THREE.Vector3(hw, maxY, hw),
+    new THREE.Vector3(-hw, maxY, -hw),
+    new THREE.Vector3(hw, maxY, -hw),
+    new THREE.Vector3(-hw, minY, hw),
+  ];
+}
+
+/** Max |NDC x| and |NDC y| when the explorer camera frames the stack at this distance. */
+export function maxAbsNdcForFittedCamera(
+  aspect: number,
+  explodeT: number,
+  distance: number,
+): { maxAbsX: number; maxAbsY: number } {
+  const { centerY } = explodedStackWorldBounds(explodeT);
+  const target = new THREE.Vector3(0, centerY, 0);
+  const camera = new THREE.PerspectiveCamera(CAMERA_FOV_DEG, aspect, 0.1, 500);
+  camera.position.copy(target).add(ventingExplorerDefaultViewDir.clone().multiplyScalar(distance));
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true);
+
+  let maxAbsX = 0;
+  let maxAbsY = 0;
+  const ndc = new THREE.Vector3();
+  for (const point of explodedStackFramingSamplePoints(explodeT)) {
+    ndc.copy(point).project(camera);
+    maxAbsX = Math.max(maxAbsX, Math.abs(ndc.x));
+    maxAbsY = Math.max(maxAbsY, Math.abs(ndc.y));
+  }
+  return { maxAbsX, maxAbsY };
+}
+
 /**
  * Camera distance so the full stack fits in a perspective view (matches explorer camera).
- * Used on load and resize for desktop and phone aspects.
+ * Distance is validated by projecting asymmetric explode bounds through the default view.
  */
 export function fitCameraDistanceForAspect(aspect: number, explodeT = 0): number {
   if (!(aspect > 0)) return 8;
@@ -238,8 +285,16 @@ export function fitCameraDistanceForAspect(aspect: number, explodeT = 0): number
   const fovRad = (CAMERA_FOV_DEG * Math.PI) / 180;
   const fitHeight = halfH / Math.tan(fovRad / 2);
   const fitWidth = halfWidth / Math.tan(fovRad / 2) / aspect;
-  return Math.max(fitHeight, fitWidth) * FIT_MARGIN;
+  let distance = Math.max(fitHeight, fitWidth) * FIT_MARGIN;
+
+  let ndc = maxAbsNdcForFittedCamera(aspect, explodeT, distance);
+  while (Math.max(ndc.maxAbsX, ndc.maxAbsY) > NDC_FRAME_LIMIT && distance < 400) {
+    distance *= 1.04;
+    ndc = maxAbsNdcForFittedCamera(aspect, explodeT, distance);
+  }
+  return distance;
 }
 
 export const ventingExplorerCameraFovDeg = CAMERA_FOV_DEG;
 export const ventingExplorerFitMargin = FIT_MARGIN;
+export const ventingExplorerNdcFrameLimit = NDC_FRAME_LIMIT;

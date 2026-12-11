@@ -13,6 +13,7 @@ import {
   restOffsets,
   stackPartIds,
   ventingExplorerCameraFovDeg,
+  ventingExplorerDefaultViewDir,
 } from "@/lib/venting-chimney-3d";
 
 type Props = {
@@ -32,8 +33,6 @@ function setHighlight(group: THREE.Group, on: boolean) {
   });
 }
 
-const DEFAULT_VIEW_DIR = new THREE.Vector3(2.8, 3.2, 3.6).normalize();
-
 function applyFitToStack(
   camera: THREE.PerspectiveCamera,
   controls: OrbitControls,
@@ -48,7 +47,7 @@ function applyFitToStack(
   const viewOffset = camera.position.clone().sub(target);
   target.set(0, centerY, 0);
   if (!preserveViewDirection || viewOffset.lengthSq() < 1e-6) {
-    viewOffset.copy(DEFAULT_VIEW_DIR).multiplyScalar(distance);
+    viewOffset.copy(ventingExplorerDefaultViewDir).multiplyScalar(distance);
   } else {
     viewOffset.setLength(distance);
   }
