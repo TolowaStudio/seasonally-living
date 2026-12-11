@@ -46,16 +46,33 @@ function StackPoster({ parts }: { parts: VentingPart[] }) {
   );
 }
 
-function StackVisual({ parts, activeId }: { parts: VentingPart[]; activeId: string }) {
+function StackVisual({
+  parts,
+  activeId,
+  onSelectPart,
+}: {
+  parts: VentingPart[];
+  activeId: string;
+  onSelectPart: (id: VentingPartId, index: number) => void;
+}) {
   const activeIndex = parts.findIndex((p) => p.id === activeId);
   return (
-    <div className="vent-assembly-visual" aria-hidden>
+    <div className="vent-assembly-visual">
       {parts.map((p, i) => {
         const show = i <= activeIndex;
+        const orderLabel = String(p.stackOrder).padStart(2, "0");
         return (
-          <div key={p.id} className={`vent-assembly-layer${show ? " is-on" : ""}`}>
-            <VentingPartSvg id={p.id} active={p.id === activeId} />
-          </div>
+          <button
+            key={p.id}
+            type="button"
+            className={`vent-assembly-layer${show ? " is-on" : ""}`}
+            aria-label={`Part ${orderLabel}: ${p.officialName}, show this part's card`}
+            onClick={() => onSelectPart(p.id, i)}
+          >
+            <span className="vent-assembly-layer-glyph" aria-hidden>
+              <VentingPartSvg id={p.id} active={p.id === activeId} />
+            </span>
+          </button>
         );
       })}
     </div>
@@ -95,6 +112,14 @@ export default function VentingScrollAssembly() {
     return () => observer.disconnect();
   }, [motionOk]);
 
+  const selectPart = (id: VentingPartId, index: number) => {
+    setActiveId(id);
+    const step = stepRefs.current[index];
+    if (step) {
+      step.scrollIntoView({ behavior: motionOk ? "smooth" : "auto", block: "start" });
+    }
+  };
+
   const staticParts = VENTING_PARTS_BY_ORDER;
 
   return (
@@ -131,7 +156,7 @@ export default function VentingScrollAssembly() {
         <div className={`vent-assembly-body${motionOk ? " motion-on" : ""}`}>
           {motionOk && (
             <aside className="vent-assembly-sticky">
-              <StackVisual parts={scrollParts} activeId={activeId} />
+              <StackVisual parts={scrollParts} activeId={activeId} onSelectPart={selectPart} />
             </aside>
           )}
           <div className="vent-assembly-steps">
@@ -139,6 +164,7 @@ export default function VentingScrollAssembly() {
               <div
                 key={part.id}
                 data-part={part.id}
+                style={{ scrollMarginTop: "var(--nav-h)" }}
                 ref={(el) => {
                   stepRefs.current[i] = el;
                 }}
