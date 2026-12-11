@@ -7,6 +7,7 @@ import CtaBand from "@/components/CtaBand";
 import RelatedLines from "@/components/RelatedLines";
 import RichTitle from "@/components/RichTitle";
 import Crumbs from "@/components/Crumbs";
+import VentingExplorerSection from "@/components/VentingExplorerSection";
 import VentingScrollAssembly from "@/components/VentingScrollAssembly";
 import { HERO_ART } from "@/content/heroes";
 import { SETTINGS } from "@/content/settings";
@@ -83,6 +84,8 @@ export default async function VentingPage() {
       </section>
 
       <VentingScrollAssembly />
+
+      <VentingExplorerSection />
 
       <section className="section-sm bg-bone">
         <div className="wrap">
