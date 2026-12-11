@@ -9,6 +9,7 @@ import PageHero from "@/components/PageHero";
 import RichTitle from "@/components/RichTitle";
 import SectionHead from "@/components/SectionHead";
 import VentingScrollAssembly from "@/components/venting/VentingScrollAssembly";
+import VentingSupplementalParts from "@/components/venting/VentingSupplementalParts";
 import { HERO_ART } from "@/content/heroes";
 import { ventingScrollSteps } from "@/content/venting-parts";
 import { getVentingPage } from "@/lib/sanity";
@@ -88,6 +89,7 @@ export default async function VentingPage() {
             lead="DuraVent DuraTech Class A, through the ceiling — part by part, with what each one does and what goes wrong when it is skipped."
           />
           <VentingScrollAssembly steps={steps} />
+          <VentingSupplementalParts />
         </div>
       </section>
 

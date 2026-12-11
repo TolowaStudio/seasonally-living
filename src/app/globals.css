@@ -996,12 +996,15 @@ header.over-photo .nav-dd-panel { --clay: #0b5d6b; }
 }
 .venting-stack-layer svg { width: 100%; height: auto; }
 .venting-step {
-  padding: 28px 0;
+  padding: 28px 0 28px 16px;
   border-bottom: 1px solid var(--line-soft);
-  opacity: 0.55;
-  transition: opacity 0.3s ease;
+  border-left: 3px solid transparent;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
 }
-.venting-step-active { opacity: 1; }
+.venting-step-active {
+  border-left-color: var(--clay);
+  background-color: var(--paper-2);
+}
 .venting-step-list { list-style: decimal; padding-left: 1.25rem; display: grid; gap: 20px; }
 .venting-brand-list { list-style: none; display: grid; gap: 22px; }
 .venting-brand-list li { display: flex; gap: 20px; align-items: flex-start; }
@@ -1011,7 +1014,7 @@ header.over-photo .nav-dd-panel { --clay: #0b5d6b; }
   .venting-poster-moment { position: relative; top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .venting-step { opacity: 1; transition: none; }
+  .venting-step { transition: none; }
   .venting-poster-moment { position: relative; }
   .venting-stack-stage { position: relative; top: 0; }
 }

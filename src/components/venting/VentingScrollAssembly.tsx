@@ -25,6 +25,7 @@ const emptySubscribe = () => () => {};
 
 function StaticStack({ steps }: Props) {
   const wallParts = VENTING_WALL_VARIANT_IDS.map((id) => VENTING_PARTS.find((p) => p.id === id)).filter(Boolean) as VentingPart[];
+  const firestop = VENTING_PARTS.find((p) => p.id === "firestop-radiation-shield");
   return (
     <div className="venting-static-stack" data-testid="venting-static-stack">
       <p className="body-muted" style={{ marginBottom: 20 }}>
@@ -41,8 +42,19 @@ function StaticStack({ steps }: Props) {
           );
         })}
       </div>
+      {firestop && (
+        <div style={{ marginTop: 40 }}>
+          <p className="kicker">At every floor penetration</p>
+          <div className="venting-poster-line" style={{ marginTop: 16 }}>
+            <div className="venting-poster-cell">
+              <VentingPartSvg partId={firestop.id} reveal={1} />
+              <VentingPartLabel part={firestop} />
+            </div>
+          </div>
+        </div>
+      )}
       <div style={{ marginTop: 40 }}>
-        <p className="kicker">Through-the-wall parts</p>
+        <p className="kicker">Through-the-wall route</p>
         <div className="venting-poster-line" style={{ marginTop: 16 }}>
           {wallParts.map((part) => (
             <div key={part.id} className="venting-poster-cell">
@@ -100,7 +112,10 @@ export default function VentingScrollAssembly({ steps }: Props) {
     return () => observer.disconnect();
   }, [isClient, reduceMotion, steps.length]);
 
-  if (!isClient || reduceMotion) {
+  const canScrollAssemble =
+    isClient && !reduceMotion && typeof window !== "undefined" && "IntersectionObserver" in window;
+
+  if (!canScrollAssemble) {
     return <StaticStack steps={steps} />;
   }
 

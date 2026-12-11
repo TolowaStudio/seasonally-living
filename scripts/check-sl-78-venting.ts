@@ -9,7 +9,9 @@ import { VENTING } from "../src/content/venting-page.ts";
 import {
   VENTING_PARTS,
   VENTING_SCROLL_ASSEMBLY_IDS,
+  VENTING_SUPPLEMENTAL_IDS,
   ventingScrollSteps,
+  ventingSupplementalParts,
 } from "../src/content/venting-parts.ts";
 import { mergeContent } from "../src/lib/merge.ts";
 import {
@@ -51,8 +53,18 @@ const scrollIds = scrollSteps.map((p) => p.id);
 assert.deepEqual(scrollIds, [...VENTING_SCROLL_ASSEMBLY_IDS], "scroll assembly order");
 
 const assembly = readFileSync(join(root, "src/components/venting/VentingScrollAssembly.tsx"), "utf8");
+const ventingPageTsx = readFileSync(join(root, "src/app/venting/page.tsx"), "utf8");
 assert.match(assembly, /officialName/, "assembly must render official DuraVent names from shared data");
 assert.match(assembly, /venting-static-stack/, "reduced-motion / no-JS fallback stack required");
+assert.match(ventingPageTsx, /VentingSupplementalParts/, "motion visitors must see supplemental parts on the page");
+assert.equal(
+  ventingScrollSteps().length + ventingSupplementalParts().length,
+  12,
+  "scroll steps + supplemental ids cover all 12 parts",
+);
+assert.equal(VENTING_SUPPLEMENTAL_IDS.length, 4);
+const coveredIds = new Set([...VENTING_SCROLL_ASSEMBLY_IDS, ...VENTING_SUPPLEMENTAL_IDS]);
+assert.equal(coveredIds.size, 12, "scroll + supplemental must cover every part once");
 
 assert.match(VENTING.hero.title.emphasis ?? "", /stovepipe/i, "hook headline");
 assert.equal(VENTING.brands.items[0]?.name, "DuraVent", "DuraVent leads the counter list");

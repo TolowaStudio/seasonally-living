@@ -155,5 +155,20 @@ export function ventingScrollSteps(): VentingPart[] {
   });
 }
 
-/** Wall-route parts shown in the teaching sidebar (not in the ceiling scroll stack). */
-export const VENTING_WALL_VARIANT_IDS = ["wall-thimble", "elbow-strap", "tee-cap-support", "firestop-radiation-shield"] as const;
+/** Through-the-wall route parts (same data module; not in the ceiling scroll stack). */
+export const VENTING_WALL_VARIANT_IDS = ["wall-thimble", "elbow-strap", "tee-cap-support"] as const;
+
+/** Listed parts taught outside the ceiling scroll (firestop at each floor + wall route). */
+export const VENTING_SUPPLEMENTAL_IDS = ["firestop-radiation-shield", ...VENTING_WALL_VARIANT_IDS] as const;
+
+export function ventingSupplementalParts(): VentingPart[] {
+  return VENTING_SUPPLEMENTAL_IDS.map((id) => {
+    const p = ventingPartById(id);
+    if (!p) throw new Error(`Missing venting part: ${id}`);
+    return p;
+  });
+}
+
+export function ventingAllPartsTeachingOrder(): VentingPart[] {
+  return [...VENTING_PARTS].sort((a, b) => a.stackOrder - b.stackOrder);
+}
