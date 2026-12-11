@@ -46,6 +46,16 @@ assert.doesNotMatch(
 );
 
 const explorerSrc = readFileSync(join(root, "src/components/VentingChimneyExplorer.tsx"), "utf8");
+assert.match(
+  explorerSrc,
+  /sceneRef\.current\s*=\s*\{[\s\S]*?\};\s*\n\s*applySelection/,
+  "mount applies selection highlight after scene init",
+);
+assert.match(
+  explorerSrc,
+  /applySelection\(selectedIdRef\.current\);\s*\n\s*applyExplode\(explodeRef\.current\)/,
+  "mount reapplies selection and explode from refs after lazy load",
+);
 assert.match(explorerSrc, /OrbitControls/, "orbit controls for mouse and touch");
 assert.match(explorerSrc, /pointerdown/, "click/tap selection on canvas");
 assert.match(explorerSrc, /explodeSpacing/, "explode along stack axis");

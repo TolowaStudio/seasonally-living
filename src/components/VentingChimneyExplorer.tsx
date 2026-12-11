@@ -31,6 +31,14 @@ function setHighlight(group: THREE.Group, on: boolean) {
 
 export default function VentingChimneyExplorer({ selectedId, onSelect, explode }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
+  const selectedIdRef = useRef(selectedId);
+  const explodeRef = useRef(explode);
+  useEffect(() => {
+    selectedIdRef.current = selectedId;
+  }, [selectedId]);
+  useEffect(() => {
+    explodeRef.current = explode;
+  }, [explode]);
   const onSelectRef = useRef(onSelect);
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -137,6 +145,8 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
     const pointer = new THREE.Vector2();
 
     sceneRef.current = { renderer, camera, controls, groups, raycaster, pointer };
+    applySelection(selectedIdRef.current);
+    applyExplode(explodeRef.current);
 
     let frame = 0;
     const animate = () => {
@@ -191,6 +201,8 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
       mount.removeChild(renderer.domElement);
       sceneRef.current = null;
     };
+    // Scene mounts once; applySelection/applyExplode are stable and read sceneRef at call time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional single mount
   }, []);
 
   return (
