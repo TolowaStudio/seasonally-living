@@ -6,6 +6,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { VentingPartId } from "@/content/venting-parts";
 import {
   buildPartGroup,
+  explodedStackWorldBounds,
   explodeSpacing,
   fitCameraDistanceForAspect,
   PART_HEIGHT,
@@ -38,10 +39,21 @@ function applyFitToStack(
   controls: OrbitControls,
   aspect: number,
   explodeT: number,
+  preserveViewDirection: boolean,
 ) {
+  const { centerY } = explodedStackWorldBounds(explodeT);
   const distance = fitCameraDistanceForAspect(aspect, explodeT);
-  camera.position.copy(DEFAULT_VIEW_DIR).multiplyScalar(distance);
-  controls.target.set(0, 0, 0);
+  const target = controls.target;
+  target.set(0, centerY, 0);
+
+  const viewOffset = camera.position.clone().sub(target);
+  if (!preserveViewDirection || viewOffset.lengthSq() < 1e-6) {
+    viewOffset.copy(DEFAULT_VIEW_DIR).multiplyScalar(distance);
+  } else {
+    viewOffset.setLength(distance);
+  }
+  camera.position.copy(target).add(viewOffset);
+
   controls.minDistance = distance * 0.45;
   controls.maxDistance = distance * 2.4;
   controls.update();
@@ -100,7 +112,7 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
     const w = mount.clientWidth;
     const h = mount.clientHeight;
     if (w < 1 || h < 1) return;
-    applyFitToStack(ctx.camera, ctx.controls, w / h, explode);
+    applyFitToStack(ctx.camera, ctx.controls, w / h, explode, true);
   }, [sceneReady, explode, applyExplode]);
 
   useEffect(() => {
@@ -162,7 +174,7 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    applyFitToStack(camera, controls, width / height, explodeFitRef.current);
+    applyFitToStack(camera, controls, width / height, explodeFitRef.current, false);
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -185,7 +197,7 @@ export default function VentingChimneyExplorer({ selectedId, onSelect, explode }
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      applyFitToStack(camera, controls, w / h, explodeFitRef.current);
+      applyFitToStack(camera, controls, w / h, explodeFitRef.current, true);
     };
     const ro = new ResizeObserver(onResize);
     ro.observe(mount);

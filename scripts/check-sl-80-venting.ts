@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { VENTING_PARTS_BY_ORDER } from "../src/content/venting-parts.ts";
 import {
   assembledStackHeight,
+  explodedStackWorldBounds,
   fitCameraDistanceForAspect,
   restOffsets,
   stackPartIds,
@@ -62,7 +63,29 @@ assert.ok(
 );
 assert.ok(phoneDist >= desktopDist * 0.85, "narrow aspect does not under-frame vs desktop");
 
+const boundsExploded = explodedStackWorldBounds(1);
+const boundsRest = explodedStackWorldBounds(0);
+assert.ok(boundsExploded.height > boundsRest.height, "exploded stack height exceeds rest height");
+assert.ok(
+  boundsExploded.centerY > boundsRest.centerY,
+  "explode shifts world bounds upward so orbit target must move",
+);
+assert.ok(
+  fitCameraDistanceForAspect(16 / 9, 1) > fitCameraDistanceForAspect(16 / 9, 0),
+  "full explode needs a farther camera than assembled rest",
+);
+
 assert.match(explorerSrc, /fitCameraDistanceForAspect/, "explorer derives camera distance from stack bounds");
+assert.match(
+  explorerSrc,
+  /explodedStackWorldBounds/,
+  "fit-to-view centers orbit on explode-adjusted stack bounds",
+);
+assert.match(
+  explorerSrc,
+  /preserveViewDirection:\s*boolean/,
+  "resize/refit preserves user orbit direction",
+);
 assert.match(
   explorerSrc,
   /applyFitToStack[\s\S]*onResize/,

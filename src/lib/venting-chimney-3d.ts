@@ -201,18 +201,43 @@ export function assembledStackHeight(): number {
   return top;
 }
 
+/** World-space vertical bounds after stack Y centering and explode offsets. */
+export function explodedStackWorldBounds(explodeT = 0): {
+  centerY: number;
+  height: number;
+  halfWidth: number;
+} {
+  const stackTop = assembledStackHeight();
+  const stackCenterY = -stackTop / 2;
+  const gap = explodeSpacing();
+  const offsets = restOffsets();
+  let minLocal = Infinity;
+  let maxLocal = -Infinity;
+  STACK_ORDER.forEach((id, index) => {
+    const base = (offsets.get(id) ?? 0) + index * gap * Math.max(0, explodeT);
+    minLocal = Math.min(minLocal, base);
+    maxLocal = Math.max(maxLocal, base + PART_HEIGHT[id]);
+  });
+  const minY = stackCenterY + minLocal;
+  const maxY = stackCenterY + maxLocal;
+  return {
+    centerY: (minY + maxY) / 2,
+    height: maxY - minY,
+    halfWidth: assembledStackHalfWidth(),
+  };
+}
+
 /**
  * Camera distance so the full stack fits in a perspective view (matches explorer camera).
  * Used on load and resize for desktop and phone aspects.
  */
 export function fitCameraDistanceForAspect(aspect: number, explodeT = 0): number {
   if (!(aspect > 0)) return 8;
-  const height =
-    assembledStackHeight() + Math.max(0, explodeT) * (STACK_ORDER.length - 1) * explodeSpacing();
-  const halfW = assembledStackHalfWidth();
+  const { height, halfWidth } = explodedStackWorldBounds(explodeT);
+  const halfH = height / 2;
   const fovRad = (CAMERA_FOV_DEG * Math.PI) / 180;
-  const fitHeight = height / 2 / Math.tan(fovRad / 2);
-  const fitWidth = halfW / Math.tan(fovRad / 2) / aspect;
+  const fitHeight = halfH / Math.tan(fovRad / 2);
+  const fitWidth = halfWidth / Math.tan(fovRad / 2) / aspect;
   return Math.max(fitHeight, fitWidth) * FIT_MARGIN;
 }
 
