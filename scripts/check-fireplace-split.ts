@@ -14,6 +14,7 @@ import {
 import { applySl61ToSettings } from "../src/lib/hearth-catalog-sl61.ts";
 import { applySl76ToSettings } from "../src/lib/sl-76-wellness-section.ts";
 import { applySl77ToSettings, fireNavMatchesSl77Contract } from "../src/lib/sl-77-fire-nav.ts";
+import { applySl78ToSettings } from "../src/lib/sl-78-venting.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
@@ -51,9 +52,12 @@ const seededFireNav = {
 };
 
 const overlay = mergeContent(SETTINGS, { navGroups: [SETTINGS.navGroups[0], seededFireNav] });
-const patched = applySl77ToSettings(
-  applySl76ToSettings(
-    applyFireplaceSplitToSettings(applySl61ToSettings(overlay, SETTINGS), SETTINGS),
+const patched = applySl78ToSettings(
+  applySl77ToSettings(
+    applySl76ToSettings(
+      applyFireplaceSplitToSettings(applySl61ToSettings(overlay, SETTINGS), SETTINGS),
+      SETTINGS,
+    ),
     SETTINGS,
   ),
   SETTINGS,

@@ -405,8 +405,8 @@ export const LINES: LineContent[] = [
     seo: { title: "Hearth Products & Venting Supplies", description: `Venting pipe and parts, mantels, screens, stove paint, gaskets and cleaners in Wenatchee, with venting design from the crew that has done it since ${FOUNDED}.` },
     interest: "venting",
     hero: { kicker: "Fire · Hearth & venting supplies", title: { before: "The region's ", emphasis: "Venting Counter." }, lead: "Come up and design with us. DuraVent, Selkirk, AmeriVent and Excel on the shelf—HeatFab by special order—plus mantels, screens and the maintenance essentials that keep a stove or fireplace looking and working right.", image: IMG.stoveMinimal, alt: "A modern wood stove burning in a bright room", cta: "Get help with venting" },
-    points: { kicker: "On the shelves", title: "Parts, finish and know-how.", lead: "Comfort, Safety, and Leisure—with Safety first in every venting plan. Homeowner or contractor: bring your question and leave with the right part.", items: [
-      { title: "Venting & parts", body: "DuraVent, Selkirk, AmeriVent, Excel and common fittings on the shelf — plus a link to our Class A teaching page right below. Bring your appliance label to the counter." },
+    points: { kicker: "On the shelves", title: "Parts, finish and know-how.", lead: "Comfort, Safety, and Leisure—with safety first in every venting plan. Homeowner or contractor: bring your question and leave with the right part.", items: [
+      { title: "Venting & parts", body: "Class A systems, connector pipe, and how a chimney stacks — see our venting guide at /venting. DuraVent, Selkirk, AmeriVent and Excel on the shelf; HeatFab by special order." },
       { title: "Mantels & screens", body: "Non-combustible and handcrafted wood mantels, and decorative screens to finish the hearth." },
       { title: "Maintenance essentials", body: "High-temp stove paint, gaskets, glass cleaner and the accessories that keep a stove in shape." },
     ] },

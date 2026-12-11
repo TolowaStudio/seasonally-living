@@ -1,32 +1,33 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import Icon from "@/components/Icon";
-import PageHero from "@/components/PageHero";
-import SectionHead from "@/components/SectionHead";
-import CtaBand from "@/components/CtaBand";
-import RelatedLines from "@/components/RelatedLines";
-import RichTitle from "@/components/RichTitle";
 import Crumbs from "@/components/Crumbs";
+import CtaBand from "@/components/CtaBand";
+import Icon from "@/components/Icon";
+import JsonLd from "@/components/JsonLd";
+import PageHero from "@/components/PageHero";
+import RichTitle from "@/components/RichTitle";
+import SectionHead from "@/components/SectionHead";
 import VentingExplorerSection from "@/components/VentingExplorerSection";
 import VentingScrollAssembly from "@/components/VentingScrollAssembly";
+import VentingSupplementalParts from "@/components/venting/VentingSupplementalParts";
 import { HERO_ART } from "@/content/heroes";
-import { SETTINGS } from "@/content/settings";
-import type { VentingContent } from "@/content/types";
-import { getPage } from "@/lib/sanity";
-import { SITE_TITLE_SUFFIX, socialMeta } from "@/lib/seo";
+import { getVentingPage } from "@/lib/sanity";
+import { SITE_TITLE_SUFFIX, faqJsonLd, socialMeta } from "@/lib/seo";
 
-// Content: Sanity document "page-venting" (fallback: src/content/venting-page.ts).
 export const revalidate = 60;
 
+const SL78_PATH = "/venting";
+
 export async function generateMetadata(): Promise<Metadata> {
-  const c = await getPage<VentingContent>("/venting");
+  const c = await getVentingPage();
   return {
     title: c.seo.title,
     description: c.seo.description,
     ...socialMeta({
       fullTitle: `${c.seo.title} | ${SITE_TITLE_SUFFIX}`,
       description: c.seo.description,
-      path: "/venting",
+      path: SL78_PATH,
       ogKey: "venting",
       ogAlt: c.hero.alt,
     }),
@@ -34,132 +35,121 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function VentingPage() {
-  const c = await getPage<VentingContent>("/venting");
+  const c = await getVentingPage();
   const book = `/visit?interest=${c.interest}#book`;
-  const tel = SETTINGS.phoneTel;
 
   return (
     <main>
-      <Crumbs path="/venting" leaf="Venting & chimney" />
+      <Crumbs path={SL78_PATH} leaf="Venting" />
+      <JsonLd data={faqJsonLd(c.faq.map((f) => ({ q: f.question, a: f.answer })))} />
+
       <PageHero
         kicker={c.hero.kicker}
         title={<RichTitle t={c.hero.title} />}
         lead={c.hero.lead}
         image={c.hero.image}
         alt={c.hero.alt}
-        position={c.hero.position}
         art={HERO_ART["/venting"]}
       >
         <Link href={book} className="btn btn-primary btn-lg">
           {c.hero.cta} <Icon name="arrow" size={18} />
         </Link>
-        <a href={`tel:${tel}`} className="btn btn-lg btn-glass">
-          {c.closing.phoneDisplay}
-        </a>
+        <Link href="/hearth-supplies" className="btn btn-lg btn-glass">
+          Venting Counter parts
+        </Link>
       </PageHero>
 
-      <section className="section-sm">
-        <div className="wrap">
-          <p className="h-md" style={{ fontSize: "clamp(22px, 3vw, 28px)", maxWidth: "48ch" }}>
-            {c.tagline.before}
-            <em style={{ fontStyle: "normal", color: "var(--clay)", fontWeight: 600 }}>{c.tagline.emphasis}</em>
-            {c.tagline.after}
-          </p>
+      <section className="section" style={{ scrollMarginTop: "var(--nav-h)" }}>
+        <div className="wrap narrow">
+          <h2 className="h-xl">{c.hook.title}</h2>
+          <p className="lead" style={{ marginTop: 18 }}>{c.hook.lead}</p>
+          <p className="body-muted" style={{ marginTop: 14, fontStyle: "italic" }}>{c.safetyTagline}</p>
+          <ul className="list-check" style={{ marginTop: 24 }}>
+            {c.hook.bullets.map((b) => (
+              <li key={b}>
+                <Icon name="check" size={16} /> {b}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="section" style={{ scrollMarginTop: "var(--nav-h)" }}>
-        <div className="wrap grid-2" style={{ alignItems: "start", gap: 48 }}>
-          <div>
-            <span className="kicker">{c.hook.kicker}</span>
-            <h2 className="h-lg" style={{ marginTop: 14 }}>{c.hook.title}</h2>
-            <p className="body-muted" style={{ marginTop: 14 }}>{c.hook.body}</p>
-          </div>
-          <div>
-            <span className="kicker">{c.system.kicker}</span>
-            <h2 className="h-lg" style={{ marginTop: 14 }}>{c.system.title}</h2>
-            <p className="body-muted" style={{ marginTop: 14 }}>{c.system.body}</p>
-          </div>
+      <section className="section bg-paper2" id="what-a-system-is">
+        <div className="wrap">
+          <SectionHead kicker={c.system.kicker} title={c.system.title} lead={c.system.lead} />
         </div>
       </section>
 
       <VentingScrollAssembly />
-
+      <VentingSupplementalParts />
       <VentingExplorerSection />
 
-      <section className="section-sm bg-bone">
+      <section className="section bg-paper2" id="what-wrong-looks-like">
         <div className="wrap">
-          <SectionHead kicker={c.connectorExplainer.kicker} title={c.connectorExplainer.title} lead={c.connectorExplainer.body} />
-          <div className="grid-2" style={{ marginTop: 40, gap: 28 }}>
-            <div className="card" style={{ padding: 28 }}>
-              <h3 className="h-md" style={{ fontSize: 20 }}>DVL / DuraBlack connector pipe</h3>
-              <p className="body-muted" style={{ marginTop: 12 }}>{c.connectorExplainer.connectorNote}</p>
-            </div>
-            <div className="card" style={{ padding: 28 }}>
-              <h3 className="h-md" style={{ fontSize: 20 }}>Chimney pipe (Class A, insulated)</h3>
-              <p className="body-muted" style={{ marginTop: 12 }}>{c.connectorExplainer.classANote}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="wrap">
-          <SectionHead kicker={c.failures.kicker} title={c.failures.title} />
-          <div className="grid-2" style={{ marginTop: 40, gap: 24 }}>
-            {c.failures.items.map((item) => (
-              <div key={item.title} className="season-card">
-                <Icon name="shield" size={22} style={{ color: "var(--clay)" }} />
-                <p className="h-md" style={{ marginTop: 14, fontSize: 22 }}>{item.title}</p>
-                <p className="body-muted" style={{ marginTop: 8 }}>{item.body}</p>
-              </div>
+          <SectionHead kicker={c.wrongLooks.kicker} title={c.wrongLooks.title} />
+          <div className="grid-2" style={{ marginTop: 40 }}>
+            {c.wrongLooks.items.map((item) => (
+              <article key={item.title} className="season-card">
+                <p className="h-md" style={{ fontSize: 20 }}>{item.title}</p>
+                <p className="body-muted" style={{ marginTop: 10 }}>{item.body}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section-sm bg-bone" id="counter" style={{ scrollMarginTop: "var(--nav-h)" }}>
+      <section className="section" id="connector-vs-chimney">
+        <div className="wrap split">
+          <div>
+            <span className="kicker">{c.connectorVsChimney.kicker}</span>
+            <h2 className="h-xl" style={{ marginTop: 18 }}>{c.connectorVsChimney.title}</h2>
+            <p className="lead" style={{ marginTop: 18 }}>{c.connectorVsChimney.body}</p>
+            <ul className="list-check" style={{ marginTop: 20 }}>
+              {c.connectorVsChimney.bullets.map((b) => (
+                <li key={b}>
+                  <Icon name="check" size={16} /> {b}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="photo" style={{ aspectRatio: "4 / 5", position: "relative" }}>
+            <Image src={c.hero.image} alt="" fill sizes="(max-width: 940px) 100vw, 50vw" />
+          </div>
+        </div>
+      </section>
+
+      <section className="section-sm" id="venting-counter">
         <div className="wrap">
           <SectionHead kicker={c.brands.kicker} title={c.brands.title} lead={c.brands.lead} />
-          <ol className="vent-brand-list" style={{ marginTop: 36 }}>
+          <ol className="venting-brand-list" style={{ marginTop: 36 }}>
             {c.brands.items.map((b, i) => (
-              <li key={b.name} className="card" style={{ padding: "22px 26px", marginBottom: 12 }}>
-                <span className="eyebrow">{i === 0 ? "Lead line" : i === c.brands.items.length - 1 ? "Special order" : "On the shelf"}</span>
-                <p className="h-md" style={{ marginTop: 8, fontSize: 24 }}>{b.name}</p>
-                <p className="body-muted" style={{ marginTop: 8 }}>{b.note}</p>
+              <li key={b.name}>
+                <span className="index">{String(i + 1).padStart(2, "0")}</span>
+                <div>
+                  <p className="h-md" style={{ fontSize: 22 }}>{b.name}</p>
+                  <p className="body-muted" style={{ marginTop: 6 }}>{b.note}</p>
+                </div>
               </li>
             ))}
           </ol>
-          <p className="body-muted" style={{ marginTop: 20 }}>
-            <Link href="/hearth-supplies" style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>
-              Hearth & venting supplies
-            </Link>{" "}
-            — mantels, screens and parts on the shelf with this teaching page linked from the counter.
-          </p>
         </div>
       </section>
 
-      <section className="section-sm">
-        <div className="wrap">
-          <SectionHead kicker={c.faq.kicker} title={c.faq.title} />
-          <div className="grid-2" style={{ marginTop: 32, gap: 24 }}>
-            {c.faq.items.map((item) => (
-              <div key={item.title} className="card" style={{ padding: 28 }}>
-                <h3 className="h-md" style={{ fontSize: 20 }}>{item.title}</h3>
-                <p className="body-muted" style={{ marginTop: 10 }}>{item.body}</p>
+      <section className="section bg-paper2" id="faq">
+        <div className="wrap narrow">
+          <SectionHead kicker="FAQ" title="Quick answers." />
+          <dl style={{ marginTop: 32 }}>
+            {c.faq.map((item) => (
+              <div key={item.question} style={{ marginBottom: 28 }}>
+                <dt className="h-md" style={{ fontSize: 20 }}>{item.question}</dt>
+                <dd className="body-muted" style={{ marginTop: 8 }}>{item.answer}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      <RelatedLines current="/venting" />
-      <CtaBand
-        title={c.closing.title}
-        body={`${c.closing.body} Call ${c.closing.phoneDisplay}.`}
-        cta={c.closing.cta}
-        href={book}
-      />
+      <CtaBand title={c.closing.title} body={c.closing.body} cta={c.closing.cta} href={book} />
     </main>
   );
 }

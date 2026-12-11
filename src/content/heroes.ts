@@ -39,7 +39,7 @@ export const HERO_ART: Record<string, HeroArt> = {
   "/fireplaces/gas": art("fireplaces-gas-electric", "A linear gas fireplace in a modern living room, the Wenatchee Valley at dusk through the windows"),
   "/fireplaces/electric": art("fireplaces-gas-electric", "An electric fireplace glowing in a mantel, evening light through the windows over the Wenatchee Valley"),
   "/service": art("service", "A stone chimney with a steel cap and a thin wisp of wood smoke over a snowy roof at dusk"),
-  "/venting": art("service", "A stone chimney with a steel cap and a thin wisp of wood smoke over a snowy roof at dusk", "center 40%"),
+  "/venting": art("service", "Evening light over a snowy roofline and a clean chimney stack — atmosphere only, not a parts diagram"),
   "/hearth-supplies": art("hearth-supplies", "A fire in a cast-iron stove beside a stack of split wood and a pair of leather gloves"),
   "/hot-tubs": art("hot-tubs", "A hot tub steaming on a snowy cedar deck above orchards and the Columbia River at winter twilight"),
   "/swim-spas": art("swim-spas", "A swim spa set into a stone terrace above a lake and golden hills on a summer evening"),
