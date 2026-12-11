@@ -7,7 +7,7 @@ import { VentingPartSvg } from "./VentingPartSvg";
 
 function PartCard({ part }: { part: VentingPart }) {
   return (
-    <article className="vent-assembly-step card" data-part={part.id} style={{ padding: 28 }}>
+    <article className="vent-assembly-step card" style={{ padding: 28 }}>
       <span className="eyebrow">Part {String(part.stackOrder).padStart(2, "0")}</span>
       <h3 className="h-md" style={{ marginTop: 10, fontSize: 22 }}>
         {part.officialName}
@@ -134,6 +134,7 @@ export default function VentingScrollAssembly() {
             {scrollParts.map((part, i) => (
               <div
                 key={part.id}
+                data-part={part.id}
                 ref={(el) => {
                   stepRefs.current[i] = el;
                 }}
