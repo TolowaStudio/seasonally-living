@@ -35,9 +35,17 @@ function assertSl90Contract(): void {
     /if \(!canWebgl\)\s*\{\s*return null/,
     "WebGL-unavailable path must still render the section (poster fallback)",
   );
+  assert.match(sectionSrc, /subscribeClientHydrated/, "WebGL branch waits for client hydration before no-WebGL UI");
+  assert.match(sectionSrc, /staticFallback/, "static poster mode only after probe");
   assert.match(sectionSrc, /vent-explorer-visuals--static/, "static layout when WebGL is off");
+  assert.doesNotMatch(
+    sectionSrc,
+    /role="status"[\s\S]*Interactive 3D needs WebGL/,
+    "no live-region false WebGL failure before probe",
+  );
   assert.doesNotMatch(sectionSrc, /briefs\/assets-sl90/, "explorer section must not reference local asset bundle");
 
+  assert.match(showcaseData, /composite shingle roof/i, "photoreal alt describes roof covering accurately");
   assert.match(showcaseData, /chimney cap/i, "photoreal alt names chimney cap");
   assert.match(showcaseData, /storm collar/i, "photoreal alt names storm collar");
   assert.match(showcaseData, /roof flashing/i, "photoreal alt names roof flashing");

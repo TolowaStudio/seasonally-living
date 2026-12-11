@@ -5,7 +5,12 @@ import Image from "next/image";
 import { useSyncExternalStore } from "react";
 import { VENTING_SHOWCASE } from "@/content/venting-showcase";
 import { VENTING_PARTS_BY_ORDER } from "@/content/venting-parts";
-import { probeWebglAvailable } from "@/lib/webgl-probe";
+import {
+  getClientHydratedServerSnapshot,
+  getClientHydratedSnapshot,
+  probeWebglAvailable,
+  subscribeClientHydrated,
+} from "@/lib/webgl-probe";
 import {
   useVentingExplorerState,
   VentingExplorerTeachingCard,
@@ -60,8 +65,17 @@ function VentingExplodedPoster({ prominent }: { prominent: boolean }) {
 }
 
 export default function VentingExplorerSection() {
+  const clientReady = useSyncExternalStore(
+    subscribeClientHydrated,
+    getClientHydratedSnapshot,
+    getClientHydratedServerSnapshot,
+  );
   const canWebgl = useSyncExternalStore(subscribeWebgl, getWebglSnapshot, getWebglServerSnapshot);
   const { selectedId, setSelectedId, explode, setExplode } = useVentingExplorerState();
+
+  const webglProbed = clientReady;
+  const staticFallback = webglProbed && !canWebgl;
+  const show3d = !webglProbed || canWebgl;
 
   return (
     <section
@@ -72,17 +86,22 @@ export default function VentingExplorerSection() {
     >
       <div className="wrap">
         <span className="kicker">Explore the stack</span>
-        <h2 id="vent-explorer-heading" className="h-lg" style={{ marginTop: 14, maxWidth: "24ch" }}>
-          Spin it, explode it, tap any part.
+        <h2 id="vent-explorer-heading" className="h-lg" style={{ marginTop: 14, maxWidth: "28ch" }}>
+          {staticFallback ? "Tap a part to learn what it does." : "Spin it, explode it, tap any part."}
         </h2>
         <p className="body-muted" style={{ marginTop: 12, maxWidth: "54ch" }}>
-          Same twelve listed DuraTech parts as above — drag to orbit, pinch or scroll to zoom, use Explode to see
-          separation along the stack axis. Built for the front-counter monitor and your phone.
+          {staticFallback
+            ? "Same twelve DuraTech parts as above. Use the exploded diagram and the part list — teaching copy still comes from our parts sheet."
+            : "Same twelve listed DuraTech parts as above — drag to orbit, pinch or scroll to zoom, use Explode to see separation along the stack axis. Built for the front-counter monitor and your phone."}
         </p>
 
         <div className="vent-explorer-layout">
           <div className="vent-explorer-side">
-            {canWebgl ? (
+            {!webglProbed ? (
+              <p className="body-muted small" aria-busy="true">
+                Loading interactive explorer…
+              </p>
+            ) : canWebgl ? (
               <label className="vent-explorer-explode" htmlFor="vent-explode-range">
                 <span className="h-md" style={{ fontSize: 18 }}>
                   Explode
@@ -98,19 +117,21 @@ export default function VentingExplorerSection() {
                 />
               </label>
             ) : (
-              <p className="body-muted small" role="status">
+              <p className="body-muted small">
                 Interactive 3D needs WebGL. Use the exploded diagram and the part list below — same teaching content.
               </p>
             )}
             <VentingExplorerTeachingCard partId={selectedId} />
           </div>
-          <div className={`vent-explorer-visuals${canWebgl ? "" : " vent-explorer-visuals--static"}`}>
-            {canWebgl ? <VentingChimneyExplorer selectedId={selectedId} onSelect={setSelectedId} explode={explode} /> : null}
-            <VentingExplodedPoster prominent={!canWebgl} />
+          <div className={`vent-explorer-visuals${staticFallback ? " vent-explorer-visuals--static" : ""}`}>
+            {show3d ? (
+              <VentingChimneyExplorer selectedId={selectedId} onSelect={setSelectedId} explode={explode} />
+            ) : null}
+            <VentingExplodedPoster prominent={staticFallback} />
           </div>
         </div>
 
-        {canWebgl ? (
+        {webglProbed && canWebgl ? (
           <p className="small body-muted vent-explorer-hint">
             Drag to orbit · Scroll or pinch to zoom · Click the model or a part name below
           </p>

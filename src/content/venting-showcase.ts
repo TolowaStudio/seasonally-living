@@ -5,7 +5,7 @@ export const VENTING_SHOWCASE = {
     image: "seasonally-living/venting/photoreal-installed",
     width: 1920,
     height: 1280,
-    alt: "DuraTech Class A chimney above a cedar-shake roof: stainless chimney cap, insulated chimney pipe, storm collar, and roof flashing against an orchard valley backdrop",
+    alt: "DuraTech Class A chimney above a composite shingle roof: stainless chimney cap, insulated chimney pipe, storm collar, and roof flashing against an orchard valley backdrop",
   },
   explodedFlyouts: {
     image: "seasonally-living/venting/exploded-flyouts",

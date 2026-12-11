@@ -21,3 +21,26 @@ export function probeWebglAvailable(): boolean {
   }
   return cached;
 }
+
+let clientHydrated = false;
+const clientHydratedListeners = new Set<() => void>();
+
+/** After first client tick, flips true so WebGL UI does not use the SSR no-WebGL branch during hydration. */
+export function subscribeClientHydrated(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  clientHydratedListeners.add(onStoreChange);
+  queueMicrotask(() => {
+    if (clientHydrated) return;
+    clientHydrated = true;
+    for (const listener of clientHydratedListeners) listener();
+  });
+  return () => clientHydratedListeners.delete(onStoreChange);
+}
+
+export function getClientHydratedSnapshot(): boolean {
+  return clientHydrated;
+}
+
+export function getClientHydratedServerSnapshot(): boolean {
+  return false;
+}

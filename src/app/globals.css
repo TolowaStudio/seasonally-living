@@ -1112,6 +1112,6 @@ button.vent-assembly-layer .vent-assembly-layer-glyph { display: block; pointer-
 .vent-explorer-part-name { font-size: clamp(15px, 1.8vw, 17px); line-height: 1.25; }
 @media (max-width: 900px) {
   .vent-explorer-layout { grid-template-columns: 1fr; }
-  .vent-explorer-visuals { grid-template-columns: 1fr; }
-  .vent-explorer-canvas { order: -1; min-height: 320px; }
+  .vent-explorer-visuals { grid-template-columns: 1fr; order: -1; }
+  .vent-explorer-canvas { min-height: 320px; }
 }
