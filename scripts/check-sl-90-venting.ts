@@ -57,12 +57,11 @@ function assertImageUsesExportedId(componentSrc: string, idConst: string, label:
   );
 }
 
-function extractNoWebglBranch(visualBlock: string): string {
-  const marker = "if (!canWebgl)";
+function extractBranchBody(visualBlock: string, marker: string, label: string): string {
   const start = visualBlock.indexOf(marker);
-  assert.ok(start >= 0, "if (!canWebgl) present in ExplorerVisual");
+  assert.ok(start >= 0, `${label}: ${marker} present in ExplorerVisual`);
   const braceStart = visualBlock.indexOf("{", start + marker.length);
-  assert.ok(braceStart >= 0, "no-WebGL branch opening brace");
+  assert.ok(braceStart >= 0, `${label}: branch opening brace`);
   let depth = 0;
   for (let i = braceStart; i < visualBlock.length; i++) {
     if (visualBlock[i] === "{") depth++;
@@ -71,7 +70,30 @@ function extractNoWebglBranch(visualBlock: string): string {
       if (depth === 0) return visualBlock.slice(start, i + 1);
     }
   }
-  throw new Error("unclosed no-WebGL branch");
+  throw new Error(`unclosed ${label} branch`);
+}
+
+function extractWebglProbedBranch(visualBlock: string): string {
+  return extractBranchBody(visualBlock, "if (!webglProbed)", "webglProbed loading");
+}
+
+function extractNoWebglBranch(visualBlock: string): string {
+  const marker = "if (!canWebgl)";
+  return extractBranchBody(visualBlock, marker, "no-WebGL");
+}
+
+function assertWebglProbedLoadingBranch(probedBranch: string): void {
+  assert.match(probedBranch, /<VentingExplodedPoster/, "loading branch renders exploded poster");
+  assert.match(
+    probedBranch,
+    /vent-explorer-poster--fallback/,
+    "loading/SSR poster uses fallback class (visible below 900px; inline is hidden in CSS)",
+  );
+  assert.doesNotMatch(
+    probedBranch,
+    /vent-explorer-poster--inline/,
+    "loading branch must not use inline poster class hidden on phones",
+  );
 }
 
 function extractExplorerVisualBlock(sectionSrc: string): string {
@@ -181,23 +203,28 @@ function runSl90Contract(): void {
 
   const showcase = readSrc("src/components/VentingInstalledShowcase.tsx");
   assertImageUsesExportedId(showcase, "VENTING_PHOTOREAL_INSTALLED_ID", "VentingInstalledShowcase");
+  assert.match(showcase, /sizes=/, "showcase Image uses responsive sizes");
   assert.match(showcase, /VENTING_PHOTOREAL_INSTALLED_ALT/, "showcase uses spec alt text");
   assert.doesNotMatch(showcase, /cedar-shake roof/i, "showcase copy must match composition-shingle render");
 
   const poster = readSrc("src/components/VentingExplodedPoster.tsx");
   assertImageUsesExportedId(poster, "VENTING_EXPLODED_FLYOUTS_ID", "VentingExplodedPoster");
+  assert.match(poster, /sizes=/, "poster Image uses responsive sizes");
   assert.match(poster, /VENTING_EXPLODED_FLYOUTS_ALT/, "poster uses spec alt text");
 
   const sectionSrc = readSrc("src/components/VentingExplorerSection.tsx");
   const visualBlock = extractExplorerVisualBlock(sectionSrc);
   assert.match(sectionSrc, /subscribeClientHydrated/, "client hydration before WebGL UI branches");
-  assert.match(visualBlock, /if \(!webglProbed\)/, "loading shell before Three.js dynamic import");
-  assert.match(
-    visualBlock,
-    /if \(!webglProbed\)[\s\S]*<VentingExplodedPoster/,
-    "exploded poster present during SSR/loading (not only after probe)",
-  );
+  assertWebglProbedLoadingBranch(extractWebglProbedBranch(visualBlock));
   assertNoWebglFallbackBranch(extractNoWebglBranch(visualBlock));
+  assert.match(
+    sectionSrc,
+    /webglProbed && canWebgl \? \([\s\S]*id="vent-explode-range"/,
+    "explode slider only when WebGL probed and available",
+  );
+  assert.doesNotMatch(visualBlock, /VentingExplorerTeachingCard/, "teaching card stays outside ExplorerVisual");
+  assert.match(sectionSrc, /vent-explorer-parts/, "part picker mounted outside WebGL branches");
+  assert.match(sectionSrc, /role=\{staticFallback \? "status" : undefined\}/, "unavailable hint exposes status role when WebGL off");
   assert.doesNotMatch(visualBlock, /return null/, "explorer section must not vanish when WebGL is off");
 
   const explorerSrc = readSrc("src/components/VentingChimneyExplorer.tsx");
@@ -242,6 +269,15 @@ function runMutationGuards(): void {
   assertMutationFails(
     () => assertNoWebglFallbackBranch(extractNoWebglBranch(emptyFallback)),
     "MUTATION empty no-WebGL branch",
+  );
+
+  const noPosterWhileLoading = visualBlock.replace(
+    /<VentingExplodedPoster className="vent-explorer-poster vent-explorer-poster--fallback" \/>\n/,
+    "",
+  );
+  assertMutationFails(
+    () => assertWebglProbedLoadingBranch(extractWebglProbedBranch(noPosterWhileLoading)),
+    "MUTATION poster removed from webglProbed loading branch",
   );
 
   const explorerSrc = readSrc("src/components/VentingChimneyExplorer.tsx");

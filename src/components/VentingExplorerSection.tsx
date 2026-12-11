@@ -52,7 +52,7 @@ function ExplorerVisual({
   if (!webglProbed) {
     return (
       <div className="vent-explorer-visual-stack">
-        <VentingExplodedPoster className="vent-explorer-poster vent-explorer-poster--inline" />
+        <VentingExplodedPoster className="vent-explorer-poster vent-explorer-poster--fallback" />
         <div className="vent-explorer-canvas vent-explorer-canvas--loading" aria-busy="true">
           <p className="body-muted">Loading interactive explorer…</p>
         </div>
@@ -133,7 +133,10 @@ export default function VentingExplorerSection() {
         </div>
 
         {(webglProbed && canWebgl) || staticFallback ? (
-          <p className="small body-muted vent-explorer-hint">
+          <p
+            className="small body-muted vent-explorer-hint"
+            role={staticFallback ? "status" : undefined}
+          >
             {webglProbed && canWebgl
               ? "Drag to orbit · Scroll or pinch to zoom · Click the model or a part name below"
               : "Interactive 3D is unavailable here — use the labeled poster above and the part list below."}
