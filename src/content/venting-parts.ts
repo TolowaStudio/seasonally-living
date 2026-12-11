@@ -1,149 +1,180 @@
 /**
- * DuraVent DuraTech Class A all-fuel chimney parts (Installation Key).
- * Single source for Phase 1 /venting and Phase 2 3D explorer — official names only.
+ * DuraVent DuraTech Class A parts — single source for SL-78 (/venting) and SL-79 (3D explorer).
+ * Official names and teaching copy follow the Installation Key; stackOrder matches the 3D stack.
  */
 
-export type VentingPartVariant = "through-ceiling" | "through-wall";
+export type VentingPartId =
+  | "appliance-adapter"
+  | "connector-pipe"
+  | "ceiling-support-box"
+  | "chimney-pipe"
+  | "attic-insulation-shield"
+  | "firestop-radiation-shield"
+  | "elbow-strap"
+  | "tee-cap-support"
+  | "wall-thimble"
+  | "flashing"
+  | "storm-collar"
+  | "chimney-cap";
 
 export type VentingPart = {
-  id: string;
-  /** Official DuraVent product name as used in the Installation Key. */
+  id: VentingPartId;
+  /** Official DuraVent part name — use verbatim in all page copy. */
   officialName: string;
-  /** Vertical stack order (lower = closer to the appliance). Same number = alternate route, not stacked together. */
   stackOrder: number;
-  variant: VentingPartVariant;
   job: string;
   failureMode: string;
   teachingLine: string;
+  /** Shown in the scroll-built through-the-ceiling assembly (Concept B). */
+  scrollAssembly: boolean;
+  /** Through-the-wall variant parts (same data module, separate callout on the page). */
+  wallVariant: boolean;
 };
 
-/** Core twelve parts from the DuraTech system table (plus variant groupings for tee, elbow, wall thimble). */
-export const VENTING_PARTS: readonly VentingPart[] = [
+export const VENTING_PARTS: VentingPart[] = [
   {
     id: "appliance-adapter",
     officialName: "Appliance Adapter",
-    stackOrder: 10,
-    variant: "through-ceiling",
+    stackOrder: 1,
     job: "Connects the listed chimney system to the appliance flue collar at the rated interface.",
     failureMode: "Wrong adapter or loose connection — leaks exhaust and heat at the stove.",
     teachingLine: "Where the listed chimney meets the stove: every brand sizes this joint to the appliance.",
+    scrollAssembly: true,
+    wallVariant: false,
   },
   {
     id: "connector-pipe",
     officialName: "DVL / DuraBlack Connector Pipe",
-    stackOrder: 20,
-    variant: "through-ceiling",
+    stackOrder: 2,
     job: "Single-wall connector from the stove to the ceiling support box in the living space only.",
     failureMode: "Run through a wall or ceiling — connector pipe is not listed for concealed spaces.",
     teachingLine: "This is the piece people call stovepipe. It is one part, not the chimney.",
+    scrollAssembly: true,
+    wallVariant: false,
   },
   {
     id: "ceiling-support-box",
     officialName: "Ceiling Support Box",
-    stackOrder: 30,
-    variant: "through-ceiling",
+    stackOrder: 3,
     job: "Carries the chimney weight and provides the transition from connector pipe to Class A chimney pipe through the ceiling.",
     failureMode: "Unsupported stack weight or wrong opening size — ceiling damage and listed clearance failures.",
     teachingLine: "The ceiling is where connector pipe ends and the listed chimney begins.",
+    scrollAssembly: true,
+    wallVariant: false,
   },
   {
     id: "chimney-pipe",
     officialName: "DuraTech Chimney Pipe",
-    stackOrder: 40,
-    variant: "through-ceiling",
+    stackOrder: 4,
     job: "Insulated Class A chimney pipe through framed spaces and the attic to the roof.",
     failureMode: "Undersized flue — smoke rollout, poor draft, and creosote in the wrong places.",
     teachingLine: "Double-wall insulated pipe engineered as a system — not single-wall stovepipe in the wall.",
+    scrollAssembly: true,
+    wallVariant: false,
   },
   {
     id: "attic-insulation-shield",
     officialName: "Attic Insulation Shield",
-    stackOrder: 50,
-    variant: "through-ceiling",
+    stackOrder: 5,
     job: "Keeps attic insulation from packing against the hot chimney pipe.",
     failureMode: "No shield — insulation against hot pipe is a fire risk and kills draft.",
     teachingLine: "Insulation belongs on the house, not on the pipe.",
+    scrollAssembly: true,
+    wallVariant: false,
   },
   {
     id: "firestop-radiation-shield",
     officialName: "Firestop Radiation Shield",
-    stackOrder: 35,
-    variant: "through-ceiling",
+    stackOrder: 6,
     job: "Required at each floor penetration to block heat and flame spread through the assembly.",
     failureMode: "Skipped firestop — heat reaches combustibles in the chase.",
     teachingLine: "Every floor the pipe passes through gets a listed firestop.",
+    scrollAssembly: false,
+    wallVariant: false,
   },
   {
     id: "elbow-strap",
     officialName: "Elbow and Elbow Strap",
-    stackOrder: 45,
-    variant: "through-wall",
+    stackOrder: 7,
     job: "Changes direction for offset or horizontal runs; strap supports elbow weight per the Installation Key.",
     failureMode: "Extra elbows without added height — sluggish draft and smoke spill at the appliance.",
     teachingLine: "Each elbow is draft you pay for; add height when you add turns.",
+    scrollAssembly: false,
+    wallVariant: true,
   },
   {
     id: "tee-cap-support",
     officialName: "Tee, Cap and Tee Support",
-    stackOrder: 55,
-    variant: "through-wall",
+    stackOrder: 8,
     job: "Cleanout tee for horizontal connector into a wall thimble route; cap and support per listing.",
     failureMode: "Blocked or unsupported tee — creosote buildup with no access to clean.",
     teachingLine: "The tee is how you service a horizontal run without dismantling the house.",
+    scrollAssembly: false,
+    wallVariant: true,
   },
   {
     id: "wall-thimble",
     officialName: "Wall Thimble",
-    stackOrder: 25,
-    variant: "through-wall",
+    stackOrder: 9,
     job: "Listed pass-through where connector pipe enters a combustible wall to meet the chimney.",
     failureMode: "Single-wall pipe through the wall — heat where heat must never be.",
     teachingLine: "Through the wall takes a thimble, not a hole and a prayer.",
+    scrollAssembly: false,
+    wallVariant: true,
   },
   {
-    id: "roof-flashing",
+    id: "flashing",
     officialName: "Roof Flashing",
-    stackOrder: 60,
-    variant: "through-ceiling",
+    stackOrder: 10,
     job: "Weather-seals the chimney at the roof plane; pitch-matched flashing per Installation Key.",
     failureMode: "Wrong pitch or loose flashing — roof leaks and rust at the penetration.",
     teachingLine: "Flashing is matched to your roof pitch, not one-size generic.",
+    scrollAssembly: true,
+    wallVariant: false,
   },
   {
     id: "storm-collar",
     officialName: "Storm Collar",
-    stackOrder: 70,
-    variant: "through-ceiling",
+    stackOrder: 11,
     job: "Seals the joint between flashing and chimney pipe above the roof.",
     failureMode: "Missing storm collar — water follows the pipe into the attic.",
     teachingLine: "The collar is the last line against rain at the roof line.",
+    scrollAssembly: true,
+    wallVariant: false,
   },
   {
     id: "chimney-cap",
     officialName: "Chimney Cap",
-    stackOrder: 80,
-    variant: "through-ceiling",
+    stackOrder: 12,
     job: "Terminates the system at the top — spark arrest, rain, and draft stability.",
     failureMode: "Open top or wrong cap — downdraft, water, and animals in the flue.",
     teachingLine: "The cap finishes the system at the sky.",
+    scrollAssembly: true,
+    wallVariant: false,
   },
-] as const;
+];
 
-/** Scroll narrative for through-the-ceiling Class A (Concept B). */
-export const VENTING_SCROLL_ASSEMBLY_IDS = [
+export const VENTING_PARTS_BY_ORDER = [...VENTING_PARTS].sort((a, b) => a.stackOrder - b.stackOrder);
+
+export const SCROLL_ASSEMBLY_PARTS = VENTING_PARTS_BY_ORDER.filter((p) => p.scrollAssembly);
+
+export const WALL_VARIANT_PARTS = VENTING_PARTS_BY_ORDER.filter((p) => p.wallVariant);
+
+export const VENTING_PART_OFFICIAL_NAMES = VENTING_PARTS_BY_ORDER.map((p) => p.officialName);
+
+/** Scroll narrative for through-the-ceiling Class A (teaching order in the scroll UX). */
+export const VENTING_SCROLL_ASSEMBLY_IDS: readonly VentingPartId[] = [
   "appliance-adapter",
   "connector-pipe",
   "ceiling-support-box",
   "chimney-pipe",
   "attic-insulation-shield",
-  "roof-flashing",
+  "flashing",
   "storm-collar",
   "chimney-cap",
-] as const;
+];
 
-export type VentingScrollStepId = (typeof VENTING_SCROLL_ASSEMBLY_IDS)[number];
-
-export function ventingPartById(id: string): VentingPart | undefined {
+export function ventingPartById(id: VentingPartId): VentingPart | undefined {
   return VENTING_PARTS.find((p) => p.id === id);
 }
 
@@ -155,11 +186,13 @@ export function ventingScrollSteps(): VentingPart[] {
   });
 }
 
-/** Through-the-wall route parts (same data module; not in the ceiling scroll stack). */
-export const VENTING_WALL_VARIANT_IDS = ["wall-thimble", "elbow-strap", "tee-cap-support"] as const;
+export const VENTING_WALL_VARIANT_IDS: readonly VentingPartId[] = WALL_VARIANT_PARTS.map((p) => p.id);
 
 /** Listed parts taught outside the ceiling scroll (firestop at each floor + wall route). */
-export const VENTING_SUPPLEMENTAL_IDS = ["firestop-radiation-shield", ...VENTING_WALL_VARIANT_IDS] as const;
+export const VENTING_SUPPLEMENTAL_IDS: readonly VentingPartId[] = [
+  "firestop-radiation-shield",
+  ...VENTING_WALL_VARIANT_IDS,
+];
 
 export function ventingSupplementalParts(): VentingPart[] {
   return VENTING_SUPPLEMENTAL_IDS.map((id) => {
@@ -170,5 +203,5 @@ export function ventingSupplementalParts(): VentingPart[] {
 }
 
 export function ventingAllPartsTeachingOrder(): VentingPart[] {
-  return [...VENTING_PARTS].sort((a, b) => a.stackOrder - b.stackOrder);
+  return VENTING_PARTS_BY_ORDER;
 }

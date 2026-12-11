@@ -18,6 +18,6 @@ assert.match(partsSrc, /export const VENTING_PARTS/, "shared parts export requir
 
 const pageSrc = readFileSync(routeFile, "utf8");
 assert.ok(VENTING_SCROLL_ASSEMBLY_IDS.length >= 8, "scroll assembly ids defined");
-assert.match(pageSrc, /ventingScrollSteps/, "page must wire scroll assembly from shared data");
+assert.match(pageSrc, /VentingScrollAssembly/, "page must render scroll assembly from shared parts data");
 
 console.log("verify-sl-78-venting: ok");

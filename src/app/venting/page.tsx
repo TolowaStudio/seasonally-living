@@ -8,10 +8,10 @@ import JsonLd from "@/components/JsonLd";
 import PageHero from "@/components/PageHero";
 import RichTitle from "@/components/RichTitle";
 import SectionHead from "@/components/SectionHead";
-import VentingScrollAssembly from "@/components/venting/VentingScrollAssembly";
+import VentingExplorerSection from "@/components/VentingExplorerSection";
+import VentingScrollAssembly from "@/components/VentingScrollAssembly";
 import VentingSupplementalParts from "@/components/venting/VentingSupplementalParts";
 import { HERO_ART } from "@/content/heroes";
-import { ventingScrollSteps } from "@/content/venting-parts";
 import { getVentingPage } from "@/lib/sanity";
 import { SITE_TITLE_SUFFIX, faqJsonLd, socialMeta } from "@/lib/seo";
 
@@ -36,7 +36,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function VentingPage() {
   const c = await getVentingPage();
-  const steps = ventingScrollSteps();
   const book = `/visit?interest=${c.interest}#book`;
 
   return (
@@ -82,15 +81,10 @@ export default async function VentingPage() {
       </section>
 
       <section className="section" id="class-a-assembly">
-        <div className="wrap">
-          <SectionHead
-            kicker="The parts"
-            title="Scroll the stack."
-            lead="DuraVent DuraTech Class A, through the ceiling — part by part, with what each one does and what goes wrong when it is skipped."
-          />
-          <VentingScrollAssembly steps={steps} />
-          <VentingSupplementalParts />
-        </div>
+        <h2 className="sr-only">Class A assembly scroll and 3D explorer</h2>
+        <VentingScrollAssembly />
+        <VentingSupplementalParts />
+        <VentingExplorerSection />
       </section>
 
       <section className="section bg-paper2" id="what-wrong-looks-like">
@@ -108,6 +102,7 @@ export default async function VentingPage() {
       </section>
 
       <section className="section" id="connector-vs-chimney">
+        <h2 className="sr-only">Connector versus chimney</h2>
         <div className="wrap split">
           <div>
             <span className="kicker">{c.connectorVsChimney.kicker}</span>

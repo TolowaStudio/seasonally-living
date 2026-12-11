@@ -1,11 +1,11 @@
 import { ventingSupplementalParts } from "@/content/venting-parts";
-import VentingPartSvg, { VentingPartLabel } from "./VentingPartSvg";
+import { VentingPartSvg } from "@/components/VentingPartSvg";
 
 /** Firestop and through-the-wall parts — always on the page (not only reduced-motion fallback). */
 export default function VentingSupplementalParts() {
   const parts = ventingSupplementalParts();
   return (
-    <div className="venting-supplemental" id="venting-supplemental-parts" style={{ marginTop: 48 }}>
+    <div className="venting-supplemental wrap" id="venting-supplemental-parts" style={{ marginTop: 48 }}>
       <p className="kicker">Also in the system</p>
       <h3 className="h-md" style={{ marginTop: 14, fontSize: 22 }}>
         Firestop and through-the-wall parts
@@ -18,10 +18,10 @@ export default function VentingSupplementalParts() {
           <article key={part.id} className="season-card" id={`venting-part-${part.id}`}>
             <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
               <div style={{ width: 72, flexShrink: 0 }}>
-                <VentingPartSvg partId={part.id} reveal={1} />
+                <VentingPartSvg id={part.id} active />
               </div>
               <div>
-                <VentingPartLabel part={part} />
+                <h4 className="h-md" style={{ fontSize: 20 }}>{part.officialName}</h4>
                 <p className="body-muted" style={{ marginTop: 8 }}>{part.teachingLine}</p>
                 <p className="body-muted" style={{ marginTop: 8, fontSize: 14 }}>
                   <strong>What goes wrong:</strong> {part.failureMode}

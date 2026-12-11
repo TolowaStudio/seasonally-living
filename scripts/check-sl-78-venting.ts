@@ -53,10 +53,11 @@ assert.equal(scrollSteps.length, VENTING_SCROLL_ASSEMBLY_IDS.length);
 const scrollIds = scrollSteps.map((p) => p.id);
 assert.deepEqual(scrollIds, [...VENTING_SCROLL_ASSEMBLY_IDS], "scroll assembly order");
 
-const assembly = readFileSync(join(root, "src/components/venting/VentingScrollAssembly.tsx"), "utf8");
+const assembly = readFileSync(join(root, "src/components/VentingScrollAssembly.tsx"), "utf8");
 const ventingPageTsx = readFileSync(join(root, "src/app/venting/page.tsx"), "utf8");
 assert.match(assembly, /officialName/, "assembly must render official DuraVent names from shared data");
-assert.match(assembly, /venting-static-stack/, "reduced-motion / no-JS fallback stack required");
+assert.match(assembly, /vent-assembly-static-fallback/, "reduced-motion / no-JS fallback stack required");
+assert.match(ventingPageTsx, /VentingExplorerSection/, "/venting must include SL-79 3D explorer after scroll assembly");
 assert.match(ventingPageTsx, /VentingSupplementalParts/, "motion visitors must see supplemental parts on the page");
 assert.equal(
   ventingScrollSteps().length + ventingSupplementalParts().length,
