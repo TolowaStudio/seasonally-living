@@ -10,7 +10,7 @@ type Props = {
   className?: string;
 };
 
-/** Server-safe labeled stack poster (print / no-WebGL / teaching alongside 3D). */
+/** Labeled exploded stack poster for #explorer (static; SL-97). */
 export default function VentingExplodedPoster({ className }: Props) {
   return (
     <figure className={className ?? "vent-explorer-poster"}>

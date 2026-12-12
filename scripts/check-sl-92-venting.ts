@@ -76,8 +76,9 @@ function assertKeptSectionsPresent(): void {
   );
 
   const flyout = readSrc("src/components/VentingExplodedFlyoutSection.tsx");
-  assert.match(flyout, /VentingExplodedPoster/, "flyout section renders poster fallback");
-  assert.match(flyout, /VentingLayeredExplorer/, "SL-93 layered DOM explorer import");
+  assert.match(flyout, /VentingExplodedPoster/, "flyout section renders static poster");
+  assert.doesNotMatch(flyout, /VentingLayeredExplorer/, "SL-97 removed layered DOM explorer");
+  assert.doesNotMatch(flyout, /dynamic\s*\(/, "flyout must not lazy-load removed layered bundle");
   assert.match(flyout, /id="explorer"/, "#explorer anchor kept for scroll-assembly jump link");
   assert.match(flyout, /scrollMarginTop: "var\(--nav-h\)"/, "flyout section clears sticky nav");
 
