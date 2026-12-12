@@ -128,7 +128,11 @@ export default function VentingLayeredExplorer() {
         stageSize.height,
       );
       if (!canvasPt) return;
-      const hit = layeredHitPartAtCanvasPoint(canvasPt.x, canvasPt.y, explode, partStackOpacity);
+      const hit = layeredHitPartAtCanvasPoint(canvasPt.x, canvasPt.y, explode, partStackOpacity, {
+        stageWidth: stageSize.width,
+        stageHeight: stageSize.height,
+        fitScale: fit.scale,
+      });
       if (hit) selectPart(hit);
     },
     [explode, fit, partStackOpacity, selectPart, stageSize.height, stageSize.width],

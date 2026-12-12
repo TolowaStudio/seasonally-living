@@ -237,6 +237,23 @@ export function layeredStagePointToCanvas(
   };
 }
 
+/** Forward map: canvas coordinates → stage CSS px (inverse of layeredStagePointToCanvas). */
+export function layeredCanvasPointToStage(
+  canvasX: number,
+  canvasY: number,
+  fit: LayeredFitTransform,
+  stageWidth: number,
+  stageHeight: number,
+): { stageX: number; stageY: number } | null {
+  if (stageWidth <= 0 || stageHeight <= 0) return null;
+  const localX = (canvasX / CANVAS_W) * stageWidth;
+  const localY = (canvasY / CANVAS_H) * stageHeight;
+  return {
+    stageX: localX * fit.scale + fit.translateX,
+    stageY: localY * fit.scale + fit.translateY,
+  };
+}
+
 export function layeredCompositionFitsStageWithTransform(
   bounds: LayeredCanvasRect,
   fit: LayeredFitTransform,

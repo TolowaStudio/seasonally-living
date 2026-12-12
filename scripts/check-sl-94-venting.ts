@@ -14,14 +14,17 @@ import {
   layeredCompositionBoundsAtExplode,
   layeredCompositionFitsStage,
   layeredCompositionFitsStageWithTransform,
+  layeredCanvasPointToStage,
   layeredFitTransformForStage,
   layeredLabelLayoutForName,
+  layeredStagePointToCanvas,
 } from "../src/lib/sl-94-layered-explorer-fit.ts";
 import { ventingPartById, type VentingPartId } from "../src/content/venting-parts.ts";
 import {
+  LAYERED_MIN_HIT_TARGET_SCREEN_PX,
   LAYERED_PART_HIT_OPACITY_THRESHOLD,
   layeredHitPartAtCanvasPoint,
-  layeredPartHitRectAtExplode,
+  layeredPartHitTargetRectAtExplode,
 } from "../src/lib/sl-94-layered-hit.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -75,14 +78,32 @@ function assertHitContract(): void {
     "storm collar point must not map to wall thimble",
   );
 
-  for (const geom of LAYERED_EXPLORER_PARTS) {
-    const rect = layeredPartHitRectAtExplode(geom, 0.75);
-    const pos75 = partAtExplode(geom, 0.75);
-    assert.equal(rect.x, pos75.x);
-    assert.equal(rect.y, pos75.y);
-    assert.equal(rect.w, geom.cropSize[0]);
-    assert.equal(rect.h, geom.cropSize[1]);
-  }
+  const phone = STAGE_SIZES.find((s) => s.name === "phone")!;
+  const bounds = layeredCompositionBoundsAtExplode(1);
+  const fit = layeredFitTransformForStage(bounds, phone.width, phone.height);
+  const pxPerUnit = (phone.width / 1920) * fit.scale;
+  const firestop = LAYERED_EXPLORER_PARTS.find((p) => p.id === "firestop-radiation-shield")!;
+  const target = layeredPartHitTargetRectAtExplode(firestop, 1, {
+    stageWidth: phone.width,
+    stageHeight: phone.height,
+    fitScale: fit.scale,
+  });
+  assert.ok(target.w * pxPerUnit >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 0.5, "phone hit target width");
+  assert.ok(target.h * pxPerUnit >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 0.5, "phone hit target height");
+}
+
+function assertStageCanvasRoundTrip(): void {
+  const stageW = STAGE_SIZES[0]!.width;
+  const stageH = STAGE_SIZES[0]!.height;
+  const bounds = layeredCompositionBoundsAtExplode(0.5);
+  const fit = layeredFitTransformForStage(bounds, stageW, stageH);
+  const sample = { x: 940, y: 520 };
+  const stagePt = layeredCanvasPointToStage(sample.x, sample.y, fit, stageW, stageH);
+  assert.ok(stagePt, "forward map");
+  const back = layeredStagePointToCanvas(stagePt!, fit, stageW, stageH);
+  assert.ok(back, "inverse map");
+  assert.ok(Math.abs(back!.x - sample.x) < 1.5, "round-trip x");
+  assert.ok(Math.abs(back!.y - sample.y) < 1.5, "round-trip y");
 }
 
 function assertComponentWiring(layered: string): void {
@@ -144,6 +165,7 @@ for (const size of STAGE_SIZES) {
 }
 
 assertHitContract();
+assertStageCanvasRoundTrip();
 assertLabelFontReadableOnPhone();
 
 const layered = readSrc("src/components/VentingLayeredExplorer.tsx");
@@ -166,5 +188,23 @@ assertMutationFails(() => {
     "MUTATION oversized scale should fail containment",
   );
 }, "MUTATION oversized scale breaks fit invariant");
+
+const boundsRt = layeredCompositionBoundsAtExplode(0.5);
+const fitRt = layeredFitTransformForStage(boundsRt, STAGE_SIZES[0]!.width, STAGE_SIZES[0]!.height);
+const brokenFit = { ...fitRt, translateX: fitRt.translateX + 80 };
+assertMutationFails(() => {
+  const stagePt = layeredCanvasPointToStage(940, 520, fitRt, STAGE_SIZES[0]!.width, STAGE_SIZES[0]!.height);
+  assert.ok(stagePt, "stage point");
+  const back = layeredStagePointToCanvas(
+    stagePt!,
+    brokenFit,
+    STAGE_SIZES[0]!.width,
+    STAGE_SIZES[0]!.height,
+  );
+  assert.ok(
+    back && Math.abs(back.x - 940) < 1.5 && Math.abs(back.y - 520) < 1.5,
+    "wrong translate must not round-trip",
+  );
+}, "MUTATION wrong translate breaks stage/canvas round-trip");
 
 console.log("check-sl-94-venting: ok");
