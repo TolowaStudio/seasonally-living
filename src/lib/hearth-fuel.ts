@@ -34,6 +34,27 @@ export function parseHearthFuelParam(raw: string | null | undefined): HearthFuel
   return (HEARTH_FUEL_VALUES as readonly string[]).includes(raw) ? (raw as HearthFuel) : null;
 }
 
+/** Active chip filter from ?fuel= (cold load, header client nav, and back/forward). */
+export function activeFuelFromUrlParam(raw: string | null | undefined): HearthFuel | null {
+  return parseHearthFuelParam(raw);
+}
+
+export type HearthFuelManualOverride = {
+  fuel: HearthFuel | null;
+  /** `searchParams.get("fuel")` when the user picked a chip (replaceState path). */
+  fuelParamAtPick: string | null;
+};
+
+/** URL drives the filter; chip picks win only while Next searchParams still match pick time. */
+export function resolveHearthActiveFuel(
+  fuelParam: string | null,
+  manual: HearthFuelManualOverride | null,
+): HearthFuel | null {
+  const urlActive = activeFuelFromUrlParam(fuelParam);
+  if (manual !== null && manual.fuelParamAtPick === fuelParam) return manual.fuel;
+  return urlActive;
+}
+
 export function filterFamiliesByFuel<T extends { title: string; fuel?: HearthFuel }>(
   families: T[],
   fuel: HearthFuel | null,

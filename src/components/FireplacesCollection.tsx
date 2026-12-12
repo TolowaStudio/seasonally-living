@@ -2,11 +2,17 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Reveal from "@/components/RevealWrapper";
 import SectionHead from "@/components/SectionHead";
 import type { HearthFuel } from "@/content/types";
-import { HEARTH_FUEL_CHIPS, filterFamiliesByFuel, parseHearthFuelParam } from "@/lib/hearth-fuel";
+import {
+  HEARTH_FUEL_CHIPS,
+  activeFuelFromUrlParam,
+  filterFamiliesByFuel,
+  resolveHearthActiveFuel,
+  type HearthFuelManualOverride,
+} from "@/lib/hearth-fuel";
 
 export type FireplaceFamilyCard = {
   kicker: string;
@@ -26,15 +32,18 @@ type Props = {
 
 export default function FireplacesCollection({ kicker, title, lead, note, families }: Props) {
   const searchParams = useSearchParams();
-  const [active, setActive] = useState<HearthFuel | null>(() => parseHearthFuelParam(searchParams.get("fuel")));
+  const fuelParam = searchParams.get("fuel");
+  const [manual, setManual] = useState<HearthFuelManualOverride | null>(null);
+  const active = resolveHearthActiveFuel(fuelParam, manual);
 
   useEffect(() => {
     const onPop = () => {
-      setActive(parseHearthFuelParam(new URL(window.location.href).searchParams.get("fuel")));
+      const fromBar = activeFuelFromUrlParam(new URL(window.location.href).searchParams.get("fuel"));
+      setManual({ fuel: fromBar, fuelParamAtPick: fuelParam });
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  }, [fuelParam]);
 
   const syncUrl = useCallback((fuel: HearthFuel | null) => {
     const url = new URL(window.location.href);
@@ -45,11 +54,11 @@ export default function FireplacesCollection({ kicker, title, lead, note, famili
   }, []);
 
   const pick = (fuel: HearthFuel | null) => {
-    setActive(fuel);
+    setManual({ fuel, fuelParamAtPick: fuelParam });
     syncUrl(fuel);
   };
 
-  const shown = useMemo(() => filterFamiliesByFuel(families, active), [families, active]);
+  const shown = filterFamiliesByFuel(families, active);
   const total = families.length;
 
   return (
