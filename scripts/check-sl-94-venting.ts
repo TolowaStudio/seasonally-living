@@ -15,8 +15,9 @@ import {
   layeredCompositionFitsStage,
   layeredCompositionFitsStageWithTransform,
   layeredFitTransformForStage,
-  layeredLabelFontSizeInCanvasUnits,
+  layeredLabelLayoutForName,
 } from "../src/lib/sl-94-layered-explorer-fit.ts";
+import { VENTING_PART_OFFICIAL_NAMES } from "../src/content/venting-parts.ts";
 import {
   LAYERED_PART_HIT_OPACITY_THRESHOLD,
   layeredHitPartAtCanvasPoint,
@@ -92,8 +93,8 @@ function assertComponentWiring(layered: string): void {
   assert.match(layered, /pointerEvents:\s*"none"/, "part buttons do not steal misaligned hits");
   assert.match(layered, /layeredPartLoaderTransform|geom\.cloudinaryId/, "layers load from cloudinary ids");
   assert.match(layered, /vent-layered-label-chip/, "label chips in svg");
-  assert.match(layered, /layeredLabelFontSizeInCanvasUnits/, "responsive svg label font");
-  assert.match(layered, /textLength/, "long labels squeeze inside chip");
+  assert.match(layered, /layeredLabelLayoutForName/, "per-name label layout");
+  assert.doesNotMatch(layered, /lengthAdjust/, "no glyph squeezing on labels");
 }
 
 function assertThinLayerDelivery(layeredLib: string, loader: string): void {
@@ -107,9 +108,19 @@ function assertLabelFontReadableOnPhone(): void {
   const phoneW = STAGE_SIZES.find((s) => s.name === "phone")!.width;
   const bounds = layeredCompositionBoundsAtExplode(0.5);
   const fit = layeredFitTransformForStage(bounds, phoneW, STAGE_SIZES[1]!.height);
-  const fontCanvas = layeredLabelFontSizeInCanvasUnits(phoneW, fit.scale);
-  const screenPx = fontCanvas * (phoneW / 1920) * fit.scale;
-  assert.ok(screenPx >= 12.5, `phone label font must be >= ~13px screen, got ${screenPx}`);
+  const pxPerUnit = (phoneW / 1920) * fit.scale;
+  for (const name of VENTING_PART_OFFICIAL_NAMES) {
+    const layout = layeredLabelLayoutForName(name, phoneW, fit.scale);
+    const screenPx = layout.fontSize * pxPerUnit;
+    assert.ok(screenPx >= 12.5, `phone label "${name}" must be >= ~13px screen, got ${screenPx}`);
+    const longest = Math.max(...layout.lines.map((l) => l.length));
+    const estWidthPx = longest * layout.fontSize * 0.52 * pxPerUnit;
+    const chipInnerPx = (layout.chipW - 24) * pxPerUnit;
+    assert.ok(
+      estWidthPx <= chipInnerPx + 2,
+      `label "${name}" must fit chip without glyph squeeze (${estWidthPx} <= ${chipInnerPx})`,
+    );
+  }
 }
 
 for (const size of STAGE_SIZES) {

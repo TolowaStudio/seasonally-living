@@ -18,12 +18,11 @@ import {
   rampIn,
 } from "@/lib/sl-93-layered-explorer";
 import {
-  LAYERED_LABEL_CHIP_W,
   LAYERED_LABEL_MARGIN_CANVAS_X,
   LAYERED_STAGE_FIT_MARGIN_PX,
   layeredCompositionBoundsAtExplode,
   layeredFitTransformForStage,
-  layeredLabelFontSizeInCanvasUnits,
+  layeredLabelLayoutForName,
   layeredStagePointToCanvas,
 } from "@/lib/sl-94-layered-explorer-fit";
 import {
@@ -33,7 +32,6 @@ import {
 import { VENTING_PHOTOREAL_INSTALLED_ALT } from "@/lib/sl-90-venting-renders";
 
 const [CANVAS_W, CANVAS_H] = VENTING_LAYERED_CANVAS;
-const LABEL_CHIP_H = 32;
 const LABEL_CHIP_PAD = 12;
 
 function pctX(px: number): string {
@@ -52,16 +50,14 @@ function pctH(px: number): string {
   return `${(px / CANVAS_H) * 100}%`;
 }
 
-function labelChipX(side: "left" | "right"): number {
+function labelChipX(side: "left" | "right", chipW: number): number {
   return side === "left"
     ? LAYERED_LABEL_MARGIN_CANVAS_X
-    : CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X - LAYERED_LABEL_CHIP_W;
+    : CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X - chipW;
 }
 
-function labelTextX(side: "left" | "right", chipX: number): number {
-  return side === "left"
-    ? chipX + LAYERED_LABEL_CHIP_W - LABEL_CHIP_PAD
-    : chipX + LABEL_CHIP_PAD;
+function labelTextX(side: "left" | "right", chipX: number, chipW: number): number {
+  return side === "left" ? chipX + chipW - LABEL_CHIP_PAD : chipX + LABEL_CHIP_PAD;
 }
 
 export default function VentingLayeredExplorer() {
@@ -110,11 +106,6 @@ export default function VentingLayeredExplorer() {
       transform: `translate(${fit.translateX}px, ${fit.translateY}px) scale(${fit.scale})`,
     }),
     [fit.scale, fit.translateX, fit.translateY],
-  );
-
-  const labelFontCanvas = useMemo(
-    () => layeredLabelFontSizeInCanvasUnits(stageSize.width, fit.scale),
-    [fit.scale, stageSize.width],
   );
 
   const selectPart = useCallback(
@@ -254,37 +245,44 @@ export default function VentingLayeredExplorer() {
                 const cx = pos.x + geom.cropSize[0] / 2;
                 const cy = pos.y + geom.cropSize[1] / 2;
                 const side = geom.labelSide as "left" | "right";
-                const chipX = labelChipX(side);
-                const chipY = anchor[1] - LABEL_CHIP_H / 2;
-                const textX = labelTextX(side, chipX);
+                const layout = layeredLabelLayoutForName(name, stageSize.width, fit.scale);
+                const chipX = labelChipX(side, layout.chipW);
+                const chipY = anchor[1] - layout.chipH / 2;
+                const textX = labelTextX(side, chipX, layout.chipW);
                 const textAnchor = side === "left" ? "end" : "start";
-                const textInnerW = LAYERED_LABEL_CHIP_W - LABEL_CHIP_PAD * 2;
+                const lineDy = layout.fontSize * 1.15;
+                const textY =
+                  layout.lines.length > 1
+                    ? anchor[1] - lineDy / 2 + layout.fontSize * 0.1
+                    : anchor[1];
                 return (
                   <g key={`label-${geom.id}`} className="vent-layered-label">
                     <polyline
-                      points={`${cx},${cy} ${anchor[0]},${anchor[1]} ${chipX + (side === "left" ? LAYERED_LABEL_CHIP_W : 0)},${anchor[1]}`}
+                      points={`${cx},${cy} ${anchor[0]},${anchor[1]} ${chipX + (side === "left" ? layout.chipW : 0)},${anchor[1]}`}
                       fill="none"
                       className="vent-layered-label-line"
                     />
                     <rect
                       x={chipX}
                       y={chipY}
-                      width={LAYERED_LABEL_CHIP_W}
-                      height={LABEL_CHIP_H}
+                      width={layout.chipW}
+                      height={layout.chipH}
                       rx={6}
                       className="vent-layered-label-chip"
                     />
                     <text
                       x={textX}
-                      y={anchor[1]}
+                      y={textY}
                       textAnchor={textAnchor}
                       dominantBaseline="middle"
                       className="vent-layered-label-text"
-                      fontSize={labelFontCanvas}
-                      textLength={textInnerW}
-                      lengthAdjust="spacingAndGlyphs"
+                      fontSize={layout.fontSize}
                     >
-                      {name}
+                      {layout.lines.map((line, i) => (
+                        <tspan key={`${geom.id}-line-${i}`} x={textX} dy={i === 0 ? 0 : lineDy}>
+                          {line}
+                        </tspan>
+                      ))}
                     </text>
                   </g>
                 );

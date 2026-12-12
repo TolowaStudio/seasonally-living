@@ -26,23 +26,58 @@ export const LAYERED_STAGE_FIT_MARGIN_PX = 16;
 /** Horizontal margin (canvas px) reserved for label chips and leaders. */
 export const LAYERED_LABEL_MARGIN_CANVAS_X = 56;
 
-/** Label chip width in canvas units (fixed so fit bounds cover the longest official name). */
-export const LAYERED_LABEL_CHIP_W = 268;
-const LABEL_CHIP_HALF_H = 16;
+/** Max chip width used for fit bounds (longest official part name). */
+export const LAYERED_LABEL_CHIP_MAX_W = 580;
+export const LAYERED_LABEL_CHIP_MIN_W = 200;
+const LABEL_CHIP_PAD = 12;
+const LABEL_CHAR_WIDTH_EST = 0.52;
+const LABEL_CHIP_HALF_H = 22;
 
-/** Keep label type at least ~13px on screen after the stage fit scale (cap ~21px on large stages). */
-export function layeredLabelFontSizeInCanvasUnits(
+export type LayeredLabelLayout = {
+  fontSize: number;
+  chipW: number;
+  chipH: number;
+  lines: string[];
+};
+
+function splitOfficialLabelLines(name: string): string[] {
+  if (name.length <= 26) return [name];
+  const breakAt = name.lastIndexOf(" ", Math.ceil(name.length / 2));
+  if (breakAt < 6) return [name];
+  return [name.slice(0, breakAt), name.slice(breakAt + 1)];
+}
+
+/** Label chip + font sized for readable screen px without glyph squeezing. */
+export function layeredLabelLayoutForName(
+  name: string,
   stageWidth: number,
   fitScale: number,
   minScreenPx = 13,
   maxScreenPx = 21,
-): number {
-  if (stageWidth <= 0 || fitScale <= 0) return 22;
-  const pxPerUnit = (stageWidth / CANVAS_W) * fitScale;
-  if (pxPerUnit <= 0) return 22;
-  const forMin = minScreenPx / pxPerUnit;
-  const forMax = maxScreenPx / pxPerUnit;
-  return Math.min(forMax, Math.max(forMin, 18));
+): LayeredLabelLayout {
+  const lines = splitOfficialLabelLines(name);
+  const longest = Math.max(...lines.map((l) => l.length));
+  const pxPerUnit =
+    stageWidth > 0 && fitScale > 0 ? (stageWidth / CANVAS_W) * fitScale : 1;
+  const minFont = minScreenPx / pxPerUnit;
+  const maxFont = maxScreenPx / pxPerUnit;
+  let font = Math.min(maxFont, Math.max(minFont, 18));
+  let chipW = Math.min(
+    CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X * 2,
+    longest * font * LABEL_CHAR_WIDTH_EST + LABEL_CHIP_PAD * 2,
+  );
+  chipW = Math.max(LAYERED_LABEL_CHIP_MIN_W, chipW);
+  const inner = chipW - LABEL_CHIP_PAD * 2;
+  if (longest * font * LABEL_CHAR_WIDTH_EST > inner) {
+    font = inner / (longest * LABEL_CHAR_WIDTH_EST);
+  }
+  font = Math.max(font, minFont);
+  chipW = Math.min(
+    CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X * 2,
+    Math.max(chipW, longest * font * LABEL_CHAR_WIDTH_EST + LABEL_CHIP_PAD * 2),
+  );
+  const chipH = lines.length > 1 ? 44 : 32;
+  return { fontSize: font, chipW, chipH, lines };
 }
 
 export type LayeredCanvasRect = {
@@ -85,10 +120,10 @@ function labelChipRect(
   const y0 = anchorY - LABEL_CHIP_HALF_H;
   const y1 = anchorY + LABEL_CHIP_HALF_H;
   if (side === "left") {
-    const maxX = LAYERED_LABEL_MARGIN_CANVAS_X + LAYERED_LABEL_CHIP_W;
+    const maxX = LAYERED_LABEL_MARGIN_CANVAS_X + LAYERED_LABEL_CHIP_MAX_W;
     return { minX: 0, minY: y0, maxX, maxY: y1 };
   }
-  const minX = CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X - LAYERED_LABEL_CHIP_W;
+  const minX = CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X - LAYERED_LABEL_CHIP_MAX_W;
   return { minX, minY: y0, maxX: CANVAS_W, maxY: y1 };
 }
 
