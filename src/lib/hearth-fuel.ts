@@ -34,6 +34,19 @@ export function parseHearthFuelParam(raw: string | null | undefined): HearthFuel
   return (HEARTH_FUEL_VALUES as readonly string[]).includes(raw) ? (raw as HearthFuel) : null;
 }
 
+/** Active chip filter from ?fuel= (initial load, header client nav, popstate). SL-99. */
+export function hearthActiveFuelFromParam(raw: string | null | undefined): HearthFuel | null {
+  return parseHearthFuelParam(raw);
+}
+
+/** Simulate in-page fuel changes when the URL param updates without remounting. SL-99. */
+export function hearthActiveFuelAfterUrlParamChange(
+  _previous: HearthFuel | null,
+  nextFuelParam: string | null | undefined,
+): HearthFuel | null {
+  return hearthActiveFuelFromParam(nextFuelParam);
+}
+
 export function filterFamiliesByFuel<T extends { title: string; fuel?: HearthFuel }>(
   families: T[],
   fuel: HearthFuel | null,

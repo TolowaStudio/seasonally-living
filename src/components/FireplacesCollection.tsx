@@ -6,7 +6,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Reveal from "@/components/RevealWrapper";
 import SectionHead from "@/components/SectionHead";
 import type { HearthFuel } from "@/content/types";
-import { HEARTH_FUEL_CHIPS, filterFamiliesByFuel, parseHearthFuelParam } from "@/lib/hearth-fuel";
+import {
+  HEARTH_FUEL_CHIPS,
+  filterFamiliesByFuel,
+  hearthActiveFuelFromParam,
+} from "@/lib/hearth-fuel";
 
 export type FireplaceFamilyCard = {
   kicker: string;
@@ -24,17 +28,25 @@ type Props = {
   families: FireplaceFamilyCard[];
 };
 
+function hearthFuelParamFromLocation(searchParams: { get(name: string): string | null }): string | null {
+  if (typeof window === "undefined") return searchParams.get("fuel");
+  return new URL(window.location.href).searchParams.get("fuel");
+}
+
 export default function FireplacesCollection({ kicker, title, lead, note, families }: Props) {
   const searchParams = useSearchParams();
-  const [active, setActive] = useState<HearthFuel | null>(() => parseHearthFuelParam(searchParams.get("fuel")));
+  const [urlRevision, bumpUrlRevision] = useState(0);
 
   useEffect(() => {
-    const onPop = () => {
-      setActive(parseHearthFuelParam(new URL(window.location.href).searchParams.get("fuel")));
-    };
+    const onPop = () => bumpUrlRevision((n) => n + 1);
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
+
+  const active = useMemo(() => {
+    void urlRevision;
+    return hearthActiveFuelFromParam(hearthFuelParamFromLocation(searchParams));
+  }, [searchParams, urlRevision]);
 
   const syncUrl = useCallback((fuel: HearthFuel | null) => {
     const url = new URL(window.location.href);
@@ -45,8 +57,8 @@ export default function FireplacesCollection({ kicker, title, lead, note, famili
   }, []);
 
   const pick = (fuel: HearthFuel | null) => {
-    setActive(fuel);
     syncUrl(fuel);
+    bumpUrlRevision((n) => n + 1);
   };
 
   const shown = useMemo(() => filterFamiliesByFuel(families, active), [families, active]);
