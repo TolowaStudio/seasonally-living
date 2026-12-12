@@ -18,10 +18,12 @@ import {
   rampIn,
 } from "@/lib/sl-93-layered-explorer";
 import {
+  LAYERED_LABEL_CHIP_W,
   LAYERED_LABEL_MARGIN_CANVAS_X,
   LAYERED_STAGE_FIT_MARGIN_PX,
   layeredCompositionBoundsAtExplode,
   layeredFitTransformForStage,
+  layeredLabelFontSizeInCanvasUnits,
   layeredStagePointToCanvas,
 } from "@/lib/sl-94-layered-explorer-fit";
 import {
@@ -31,9 +33,8 @@ import {
 import { VENTING_PHOTOREAL_INSTALLED_ALT } from "@/lib/sl-90-venting-renders";
 
 const [CANVAS_W, CANVAS_H] = VENTING_LAYERED_CANVAS;
-const LABEL_CHIP_W = 210;
-const LABEL_CHIP_H = 28;
-const LABEL_CHIP_PAD = 10;
+const LABEL_CHIP_H = 32;
+const LABEL_CHIP_PAD = 12;
 
 function pctX(px: number): string {
   return `${(px / CANVAS_W) * 100}%`;
@@ -54,11 +55,13 @@ function pctH(px: number): string {
 function labelChipX(side: "left" | "right"): number {
   return side === "left"
     ? LAYERED_LABEL_MARGIN_CANVAS_X
-    : CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X - LABEL_CHIP_W;
+    : CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X - LAYERED_LABEL_CHIP_W;
 }
 
 function labelTextX(side: "left" | "right", chipX: number): number {
-  return side === "left" ? chipX + LABEL_CHIP_W - LABEL_CHIP_PAD : chipX + LABEL_CHIP_PAD;
+  return side === "left"
+    ? chipX + LAYERED_LABEL_CHIP_W - LABEL_CHIP_PAD
+    : chipX + LABEL_CHIP_PAD;
 }
 
 export default function VentingLayeredExplorer() {
@@ -107,6 +110,11 @@ export default function VentingLayeredExplorer() {
       transform: `translate(${fit.translateX}px, ${fit.translateY}px) scale(${fit.scale})`,
     }),
     [fit.scale, fit.translateX, fit.translateY],
+  );
+
+  const labelFontCanvas = useMemo(
+    () => layeredLabelFontSizeInCanvasUnits(stageSize.width, fit.scale),
+    [fit.scale, stageSize.width],
   );
 
   const selectPart = useCallback(
@@ -250,17 +258,18 @@ export default function VentingLayeredExplorer() {
                 const chipY = anchor[1] - LABEL_CHIP_H / 2;
                 const textX = labelTextX(side, chipX);
                 const textAnchor = side === "left" ? "end" : "start";
+                const textInnerW = LAYERED_LABEL_CHIP_W - LABEL_CHIP_PAD * 2;
                 return (
                   <g key={`label-${geom.id}`} className="vent-layered-label">
                     <polyline
-                      points={`${cx},${cy} ${anchor[0]},${anchor[1]} ${chipX + (side === "left" ? LABEL_CHIP_W : 0)},${anchor[1]}`}
+                      points={`${cx},${cy} ${anchor[0]},${anchor[1]} ${chipX + (side === "left" ? LAYERED_LABEL_CHIP_W : 0)},${anchor[1]}`}
                       fill="none"
                       className="vent-layered-label-line"
                     />
                     <rect
                       x={chipX}
                       y={chipY}
-                      width={LABEL_CHIP_W}
+                      width={LAYERED_LABEL_CHIP_W}
                       height={LABEL_CHIP_H}
                       rx={6}
                       className="vent-layered-label-chip"
@@ -271,6 +280,9 @@ export default function VentingLayeredExplorer() {
                       textAnchor={textAnchor}
                       dominantBaseline="middle"
                       className="vent-layered-label-text"
+                      fontSize={labelFontCanvas}
+                      textLength={textInnerW}
+                      lengthAdjust="spacingAndGlyphs"
                     >
                       {name}
                     </text>

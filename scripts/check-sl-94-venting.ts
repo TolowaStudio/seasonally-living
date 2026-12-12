@@ -15,6 +15,7 @@ import {
   layeredCompositionFitsStage,
   layeredCompositionFitsStageWithTransform,
   layeredFitTransformForStage,
+  layeredLabelFontSizeInCanvasUnits,
 } from "../src/lib/sl-94-layered-explorer-fit.ts";
 import {
   LAYERED_PART_HIT_OPACITY_THRESHOLD,
@@ -91,12 +92,24 @@ function assertComponentWiring(layered: string): void {
   assert.match(layered, /pointerEvents:\s*"none"/, "part buttons do not steal misaligned hits");
   assert.match(layered, /layeredPartLoaderTransform|geom\.cloudinaryId/, "layers load from cloudinary ids");
   assert.match(layered, /vent-layered-label-chip/, "label chips in svg");
+  assert.match(layered, /layeredLabelFontSizeInCanvasUnits/, "responsive svg label font");
+  assert.match(layered, /textLength/, "long labels squeeze inside chip");
 }
 
 function assertThinLayerDelivery(layeredLib: string, loader: string): void {
-  assert.match(layeredLib, /part-appliance-adapter[\s\S]*e_outline/, "appliance adapter delivery transform map");
-  assert.match(layeredLib, /part-firestop-radiation-shield[\s\S]*e_outline/, "firestop delivery transform map");
+  assert.match(layeredLib, /part-appliance-adapter[\s\S]*e_outline:outer:2/, "appliance adapter outline transform");
+  assert.doesNotMatch(layeredLib, /e_outline:outer:2:303030/, "outline must not use blur-slot color token");
+  assert.doesNotMatch(layeredLib, /e_sharpen/, "sharpen must not cancel outline on thin layers");
   assert.match(loader, /layeredPartLoaderTransform/, "cloudinary loader applies layered part transforms");
+}
+
+function assertLabelFontReadableOnPhone(): void {
+  const phoneW = STAGE_SIZES.find((s) => s.name === "phone")!.width;
+  const bounds = layeredCompositionBoundsAtExplode(0.5);
+  const fit = layeredFitTransformForStage(bounds, phoneW, STAGE_SIZES[1]!.height);
+  const fontCanvas = layeredLabelFontSizeInCanvasUnits(phoneW, fit.scale);
+  const screenPx = fontCanvas * (phoneW / 1920) * fit.scale;
+  assert.ok(screenPx >= 12.5, `phone label font must be >= ~13px screen, got ${screenPx}`);
 }
 
 for (const size of STAGE_SIZES) {
@@ -106,6 +119,7 @@ for (const size of STAGE_SIZES) {
 }
 
 assertHitContract();
+assertLabelFontReadableOnPhone();
 
 const layered = readSrc("src/components/VentingLayeredExplorer.tsx");
 const layeredLib = readSrc("src/lib/sl-93-layered-explorer.ts");

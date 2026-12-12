@@ -26,9 +26,24 @@ export const LAYERED_STAGE_FIT_MARGIN_PX = 16;
 /** Horizontal margin (canvas px) reserved for label chips and leaders. */
 export const LAYERED_LABEL_MARGIN_CANVAS_X = 56;
 
-/** Estimated label chip size in canvas units (width × half-height). */
-const LABEL_CHIP_W = 220;
-const LABEL_CHIP_HALF_H = 22;
+/** Label chip width in canvas units (fixed so fit bounds cover the longest official name). */
+export const LAYERED_LABEL_CHIP_W = 268;
+const LABEL_CHIP_HALF_H = 16;
+
+/** Keep label type at least ~13px on screen after the stage fit scale (cap ~21px on large stages). */
+export function layeredLabelFontSizeInCanvasUnits(
+  stageWidth: number,
+  fitScale: number,
+  minScreenPx = 13,
+  maxScreenPx = 21,
+): number {
+  if (stageWidth <= 0 || fitScale <= 0) return 22;
+  const pxPerUnit = (stageWidth / CANVAS_W) * fitScale;
+  if (pxPerUnit <= 0) return 22;
+  const forMin = minScreenPx / pxPerUnit;
+  const forMax = maxScreenPx / pxPerUnit;
+  return Math.min(forMax, Math.max(forMin, 18));
+}
 
 export type LayeredCanvasRect = {
   minX: number;
@@ -70,10 +85,10 @@ function labelChipRect(
   const y0 = anchorY - LABEL_CHIP_HALF_H;
   const y1 = anchorY + LABEL_CHIP_HALF_H;
   if (side === "left") {
-    const maxX = LAYERED_LABEL_MARGIN_CANVAS_X + LABEL_CHIP_W;
+    const maxX = LAYERED_LABEL_MARGIN_CANVAS_X + LAYERED_LABEL_CHIP_W;
     return { minX: 0, minY: y0, maxX, maxY: y1 };
   }
-  const minX = CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X - LABEL_CHIP_W;
+  const minX = CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X - LAYERED_LABEL_CHIP_W;
   return { minX, minY: y0, maxX: CANVAS_W, maxY: y1 };
 }
 

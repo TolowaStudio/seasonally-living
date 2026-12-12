@@ -23,8 +23,8 @@ export const LAYERED_EXPLORER_DISPLAY_WIDTH = 1200;
 
 /** Extra Cloudinary transforms for part layers that are nearly invisible at delivery width. */
 const LAYERED_PART_LOADER_TRANSFORMS: Record<string, string> = {
-  "seasonally-living/venting/layered/part-appliance-adapter": "e_outline:outer:2:303030,e_sharpen:80",
-  "seasonally-living/venting/layered/part-firestop-radiation-shield": "e_outline:outer:2:303030,e_sharpen:60",
+  "seasonally-living/venting/layered/part-appliance-adapter": "e_outline:outer:2",
+  "seasonally-living/venting/layered/part-firestop-radiation-shield": "e_outline:outer:2",
 };
 
 export function layeredPartLoaderTransform(publicId: string): string | undefined {

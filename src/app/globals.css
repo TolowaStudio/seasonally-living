@@ -1132,7 +1132,6 @@ html:not(.js) .vent-explorer-canvas--loading {
 .vent-layered-label-text {
   fill: #f5f3ee;
   font-family: var(--font-sans, system-ui, sans-serif);
-  font-size: 22px;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
