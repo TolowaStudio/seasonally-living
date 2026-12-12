@@ -462,7 +462,7 @@ export const FIREPLACES: FireplacesContent = {
 export const SERVICE: ServiceContent = {
   _type: "servicePage",
   pageId: "/service",
-  seo: { title: "Stove & Fireplace Venting", description: `Venting design, installation and inspections plus a parts counter for stoves, inserts and fireplaces in Wenatchee, from the crew behind Chim Chimney since ${FOUNDED}.` },
+  seo: { title: "Fireplace, Stove & Hot Tub Service", description: "Fireplace, stove and insert service in Wenatchee: venting inspections, installs and repairs, plus hot tub start-ups, repairs and winterizing." },
   hero: { kicker: "Venting & service", title: { before: "The region's ", emphasis: "Venting Counter." }, lead: `Come up and design with us. We started as Chim Chimney in ${FOUNDED}, and venting is still the heart of the trade—Comfort, Safety, and Leisure, with safety first. We carry DuraVent, Selkirk, AmeriVent and Excel (HeatFab by special order), design and install venting for stoves and inserts, and solve venting problems others walk past.`, image: IMG.chimneyBrick, alt: "A brick chimney and clean venting stack against a clear sky", position: "center 50%", cta: "Request service", secondaryCta: "Venting parts & supplies" },
   services: { kicker: "What we do", title: "Service for every season.", items: [
     { icon: "ruler", title: "Venting design & install", body: "New venting for stoves, inserts and fireplaces, sized to the appliance and installed to code." },
