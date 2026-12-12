@@ -32,7 +32,7 @@ export default function VentingExplodedFlyoutSection() {
         </p>
 
         <div className="vent-explorer-poster--noscript-fallback">
-          <VentingExplodedPoster className="vent-explorer-poster vent-explorer-poster--fallback" />
+          <VentingExplodedPoster className="vent-explorer-poster" />
         </div>
         <VentingLayeredExplorer />
       </div>

@@ -36,14 +36,12 @@ export function partAtExplode(geom: LayeredExplorerPartGeom, explode: number): {
 }
 
 export function labelAnchorAtExplode(geom: LayeredExplorerPartGeom, explode: number): [number, number] {
-  const base = geom.labelAnchor;
-  const centroidHome = geom.homeCentroid;
-  const centroidAsm = geom.assembledCentroid;
-  const cx = centroidAsm[0] + (centroidHome[0] - centroidAsm[0]) * explode;
-  const cy = centroidAsm[1] + (centroidHome[1] - centroidAsm[1]) * explode;
-  const dx = cx - centroidAsm[0];
-  const dy = cy - centroidAsm[1];
-  return [base[0] + dx, base[1] + dy];
+  const home = geom.labelAnchor;
+  const asm = geom.assembledCentroid;
+  return [
+    asm[0] + (home[0] - asm[0]) * explode,
+    asm[1] + (home[1] - asm[1]) * explode,
+  ];
 }
 
 export function officialNameForLayeredPart(id: VentingPartId): string {

@@ -78,7 +78,7 @@ export default function VentingLayeredExplorer() {
           Photoreal Class A chimney on a roof — use the explode control to separate the twelve listed parts along the
           stack.
         </p>
-        <div className="vent-layered-stage" style={{ aspectRatio: `${CANVAS_W} / ${CANVAS_H}` }}>
+        <div className="vent-layered-stage">
           <Image
             src={VENTING_LAYERED_BASE_PLATE_ID}
             alt=""

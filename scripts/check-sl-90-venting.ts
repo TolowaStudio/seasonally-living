@@ -120,7 +120,7 @@ function runSl90Contract(): void {
 
   const flyout = readSrc("src/components/VentingExplodedFlyoutSection.tsx");
   assert.match(flyout, /VentingExplodedPoster/, "flyout section must surface the poster fallback");
-  assert.match(flyout, /vent-explorer-poster--fallback/, "no-js / loading poster layout class");
+  assert.match(flyout, /vent-explorer-poster--noscript-fallback/, "no-js poster wrapper");
 }
 
 function runMutationGuards(): void {

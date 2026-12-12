@@ -67,6 +67,21 @@ function assertTeachingCard(layered: string, cardSrc: string): void {
   assert.match(cardSrc, /part\.teachingLine/, "teaching card uses teachingLine");
 }
 
+function assertFullCanvasStage(css: string): void {
+  assert.match(css, /\.vent-layered-stage[\s\S]*aspect-ratio:\s*1920\s*\/\s*1280/, "stage locked to canvas 3:2");
+  assert.match(css, /\.vent-layered-explorer-canvas[\s\S]*max-width/, "stage width constrained, not height-cropped");
+  assert.doesNotMatch(
+    css,
+    /\.vent-layered-base-img[\s\S]*object-fit:\s*cover/,
+    "base plate must not cover-crop the canvas",
+  );
+  assert.doesNotMatch(
+    css,
+    /\.vent-layered-installed-img[\s\S]*object-fit:\s*cover/,
+    "installed render must not cover-crop the canvas",
+  );
+}
+
 function assertReducedMotion(layered: string, css: string): void {
   assert.match(layered, /prefers-reduced-motion/, "client listens for reduced motion");
   assert.match(layered, /behavior: motionOk \? "smooth" : "auto"/, "scroll honors reduced motion");
@@ -116,6 +131,7 @@ function runContract(): void {
   assertLabelDerivation(layered);
   assertLayeredCloudinary(layered);
   assertTeachingCard(layered, card);
+  assertFullCanvasStage(css);
   assertReducedMotion(layered, css);
   assertNoJsFallback(flyout);
   assertGeometryMatchesParts();
