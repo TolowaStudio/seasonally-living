@@ -1,5 +1,5 @@
 // SL-92: Three.js explorer removed from /venting — poster + scroll assembly + showcase remain.
-// SL-93 added the layered photoreal explorer in this same section; this check must not ban it.
+// SL-97 replaced the layered explorer with the static poster at #explorer. This check must not require it back.
 // Run: node --experimental-strip-types scripts/check-sl-92-venting.ts
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -22,7 +22,7 @@ const REMOVED_PATHS = [
   "scripts/check-sl-80-venting.ts",
 ];
 
-/** Core sections outside the layered explorer. A WebGL canvas here would be the retired Three.js model. */
+/** Core sections outside the poster. A WebGL canvas here would be the retired Three.js model. */
 const CORE_VENTING = [
   "src/app/venting/page.tsx",
   "src/components/VentingScrollAssembly.tsx",
@@ -79,19 +79,21 @@ function assertAssemblyCopy(assemblySrc: string): void {
 
 function assertNoWebGlOnCore(sources: string[]): void {
   const code = sources.map(stripComments).join("\n");
-  assert.doesNotMatch(code, /vent-explorer-part-btn/, "no legacy part-button grid outside layered explorer");
+  assert.doesNotMatch(code, /vent-explorer-part-btn/, "no legacy part-button grid outside the poster");
   assert.doesNotMatch(code, /from\s+["']three/, "no three imports on core venting sections");
   assert.doesNotMatch(code, /<canvas\b/, "no WebGL canvas on core venting sections");
 }
 
 function assertFlyoutContract(flyout: string): void {
+  const code = stripComments(flyout);
   assert.match(flyout, /<VentingExplodedPoster\s/, "poster element in flyout section");
-  assert.match(flyout, /<VentingLayeredExplorer\s*\/>/, "SL-93 layered DOM explorer rendered");
+  assert.doesNotMatch(code, /VentingLayeredExplorer/, "SL-97 removed layered DOM explorer");
+  assert.doesNotMatch(code, /dynamic\s*\(/, "flyout must not lazy-load removed layered bundle");
   assert.match(flyout, /id="explorer"/, "#explorer anchor kept for scroll-assembly jump link");
   assert.match(flyout, /scrollMarginTop: "var\(--nav-h\)"/, "flyout section clears sticky nav");
 }
 
-/** The Three.js no-WebGL rule. SL-93's live poster fallback is --noscript-fallback, not this selector. */
+/** The Three.js no-WebGL rule. The live poster uses --standalone, not this selector. */
 function assertNoRetiredWebGlFallbackCss(css: string): void {
   const code = stripComments(css);
   assert.doesNotMatch(code, /\.vent-explorer-poster--fallback\b/, "no dead WebGL-fallback poster rule");
@@ -165,13 +167,10 @@ assertMutationFails(
   "MUTATION drop VentingExplodedPoster from flyout section",
 );
 
-const flyoutWithoutLayer = readSrc("src/components/VentingExplodedFlyoutSection.tsx").replace(
-  "<VentingLayeredExplorer />",
-  "",
-);
+const flyoutWithLayer = `${readSrc("src/components/VentingExplodedFlyoutSection.tsx")}\nconst retired = VentingLayeredExplorer;\n`;
 assertMutationFails(
-  () => assertFlyoutContract(flyoutWithoutLayer),
-  "MUTATION drop VentingLayeredExplorer from flyout section",
+  () => assertFlyoutContract(flyoutWithLayer),
+  "MUTATION reintroduce VentingLayeredExplorer on the flyout",
 );
 
 const stale3dCopy = readSrc("src/components/VentingScrollAssembly.tsx").replace(

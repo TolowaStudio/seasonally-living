@@ -10,5 +10,6 @@ export default function cloudinaryLoader({ src, width, quality }: { src: string;
   if (/^https?:\/\//.test(src)) return src;
   if (isLocalHero(src)) return heroSrc(src, width);
   const q = quality ? `q_${quality}` : "q_auto";
-  return `${CLOUDINARY_BASE}/f_auto,${q},c_limit,w_${width}/${src.replace(/^\//, "")}`;
+  const id = src.replace(/^\//, "");
+  return `${CLOUDINARY_BASE}/f_auto,${q},c_limit,w_${width}/${id}`;
 }
