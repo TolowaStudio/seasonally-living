@@ -67,27 +67,40 @@ function assertHitContract(): void {
     "stack below hit threshold is not clickable",
   );
 
+  const phone = STAGE_SIZES.find((s) => s.name === "phone")!;
+  const bounds1 = layeredCompositionBoundsAtExplode(1);
+  const fit1 = layeredFitTransformForStage(bounds1, phone.width, phone.height);
+  const hitCtx = {
+    stageWidth: phone.width,
+    stageHeight: phone.height,
+    fitScale: fit1.scale,
+  };
+
   assert.equal(
-    layeredHitPartAtCanvasPoint(stormProbeX, stormProbeY, 1, 1),
+    layeredHitPartAtCanvasPoint(stormProbeX, stormProbeY, 1, 1, hitCtx),
     "storm-collar" as VentingPartId,
-    "storm collar home position hit maps to part 11",
+    "storm collar centre hits part 11 with production hitTarget",
   );
   assert.notEqual(
-    layeredHitPartAtCanvasPoint(stormProbeX, stormProbeY, 1, 1),
+    layeredHitPartAtCanvasPoint(stormProbeX, stormProbeY, 1, 1, hitCtx),
     "wall-thimble",
     "storm collar point must not map to wall thimble",
   );
 
-  const phone = STAGE_SIZES.find((s) => s.name === "phone")!;
-  const bounds = layeredCompositionBoundsAtExplode(1);
-  const fit = layeredFitTransformForStage(bounds, phone.width, phone.height);
-  const pxPerUnit = (phone.width / 1920) * fit.scale;
+  for (const geom of LAYERED_EXPLORER_PARTS) {
+    const pos = partAtExplode(geom, 1);
+    const cx = pos.x + geom.cropSize[0] / 2;
+    const cy = pos.y + geom.cropSize[1] / 2;
+    assert.equal(
+      layeredHitPartAtCanvasPoint(cx, cy, 1, 1, hitCtx),
+      geom.id,
+      `crop centre @explode=1 phone must hit ${geom.id}`,
+    );
+  }
+
+  const pxPerUnit = (phone.width / 1920) * fit1.scale;
   const firestop = LAYERED_EXPLORER_PARTS.find((p) => p.id === "firestop-radiation-shield")!;
-  const target = layeredPartHitTargetRectAtExplode(firestop, 1, {
-    stageWidth: phone.width,
-    stageHeight: phone.height,
-    fitScale: fit.scale,
-  });
+  const target = layeredPartHitTargetRectAtExplode(firestop, 1, hitCtx);
   assert.ok(target.w * pxPerUnit >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 0.5, "phone hit target width");
   assert.ok(target.h * pxPerUnit >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 0.5, "phone hit target height");
 }

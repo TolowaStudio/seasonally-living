@@ -50,6 +50,23 @@ export function layeredPartHitTargetRectAtExplode(
   };
 }
 
+function cropRectAtExplode(geom: (typeof LAYERED_EXPLORER_PARTS)[number], explode: number) {
+  const pos = partAtExplode(geom, explode);
+  return { x: pos.x, y: pos.y, w: geom.cropSize[0], h: geom.cropSize[1] };
+}
+
+function cropMeetsMinTarget(
+  geom: (typeof LAYERED_EXPLORER_PARTS)[number],
+  hitTarget: LayeredHitTargetContext,
+): boolean {
+  const pxPerUnit =
+    hitTarget.stageWidth > 0 && hitTarget.fitScale > 0
+      ? (hitTarget.stageWidth / CANVAS_W) * hitTarget.fitScale
+      : 1;
+  const minCanvas = LAYERED_MIN_HIT_TARGET_SCREEN_PX / pxPerUnit;
+  return geom.cropSize[0] >= minCanvas && geom.cropSize[1] >= minCanvas;
+}
+
 /** Topmost stack order wins; only when the explode stack is visible enough to be interactive. */
 export function layeredHitPartAtCanvasPoint(
   canvasX: number,
@@ -63,14 +80,24 @@ export function layeredHitPartAtCanvasPoint(
   }
 
   const ordered = [...LAYERED_EXPLORER_PARTS].sort((a, b) => b.stackOrder - a.stackOrder);
+
   for (const geom of ordered) {
-    const rect = hitTarget
-      ? layeredPartHitTargetRectAtExplode(geom, explode, hitTarget)
-      : (() => {
-          const pos = partAtExplode(geom, explode);
-          return { x: pos.x, y: pos.y, w: geom.cropSize[0], h: geom.cropSize[1] };
-        })();
-    if (pointInRect(canvasX, canvasY, rect.x, rect.y, rect.w, rect.h)) {
+    const crop = cropRectAtExplode(geom, explode);
+    if (pointInRect(canvasX, canvasY, crop.x, crop.y, crop.w, crop.h)) {
+      return geom.id as VentingPartId;
+    }
+  }
+
+  if (!hitTarget) {
+    return null;
+  }
+
+  for (const geom of ordered) {
+    if (cropMeetsMinTarget(geom, hitTarget)) {
+      continue;
+    }
+    const padded = layeredPartHitTargetRectAtExplode(geom, explode, hitTarget);
+    if (pointInRect(canvasX, canvasY, padded.x, padded.y, padded.w, padded.h)) {
       return geom.id as VentingPartId;
     }
   }
