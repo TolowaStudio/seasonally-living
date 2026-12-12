@@ -1,4 +1,4 @@
-// SL-90: Cloudinary venting renders + explorer rendered-look upgrade.
+// SL-90: Cloudinary venting renders on /venting (explorer removed SL-92).
 // Run: node --experimental-strip-types scripts/check-sl-90-venting.ts
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -12,10 +12,6 @@ const EXPECTED_FLYOUTS_ID = "seasonally-living/venting/exploded-flyouts";
 
 function readSrc(rel: string): string {
   return readFileSync(join(root, rel), "utf8");
-}
-
-function stripLineComments(src: string): string {
-  return src.replace(/\/\/.*$/gm, "");
 }
 
 function ventingRenderUrl(publicId: string, width: number): string {
@@ -57,80 +53,6 @@ function assertImageUsesExportedId(componentSrc: string, idConst: string, label:
   );
 }
 
-function extractNoWebglBranch(visualBlock: string): string {
-  const marker = "if (!canWebgl)";
-  const start = visualBlock.indexOf(marker);
-  assert.ok(start >= 0, "if (!canWebgl) present in ExplorerVisual");
-  const braceStart = visualBlock.indexOf("{", start + marker.length);
-  assert.ok(braceStart >= 0, "no-WebGL branch opening brace");
-  let depth = 0;
-  for (let i = braceStart; i < visualBlock.length; i++) {
-    if (visualBlock[i] === "{") depth++;
-    else if (visualBlock[i] === "}") {
-      depth--;
-      if (depth === 0) return visualBlock.slice(start, i + 1);
-    }
-  }
-  throw new Error("unclosed no-WebGL branch");
-}
-
-function extractExplorerVisualBlock(sectionSrc: string): string {
-  const start = sectionSrc.indexOf("function ExplorerVisual");
-  assert.ok(start >= 0, "ExplorerVisual block present");
-  const end = sectionSrc.indexOf("export default function VentingExplorerSection", start);
-  assert.ok(end > start, "ExplorerVisual bounded");
-  return sectionSrc.slice(start, end);
-}
-
-function extractExplorerInitBody(explorerSrc: string): string {
-  const start = explorerSrc.indexOf("useEffect(() => {\n    const mount = mountRef.current;");
-  assert.ok(start >= 0, "explorer mount effect present");
-  const end = explorerSrc.indexOf("\n  }, []);", start);
-  assert.ok(end > start, "explorer mount effect closed");
-  return explorerSrc.slice(start, end);
-}
-
-function extractMaterialFn(chimneySrc: string): string {
-  const start = chimneySrc.indexOf("export function ventingPartRenderMaterial");
-  assert.ok(start >= 0, "ventingPartRenderMaterial present");
-  const end = chimneySrc.indexOf("export function buildPartGroup", start);
-  assert.ok(end > start, "material fn bounded before buildPartGroup");
-  return chimneySrc.slice(start, end);
-}
-
-function assertNoWebglFallbackBranch(noWebglBranch: string): void {
-  assert.match(noWebglBranch, /<VentingExplodedPoster/, "fallback branch renders poster component");
-  assert.match(noWebglBranch, /vent-explorer-poster--fallback/, "fallback class on poster in no-WebGL branch");
-  assert.doesNotMatch(
-    noWebglBranch,
-    /<div\s*\/>/,
-    "no-WebGL branch must not be an empty placeholder",
-  );
-}
-
-function assertShadowMapEnabledCode(initBody: string): void {
-  const code = stripLineComments(initBody);
-  assert.match(code, /renderer\.shadowMap\.enabled\s*=\s*true/, "shadowMap.enabled assigned true in code");
-  assert.doesNotMatch(
-    code,
-    /renderer\.shadowMap\.enabled\s*=\s*false/,
-    "shadowMap must not be disabled in mount effect",
-  );
-}
-
-function srcTree(): string {
-  const paths = [
-    "src/app/venting/page.tsx",
-    "src/components/VentingInstalledShowcase.tsx",
-    "src/components/VentingExplodedPoster.tsx",
-    "src/components/VentingExplorerSection.tsx",
-    "src/components/VentingChimneyExplorer.tsx",
-    "src/lib/sl-90-venting-renders.ts",
-    "src/lib/venting-chimney-3d.ts",
-  ];
-  return paths.map((p) => readSrc(p)).join("\n");
-}
-
 function assertMutationFails(fn: () => void, label: string): void {
   try {
     fn();
@@ -141,9 +63,17 @@ function assertMutationFails(fn: () => void, label: string): void {
 }
 
 function runSl90Contract(): void {
-  const allSrc = srcTree();
+  const paths = [
+    "src/app/venting/page.tsx",
+    "src/components/VentingInstalledShowcase.tsx",
+    "src/components/VentingExplodedPoster.tsx",
+    "src/components/VentingExplodedFlyoutSection.tsx",
+    "src/lib/sl-90-venting-renders.ts",
+  ];
+  const allSrc = paths.map((p) => readSrc(p)).join("\n");
   assert.doesNotMatch(allSrc, /venting-photoreal-installed\.png/, "must not reference local photoreal PNG");
   assert.doesNotMatch(allSrc, /venting-exploded-flyouts\.png/, "must not reference local flyouts PNG");
+  assert.doesNotMatch(allSrc, /from\s+["']three/, "venting render surfaces must not import three");
 
   const rendersLib = readSrc("src/lib/sl-90-venting-renders.ts");
   const { photorealId, flyoutsId } = assertRendersModuleIds(rendersLib);
@@ -174,9 +104,10 @@ function runSl90Contract(): void {
   assert.match(page, /VentingInstalledShowcase/, "photoreal showcase on /venting");
   assert.match(
     page,
-    /VentingScrollAssembly[\s\S]*VentingInstalledShowcase[\s\S]*VentingExplorerSection/,
-    "showcase between scroll and explorer",
+    /VentingScrollAssembly[\s\S]*VentingInstalledShowcase[\s\S]*VentingExplodedFlyoutSection/,
+    "showcase between scroll assembly and exploded flyout poster",
   );
+  assert.doesNotMatch(page, /VentingExplorerSection/, "SL-92 removed Three.js explorer section");
 
   const showcase = readSrc("src/components/VentingInstalledShowcase.tsx");
   assertImageUsesExportedId(showcase, "VENTING_PHOTOREAL_INSTALLED_ID", "VentingInstalledShowcase");
@@ -187,24 +118,9 @@ function runSl90Contract(): void {
   assertImageUsesExportedId(poster, "VENTING_EXPLODED_FLYOUTS_ID", "VentingExplodedPoster");
   assert.match(poster, /VENTING_EXPLODED_FLYOUTS_ALT/, "poster uses spec alt text");
 
-  const sectionSrc = readSrc("src/components/VentingExplorerSection.tsx");
-  const visualBlock = extractExplorerVisualBlock(sectionSrc);
-  assertNoWebglFallbackBranch(extractNoWebglBranch(visualBlock));
-  assert.doesNotMatch(visualBlock, /return null/, "explorer section must not vanish when WebGL is off");
-
-  const explorerSrc = readSrc("src/components/VentingChimneyExplorer.tsx");
-  const initBody = extractExplorerInitBody(explorerSrc);
-  assert.match(initBody, /ventingPartRenderMaterial\(id\)/, "per-part materials wired in explorer");
-  assert.match(initBody, /RoomEnvironment/, "environment lighting for metal reflections");
-  assertShadowMapEnabledCode(initBody);
-  assert.match(initBody, /scene\.environment/, "IBL environment on scene");
-
-  const materialFn = extractMaterialFn(readSrc("src/lib/venting-chimney-3d.ts"));
-  assert.match(materialFn, /appliance-adapter/, "matte black appliance adapter material");
-  assert.match(materialFn, /connector-pipe/, "matte black connector material");
-  assert.match(materialFn, /flashing/, "weathered flashing material");
-  assert.match(materialFn, /storm-collar/, "weathered storm collar material");
-  assert.match(materialFn, /metalness/, "PBR metalness tuning present");
+  const flyout = readSrc("src/components/VentingExplodedFlyoutSection.tsx");
+  assert.match(flyout, /VentingExplodedPoster/, "flyout section must surface the poster");
+  assert.match(flyout, /vent-explorer-poster--standalone/, "standalone poster layout class");
 }
 
 function runMutationGuards(): void {
@@ -225,24 +141,12 @@ function runMutationGuards(): void {
     "MUTATION full URL in showcase src",
   );
 
-  const sectionSrc = readSrc("src/components/VentingExplorerSection.tsx");
-  const visualBlock = extractExplorerVisualBlock(sectionSrc);
-  const emptyFallback = visualBlock.replace(
-    'return <VentingExplodedPoster className="vent-explorer-poster vent-explorer-poster--fallback" />;',
-    'return <div />;\n    // VentingExplodedPoster vent-explorer-poster--fallback',
-  );
+  const page = readSrc("src/app/venting/page.tsx");
+  const noFlyout = page.replace("<VentingExplodedFlyoutSection />\n", "");
   assertMutationFails(
-    () => assertNoWebglFallbackBranch(extractNoWebglBranch(emptyFallback)),
-    "MUTATION empty no-WebGL branch",
+    () => assert.match(noFlyout, /VentingExplodedFlyoutSection/, "flyout on page"),
+    "MUTATION remove flyout section from page",
   );
-
-  const explorerSrc = readSrc("src/components/VentingChimneyExplorer.tsx");
-  const initBody = extractExplorerInitBody(explorerSrc);
-  const shadowDisabled = initBody.replace(
-    "renderer.shadowMap.enabled = true;",
-    "renderer.shadowMap.enabled = false; // shadowMap.enabled = true",
-  );
-  assertMutationFails(() => assertShadowMapEnabledCode(shadowDisabled), "MUTATION shadowMap disabled with comment bait");
 }
 
 runSl90Contract();
