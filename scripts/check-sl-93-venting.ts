@@ -69,6 +69,7 @@ function assertTeachingCard(layered: string, cardSrc: string): void {
 
 function assertFullCanvasStage(css: string): void {
   assert.match(css, /\.vent-layered-stage[\s\S]*aspect-ratio:\s*1920\s*\/\s*1280/, "stage locked to canvas 3:2");
+  assert.match(css, /\.vent-layered-stage-fit/, "fit transform wrapper on stage content");
   assert.match(css, /\.vent-layered-explorer-canvas[\s\S]*max-width/, "stage width constrained, not height-cropped");
   assert.doesNotMatch(
     css,
@@ -151,6 +152,8 @@ function runContract(): void {
   assert.match(page, /VentingExplodedFlyoutSection/, "flyout/explorer section on page");
   assert.match(layered, /vent-explorer-canvas/, "layered visual canvas class");
   assert.match(layered, /id="vent-explode-range"/, "explode range input id");
+  assert.match(layered, /layeredCompositionBoundsAtExplode/, "SL-94 fit-to-frame bounds");
+  assert.match(layered, /layeredHitPartAtCanvasPoint/, "SL-94 canvas hit mapping");
   assert.match(layered, /vent-layered-labels-toggle/, "labels toggle region");
   assert.match(layered, /vent-layered-labels-on/, "labels checkbox id");
   assert.doesNotMatch(

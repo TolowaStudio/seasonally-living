@@ -14,10 +14,10 @@
   0.02,
   0.2
  ],
- "labelsFadeInWindow": [
-  0.35,
-  0.75
- ],
+  "labelsFadeInWindow": [
+    0.18,
+    0.38
+  ],
  "parts": [
   {
    "id": "appliance-adapter",

@@ -1,0 +1,131 @@
+// SL-94: layered explorer fit-to-frame, hit mapping, and thin-layer delivery.
+// Run: node --experimental-strip-types scripts/check-sl-94-venting.ts
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { VentingPartId } from "../src/content/venting-parts.ts";
+import {
+  LAYERED_EXPLORER_PARTS,
+  partAtExplode,
+} from "../src/lib/sl-93-layered-part-travel.ts";
+import {
+  LAYERED_STAGE_FIT_MARGIN_PX,
+  layeredCompositionBoundsAtExplode,
+  layeredCompositionFitsStage,
+  layeredCompositionFitsStageWithTransform,
+  layeredFitTransformForStage,
+} from "../src/lib/sl-94-layered-explorer-fit.ts";
+import {
+  LAYERED_PART_HIT_OPACITY_THRESHOLD,
+  layeredHitPartAtCanvasPoint,
+  layeredPartHitRectAtExplode,
+} from "../src/lib/sl-94-layered-hit.ts";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+const STAGE_SIZES: { name: string; width: number; height: number }[] = [
+  { name: "desktop", width: 1200, height: 800 },
+  { name: "phone", width: 390, height: 260 },
+];
+
+const EXPLODE_SAMPLES = [0, 0.5, 1] as const;
+
+function readSrc(rel: string): string {
+  return readFileSync(join(root, rel), "utf8");
+}
+
+function assertMutationFails(fn: () => void, label: string): void {
+  assert.throws(fn, assert.AssertionError, `mutation should fail: ${label}`);
+}
+
+function assertFitInvariantAtSample(explode: number, stageWidth: number, stageHeight: number): void {
+  const bounds = layeredCompositionBoundsAtExplode(explode);
+  assert.ok(
+    layeredCompositionFitsStage(bounds, explode, stageWidth, stageHeight, LAYERED_STAGE_FIT_MARGIN_PX),
+    `composition must fit stage at explode=${explode} size=${stageWidth}x${stageHeight}`,
+  );
+  const fit = layeredFitTransformForStage(bounds, stageWidth, stageHeight, LAYERED_STAGE_FIT_MARGIN_PX);
+  assert.ok(fit.scale > 0 && Number.isFinite(fit.scale), "fit scale must be positive finite");
+}
+
+function assertHitContract(): void {
+  const storm = LAYERED_EXPLORER_PARTS.find((p) => p.id === "storm-collar")!;
+  const stormHome = partAtExplode(storm, 1);
+  const stormProbeX = stormHome.x + storm.cropSize[0] / 2;
+  const stormProbeY = stormHome.y + storm.cropSize[1] / 2;
+
+  assert.equal(layeredHitPartAtCanvasPoint(500, 500, 0, 0), null, "opacity 0 stack is not clickable");
+  assert.equal(
+    layeredHitPartAtCanvasPoint(stormProbeX, stormProbeY, 0, LAYERED_PART_HIT_OPACITY_THRESHOLD - 0.01),
+    null,
+    "stack below hit threshold is not clickable",
+  );
+
+  assert.equal(
+    layeredHitPartAtCanvasPoint(stormProbeX, stormProbeY, 1, 1),
+    "storm-collar" as VentingPartId,
+    "storm collar home position hit maps to part 11",
+  );
+  assert.notEqual(
+    layeredHitPartAtCanvasPoint(stormProbeX, stormProbeY, 1, 1),
+    "wall-thimble",
+    "storm collar point must not map to wall thimble",
+  );
+
+  for (const geom of LAYERED_EXPLORER_PARTS) {
+    const rect = layeredPartHitRectAtExplode(geom, 0.75);
+    const pos75 = partAtExplode(geom, 0.75);
+    assert.equal(rect.x, pos75.x);
+    assert.equal(rect.y, pos75.y);
+    assert.equal(rect.w, geom.cropSize[0]);
+    assert.equal(rect.h, geom.cropSize[1]);
+  }
+}
+
+function assertComponentWiring(layered: string): void {
+  assert.match(layered, /layeredCompositionBoundsAtExplode/, "component uses composition bounds");
+  assert.match(layered, /layeredFitTransformForStage/, "component uses fit transform");
+  assert.match(layered, /layeredHitPartAtCanvasPoint/, "component hit-tests in canvas space");
+  assert.match(layered, /vent-layered-stage-fit/, "inner fit wrapper");
+  assert.match(layered, /pointerEvents:\s*"none"/, "part buttons do not steal misaligned hits");
+  assert.match(layered, /layeredPartLoaderTransform|geom\.cloudinaryId/, "layers load from cloudinary ids");
+  assert.match(layered, /vent-layered-label-chip/, "label chips in svg");
+}
+
+function assertThinLayerDelivery(layeredLib: string, loader: string): void {
+  assert.match(layeredLib, /part-appliance-adapter[\s\S]*e_outline/, "appliance adapter delivery transform map");
+  assert.match(layeredLib, /part-firestop-radiation-shield[\s\S]*e_outline/, "firestop delivery transform map");
+  assert.match(loader, /layeredPartLoaderTransform/, "cloudinary loader applies layered part transforms");
+}
+
+for (const size of STAGE_SIZES) {
+  for (const explode of EXPLODE_SAMPLES) {
+    assertFitInvariantAtSample(explode, size.width, size.height);
+  }
+}
+
+assertHitContract();
+
+const layered = readSrc("src/components/VentingLayeredExplorer.tsx");
+const layeredLib = readSrc("src/lib/sl-93-layered-explorer.ts");
+const loader = readSrc("src/lib/cloudinary-loader.ts");
+assertThinLayerDelivery(layeredLib, loader);
+assertComponentWiring(layered);
+
+const boundsMid = layeredCompositionBoundsAtExplode(0.5);
+const fitMid = layeredFitTransformForStage(boundsMid, STAGE_SIZES[1]!.width, STAGE_SIZES[1]!.height);
+const sabotagedFit = { ...fitMid, scale: fitMid.scale * 1.55 };
+assertMutationFails(() => {
+  assert.ok(
+    layeredCompositionFitsStageWithTransform(
+      boundsMid,
+      sabotagedFit,
+      STAGE_SIZES[1]!.width,
+      STAGE_SIZES[1]!.height,
+    ),
+    "MUTATION oversized scale should fail containment",
+  );
+}, "MUTATION oversized scale breaks fit invariant");
+
+console.log("check-sl-94-venting: ok");

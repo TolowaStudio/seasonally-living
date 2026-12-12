@@ -1061,7 +1061,18 @@ html:not(.js) .vent-explorer-canvas--loading {
   position: relative;
   width: 100%;
   aspect-ratio: 1920 / 1280;
-  overflow: visible;
+  overflow: hidden;
+}
+.vent-layered-stage-fit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.vent-layered-stage-fit.motion-fit {
+  transition: transform 0.35s ease;
 }
 .vent-layered-base-img,
 .vent-layered-installed-img {
@@ -1079,9 +1090,9 @@ html:not(.js) .vent-explorer-canvas--loading {
   border: none;
   background: transparent;
   cursor: pointer;
-  min-width: 44px;
-  min-height: 44px;
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  min-width: 0;
+  min-height: 0;
+  transition: opacity 0.35s ease;
 }
 .vent-layered-part.is-active {
   outline: 2px solid var(--clay);
@@ -1109,17 +1120,21 @@ html:not(.js) .vent-explorer-canvas--loading {
 }
 .vent-layered-label-line {
   stroke: var(--clay);
-  stroke-width: 1.5;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+.vent-layered-label-chip {
+  fill: rgb(18 18 18 / 0.88);
+  stroke: rgb(255 255 255 / 0.22);
+  stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 .vent-layered-label-text {
-  fill: var(--ink);
+  fill: #f5f3ee;
   font-family: var(--font-sans, system-ui, sans-serif);
-  font-size: 14px;
+  font-size: 22px;
   font-weight: 600;
-  paint-order: stroke;
-  stroke: var(--paper);
-  stroke-width: 4px;
+  letter-spacing: 0.01em;
 }
 .vent-explorer-explode {
   display: grid;
@@ -1170,7 +1185,8 @@ html:not(.js) .vent-explorer-canvas--loading {
 
 @media (prefers-reduced-motion: reduce) {
   .vent-layered-part,
-  .vent-layered-labels {
+  .vent-layered-labels,
+  .vent-layered-stage-fit.motion-fit {
     transition: none;
   }
 }
