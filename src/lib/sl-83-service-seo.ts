@@ -5,7 +5,7 @@ import type { ServiceContent } from "../content/types.ts";
 
 export const SL83_RETIRED_SERVICE_TITLES = ["stove & fireplace venting", "stove and fireplace venting"];
 
-const normalise = (t: string) => t.replace(/&amp;/g, "&").replace(/\s+/g, " ").trim().toLowerCase();
+const normalise = (t: string) => t.replace(/&amp;/g, "&").replace(/\s+/g, " ").trim().replace(/[.\s]+$/, "").toLowerCase();
 
 /** A blank or retired title takes the whole code-default SEO block (a Studio description written for the venting title goes too). */
 export function applySl83ToServicePage(merged: ServiceContent, defaults: ServiceContent): ServiceContent {
