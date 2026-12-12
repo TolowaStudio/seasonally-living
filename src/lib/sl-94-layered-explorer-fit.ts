@@ -1,4 +1,5 @@
 import geometry from "../data/layered-explorer-geometry.json" with { type: "json" };
+import { ventingPartById, type VentingPartId } from "../content/venting-parts.ts";
 import { LAYERED_EXPLORER_PARTS, partAtExplode } from "./sl-93-layered-part-travel.ts";
 
 const [CANVAS_W, CANVAS_H] = geometry.canvas as [number, number];
@@ -35,12 +36,23 @@ const LABEL_LINE_HEIGHT = 1.22;
 /** Keep chips in horizontal margin bands so labels do not cover the stack. */
 const STACK_BAND_MIN_X = 828;
 const STACK_BAND_MAX_X = 1092;
+const MIN_CHIP_GAP_SCREEN_PX = 6;
 
 export type LayeredLabelLayout = {
   fontSize: number;
   chipW: number;
   chipH: number;
   lines: string[];
+};
+
+export type LayeredPlacedLabel = {
+  partId: VentingPartId;
+  side: "left" | "right";
+  anchor: [number, number];
+  chipX: number;
+  chipY: number;
+  layout: LayeredLabelLayout;
+  leaderFrom: [number, number];
 };
 
 function splitOfficialLabelLines(name: string): string[] {
@@ -72,19 +84,23 @@ function maxChipWidthInMargin(side: "left" | "right"): number {
   );
 }
 
-/** Label chip + font sized for readable screen px without glyph squeezing. */
+function labelChipX(side: "left" | "right", chipW: number): number {
+  return side === "left"
+    ? LAYERED_LABEL_MARGIN_CANVAS_X
+    : CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X - chipW;
+}
+
+/** Label chip + font sized from stage width only (no fit.scale circular dependency). */
 export function layeredLabelLayoutForName(
   name: string,
   stageWidth: number,
-  fitScale: number,
   side: "left" | "right",
   minScreenPx = 13,
   maxScreenPx = 21,
 ): LayeredLabelLayout {
   const lines = splitOfficialLabelLines(name);
   const longest = Math.max(...lines.map((l) => l.length));
-  const pxPerUnit =
-    stageWidth > 0 && fitScale > 0 ? (stageWidth / CANVAS_W) * fitScale : 1;
+  const pxPerUnit = stageWidth > 0 ? stageWidth / CANVAS_W : 1;
   const minFont = minScreenPx / pxPerUnit;
   const maxFont = maxScreenPx / pxPerUnit;
   const marginMaxW = maxChipWidthInMargin(side);
@@ -106,6 +122,68 @@ export function layeredLabelLayoutForName(
   );
   const chipH = lines.length * font * LABEL_LINE_HEIGHT + LABEL_CHIP_PAD * 2;
   return { fontSize: font, chipW, chipH, lines };
+}
+
+function decollideLabelsOnSide(labels: LayeredPlacedLabel[], minGapCanvas: number): void {
+  if (labels.length === 0) return;
+  const sorted = [...labels].sort((a, b) => a.anchor[1] - b.anchor[1]);
+  const totalH =
+    sorted.reduce((acc, label) => acc + label.layout.chipH, 0) +
+    minGapCanvas * Math.max(0, sorted.length - 1);
+  const anchorMin = sorted[0]!.anchor[1];
+  const anchorMax = sorted[sorted.length - 1]!.anchor[1];
+  const bandMid = (anchorMin + anchorMax) / 2;
+  let startY = bandMid - totalH / 2;
+  const maxY = CANVAS_H - 8;
+  if (startY + totalH > maxY) {
+    startY = maxY - totalH;
+  }
+  if (startY < 8) {
+    startY = 8;
+  }
+  let y = startY;
+  for (const cur of sorted) {
+    cur.chipY = y;
+    y += cur.layout.chipH + minGapCanvas;
+  }
+}
+
+/** Placed label chips (same rects the component renders) with same-side de-collision. */
+export function layeredPlacedLabelsAtExplode(explode: number, stageWidth: number): LayeredPlacedLabel[] {
+  const pxPerUnit = stageWidth > 0 ? stageWidth / CANVAS_W : 1;
+  const minGapCanvas = MIN_CHIP_GAP_SCREEN_PX / pxPerUnit;
+  const draft: LayeredPlacedLabel[] = [];
+
+  for (const geom of LAYERED_EXPLORER_PARTS) {
+    const partId = geom.id as VentingPartId;
+    const part = ventingPartById(partId);
+    if (!part) continue;
+    const side = geom.labelSide as "left" | "right";
+    const anchor = labelAnchorAtExplode(geom, explode);
+    const pos = partAtExplode(geom, explode);
+    const leaderFrom: [number, number] = [pos.x + geom.cropSize[0] / 2, pos.y + geom.cropSize[1] / 2];
+    const layout = layeredLabelLayoutForName(part.officialName, stageWidth, side);
+    const chipX = labelChipX(side, layout.chipW);
+    const chipY = anchor[1] - layout.chipH / 2;
+    draft.push({
+      partId,
+      side,
+      anchor,
+      chipX,
+      chipY,
+      layout,
+      leaderFrom,
+    });
+  }
+
+  for (const side of ["left", "right"] as const) {
+    decollideLabelsOnSide(
+      draft.filter((d) => d.side === side),
+      minGapCanvas,
+    );
+  }
+
+  return draft;
 }
 
 export type LayeredCanvasRect = {
@@ -141,22 +219,11 @@ function unionRect(
   };
 }
 
-function labelChipRect(
-  anchorY: number,
-  side: "left" | "right",
-): { minX: number; minY: number; maxX: number; maxY: number } {
-  const y0 = anchorY - 36;
-  const y1 = anchorY + 36;
-  if (side === "left") {
-    const maxX = STACK_BAND_MIN_X;
-    return { minX: 0, minY: y0, maxX, maxY: y1 };
-  }
-  const minX = STACK_BAND_MAX_X;
-  return { minX, minY: y0, maxX: CANVAS_W, maxY: y1 };
-}
-
-/** Union of layers (and label chips) that must stay inside the stage at this explode value. */
-export function layeredCompositionBoundsAtExplode(explode: number): LayeredCanvasRect {
+/** Union of layers and placed label chips that must stay inside the stage at this explode value. */
+export function layeredCompositionBoundsAtExplode(
+  explode: number,
+  stageWidth: number = CANVAS_W,
+): LayeredCanvasRect {
   let bounds: LayeredCanvasRect = {
     minX: Infinity,
     minY: Infinity,
@@ -178,9 +245,17 @@ export function layeredCompositionBoundsAtExplode(explode: number): LayeredCanva
       pos.x + geom.cropSize[0],
       pos.y + geom.cropSize[1],
     );
-    const anchor = labelAnchorAtExplode(geom, explode);
-    const chip = labelChipRect(anchor[1], geom.labelSide as "left" | "right");
-    bounds = unionRect(bounds, chip.minX, chip.minY, chip.maxX, chip.maxY);
+  }
+
+  const labels = layeredPlacedLabelsAtExplode(explode, stageWidth);
+  for (const label of labels) {
+    bounds = unionRect(
+      bounds,
+      label.chipX,
+      label.chipY,
+      label.chipX + label.layout.chipW,
+      label.chipY + label.layout.chipH,
+    );
   }
 
   if (!Number.isFinite(bounds.minX)) {
@@ -294,3 +369,9 @@ export function layeredCompositionFitsStage(
   const fit = layeredFitTransformForStage(bounds, stageWidth, stageHeight, marginPx);
   return layeredCompositionFitsStageWithTransform(bounds, fit, stageWidth, stageHeight, marginPx);
 }
+
+export function labelTextX(side: "left" | "right", chipX: number, chipW: number): number {
+  return side === "left" ? chipX + chipW - LABEL_CHIP_PAD : chipX + LABEL_CHIP_PAD;
+}
+
+export { LABEL_CHIP_PAD };

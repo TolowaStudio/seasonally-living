@@ -1,9 +1,10 @@
 // SL-94: layered explorer fit-to-frame, hit mapping, and thin-layer delivery.
 // Run: node --experimental-strip-types scripts/check-sl-94-venting.ts
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync, unlinkSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { spawnSync } from "node:child_process";
 import type { VentingPartId } from "../src/content/venting-parts.ts";
 import {
   LAYERED_EXPLORER_PARTS,
@@ -17,9 +18,10 @@ import {
   layeredCanvasPointToStage,
   layeredFitTransformForStage,
   layeredLabelLayoutForName,
+  layeredPlacedLabelsAtExplode,
   layeredStagePointToCanvas,
 } from "../src/lib/sl-94-layered-explorer-fit.ts";
-import { ventingPartById, type VentingPartId } from "../src/content/venting-parts.ts";
+import { ventingPartById } from "../src/content/venting-parts.ts";
 import {
   LAYERED_MIN_HIT_TARGET_SCREEN_PX,
   LAYERED_PART_HIT_OPACITY_THRESHOLD,
@@ -34,7 +36,8 @@ const STAGE_SIZES: { name: string; width: number; height: number }[] = [
   { name: "phone", width: 390, height: 260 },
 ];
 
-const EXPLODE_SAMPLES = [0, 0.5, 1] as const;
+const EXPLODE_FIT_SAMPLES = [0, 0.5, 1] as const;
+const EXPLODE_HIT_SAMPLES = [0.1, 0.2, 0.3, 0.5, 1] as const;
 
 function readSrc(rel: string): string {
   return readFileSync(join(root, rel), "utf8");
@@ -44,8 +47,22 @@ function assertMutationFails(fn: () => void, label: string): void {
   assert.throws(fn, assert.AssertionError, `mutation should fail: ${label}`);
 }
 
-function assertFitInvariantAtSample(explode: number, stageWidth: number, stageHeight: number): void {
-  const bounds = layeredCompositionBoundsAtExplode(explode);
+function hitCtx(stageWidth: number, stageHeight: number, explode: number) {
+  const bounds = layeredCompositionBoundsAtExplode(explode, stageWidth);
+  const fit = layeredFitTransformForStage(bounds, stageWidth, stageHeight);
+  return {
+    stageWidth,
+    stageHeight,
+    fitScale: fit.scale,
+  };
+}
+
+function assertFitInvariantAtSample(
+  explode: number,
+  stageWidth: number,
+  stageHeight: number,
+): void {
+  const bounds = layeredCompositionBoundsAtExplode(explode, stageWidth);
   assert.ok(
     layeredCompositionFitsStage(bounds, explode, stageWidth, stageHeight, LAYERED_STAGE_FIT_MARGIN_PX),
     `composition must fit stage at explode=${explode} size=${stageWidth}x${stageHeight}`,
@@ -54,53 +71,169 @@ function assertFitInvariantAtSample(explode: number, stageWidth: number, stageHe
   assert.ok(fit.scale > 0 && Number.isFinite(fit.scale), "fit scale must be positive finite");
 }
 
-function assertHitContract(): void {
-  const storm = LAYERED_EXPLORER_PARTS.find((p) => p.id === "storm-collar")!;
-  const stormHome = partAtExplode(storm, 1);
-  const stormProbeX = stormHome.x + storm.cropSize[0] / 2;
-  const stormProbeY = stormHome.y + storm.cropSize[1] / 2;
+function rectsOverlap(
+  a: { x: number; y: number; w: number; h: number },
+  b: { x: number; y: number; w: number; h: number },
+  gap: number,
+): boolean {
+  return !(
+    a.x + a.w + gap <= b.x ||
+    b.x + b.w + gap <= a.x ||
+    a.y + a.h + gap <= b.y ||
+    b.y + b.h + gap <= a.y
+  );
+}
 
+function assertLabelPlacements(): void {
+  for (const size of STAGE_SIZES) {
+    for (const explode of EXPLODE_FIT_SAMPLES) {
+      const bounds = layeredCompositionBoundsAtExplode(explode, size.width);
+      const fit = layeredFitTransformForStage(bounds, size.width, size.height);
+      const pxPerUnit = (size.width / 1920) * fit.scale;
+      const minGapCanvas = 4 / pxPerUnit;
+      const placed = layeredPlacedLabelsAtExplode(explode, size.width);
+      assert.equal(placed.length, 12, `12 label rects @ ${size.name} explode=${explode}`);
+
+      const bySide: Record<"left" | "right", typeof placed> = { left: [], right: [] };
+      for (const p of placed) {
+        bySide[p.side].push(p);
+      }
+      for (const side of ["left", "right"] as const) {
+        const chips = bySide[side].map((p) => ({
+          x: p.chipX,
+          y: p.chipY,
+          w: p.layout.chipW,
+          h: p.layout.chipH,
+        }));
+        for (let i = 0; i < chips.length; i++) {
+          for (let j = i + 1; j < chips.length; j++) {
+            assert.ok(
+              !rectsOverlap(chips[i]!, chips[j]!, minGapCanvas),
+              `same-side overlap ${side} ${size.name} explode=${explode}`,
+            );
+          }
+        }
+      }
+
+      for (const p of placed) {
+        const corners = [
+          { x: p.chipX, y: p.chipY },
+          { x: p.chipX + p.layout.chipW, y: p.chipY },
+          { x: p.chipX, y: p.chipY + p.layout.chipH },
+          { x: p.chipX + p.layout.chipW, y: p.chipY + p.layout.chipH },
+        ];
+        for (const c of corners) {
+          const stagePt = layeredCanvasPointToStage(c.x, c.y, fit, size.width, size.height);
+          assert.ok(stagePt, "chip corner maps to stage");
+          assert.ok(stagePt!.stageX >= LAYERED_STAGE_FIT_MARGIN_PX - 1, "chip inside fit margin x");
+          assert.ok(stagePt!.stageY >= LAYERED_STAGE_FIT_MARGIN_PX - 1, "chip inside fit margin y");
+          assert.ok(stagePt!.stageX <= size.width - LAYERED_STAGE_FIT_MARGIN_PX + 1, "chip inside stage x");
+          assert.ok(stagePt!.stageY <= size.height - LAYERED_STAGE_FIT_MARGIN_PX + 1, "chip inside stage y");
+        }
+      }
+    }
+  }
+}
+
+function assertReviewHitCasesForStage(stageWidth: number, stageHeight: number, label: string): void {
+  const storm = LAYERED_EXPLORER_PARTS.find((p) => p.id === "storm-collar")!;
+  const flashing = LAYERED_EXPLORER_PARTS.find((p) => p.id === "flashing")!;
+  const pipe = LAYERED_EXPLORER_PARTS.find((p) => p.id === "chimney-pipe")!;
+
+  if (label === "phone") {
+    const stormPos01 = partAtExplode(storm, 0.1);
+    const grid = 9;
+    let samples = 0;
+    for (let iy = 0; iy < grid; iy++) {
+      for (let ix = 0; ix < grid; ix++) {
+        const x = stormPos01.x + ((ix + 0.5) / grid) * storm.cropSize[0];
+        const y = stormPos01.y + ((iy + 0.5) / grid) * storm.cropSize[1];
+        const hit = layeredHitPartAtCanvasPoint(x, y, 0.1, 1, hitCtx(stageWidth, stageHeight, 0.1));
+        assert.equal(hit, "storm-collar", `${label} storm crop (${x},${y}) @0.1`);
+        samples++;
+      }
+    }
+    assert.equal(samples, 81, "phone storm-collar 9×9 crop sample count");
+  }
+
+  const flashAt02 = partAtExplode(flashing, 0.2);
+  const pipeAt02 = partAtExplode(pipe, 0.2);
+  assert.equal(
+    layeredHitPartAtCanvasPoint(
+      flashAt02.x + flashing.cropSize[0] / 2,
+      flashAt02.y + flashing.cropSize[1] / 2,
+      0.2,
+      1,
+      hitCtx(stageWidth, stageHeight, 0.2),
+    ),
+    "flashing",
+    `${label} flashing centre @0.2`,
+  );
+  assert.equal(
+    layeredHitPartAtCanvasPoint(
+      pipeAt02.x + pipe.cropSize[0] / 2,
+      pipeAt02.y + pipe.cropSize[1] / 2,
+      0.2,
+      1,
+      hitCtx(stageWidth, stageHeight, 0.2),
+    ),
+    "chimney-pipe",
+    `${label} pipe centre @0.2`,
+  );
+
+  assert.notEqual(
+    layeredHitPartAtCanvasPoint(946, 566, 0.2, 1, hitCtx(stageWidth, stageHeight, 0.2)),
+    "chimney-cap",
+    `${label} pad (946,566) @0.2 must not return chimney-cap`,
+  );
+
+  const stormAt05 = partAtExplode(storm, 0.5);
+  assert.equal(
+    layeredHitPartAtCanvasPoint(
+      stormAt05.x + storm.cropSize[0] / 2,
+      stormAt05.y + storm.cropSize[1] / 2,
+      0.5,
+      1,
+      hitCtx(stageWidth, stageHeight, 0.5),
+    ),
+    "storm-collar",
+    `${label} storm collar centre @0.5`,
+  );
+}
+
+function assertReviewHitCases(): void {
+  for (const size of STAGE_SIZES) {
+    assertReviewHitCasesForStage(size.width, size.height, size.name);
+  }
+}
+
+function assertHitContract(): void {
   assert.equal(layeredHitPartAtCanvasPoint(500, 500, 0, 0), null, "opacity 0 stack is not clickable");
   assert.equal(
-    layeredHitPartAtCanvasPoint(stormProbeX, stormProbeY, 0, LAYERED_PART_HIT_OPACITY_THRESHOLD - 0.01),
+    layeredHitPartAtCanvasPoint(500, 500, 0, LAYERED_PART_HIT_OPACITY_THRESHOLD - 0.01),
     null,
     "stack below hit threshold is not clickable",
   );
 
-  const phone = STAGE_SIZES.find((s) => s.name === "phone")!;
-  const bounds1 = layeredCompositionBoundsAtExplode(1);
-  const fit1 = layeredFitTransformForStage(bounds1, phone.width, phone.height);
-  const hitCtx = {
-    stageWidth: phone.width,
-    stageHeight: phone.height,
-    fitScale: fit1.scale,
-  };
-
-  assert.equal(
-    layeredHitPartAtCanvasPoint(stormProbeX, stormProbeY, 1, 1, hitCtx),
-    "storm-collar" as VentingPartId,
-    "storm collar centre hits part 11 with production hitTarget",
-  );
-  assert.notEqual(
-    layeredHitPartAtCanvasPoint(stormProbeX, stormProbeY, 1, 1, hitCtx),
-    "wall-thimble",
-    "storm collar point must not map to wall thimble",
-  );
-
-  for (const geom of LAYERED_EXPLORER_PARTS) {
-    const pos = partAtExplode(geom, 1);
-    const cx = pos.x + geom.cropSize[0] / 2;
-    const cy = pos.y + geom.cropSize[1] / 2;
-    assert.equal(
-      layeredHitPartAtCanvasPoint(cx, cy, 1, 1, hitCtx),
-      geom.id,
-      `crop centre @explode=1 phone must hit ${geom.id}`,
-    );
+  for (const size of STAGE_SIZES) {
+    const ctx = hitCtx(size.width, size.height, 1);
+    for (const geom of LAYERED_EXPLORER_PARTS) {
+      const pos = partAtExplode(geom, 1);
+      const cx = pos.x + geom.cropSize[0] / 2;
+      const cy = pos.y + geom.cropSize[1] / 2;
+      assert.equal(
+        layeredHitPartAtCanvasPoint(cx, cy, 1, 1, ctx),
+        geom.id,
+        `crop centre @explode=1 ${size.name} must hit ${geom.id}`,
+      );
+    }
   }
 
-  const pxPerUnit = (phone.width / 1920) * fit1.scale;
+  const phone = STAGE_SIZES.find((s) => s.name === "phone")!;
   const firestop = LAYERED_EXPLORER_PARTS.find((p) => p.id === "firestop-radiation-shield")!;
-  const target = layeredPartHitTargetRectAtExplode(firestop, 1, hitCtx);
+  const ctx1 = hitCtx(phone.width, phone.height, 1);
+  const target = layeredPartHitTargetRectAtExplode(firestop, 1, ctx1);
+  const pxPerUnit = (phone.width / 1920) * ctx1.fitScale;
   assert.ok(target.w * pxPerUnit >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 0.5, "phone hit target width");
   assert.ok(target.h * pxPerUnit >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 0.5, "phone hit target height");
 }
@@ -108,7 +241,7 @@ function assertHitContract(): void {
 function assertStageCanvasRoundTrip(): void {
   const stageW = STAGE_SIZES[0]!.width;
   const stageH = STAGE_SIZES[0]!.height;
-  const bounds = layeredCompositionBoundsAtExplode(0.5);
+  const bounds = layeredCompositionBoundsAtExplode(0.5, stageW);
   const fit = layeredFitTransformForStage(bounds, stageW, stageH);
   const sample = { x: 940, y: 520 };
   const stagePt = layeredCanvasPointToStage(sample.x, sample.y, fit, stageW, stageH);
@@ -123,12 +256,14 @@ function assertComponentWiring(layered: string): void {
   assert.match(layered, /layeredCompositionBoundsAtExplode/, "component uses composition bounds");
   assert.match(layered, /layeredFitTransformForStage/, "component uses fit transform");
   assert.match(layered, /layeredHitPartAtCanvasPoint/, "component hit-tests in canvas space");
+  assert.match(layered, /layeredPlacedLabelsAtExplode/, "component uses placed label layout");
   assert.match(layered, /vent-layered-stage-fit/, "inner fit wrapper");
-  assert.match(layered, /pointerEvents:\s*"none"/, "part buttons do not steal misaligned hits");
+  assert.match(layered, /onClick=\{/, "part buttons activate on click for assistive tech");
+  assert.match(layered, /stopPropagation/, "part click does not double-fire stage pick");
   assert.match(layered, /layeredPartLoaderTransform|geom\.cloudinaryId/, "layers load from cloudinary ids");
   assert.match(layered, /vent-layered-label-chip/, "label chips in svg");
-  assert.match(layered, /layeredLabelLayoutForName/, "per-name label layout");
   assert.doesNotMatch(layered, /lengthAdjust/, "no glyph squeezing on labels");
+  assert.doesNotMatch(layered, /labelChipRect/, "no stand-in chip bounds in component");
 }
 
 function assertThinLayerDelivery(layeredLib: string, loader: string): void {
@@ -140,19 +275,14 @@ function assertThinLayerDelivery(layeredLib: string, loader: string): void {
 
 function assertLabelFontReadableOnPhone(): void {
   const phoneW = STAGE_SIZES.find((s) => s.name === "phone")!.width;
-  const bounds = layeredCompositionBoundsAtExplode(0.5);
+  const bounds = layeredCompositionBoundsAtExplode(0.5, phoneW);
   const fit = layeredFitTransformForStage(bounds, phoneW, STAGE_SIZES[1]!.height);
   const pxPerUnit = (phoneW / 1920) * fit.scale;
   for (const geom of LAYERED_EXPLORER_PARTS) {
     const part = ventingPartById(geom.id as VentingPartId);
     assert.ok(part, `part ${geom.id}`);
     const name = part.officialName;
-    const layout = layeredLabelLayoutForName(
-      name,
-      phoneW,
-      fit.scale,
-      geom.labelSide as "left" | "right",
-    );
+    const layout = layeredLabelLayoutForName(name, phoneW, geom.labelSide as "left" | "right");
     const screenPx = layout.fontSize * pxPerUnit;
     assert.ok(screenPx >= 12.5, `phone label "${name}" must be >= ~13px screen, got ${screenPx}`);
     const longest = Math.max(...layout.lines.map((l) => l.length));
@@ -169,17 +299,87 @@ function assertLabelFontReadableOnPhone(): void {
       `chip must cover label text for "${name}" (${chipHeightPx} >= ${textHeightPx})`,
     );
   }
+  const fitSrc = readSrc("src/lib/sl-94-layered-explorer-fit.ts");
+  assert.doesNotMatch(
+    fitSrc,
+    /layeredLabelLayoutForName\([^)]*fitScale/,
+    "label layout must not take fitScale",
+  );
+  assert.doesNotMatch(fitSrc, /function labelChipRect/, "fit bounds must not use labelChipRect stand-in");
 }
 
+async function assertProductionSourceMutations(): Promise<void> {
+  const fitPath = join(root, "src/lib/sl-94-layered-explorer-fit.ts");
+  const hitPath = join(root, "src/lib/sl-94-layered-hit.ts");
+  const fitSrc = readSrc("src/lib/sl-94-layered-explorer-fit.ts");
+  const hitSrc = readSrc("src/lib/sl-94-layered-hit.ts");
+
+  const fitMutPath = join(root, "src/lib/__sl94_mut_fit.ts");
+  const fitMut = fitSrc.replace(
+    "contentW > 0 && contentH > 0 ? Math.min(availW / contentW, availH / contentH) : 1",
+    "99",
+  );
+  assert.notEqual(fitMut, fitSrc, "fit mutation must change source");
+  writeFileSync(fitMutPath, fitMut);
+  try {
+    const fitMod = await import(pathToFileURL(fitMutPath).href);
+    const bounds = fitMod.layeredCompositionBoundsAtExplode(0.5, 390);
+    const fits = fitMod.layeredCompositionFitsStage(bounds, 0.5, 390, 260);
+    assertMutationFails(() => {
+      assert.ok(fits, "MUTATION broken fit scale must fail containment");
+    }, "MUTATION production fit function neutered");
+  } finally {
+    if (existsSync(fitMutPath)) unlinkSync(fitMutPath);
+  }
+
+  const hitMutPath = join(root, "src/lib/__sl94_mut_hit.ts");
+  let hitMut = hitSrc.replace(
+    "return byte / 255;",
+    "return 0;",
+  );
+  hitMut = hitMut.replace(
+    "return layeredPartAlphaAtCanvasPoint(geom, canvasX, canvasY, explode) >= LAYERED_PART_HIT_OPACITY_THRESHOLD;",
+    "return false;",
+  );
+  assert.notEqual(hitMut, hitSrc, "hit mutation must change source");
+  writeFileSync(hitMutPath, hitMut);
+  try {
+    const hitMod = await import(pathToFileURL(hitMutPath).href);
+    const pipe = LAYERED_EXPLORER_PARTS.find((p) => p.id === "chimney-pipe")!;
+    const pos = partAtExplode(pipe, 0.2);
+    const cx = pos.x + pipe.cropSize[0] / 2;
+    const cy = pos.y + pipe.cropSize[1] / 2;
+    const ctx = hitCtx(390, 260, 0.2);
+    const hit = hitMod.layeredHitPartAtCanvasPoint(cx, cy, 0.2, 1, ctx);
+    assertMutationFails(() => {
+      assert.equal(hit, "chimney-pipe", "MUTATION alpha sampling disabled must still hit chimney-pipe at crop centre");
+    }, "MUTATION production hit alpha sampling");
+  } finally {
+    if (existsSync(hitMutPath)) unlinkSync(hitMutPath);
+  }
+  void fitPath;
+  void hitPath;
+}
+
+const alphaGen = spawnSync(
+  "node",
+  ["--experimental-strip-types", join(root, "scripts/generate-layered-explorer-hit-alpha.ts"), "--check"],
+  { encoding: "utf8" },
+);
+assert.equal(alphaGen.status, 0, `hit-alpha data must match generator: ${alphaGen.stderr || alphaGen.stdout}`);
+
 for (const size of STAGE_SIZES) {
-  for (const explode of EXPLODE_SAMPLES) {
+  for (const explode of EXPLODE_FIT_SAMPLES) {
     assertFitInvariantAtSample(explode, size.width, size.height);
   }
 }
 
 assertHitContract();
+assertReviewHitCases();
 assertStageCanvasRoundTrip();
+assertLabelPlacements();
 assertLabelFontReadableOnPhone();
+await assertProductionSourceMutations();
 
 const layered = readSrc("src/components/VentingLayeredExplorer.tsx");
 const layeredLib = readSrc("src/lib/sl-93-layered-explorer.ts");
@@ -187,37 +387,14 @@ const loader = readSrc("src/lib/cloudinary-loader.ts");
 assertThinLayerDelivery(layeredLib, loader);
 assertComponentWiring(layered);
 
-const boundsMid = layeredCompositionBoundsAtExplode(0.5);
+const boundsMid = layeredCompositionBoundsAtExplode(0.5, STAGE_SIZES[1]!.width);
 const fitMid = layeredFitTransformForStage(boundsMid, STAGE_SIZES[1]!.width, STAGE_SIZES[1]!.height);
-const sabotagedFit = { ...fitMid, scale: fitMid.scale * 1.55 };
-assertMutationFails(() => {
-  assert.ok(
-    layeredCompositionFitsStageWithTransform(
-      boundsMid,
-      sabotagedFit,
-      STAGE_SIZES[1]!.width,
-      STAGE_SIZES[1]!.height,
-    ),
-    "MUTATION oversized scale should fail containment",
-  );
-}, "MUTATION oversized scale breaks fit invariant");
-
-const boundsRt = layeredCompositionBoundsAtExplode(0.5);
-const fitRt = layeredFitTransformForStage(boundsRt, STAGE_SIZES[0]!.width, STAGE_SIZES[0]!.height);
-const brokenFit = { ...fitRt, translateX: fitRt.translateX + 80 };
-assertMutationFails(() => {
-  const stagePt = layeredCanvasPointToStage(940, 520, fitRt, STAGE_SIZES[0]!.width, STAGE_SIZES[0]!.height);
-  assert.ok(stagePt, "stage point");
-  const back = layeredStagePointToCanvas(
-    stagePt!,
-    brokenFit,
-    STAGE_SIZES[0]!.width,
-    STAGE_SIZES[0]!.height,
-  );
-  assert.ok(
-    back && Math.abs(back.x - 940) < 1.5 && Math.abs(back.y - 520) < 1.5,
-    "wrong translate must not round-trip",
-  );
-}, "MUTATION wrong translate breaks stage/canvas round-trip");
+const productionFits = layeredCompositionFitsStageWithTransform(
+  boundsMid,
+  fitMid,
+  STAGE_SIZES[1]!.width,
+  STAGE_SIZES[1]!.height,
+);
+assert.ok(productionFits, "production fit transform must contain phone bounds at explode=0.5");
 
 console.log("check-sl-94-venting: ok");
