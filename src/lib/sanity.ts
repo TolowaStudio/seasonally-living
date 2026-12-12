@@ -18,6 +18,7 @@ import type {
   PageContent,
   PreOwnedSpa,
   PreOwnedStatus,
+  ServiceContent,
   SiteSettings,
 } from "@/content/types";
 import { applyRetiredPageHero } from "./coerce-heroes";
@@ -25,6 +26,7 @@ import { applyFireplaceSplitToAreaLines, applyFireplaceSplitToHome, applyFirepla
 import { applySl61ToFireplacesPage, applySl61ToSettings } from "./hearth-catalog-sl61";
 import { mergeContent } from "./merge";
 import { applySl63ToHotTubsPage } from "./sl-63-therapy-saunas";
+import { applySl83ToServicePage } from "./sl-83-service-seo";
 import { applySl76ToHome, applySl76ToSaunasPage, applySl76ToSettings } from "./sl-76-wellness-section";
 import { applySl77ToSettings } from "./sl-77-fire-nav";
 import { VENTING } from "@/content/venting-page";
@@ -86,6 +88,9 @@ export async function getPage<T extends PageContent>(pageId: string): Promise<T>
     merged = applySl63ToHotTubsPage(merged as LineContent, fallback as LineContent) as T;
   } else if (pageId === "/hearth-supplies") {
     merged = applySl78ToHearthSupplies(merged as LineContent) as T;
+  }
+  if (pageId === "/service") {
+    merged = applySl83ToServicePage(merged as ServiceContent, fallback as ServiceContent) as T;
   }
   if (pageId === "/fireplaces") {
     merged = applySl61ToFireplacesPage(merged as FireplacesContent, fallback as FireplacesContent) as T;
