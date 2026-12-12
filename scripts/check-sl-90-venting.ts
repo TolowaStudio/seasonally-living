@@ -119,8 +119,8 @@ function runSl90Contract(): void {
   assert.match(poster, /VENTING_EXPLODED_FLYOUTS_ALT/, "poster uses spec alt text");
 
   const flyout = readSrc("src/components/VentingExplodedFlyoutSection.tsx");
-  assert.match(flyout, /VentingExplodedPoster/, "flyout section must surface the poster fallback");
-  assert.match(flyout, /vent-explorer-poster--noscript-fallback/, "no-js poster wrapper");
+  assert.match(flyout, /VentingExplodedPoster/, "flyout section surfaces the static exploded poster");
+  assert.doesNotMatch(flyout, /vent-explorer-poster--noscript-fallback/, "poster is primary visual (SL-97), not no-js-only");
 }
 
 function runMutationGuards(): void {
