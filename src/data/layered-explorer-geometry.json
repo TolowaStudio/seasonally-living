@@ -1,0 +1,463 @@
+{
+ "canvas": [
+  1920,
+  1280
+ ],
+ "convergencePoint": [
+  943.0,
+  990.0
+ ],
+ "assembledSpreadK": 0.22,
+ "basePlateCloudinaryId": "seasonally-living/venting/layered/base-plate",
+ "installedCloudinaryId": "seasonally-living/venting/photoreal-installed",
+ "installedCrossfadeWindow": [
+  0.02,
+  0.2
+ ],
+ "labelsFadeInWindow": [
+  0.35,
+  0.75
+ ],
+ "parts": [
+  {
+   "id": "appliance-adapter",
+   "stackOrder": 1,
+   "cloudinaryId": "seasonally-living/venting/layered/part-appliance-adapter",
+   "cropOffset": [
+    840,
+    847
+   ],
+   "cropSize": [
+    105,
+    53
+   ],
+   "bbox": [
+    846,
+    853,
+    938,
+    893
+   ],
+   "homeCentroid": [
+    917.8,
+    871.0
+   ],
+   "assembledCentroid": [
+    937.5,
+    963.8
+   ],
+   "explodeVector": [
+    -19.7,
+    -92.8
+   ],
+   "labelSide": "left",
+   "labelAnchor": [
+    846,
+    871
+   ]
+  },
+  {
+   "id": "connector-pipe",
+   "stackOrder": 2,
+   "cloudinaryId": "seasonally-living/venting/layered/part-connector-pipe",
+   "cropOffset": [
+    841,
+    748
+   ],
+   "cropSize": [
+    128,
+    109
+   ],
+   "bbox": [
+    847,
+    754,
+    962,
+    850
+   ],
+   "homeCentroid": [
+    934.9,
+    806.8
+   ],
+   "assembledCentroid": [
+    941.2,
+    949.7
+   ],
+   "explodeVector": [
+    -6.3,
+    -142.9
+   ],
+   "labelSide": "right",
+   "labelAnchor": [
+    962,
+    807
+   ]
+  },
+  {
+   "id": "ceiling-support-box",
+   "stackOrder": 3,
+   "cloudinaryId": "seasonally-living/venting/layered/part-ceiling-support-box",
+   "cropOffset": [
+    862,
+    641
+   ],
+   "cropSize": [
+    160,
+    96
+   ],
+   "bbox": [
+    868,
+    647,
+    1015,
+    730
+   ],
+   "homeCentroid": [
+    945.1,
+    690.7
+   ],
+   "assembledCentroid": [
+    943.5,
+    924.2
+   ],
+   "explodeVector": [
+    1.6,
+    -233.5
+   ],
+   "labelSide": "left",
+   "labelAnchor": [
+    868,
+    691
+   ]
+  },
+  {
+   "id": "chimney-pipe",
+   "stackOrder": 4,
+   "cloudinaryId": "seasonally-living/venting/layered/part-chimney-pipe",
+   "cropOffset": [
+    884,
+    558
+   ],
+   "cropSize": [
+    116,
+    91
+   ],
+   "bbox": [
+    890,
+    564,
+    993,
+    642
+   ],
+   "homeCentroid": [
+    943.3,
+    600.2
+   ],
+   "assembledCentroid": [
+    943.1,
+    904.2
+   ],
+   "explodeVector": [
+    0.2,
+    -304.0
+   ],
+   "labelSide": "right",
+   "labelAnchor": [
+    993,
+    600
+   ]
+  },
+  {
+   "id": "attic-insulation-shield",
+   "stackOrder": 5,
+   "cloudinaryId": "seasonally-living/venting/layered/part-attic-insulation-shield",
+   "cropOffset": [
+    870,
+    497
+   ],
+   "cropSize": [
+    140,
+    70
+   ],
+   "bbox": [
+    876,
+    503,
+    1003,
+    560
+   ],
+   "homeCentroid": [
+    936.5,
+    529.9
+   ],
+   "assembledCentroid": [
+    941.6,
+    888.8
+   ],
+   "explodeVector": [
+    -5.1,
+    -358.9
+   ],
+   "labelSide": "left",
+   "labelAnchor": [
+    876,
+    530
+   ]
+  },
+  {
+   "id": "firestop-radiation-shield",
+   "stackOrder": 6,
+   "cloudinaryId": "seasonally-living/venting/layered/part-firestop-radiation-shield",
+   "cropOffset": [
+    892,
+    471
+   ],
+   "cropSize": [
+    107,
+    34
+   ],
+   "bbox": [
+    898,
+    477,
+    992,
+    498
+   ],
+   "homeCentroid": [
+    944.4,
+    493.1
+   ],
+   "assembledCentroid": [
+    943.3,
+    880.7
+   ],
+   "explodeVector": [
+    1.1,
+    -387.6
+   ],
+   "labelSide": "right",
+   "labelAnchor": [
+    992,
+    493
+   ]
+  },
+  {
+   "id": "elbow-strap",
+   "stackOrder": 7,
+   "cloudinaryId": "seasonally-living/venting/layered/part-elbow-strap",
+   "cropOffset": [
+    884,
+    394
+   ],
+   "cropSize": [
+    108,
+    82
+   ],
+   "bbox": [
+    890,
+    400,
+    985,
+    469
+   ],
+   "homeCentroid": [
+    946.8,
+    434.7
+   ],
+   "assembledCentroid": [
+    943.8,
+    867.8
+   ],
+   "explodeVector": [
+    3.0,
+    -433.1
+   ],
+   "labelSide": "left",
+   "labelAnchor": [
+    890,
+    435
+   ]
+  },
+  {
+   "id": "tee-cap-support",
+   "stackOrder": 8,
+   "cloudinaryId": "seasonally-living/venting/layered/part-tee-cap-support",
+   "cropOffset": [
+    904,
+    307
+   ],
+   "cropSize": [
+    96,
+    81
+   ],
+   "bbox": [
+    910,
+    313,
+    993,
+    381
+   ],
+   "homeCentroid": [
+    949.4,
+    346.2
+   ],
+   "assembledCentroid": [
+    944.4,
+    848.4
+   ],
+   "explodeVector": [
+    5.0,
+    -502.2
+   ],
+   "labelSide": "right",
+   "labelAnchor": [
+    993,
+    346
+   ]
+  },
+  {
+   "id": "wall-thimble",
+   "stackOrder": 9,
+   "cloudinaryId": "seasonally-living/venting/layered/part-wall-thimble",
+   "cropOffset": [
+    868,
+    257
+   ],
+   "cropSize": [
+    146,
+    53
+   ],
+   "bbox": [
+    874,
+    263,
+    1007,
+    303
+   ],
+   "homeCentroid": [
+    940.4,
+    283.4
+   ],
+   "assembledCentroid": [
+    942.4,
+    834.5
+   ],
+   "explodeVector": [
+    -2.0,
+    -551.1
+   ],
+   "labelSide": "left",
+   "labelAnchor": [
+    874,
+    283
+   ]
+  },
+  {
+   "id": "flashing",
+   "stackOrder": 10,
+   "cloudinaryId": "seasonally-living/venting/layered/part-flashing",
+   "cropOffset": [
+    848,
+    202
+   ],
+   "cropSize": [
+    194,
+    61
+   ],
+   "bbox": [
+    854,
+    208,
+    1035,
+    256
+   ],
+   "homeCentroid": [
+    941.6,
+    234.0
+   ],
+   "assembledCentroid": [
+    942.7,
+    823.7
+   ],
+   "explodeVector": [
+    -1.1,
+    -589.7
+   ],
+   "labelSide": "right",
+   "labelAnchor": [
+    1035,
+    234
+   ]
+  },
+  {
+   "id": "storm-collar",
+   "stackOrder": 11,
+   "cloudinaryId": "seasonally-living/venting/layered/part-storm-collar",
+   "cropOffset": [
+    898,
+    146
+   ],
+   "cropSize": [
+    98,
+    52
+   ],
+   "bbox": [
+    904,
+    152,
+    989,
+    191
+   ],
+   "homeCentroid": [
+    944.4,
+    172.4
+   ],
+   "assembledCentroid": [
+    943.3,
+    810.1
+   ],
+   "explodeVector": [
+    1.1,
+    -637.7
+   ],
+   "labelSide": "left",
+   "labelAnchor": [
+    904,
+    172
+   ]
+  },
+  {
+   "id": "chimney-cap",
+   "stackOrder": 12,
+   "cloudinaryId": "seasonally-living/venting/layered/part-chimney-cap",
+   "cropOffset": [
+    887,
+    48
+   ],
+   "cropSize": [
+    114,
+    104
+   ],
+   "bbox": [
+    893,
+    54,
+    994,
+    145
+   ],
+   "homeCentroid": [
+    942.3,
+    92.5
+   ],
+   "assembledCentroid": [
+    942.8,
+    792.5
+   ],
+   "explodeVector": [
+    -0.5,
+    -700.0
+   ],
+   "labelSide": "right",
+   "labelAnchor": [
+    994,
+    92
+   ]
+  }
+ ],
+ "notes": [
+  "Layer PNGs are crops of a 1920x1280 canvas; place at cropOffset + current translate.",
+  "Part position at explode t: assembled + explodeVector * t (canvas px). Layer opacity ramps 0->1 over t in installedCrossfadeWindow; the installed render crossfades out over the same window (it is fully opaque at t=0).",
+  "Part names/order come from src/content/venting-parts.ts \u2014 geometry ids match its VentingPartId values; do not hardcode names in the component.",
+  "The scene render merged attic-insulation-shield and chimney-pipe into one cylinder; the shield layer is the upper segment (split at y=562) \u2014 same diameter/finish, reads as two stacked sections when exploded.",
+  "The render's extra roof plate at the penetration was left out of the layers; at t=0 the installed render (which has its own flashing) covers the penetration.",
+  "Polished-metal edges carry environment reflections from the render; at panel sizes this reads as real metal. Verified by PIL composites at t=0.15/0.5/1.0 in the asset working dir."
+ ]
+}

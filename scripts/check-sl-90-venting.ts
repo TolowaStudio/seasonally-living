@@ -119,8 +119,8 @@ function runSl90Contract(): void {
   assert.match(poster, /VENTING_EXPLODED_FLYOUTS_ALT/, "poster uses spec alt text");
 
   const flyout = readSrc("src/components/VentingExplodedFlyoutSection.tsx");
-  assert.match(flyout, /VentingExplodedPoster/, "flyout section must surface the poster");
-  assert.match(flyout, /vent-explorer-poster--standalone/, "standalone poster layout class");
+  assert.match(flyout, /VentingExplodedPoster/, "flyout section must surface the poster fallback");
+  assert.match(flyout, /vent-explorer-poster--fallback/, "no-js / loading poster layout class");
 }
 
 function runMutationGuards(): void {
