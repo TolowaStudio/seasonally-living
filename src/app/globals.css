@@ -1015,10 +1015,141 @@ button.vent-assembly-layer .vent-assembly-layer-glyph { display: block; pointer-
 }
 .venting-installed-figure { margin: 0; }
 
-/* SL-90 / SL-92: exploded flyout poster on /venting */
+/* SL-90 / SL-92 / SL-93: venting explorer + poster fallback */
+.vent-explorer {
+  background: linear-gradient(180deg, var(--paper2) 0%, var(--paper) 100%);
+}
 .vent-exploded-flyout {
   background: linear-gradient(180deg, var(--paper2) 0%, var(--paper) 100%);
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+html.js .vent-explorer-poster--noscript-fallback { display: none; }
+.vent-explorer-poster--noscript-fallback { display: block; margin-top: 32px; }
+.vent-layered-explorer { margin-top: 32px; }
+html:not(.js) .vent-layered-explorer,
+html:not(.js) .vent-explorer-canvas--loading {
+  display: none;
+}
+
+.vent-explorer-canvas {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--bone);
+}
+.vent-layered-explorer-canvas {
+  max-width: min(1200px, 100%);
+  margin-inline: auto;
+}
+.vent-explorer-canvas--loading {
+  display: grid;
+  place-items: center;
+  min-height: clamp(240px, 36vw, 440px);
+  padding: 24px;
+}
+.vent-layered-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1920 / 1280;
+  overflow: visible;
+}
+.vent-layered-base-img,
+.vent-layered-installed-img {
+  object-fit: fill;
+}
+.vent-layered-installed {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.vent-layered-part {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.vent-layered-part.is-active {
+  outline: 2px solid var(--clay);
+  outline-offset: 2px;
+}
+.vent-layered-part:focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 3px;
+}
+.vent-layered-part-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.vent-layered-labels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  overflow: visible;
+}
+.vent-layered-label-line {
+  stroke: var(--clay);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.vent-layered-label-text {
+  fill: var(--ink);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 4px;
+}
+.vent-explorer-explode {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+.vent-explorer-slider {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--clay);
+  cursor: pointer;
+}
+.vent-layered-labels-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  min-height: 44px;
+}
+.vent-explorer-card {
+  padding: clamp(20px, 3vw, 28px);
+  margin-top: 24px;
+}
+.vent-explorer-card-title {
+  font-size: clamp(20px, 2.4vw, 26px);
+  line-height: 1.2;
+  margin-top: 10px;
+}
+.vent-explorer-hint { margin-top: 16px; text-align: center; }
+
 .vent-explorer-poster { margin: 0; }
 .vent-explorer-poster-frame {
   border-radius: var(--radius);
@@ -1035,4 +1166,11 @@ button.vent-assembly-layer .vent-assembly-layer-glyph { display: block; pointer-
 .vent-explorer-poster--standalone .vent-explorer-poster-frame {
   max-width: min(720px, 100%);
   margin-inline: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vent-layered-part,
+  .vent-layered-labels {
+    transition: none;
+  }
 }

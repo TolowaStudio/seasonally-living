@@ -52,20 +52,16 @@ function assertExplorerAbsentFromRepo(): void {
   assert.doesNotMatch(assemblySrc, /Open the 3D explorer/i, "scroll assembly must not advertise removed 3D explorer");
   assert.doesNotMatch(assemblySrc, /spin and explode/i, "scroll assembly must not describe removed 3D interactions");
 
-  const ventingTree = [
+  const threeJsTree = [
     "src/app/venting/page.tsx",
-    "src/components/VentingExplodedFlyoutSection.tsx",
-    "src/components/VentingExplodedPoster.tsx",
     "src/components/VentingScrollAssembly.tsx",
     "src/components/VentingInstalledShowcase.tsx",
   ]
     .map(readSrc)
     .join("\n");
-  assert.doesNotMatch(ventingTree, /vent-explorer-canvas/, "no explorer canvas markup classes");
-  assert.doesNotMatch(ventingTree, /vent-explode-range/, "no explode slider id");
-  assert.doesNotMatch(ventingTree, /vent-explorer-card/, "no explorer teaching card");
-  assert.doesNotMatch(ventingTree, /vent-explorer-part-btn/, "no explorer part button grid");
-  assert.doesNotMatch(ventingTree, /<canvas/, "no canvas elements on kept venting UI");
+  assert.doesNotMatch(threeJsTree, /vent-explorer-part-btn/, "no legacy part-button grid outside layered explorer");
+  assert.doesNotMatch(threeJsTree, /from\s+["']three/, "no three imports on core venting sections");
+  assert.doesNotMatch(threeJsTree, /<canvas/, "no WebGL canvas on core venting sections");
 }
 
 function assertKeptSectionsPresent(): void {
@@ -80,7 +76,8 @@ function assertKeptSectionsPresent(): void {
   );
 
   const flyout = readSrc("src/components/VentingExplodedFlyoutSection.tsx");
-  assert.match(flyout, /VentingExplodedPoster/, "flyout section renders poster component");
+  assert.match(flyout, /VentingExplodedPoster/, "flyout section renders poster fallback");
+  assert.match(flyout, /VentingLayeredExplorer/, "SL-93 layered DOM explorer import");
   assert.match(flyout, /id="explorer"/, "#explorer anchor kept for scroll-assembly jump link");
   assert.match(flyout, /scrollMarginTop: "var\(--nav-h\)"/, "flyout section clears sticky nav");
 
