@@ -6,13 +6,20 @@ import { applySl83ToServicePage } from "../src/lib/sl-83-service-seo.ts";
 
 assert.doesNotMatch(SERVICE.seo.title, /venting/i, "/service title must not be a venting title (that is /venting)");
 assert.match(SERVICE.seo.title, /service/i, "/service title must say service");
-assert.match(SERVICE.seo.description, /repair/i, "/service description must cover repair intent");
+assert.match(SERVICE.seo.description, /hot tub[^.]*repairs/i, "/service description must cover repair intent");
 assert.match(SERVICE.seo.description, /hot tub/i, "/service description must cover hot tub service");
 assert.match(SERVICE.seo.description, /Wenatchee/, "/service description must name Wenatchee");
 assert.ok(SERVICE.seo.description.length <= 170, `description too long (${SERVICE.seo.description.length})`);
 
 const stale = { ...SERVICE, seo: { title: "Stove & Fireplace Venting", description: "old" } };
 assert.deepEqual(applySl83ToServicePage(stale, SERVICE).seo, SERVICE.seo, "retired Studio title must fall back to the code default");
+
+for (const t of ["stove & fireplace venting", "  Stove &amp; Fireplace Venting ", "Stove and Fireplace Venting"]) {
+  assert.deepEqual(applySl83ToServicePage({ ...SERVICE, seo: { title: t, description: "old" } }, SERVICE).seo, SERVICE.seo, `retired variant "${t}" must fall back`);
+}
+const noSeo = { ...SERVICE, seo: {} } as unknown as typeof SERVICE;
+assert.deepEqual(applySl83ToServicePage(noSeo, SERVICE).seo, SERVICE.seo, "empty seo must fall back to the code default");
+assert.doesNotMatch(SERVICE.seo.description, /installs and repairs/i, "hearth repair is not a listed service; only hot tub repairs are");
 
 const edited = { ...SERVICE, seo: { title: "Studio's own title", description: "Studio's own description" } };
 assert.deepEqual(applySl83ToServicePage(edited, SERVICE).seo, edited.seo, "a new Studio title must be kept");
