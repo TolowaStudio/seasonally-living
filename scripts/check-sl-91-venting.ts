@@ -4,8 +4,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import * as THREE from "three";
+import type { VentingPartId } from "../src/content/venting-parts.ts";
 import {
+  assembleVentingExplorerStack,
   buildVentingExplorerPartGroups,
+  createVentingExplorerShadowFloor,
+  firstMeshStandardMaterial,
+  installVentingExplorerLights,
   sampleExplorerPartMaterials,
 } from "../src/lib/venting-explorer-scene.ts";
 import { stackPartIds } from "../src/lib/venting-chimney-3d.ts";
@@ -19,10 +25,11 @@ function readSrc(rel: string): string {
 function assertMutationFails(fn: () => void, label: string): void {
   try {
     fn();
-    assert.fail(`mutation should fail: ${label}`);
   } catch (err) {
-    assert.ok(err instanceof assert.AssertionError, `mutation ${label} threw`);
+    assert.ok(err instanceof assert.AssertionError, `mutation ${label} threw unexpected: ${err}`);
+    return;
   }
+  assert.fail(`mutation should fail: ${label}`);
 }
 
 function assertMaterialContract(samples: ReturnType<typeof sampleExplorerPartMaterials>): void {
@@ -82,29 +89,75 @@ function assertExplorerInitWiring(): void {
   assert.match(explorer, /renderer\.compile\(scene, camera\)/, "explorer compiles scene after env + materials");
   assert.match(sceneLib, /RoomEnvironment/, "scene module generates RoomEnvironment PMREM");
   assert.match(sceneLib, /scene\.environment\s*=\s*envTexture/, "IBL assigned on scene.environment");
+  assert.match(sceneLib, /mesh\.receiveShadow\s*=\s*true/, "part meshes receive shadows between stack parts");
+}
+
+function buildVentingExplorerSceneShell(): THREE.Scene {
+  const scene = new THREE.Scene();
+  const groups = buildVentingExplorerPartGroups();
+  scene.add(assembleVentingExplorerStack(groups));
+  scene.add(createVentingExplorerShadowFloor());
+  installVentingExplorerLights(scene);
+  return scene;
+}
+
+function assertExplorerSceneHasIbl(scene: THREE.Scene): void {
+  assert.ok(scene.environment, "venting explorer scene.environment must hold PMREM IBL after install");
+}
+
+function bleachExplorerPartMeshes(groups: Map<VentingPartId, THREE.Group>): void {
+  for (const group of groups.values()) {
+    group.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const mat = mesh.material;
+      if (!(mat instanceof THREE.MeshStandardMaterial)) return;
+      mat.color.setHex(0xe8e4dc);
+      mat.metalness = 0.9;
+      mat.roughness = 0.2;
+      mat.envMapIntensity = 1.2;
+    });
+  }
 }
 
 function runMutationGuards(): void {
-  const groups = buildVentingExplorerPartGroups();
-  const samples = sampleExplorerPartMaterials(groups);
-  const flattened = [...samples.entries()];
+  {
+    const groups = buildVentingExplorerPartGroups();
+    bleachExplorerPartMeshes(groups);
+    const samples = sampleExplorerPartMaterials(groups);
+    assertMutationFails(
+      () => assertMaterialContract(samples),
+      "MUTATION uniform bleached materials on live meshes",
+    );
+  }
 
-  const bleached = new Map(
-    flattened.map(([id, s]) => [
-      id,
-      { ...s, colorHex: 0xe8e4dc, metalness: 0.9, roughness: 0.2, envMapIntensity: 1.2 },
-    ]),
-  );
-  assertMutationFails(() => assertMaterialContract(bleached), "MUTATION uniform bleached materials");
+  {
+    const groups = buildVentingExplorerPartGroups();
+    const connector = groups.get("connector-pipe");
+    assert.ok(connector, "connector group for env damp mutation");
+    firstMeshStandardMaterial(connector).envMapIntensity = 1.2;
+    const samples = sampleExplorerPartMaterials(groups);
+    assertMutationFails(
+      () => assertMaterialContract(samples),
+      "MUTATION connector envMapIntensity not damped on live mesh",
+    );
+  }
 
-  const noEnvDamp = new Map(
-    flattened.map(([id, s]) => [id, { ...s, envMapIntensity: 1.2 }]),
-  );
-  assertMutationFails(() => assertMaterialContract(noEnvDamp), "MUTATION connector envMapIntensity not damped");
+  {
+    const scene = buildVentingExplorerSceneShell();
+    scene.environment = new THREE.DataTexture(new Uint8Array(3), 1, 1);
+    scene.environment = null;
+    assertMutationFails(() => assertExplorerSceneHasIbl(scene), "MUTATION stripped scene.environment");
+  }
 }
 
 const groups = buildVentingExplorerPartGroups();
 assertMaterialContract(sampleExplorerPartMaterials(groups));
+
+const probeScene = buildVentingExplorerSceneShell();
+probeScene.environment = new THREE.DataTexture(new Uint8Array(3), 1, 1);
+assertExplorerSceneHasIbl(probeScene);
+
 assertExplorerInitWiring();
 runMutationGuards();
 

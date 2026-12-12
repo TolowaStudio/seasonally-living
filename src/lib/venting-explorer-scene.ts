@@ -83,7 +83,10 @@ export function buildVentingExplorerPartGroups(): Map<VentingPartId, THREE.Group
     groups.set(id, g);
     g.traverse((obj) => {
       const mesh = obj as THREE.Mesh;
-      if (mesh.isMesh) mesh.castShadow = true;
+      if (mesh.isMesh) {
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      }
     });
   }
   return groups;
