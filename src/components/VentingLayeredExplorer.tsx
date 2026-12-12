@@ -245,7 +245,7 @@ export default function VentingLayeredExplorer() {
                 const cx = pos.x + geom.cropSize[0] / 2;
                 const cy = pos.y + geom.cropSize[1] / 2;
                 const side = geom.labelSide as "left" | "right";
-                const layout = layeredLabelLayoutForName(name, stageSize.width, fit.scale);
+                const layout = layeredLabelLayoutForName(name, stageSize.width, fit.scale, side);
                 const chipX = labelChipX(side, layout.chipW);
                 const chipY = anchor[1] - layout.chipH / 2;
                 const textX = labelTextX(side, chipX, layout.chipW);

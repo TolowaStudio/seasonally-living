@@ -17,7 +17,7 @@ import {
   layeredFitTransformForStage,
   layeredLabelLayoutForName,
 } from "../src/lib/sl-94-layered-explorer-fit.ts";
-import { VENTING_PART_OFFICIAL_NAMES } from "../src/content/venting-parts.ts";
+import { ventingPartById, type VentingPartId } from "../src/content/venting-parts.ts";
 import {
   LAYERED_PART_HIT_OPACITY_THRESHOLD,
   layeredHitPartAtCanvasPoint,
@@ -109,8 +109,16 @@ function assertLabelFontReadableOnPhone(): void {
   const bounds = layeredCompositionBoundsAtExplode(0.5);
   const fit = layeredFitTransformForStage(bounds, phoneW, STAGE_SIZES[1]!.height);
   const pxPerUnit = (phoneW / 1920) * fit.scale;
-  for (const name of VENTING_PART_OFFICIAL_NAMES) {
-    const layout = layeredLabelLayoutForName(name, phoneW, fit.scale);
+  for (const geom of LAYERED_EXPLORER_PARTS) {
+    const part = ventingPartById(geom.id as VentingPartId);
+    assert.ok(part, `part ${geom.id}`);
+    const name = part.officialName;
+    const layout = layeredLabelLayoutForName(
+      name,
+      phoneW,
+      fit.scale,
+      geom.labelSide as "left" | "right",
+    );
     const screenPx = layout.fontSize * pxPerUnit;
     assert.ok(screenPx >= 12.5, `phone label "${name}" must be >= ~13px screen, got ${screenPx}`);
     const longest = Math.max(...layout.lines.map((l) => l.length));
@@ -119,6 +127,12 @@ function assertLabelFontReadableOnPhone(): void {
     assert.ok(
       estWidthPx <= chipInnerPx + 2,
       `label "${name}" must fit chip without glyph squeeze (${estWidthPx} <= ${chipInnerPx})`,
+    );
+    const chipHeightPx = layout.chipH * pxPerUnit;
+    const textHeightPx = layout.lines.length * layout.fontSize * 1.22 * pxPerUnit;
+    assert.ok(
+      chipHeightPx + 2 >= textHeightPx,
+      `chip must cover label text for "${name}" (${chipHeightPx} >= ${textHeightPx})`,
     );
   }
 }

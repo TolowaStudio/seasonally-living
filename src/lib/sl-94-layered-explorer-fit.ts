@@ -31,7 +31,10 @@ export const LAYERED_LABEL_CHIP_MAX_W = 580;
 export const LAYERED_LABEL_CHIP_MIN_W = 200;
 const LABEL_CHIP_PAD = 12;
 const LABEL_CHAR_WIDTH_EST = 0.52;
-const LABEL_CHIP_HALF_H = 22;
+const LABEL_LINE_HEIGHT = 1.22;
+/** Keep chips in horizontal margin bands so labels do not cover the stack. */
+const STACK_BAND_MIN_X = 828;
+const STACK_BAND_MAX_X = 1092;
 
 export type LayeredLabelLayout = {
   fontSize: number;
@@ -41,10 +44,32 @@ export type LayeredLabelLayout = {
 };
 
 function splitOfficialLabelLines(name: string): string[] {
-  if (name.length <= 26) return [name];
-  const breakAt = name.lastIndexOf(" ", Math.ceil(name.length / 2));
-  if (breakAt < 6) return [name];
-  return [name.slice(0, breakAt), name.slice(breakAt + 1)];
+  const maxChars = 16;
+  if (name.length <= maxChars) return [name];
+  const words = name.split(" ");
+  const lines: string[] = [];
+  let current = "";
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length > maxChars && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = candidate;
+    }
+  }
+  if (current) lines.push(current);
+  return lines.length > 0 ? lines : [name];
+}
+
+function maxChipWidthInMargin(side: "left" | "right"): number {
+  if (side === "left") {
+    return Math.max(LAYERED_LABEL_CHIP_MIN_W, STACK_BAND_MIN_X - LAYERED_LABEL_MARGIN_CANVAS_X);
+  }
+  return Math.max(
+    LAYERED_LABEL_CHIP_MIN_W,
+    CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X - STACK_BAND_MAX_X,
+  );
 }
 
 /** Label chip + font sized for readable screen px without glyph squeezing. */
@@ -52,6 +77,7 @@ export function layeredLabelLayoutForName(
   name: string,
   stageWidth: number,
   fitScale: number,
+  side: "left" | "right",
   minScreenPx = 13,
   maxScreenPx = 21,
 ): LayeredLabelLayout {
@@ -61,22 +87,24 @@ export function layeredLabelLayoutForName(
     stageWidth > 0 && fitScale > 0 ? (stageWidth / CANVAS_W) * fitScale : 1;
   const minFont = minScreenPx / pxPerUnit;
   const maxFont = maxScreenPx / pxPerUnit;
+  const marginMaxW = maxChipWidthInMargin(side);
   let font = Math.min(maxFont, Math.max(minFont, 18));
   let chipW = Math.min(
-    CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X * 2,
+    marginMaxW,
     longest * font * LABEL_CHAR_WIDTH_EST + LABEL_CHIP_PAD * 2,
   );
   chipW = Math.max(LAYERED_LABEL_CHIP_MIN_W, chipW);
   const inner = chipW - LABEL_CHIP_PAD * 2;
   if (longest * font * LABEL_CHAR_WIDTH_EST > inner) {
     font = inner / (longest * LABEL_CHAR_WIDTH_EST);
+  } else {
+    font = Math.max(font, minFont);
   }
-  font = Math.max(font, minFont);
   chipW = Math.min(
-    CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X * 2,
+    marginMaxW,
     Math.max(chipW, longest * font * LABEL_CHAR_WIDTH_EST + LABEL_CHIP_PAD * 2),
   );
-  const chipH = lines.length > 1 ? 44 : 32;
+  const chipH = lines.length * font * LABEL_LINE_HEIGHT + LABEL_CHIP_PAD * 2;
   return { fontSize: font, chipW, chipH, lines };
 }
 
@@ -117,13 +145,13 @@ function labelChipRect(
   anchorY: number,
   side: "left" | "right",
 ): { minX: number; minY: number; maxX: number; maxY: number } {
-  const y0 = anchorY - LABEL_CHIP_HALF_H;
-  const y1 = anchorY + LABEL_CHIP_HALF_H;
+  const y0 = anchorY - 36;
+  const y1 = anchorY + 36;
   if (side === "left") {
-    const maxX = LAYERED_LABEL_MARGIN_CANVAS_X + LAYERED_LABEL_CHIP_MAX_W;
+    const maxX = STACK_BAND_MIN_X;
     return { minX: 0, minY: y0, maxX, maxY: y1 };
   }
-  const minX = CANVAS_W - LAYERED_LABEL_MARGIN_CANVAS_X - LAYERED_LABEL_CHIP_MAX_W;
+  const minX = STACK_BAND_MAX_X;
   return { minX, minY: y0, maxX: CANVAS_W, maxY: y1 };
 }
 
