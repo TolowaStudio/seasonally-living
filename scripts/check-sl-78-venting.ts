@@ -60,7 +60,12 @@ assert.match(assembly, /vent-assembly-static-fallback/, "reduced-motion / no-JS 
 const globalsCss = readFileSync(join(root, "src/app/globals.css"), "utf8");
 assert.match(globalsCss, /\.vent-assembly-body/, "scroll assembly layout CSS must exist in globals.css");
 assert.match(globalsCss, /\.vent-part-svg/, "part SVG sizing must exist in globals.css");
-assert.match(ventingPageTsx, /VentingExplorerSection/, "/venting must include SL-79 3D explorer after scroll assembly");
+assert.match(
+  ventingPageTsx,
+  /VentingExplodedFlyoutSection/,
+  "/venting must include exploded flyout poster after scroll assembly (SL-92; explorer removed)",
+);
+assert.doesNotMatch(ventingPageTsx, /VentingExplorerSection/, "SL-92 removed the Three.js explorer section");
 assert.match(ventingPageTsx, /VentingSupplementalParts/, "motion visitors must see supplemental parts on the page");
 assert.equal(
   ventingScrollSteps().length + ventingSupplementalParts().length,

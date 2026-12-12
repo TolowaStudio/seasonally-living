@@ -8,7 +8,7 @@ import JsonLd from "@/components/JsonLd";
 import PageHero from "@/components/PageHero";
 import RichTitle from "@/components/RichTitle";
 import SectionHead from "@/components/SectionHead";
-import VentingExplorerSection from "@/components/VentingExplorerSection";
+import VentingExplodedFlyoutSection from "@/components/VentingExplodedFlyoutSection";
 import VentingInstalledShowcase from "@/components/VentingInstalledShowcase";
 import VentingScrollAssembly from "@/components/VentingScrollAssembly";
 import VentingSupplementalParts from "@/components/venting/VentingSupplementalParts";
@@ -84,7 +84,7 @@ export default async function VentingPage() {
       <VentingScrollAssembly />
       <VentingInstalledShowcase />
       <VentingSupplementalParts />
-      <VentingExplorerSection />
+      <VentingExplodedFlyoutSection />
 
       <section className="section bg-paper2" id="what-wrong-looks-like">
         <div className="wrap">

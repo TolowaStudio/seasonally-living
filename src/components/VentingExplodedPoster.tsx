@@ -25,7 +25,7 @@ export default function VentingExplodedPoster({ className }: Props) {
         />
       </div>
       <figcaption className="small body-muted vent-explorer-poster-caption">
-        Twelve labeled DuraTech Class A parts — same names as the counter list and 3D explorer.
+        Twelve labeled DuraTech Class A parts — same names as the counter list and scroll assembly above.
       </figcaption>
     </figure>
   );
