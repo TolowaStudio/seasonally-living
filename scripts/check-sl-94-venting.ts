@@ -670,7 +670,33 @@ function assertHitContract(): void {
   const pxPerUnit = (phone.width / 1920) * ctx1.fitScale;
   assert.ok(target.w * pxPerUnit >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 0.5, "phone hit target width");
   assert.ok(target.h * pxPerUnit >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 0.5, "phone hit target height");
+
+  const cap = LAYERED_EXPLORER_PARTS.find((p) => p.id === "chimney-cap")!;
+  const capTarget = layeredPartHitTargetRectAtExplode(cap, 1, ctx1);
+  assert.ok(capTarget.w * pxPerUnit >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 0.5, "phone cap hit target width");
+  assert.ok(capTarget.h * pxPerUnit >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 0.5, "phone cap hit target height");
 }
+
+function assertChimneyCapRoofPadSlopGuard(): void {
+  const hitSrc = readSrc("src/lib/sl-94-layered-hit.ts");
+  assert.match(
+    hitSrc,
+    /if \(!anyCrop && geom\.id === "chimney-cap"\)/,
+    "cap must skip nearest-opaque expansion outside all crops (roof false-positive guard)",
+  );
+  const phone = STAGE_SIZES.find((s) => s.name === "phone")!;
+  const ctx = hitCtx(phone.width, phone.height, 0.2);
+  assert.notEqual(
+    layeredHitPartAtCanvasPoint(946, 566, 0.2, 1, ctx),
+    "chimney-cap",
+    "roof pad (946,566) @0.2 must not false-pick cap via slop",
+  );
+}
+
+const CAP_ROOF_GUARD_SNIPPET = `    if (!anyCrop && geom.id === "chimney-cap") {
+      continue;
+    }
+`;
 
 function assertStageCanvasRoundTrip(): void {
   const stageW = STAGE_SIZES[0]!.width;
@@ -920,6 +946,26 @@ async function assertProductionSourceMutations(): Promise<void> {
     if (existsSync(stackMutPath)) unlinkSync(stackMutPath);
   }
 
+  const capGuardMutPath = join(root, "src/lib/__sl94_mut_cap_guard.ts");
+  const capGuardMut = hitSrc.replace(CAP_ROOF_GUARD_SNIPPET, "");
+  assert.notEqual(capGuardMut, hitSrc, "cap roof guard mutation must change hit source");
+  writeFileSync(capGuardMutPath, capGuardMut);
+  try {
+    const capGuardMod = await import(pathToFileURL(capGuardMutPath).href);
+    const phoneStage = STAGE_SIZES.find((s) => s.name === "phone")!;
+    const ctx = hitCtx(phoneStage.width, phoneStage.height, 0.2);
+    const mutPick = capGuardMod.layeredHitPartAtCanvasPoint(946, 566, 0.2, 1, ctx);
+    assertMutationFails(() => {
+      assert.notEqual(
+        mutPick,
+        "chimney-cap",
+        "MUTATION without cap roof guard must not still avoid false cap pick",
+      );
+    }, "MUTATION removed cap roof slop guard must fail roof-pad check");
+  } finally {
+    if (existsSync(capGuardMutPath)) unlinkSync(capGuardMutPath);
+  }
+
   void fitPath;
   void hitPath;
 }
@@ -938,6 +984,7 @@ for (const size of STAGE_SIZES) {
 }
 
 assertHitContract();
+assertChimneyCapRoofPadSlopGuard();
 const hitAssertionCounts = assertReviewHitCases();
 assertNoPickerOracleInCheck();
 assertStageCanvasRoundTrip();
