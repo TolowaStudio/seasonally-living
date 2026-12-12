@@ -5,6 +5,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { VENTING_PARTS_BY_ORDER, VENTING_PART_OFFICIAL_NAMES } from "../src/content/venting-parts.ts";
+import {
+  LAYERED_EXPLORER_PARTS,
+  partCentroidAtExplode,
+  type LayeredExplorerPartGeom,
+} from "../src/lib/sl-93-layered-part-travel.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -105,6 +110,34 @@ function assertGeometryMatchesParts(): void {
   }
 }
 
+function assertPartTravelEndpoints(libSrc: string): void {
+  assert.match(libSrc, /const travel = explode - 1/, "partAtExplode uses explode-1 travel factor");
+  const eps = 0.05;
+  for (const g of LAYERED_EXPLORER_PARTS) {
+    const at0 = partCentroidAtExplode(g, 0);
+    const at1 = partCentroidAtExplode(g, 1);
+    assert.ok(
+      Math.abs(at0.x - g.assembledCentroid[0]) < eps && Math.abs(at0.y - g.assembledCentroid[1]) < eps,
+      `centroid@explode=0 matches assembledCentroid for ${g.id}`,
+    );
+    assert.ok(
+      Math.abs(at1.x - g.homeCentroid[0]) < eps && Math.abs(at1.y - g.homeCentroid[1]) < eps,
+      `centroid@explode=1 matches homeCentroid for ${g.id}`,
+    );
+  }
+}
+
+function wrongCentroidAtExplode(geom: LayeredExplorerPartGeom, explode: number): { x: number; y: number } {
+  const pos = {
+    x: geom.cropOffset[0] + geom.explodeVector[0] * explode,
+    y: geom.cropOffset[1] + geom.explodeVector[1] * explode,
+  };
+  return {
+    x: pos.x + (geom.homeCentroid[0] - geom.cropOffset[0]),
+    y: pos.y + (geom.homeCentroid[1] - geom.cropOffset[1]),
+  };
+}
+
 function runContract(): void {
   assert.ok(existsSync(join(root, "src/data/layered-explorer-geometry.json")), "geometry json committed");
   const flyout = readSrc("src/components/VentingExplodedFlyoutSection.tsx");
@@ -135,6 +168,7 @@ function runContract(): void {
   assertReducedMotion(layered, css);
   assertNoJsFallback(flyout);
   assertGeometryMatchesParts();
+  assertPartTravelEndpoints(readSrc("src/lib/sl-93-layered-part-travel.ts"));
 }
 
 runContract();
@@ -154,5 +188,14 @@ const hardcodedName = layered.replace(
   '"Appliance Adapter"',
 );
 assertMutationFails(() => assertLabelDerivation(hardcodedName), "MUTATION hardcode official part name");
+
+const g0 = LAYERED_EXPLORER_PARTS[0]!;
+assertMutationFails(() => {
+  const c0 = wrongCentroidAtExplode(g0, 0);
+  assert.ok(
+    Math.abs(c0.x - g0.assembledCentroid[0]) < 0.05,
+    "old explode*t formula must not satisfy assembled@0",
+  );
+}, "MUTATION partAtExplode without explode-1 travel");
 
 console.log("check-sl-93-venting: ok");
