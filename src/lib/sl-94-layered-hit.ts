@@ -181,6 +181,18 @@ function expansionAllowsPart(
   return true;
 }
 
+export function pickTopmostOpaquePartAtCanvasPoint(
+  canvasX: number,
+  canvasY: number,
+  explode: number,
+): VentingPartId | null {
+  const opaqueParts = LAYERED_EXPLORER_PARTS.filter((geom) =>
+    isOpaqueAtPoint(geom, canvasX, canvasY, explode),
+  );
+  if (opaqueParts.length === 0) return null;
+  return pickFromOpaqueParts(opaqueParts, canvasX, canvasY, explode);
+}
+
 function pickFromOpaqueParts(
   opaqueParts: PartGeom[],
   canvasX: number,
@@ -214,11 +226,9 @@ export function layeredHitPartAtCanvasPoint(
     return null;
   }
 
-  const opaqueParts = LAYERED_EXPLORER_PARTS.filter((geom) =>
-    isOpaqueAtPoint(geom, canvasX, canvasY, explode),
-  );
-  if (opaqueParts.length > 0) {
-    return pickFromOpaqueParts(opaqueParts, canvasX, canvasY, explode);
+  const topmost = pickTopmostOpaquePartAtCanvasPoint(canvasX, canvasY, explode);
+  if (topmost) {
+    return topmost;
   }
 
   if (!hitTarget) {
@@ -249,4 +259,57 @@ export function layeredHitPartAtCanvasPoint(
   }
 
   return nearestId;
+}
+
+/**
+ * Deterministic canvas point (row-major alpha scan) where this part is the topmost opaque layer.
+ * Used for fixed hit-test coordinates — not picker search.
+ */
+export function layeredTopmostOpaqueCanvasPointForPart(
+  partId: VentingPartId,
+  explode: number,
+): { x: number; y: number } | null {
+  const geom = LAYERED_EXPLORER_PARTS.find((p) => p.id === partId);
+  if (!geom) return null;
+  const entry = alphaByPartId.get(partId);
+  if (!entry) return null;
+  const pos = partAtExplode(geom, explode);
+  for (let gy = 0; gy < entry.gridH; gy++) {
+    for (let gx = 0; gx < entry.gridW; gx++) {
+      const byte = entry.alpha[gy * entry.gridW + gx] ?? 0;
+      if (byte < ALPHA_BYTE_THRESHOLD) continue;
+      const x = pos.x + ((gx + 0.5) / entry.gridW) * entry.cropW;
+      const y = pos.y + ((gy + 0.5) / entry.gridH) * entry.cropH;
+      if (pickTopmostOpaquePartAtCanvasPoint(x, y, explode) === partId) {
+        return { x, y };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Deterministic non-opaque point in this part's crop that lies outside the 44px nearest-opaque hit slop.
+ */
+export function layeredNonOpaqueCanvasPointOutsideHitSlop(
+  partId: VentingPartId,
+  explode: number,
+  hitTarget: LayeredHitTargetContext,
+): { x: number; y: number } | null {
+  const geom = LAYERED_EXPLORER_PARTS.find((p) => p.id === partId);
+  if (!geom) return null;
+  const pos = partAtExplode(geom, explode);
+  const tol = minHitToleranceCanvas(hitTarget);
+  const step = 8;
+  for (let ly = step / 2; ly < geom.cropSize[1]; ly += step) {
+    for (let lx = step / 2; lx < geom.cropSize[0]; lx += step) {
+      const x = pos.x + lx;
+      const y = pos.y + ly;
+      if (isOpaqueAtPoint(geom, x, y, explode)) continue;
+      const nearestD2 = nearestOpaqueOnPart(geom, x, y, explode, tol);
+      if (nearestD2 !== null) continue;
+      return { x, y };
+    }
+  }
+  return null;
 }

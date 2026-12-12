@@ -18,8 +18,8 @@ import {
 } from "@/lib/sl-93-layered-explorer";
 import {
   LAYERED_STAGE_FIT_MARGIN_PX,
-  labelTextX,
   layeredCompositionBoundsAtExplode,
+  layeredLabelTextRenderParams,
   layeredFitTransformForStage,
   layeredPlacedLabelsAtExplode,
   layeredStagePointToCanvas,
@@ -241,13 +241,7 @@ export default function VentingLayeredExplorer() {
               {placedLabels.map((placed) => {
                 const { partId, side, anchor, chipX, chipY, layout, leaderFrom } = placed;
                 const [cx, cy] = leaderFrom;
-                const textX = labelTextX(side, chipX, layout.chipW);
-                const textAnchor = side === "left" ? "end" : "start";
-                const lineDy = layout.fontSize * 1.15;
-                const textY =
-                  layout.lines.length > 1
-                    ? anchor[1] - lineDy / 2 + layout.fontSize * 0.1
-                    : anchor[1];
+                const { textX, textY, lineDy, textAnchor } = layeredLabelTextRenderParams(placed);
                 return (
                   <g key={`label-${partId}`} className="vent-layered-label">
                     <polyline

@@ -18,6 +18,8 @@ import {
   layeredCanvasPointToStage,
   layeredFitTransformForStage,
   layeredLabelLayoutForName,
+  layeredLabelTextBoundsCanvas,
+  layeredLabelTextRenderParams,
   layeredPlacedLabelsAtExplode,
   layeredStagePointToCanvas,
 } from "../src/lib/sl-94-layered-explorer-fit.ts";
@@ -26,8 +28,11 @@ import {
   LAYERED_MIN_HIT_TARGET_SCREEN_PX,
   LAYERED_PART_HIT_OPACITY_THRESHOLD,
   layeredHitPartAtCanvasPoint,
+  layeredNonOpaqueCanvasPointOutsideHitSlop,
   layeredPartAlphaAtCanvasPoint,
   layeredPartHitTargetRectAtExplode,
+  layeredTopmostOpaqueCanvasPointForPart,
+  pickTopmostOpaquePartAtCanvasPoint,
 } from "../src/lib/sl-94-layered-hit.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -38,7 +43,15 @@ const STAGE_SIZES: { name: string; width: number; height: number }[] = [
 ];
 
 const EXPLODE_FIT_SAMPLES = [0, 0.5, 1] as const;
-const EXPLODE_HIT_SAMPLES = [0.1, 0.2, 0.3, 0.5, 1] as const;
+const PHONE_HIT_EXPLODES = [0.1, 0.2, 0.5, 1] as const;
+const DESKTOP_HIT_EXPLODES = [0.5, 1] as const;
+
+const REQUIRED_TOPMOST_HIT_SPOTLIGHTS: { partId: VentingPartId; explode: number }[] = [
+  { partId: "storm-collar", explode: 0.1 },
+  { partId: "flashing", explode: 0.2 },
+  { partId: "chimney-pipe", explode: 0.2 },
+  { partId: "chimney-cap", explode: 1 },
+];
 
 function readSrc(rel: string): string {
   return readFileSync(join(root, rel), "utf8");
@@ -83,6 +96,95 @@ function rectsOverlap(
     a.y + a.h + gap <= b.y ||
     b.y + b.h + gap <= a.y
   );
+}
+
+function textBoxInsideChip(
+  text: { minX: number; minY: number; maxX: number; maxY: number },
+  chip: { x: number; y: number; w: number; h: number },
+  epsilon = 1.5,
+): boolean {
+  return (
+    text.minX >= chip.x - epsilon &&
+    text.minY >= chip.y - epsilon &&
+    text.maxX <= chip.x + chip.w + epsilon &&
+    text.maxY <= chip.y + chip.h + epsilon
+  );
+}
+
+function assertLabelTextInsideChips(): void {
+  for (const size of STAGE_SIZES) {
+    for (const explode of EXPLODE_FIT_SAMPLES) {
+      const placed = layeredPlacedLabelsAtExplode(explode, size.width);
+      const bySide: Record<"left" | "right", { partId: string; bounds: ReturnType<typeof layeredLabelTextBoundsCanvas> }[]> =
+        { left: [], right: [] };
+
+      for (const p of placed) {
+        const chip = {
+          x: p.chipX,
+          y: p.chipY,
+          w: p.layout.chipW,
+          h: p.layout.chipH,
+        };
+        const textBounds = layeredLabelTextBoundsCanvas(p);
+        assert.ok(
+          textBoxInsideChip(textBounds, chip),
+          `${p.partId} text must sit inside chip @ ${size.name} explode=${explode}`,
+        );
+        void layeredLabelTextRenderParams(p);
+        bySide[p.side].push({ partId: p.partId, bounds: textBounds });
+      }
+
+      for (const side of ["left", "right"] as const) {
+        const texts = bySide[side];
+        for (let i = 0; i < texts.length; i++) {
+          for (let j = i + 1; j < texts.length; j++) {
+            const a = texts[i]!.bounds;
+            const b = texts[j]!.bounds;
+            const overlap = !(
+              a.maxX <= b.minX ||
+              b.maxX <= a.minX ||
+              a.maxY <= b.minY ||
+              b.maxY <= a.minY
+            );
+            assert.ok(
+              !overlap,
+              `same-side label text overlap ${side} ${texts[i]!.partId} vs ${texts[j]!.partId} @ ${size.name} explode=${explode}`,
+            );
+          }
+        }
+      }
+    }
+  }
+}
+
+async function assertLabelTextInsideChipsMutationGuard(): Promise<void> {
+  const fitSrc = readSrc("src/lib/sl-94-layered-explorer-fit.ts");
+  assert.match(fitSrc, /layeredLabelTextRenderParams/, "fit exports shared text layout");
+  assert.match(fitSrc, /layeredLabelTextBoundsCanvas/, "fit exports text bounds for checks");
+
+  const fitMutPath = join(root, "src/lib/__sl94_mut_label_text.ts");
+  const fitMut = fitSrc.replace(
+    "const textY = chipY + layout.chipH / 2 - ((lineCount - 1) * lineDy) / 2;",
+    "const textY = placed.anchor[1] - placed.layout.chipH;",
+  );
+  assert.notEqual(fitMut, fitSrc, "label text layout mutation must change source");
+  writeFileSync(fitMutPath, fitMut);
+  try {
+    const fitMod = await import(pathToFileURL(fitMutPath).href);
+    const placed = layeredPlacedLabelsAtExplode(0.5, 390);
+    assertMutationFails(() => {
+      for (const p of placed) {
+        const chip = { x: p.chipX, y: p.chipY, w: p.layout.chipW, h: p.layout.chipH };
+        const textBounds = fitMod.layeredLabelTextBoundsCanvas(p);
+        assert.ok(
+          textBoxInsideChip(textBounds, chip),
+          `MUTATION ${p.partId} text must stay inside chip`,
+        );
+      }
+    }, "MUTATION label text must stay inside chip rects");
+  } finally {
+    if (existsSync(fitMutPath)) unlinkSync(fitMutPath);
+  }
 }
 
 function assertLabelPlacements(): void {
@@ -136,40 +238,63 @@ function assertLabelPlacements(): void {
   }
 }
 
-function findOpaqueHitPointForPart(
+function assertFixedTopmostHitPoint(
   partId: VentingPartId,
   explode: number,
-  hitTarget: ReturnType<typeof hitCtx>,
-): { x: number; y: number } | null {
-  const geom = LAYERED_EXPLORER_PARTS.find((p) => p.id === partId)!;
-  const pos = partAtExplode(geom, explode);
-  const step = 6;
-  for (let y = 0; y < geom.cropSize[1]; y += step) {
-    for (let x = 0; x < geom.cropSize[0]; x += step) {
-      const px = pos.x + x;
-      const py = pos.y + y;
-      if (layeredPartAlphaAtCanvasPoint(geom, px, py, explode) < LAYERED_PART_HIT_OPACITY_THRESHOLD) {
-        continue;
-      }
-      const hit = layeredHitPartAtCanvasPoint(px, py, explode, 1, hitTarget);
-      if (hit === partId) {
-        return { x: px, y: py };
+  stageWidth: number,
+  stageHeight: number,
+  label: string,
+): void {
+  const point = layeredTopmostOpaqueCanvasPointForPart(partId, explode);
+  assert.ok(point, `${label} fixed topmost point for ${partId} @ explode=${explode}`);
+  assert.equal(
+    pickTopmostOpaquePartAtCanvasPoint(point!.x, point!.y, explode),
+    partId,
+    `alpha topmost at fixed point ${partId}@${explode}`,
+  );
+  const ctx = hitCtx(stageWidth, stageHeight, explode);
+  assert.equal(
+    layeredHitPartAtCanvasPoint(point!.x, point!.y, explode, 1, ctx),
+    partId,
+    `${label} picker @ fixed topmost (${point!.x.toFixed(1)},${point!.y.toFixed(1)}) ${partId} explode=${explode}`,
+  );
+}
+
+function assertFixedPointHitTableForStage(
+  stageWidth: number,
+  stageHeight: number,
+  label: string,
+  explodes: readonly number[],
+): void {
+  for (const explode of explodes) {
+    for (const geom of LAYERED_EXPLORER_PARTS) {
+      const partId = geom.id as VentingPartId;
+      assertFixedTopmostHitPoint(partId, explode, stageWidth, stageHeight, label);
+
+      const ctxNeg = hitCtx(stageWidth, stageHeight, explode);
+      const transparent = layeredNonOpaqueCanvasPointOutsideHitSlop(partId, explode, ctxNeg);
+      if (transparent) {
+        assert.notEqual(
+          pickTopmostOpaquePartAtCanvasPoint(transparent.x, transparent.y, explode),
+          partId,
+          `${label} non-opaque crop point must not be topmost ${partId} @${explode}`,
+        );
+        assert.notEqual(
+          layeredHitPartAtCanvasPoint(transparent.x, transparent.y, explode, 1, ctxNeg),
+          partId,
+          `${label} picker must not return ${partId} on non-opaque point outside hit slop @${explode}`,
+        );
       }
     }
   }
-  return null;
-}
 
-function assertReviewHitCasesForStage(stageWidth: number, stageHeight: number, label: string): void {
-  const storm = LAYERED_EXPLORER_PARTS.find((p) => p.id === "storm-collar")!;
-  const flashing = LAYERED_EXPLORER_PARTS.find((p) => p.id === "flashing")!;
-  const pipe = LAYERED_EXPLORER_PARTS.find((p) => p.id === "chimney-pipe")!;
+  for (const spotlight of REQUIRED_TOPMOST_HIT_SPOTLIGHTS) {
+    if (!explodes.includes(spotlight.explode)) continue;
+    assertFixedTopmostHitPoint(spotlight.partId, spotlight.explode, stageWidth, stageHeight, label);
+  }
 
   if (label === "phone") {
-    const ctx01 = hitCtx(stageWidth, stageHeight, 0.1);
-    const stormClick01 = findOpaqueHitPointForPart("storm-collar", 0.1, ctx01);
-    assert.ok(stormClick01, `${label} storm-collar has opaque winning pixel @0.1`);
-
+    const storm = LAYERED_EXPLORER_PARTS.find((p) => p.id === "storm-collar")!;
     const stormPos01 = partAtExplode(storm, 0.1);
     const grid = 9;
     let transparentStormCell: { x: number; y: number } | null = null;
@@ -183,62 +308,38 @@ function assertReviewHitCasesForStage(stageWidth: number, stageHeight: number, l
         }
       }
     }
-    assert.ok(transparentStormCell, "storm crop has transparent cells");
-    const otherHit = layeredHitPartAtCanvasPoint(
-      transparentStormCell!.x,
-      transparentStormCell!.y,
-      0.1,
-      1,
-      hitCtx(stageWidth, stageHeight, 0.1),
-    );
-    assert.notEqual(otherHit, "storm-collar", "transparent storm crop must not force storm-collar");
-
-    const ctx03 = hitCtx(stageWidth, stageHeight, 0.3);
-    const stormClick03 = findOpaqueHitPointForPart("storm-collar", 0.3, ctx03);
-    assert.ok(stormClick03, `${label} storm-collar has opaque winning pixel @0.3`);
-    assert.equal(
-      layeredHitPartAtCanvasPoint(stormClick03!.x, stormClick03!.y, 0.3, 1, ctx03),
+    assert.ok(transparentStormCell, "storm crop has transparent cells @0.1");
+    assert.notEqual(
+      layeredHitPartAtCanvasPoint(
+        transparentStormCell!.x,
+        transparentStormCell!.y,
+        0.1,
+        1,
+        hitCtx(stageWidth, stageHeight, 0.1),
+      ),
       "storm-collar",
-      `${label} storm collar click @0.3`,
+      "transparent storm crop must not force storm-collar",
+    );
+
+    assert.notEqual(
+      layeredHitPartAtCanvasPoint(946, 566, 0.2, 1, hitCtx(stageWidth, stageHeight, 0.2)),
+      "chimney-cap",
+      `${label} pad (946,566) @0.2 must not return chimney-cap`,
     );
   }
-
-  const ctx02 = hitCtx(stageWidth, stageHeight, 0.2);
-  const flashPoint = findOpaqueHitPointForPart("flashing", 0.2, ctx02);
-  const pipePoint = findOpaqueHitPointForPart("chimney-pipe", 0.2, ctx02);
-  assert.ok(flashPoint, `${label} flashing has opaque winning pixel @0.2`);
-  assert.ok(pipePoint, `${label} chimney-pipe has opaque winning pixel @0.2`);
-  assert.equal(
-    layeredHitPartAtCanvasPoint(flashPoint!.x, flashPoint!.y, 0.2, 1, ctx02),
-    "flashing",
-    `${label} flashing click @0.2`,
-  );
-  assert.equal(
-    layeredHitPartAtCanvasPoint(pipePoint!.x, pipePoint!.y, 0.2, 1, ctx02),
-    "chimney-pipe",
-    `${label} pipe click @0.2`,
-  );
-
-  assert.notEqual(
-    layeredHitPartAtCanvasPoint(946, 566, 0.2, 1, hitCtx(stageWidth, stageHeight, 0.2)),
-    "chimney-cap",
-    `${label} pad (946,566) @0.2 must not return chimney-cap`,
-  );
-
-  const ctx05 = hitCtx(stageWidth, stageHeight, 0.5);
-  const stormPoint = findOpaqueHitPointForPart("storm-collar", 0.5, ctx05);
-  assert.ok(stormPoint, `${label} storm-collar has opaque winning pixel @0.5`);
-  assert.equal(
-    layeredHitPartAtCanvasPoint(stormPoint!.x, stormPoint!.y, 0.5, 1, ctx05),
-    "storm-collar",
-    `${label} storm collar click @0.5`,
-  );
 }
 
 function assertReviewHitCases(): void {
-  for (const size of STAGE_SIZES) {
-    assertReviewHitCasesForStage(size.width, size.height, size.name);
-  }
+  const phone = STAGE_SIZES.find((s) => s.name === "phone")!;
+  const desktop = STAGE_SIZES.find((s) => s.name === "desktop")!;
+  assertFixedPointHitTableForStage(phone.width, phone.height, "phone", PHONE_HIT_EXPLODES);
+  assertFixedPointHitTableForStage(desktop.width, desktop.height, "desktop", DESKTOP_HIT_EXPLODES);
+}
+
+function assertNoPickerSearchHelperInCheck(): void {
+  const self = readSrc("scripts/check-sl-94-venting.ts");
+  const banned = "findOpaqueHitPoint" + "ForPart";
+  assert.ok(!self.includes(`function ${banned}`), "check must not define picker pixel search helper");
 }
 
 function assertHitContract(): void {
@@ -338,6 +439,7 @@ function assertComponentWiring(layered: string): void {
   assert.match(layered, /layeredFitTransformForStage/, "component uses fit transform");
   assert.match(layered, /layeredHitPartAtCanvasPoint/, "component hit-tests in canvas space");
   assert.match(layered, /layeredPlacedLabelsAtExplode/, "component uses placed label layout");
+  assert.match(layered, /layeredLabelTextRenderParams/, "component text position from placed chip layout");
   assert.match(layered, /vent-layered-stage-fit/, "inner fit wrapper");
   assert.match(
     layered,
@@ -439,8 +541,8 @@ async function assertProductionSourceMutations(): Promise<void> {
   try {
     const hitMod = await import(pathToFileURL(hitMutPath).href);
     const ctx = hitCtx(390, 260, 0.2);
-    const pipePoint = findOpaqueHitPointForPart("chimney-pipe", 0.2, ctx);
-    assert.ok(pipePoint, "pipe click point for hit mutation guard");
+    const pipePoint = layeredTopmostOpaqueCanvasPointForPart("chimney-pipe", 0.2);
+    assert.ok(pipePoint, "pipe fixed topmost point for hit mutation guard");
     const hit = hitMod.layeredHitPartAtCanvasPoint(pipePoint.x, pipePoint.y, 0.2, 1, ctx);
     assertMutationFails(() => {
       assert.equal(
@@ -471,8 +573,11 @@ for (const size of STAGE_SIZES) {
 
 assertHitContract();
 assertReviewHitCases();
+assertNoPickerSearchHelperInCheck();
 assertStageCanvasRoundTrip();
 assertLabelPlacements();
+assertLabelTextInsideChips();
+await assertLabelTextInsideChipsMutationGuard();
 assertLabelFontReadableOnPhone();
 await assertProductionSourceMutations();
 

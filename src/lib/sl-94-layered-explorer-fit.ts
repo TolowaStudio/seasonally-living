@@ -374,4 +374,39 @@ export function labelTextX(side: "left" | "right", chipX: number, chipW: number)
   return side === "left" ? chipX + chipW - LABEL_CHIP_PAD : chipX + LABEL_CHIP_PAD;
 }
 
+/** SVG label text position derived only from the placed chip rect (same source as the chip). */
+export function layeredLabelTextRenderParams(placed: LayeredPlacedLabel): {
+  textX: number;
+  textY: number;
+  lineDy: number;
+  textAnchor: "start" | "end";
+} {
+  const { side, chipX, chipY, layout } = placed;
+  const textX = labelTextX(side, chipX, layout.chipW);
+  const textAnchor = side === "left" ? ("end" as const) : ("start" as const);
+  const lineDy = layout.fontSize * 1.15;
+  const lineCount = layout.lines.length;
+  const textY = chipY + layout.chipH / 2 - ((lineCount - 1) * lineDy) / 2;
+  return { textX, textY, lineDy, textAnchor };
+}
+
+/** Canvas-space bounds of rendered label text (matches component SVG tspans). */
+export function layeredLabelTextBoundsCanvas(placed: LayeredPlacedLabel): LayeredCanvasRect {
+  const { textX, textY, lineDy, textAnchor } = layeredLabelTextRenderParams(placed);
+  const { lines, fontSize } = placed.layout;
+  const maxLineLen = Math.max(...lines.map((l) => l.length));
+  const textW = maxLineLen * fontSize * LABEL_CHAR_WIDTH_EST;
+  const lineCount = lines.length;
+  const blockH = (lineCount - 1) * lineDy + fontSize;
+  const centerY = textY + ((lineCount - 1) * lineDy) / 2;
+  const minX = textAnchor === "end" ? textX - textW : textX;
+  const maxX = textAnchor === "end" ? textX : textX + textW;
+  return {
+    minX,
+    minY: centerY - blockH / 2,
+    maxX,
+    maxY: centerY + blockH / 2,
+  };
+}
+
 export { LABEL_CHIP_PAD };
