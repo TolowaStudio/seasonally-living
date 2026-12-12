@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { VentingPartId } from "@/content/venting-parts";
 import VentingExplorerTeachingCard from "@/components/VentingExplorerTeachingCard";
 import {
@@ -12,11 +12,23 @@ import {
   VENTING_LAYERED_INSTALLED_CROSSFADE,
   VENTING_LAYERED_INSTALLED_ID,
   VENTING_LAYERED_LABELS_FADE,
-  labelAnchorAtExplode,
   officialNameForLayeredPart,
   partAtExplode,
   rampIn,
 } from "@/lib/sl-93-layered-explorer";
+import {
+  LAYERED_STAGE_FIT_MARGIN_PX,
+  layeredCompositionBoundsAtExplode,
+  layeredLabelLeaderPolylinePoints,
+  layeredLabelTextRenderParams,
+  layeredFitTransformForStage,
+  layeredPlacedLabelsAtExplode,
+  layeredStagePointToCanvas,
+} from "@/lib/sl-94-layered-explorer-fit";
+import {
+  LAYERED_PART_HIT_OPACITY_THRESHOLD,
+  layeredHitPartAtCanvasPoint,
+} from "@/lib/sl-94-layered-hit";
 import { VENTING_PHOTOREAL_INSTALLED_ALT } from "@/lib/sl-90-venting-renders";
 
 const [CANVAS_W, CANVAS_H] = VENTING_LAYERED_CANVAS;
@@ -42,7 +54,9 @@ export default function VentingLayeredExplorer() {
   const [selectedId, setSelectedId] = useState<VentingPartId>("appliance-adapter");
   const [labelsOn, setLabelsOn] = useState(true);
   const [motionOk, setMotionOk] = useState(false);
+  const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const cardRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const visualLabelId = useId();
 
   useEffect(() => {
@@ -53,9 +67,42 @@ export default function VentingLayeredExplorer() {
     return () => mq.removeEventListener("change", update);
   }, []);
 
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      setStageSize({ width: rect.width, height: rect.height });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const installedOpacity = 1 - rampIn(explode, VENTING_LAYERED_INSTALLED_CROSSFADE);
   const partStackOpacity = rampIn(explode, VENTING_LAYERED_INSTALLED_CROSSFADE);
   const labelsOpacity = labelsOn ? rampIn(explode, VENTING_LAYERED_LABELS_FADE) : 0;
+  const partsInteractive = partStackOpacity >= LAYERED_PART_HIT_OPACITY_THRESHOLD;
+
+  const stageWidthForFit = stageSize.width > 0 ? stageSize.width : LAYERED_EXPLORER_DISPLAY_WIDTH;
+
+  const fit = useMemo(() => {
+    const bounds = layeredCompositionBoundsAtExplode(explode, stageWidthForFit);
+    return layeredFitTransformForStage(bounds, stageSize.width, stageSize.height, LAYERED_STAGE_FIT_MARGIN_PX);
+  }, [explode, stageSize.height, stageSize.width, stageWidthForFit]);
+
+  const placedLabels = useMemo(
+    () => layeredPlacedLabelsAtExplode(explode, stageWidthForFit),
+    [explode, stageWidthForFit],
+  );
+
+  const fitStyle = useMemo(
+    () => ({
+      transform: `translate(${fit.translateX}px, ${fit.translateY}px) scale(${fit.scale})`,
+    }),
+    [fit.scale, fit.translateX, fit.translateY],
+  );
 
   const selectPart = useCallback(
     (id: VentingPartId) => {
@@ -68,6 +115,46 @@ export default function VentingLayeredExplorer() {
     [motionOk],
   );
 
+  const pickPartAtStagePoint = useCallback(
+    (stageX: number, stageY: number) => {
+      const canvasPt = layeredStagePointToCanvas(
+        { stageX, stageY },
+        fit,
+        stageSize.width,
+        stageSize.height,
+      );
+      if (!canvasPt) return;
+      const hit = layeredHitPartAtCanvasPoint(canvasPt.x, canvasPt.y, explode, partStackOpacity, {
+        stageWidth: stageSize.width,
+        stageHeight: stageSize.height,
+        fitScale: fit.scale,
+      });
+      if (hit) selectPart(hit);
+    },
+    [explode, fit, partStackOpacity, selectPart, stageSize.height, stageSize.width],
+  );
+
+  const onStagePointerUp = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (!partsInteractive) return;
+      if (event.button !== 0) return;
+      const rect = stageRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      pickPartAtStagePoint(event.clientX - rect.left, event.clientY - rect.top);
+    },
+    [partsInteractive, pickPartAtStagePoint],
+  );
+
+  const onPartKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLButtonElement>, partId: VentingPartId) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        selectPart(partId);
+      }
+    },
+    [selectPart],
+  );
+
   return (
     <div className="vent-layered-explorer">
       <div
@@ -78,96 +165,119 @@ export default function VentingLayeredExplorer() {
           Photoreal Class A chimney on a roof — use the explode control to separate the twelve listed parts along the
           stack.
         </p>
-        <div className="vent-layered-stage">
-          <Image
-            src={VENTING_LAYERED_BASE_PLATE_ID}
-            alt=""
-            fill
-            sizes={`(max-width: 900px) 100vw, min(${LAYERED_EXPLORER_DISPLAY_WIDTH}px, 92vw)`}
-            className="vent-layered-base-img"
-            priority
-          />
-          {LAYERED_EXPLORER_PARTS.map((geom) => {
-            const pos = partAtExplode(geom, explode);
-            const partId = geom.id as VentingPartId;
-            const name = officialNameForLayeredPart(partId);
-            const orderLabel = String(geom.stackOrder).padStart(2, "0");
-            const active = partId === selectedId;
-            return (
-              <button
-                key={geom.id}
-                type="button"
-                className={`vent-layered-part${active ? " is-active" : ""}`}
-                style={{
-                  left: pctX(pos.x),
-                  top: pctY(pos.y),
-                  width: pctW(geom.cropSize[0]),
-                  height: pctH(geom.cropSize[1]),
-                  opacity: partStackOpacity,
-                  zIndex: 10 + geom.stackOrder,
-                }}
-                aria-pressed={active}
-                aria-label={`Part ${orderLabel}: ${name}, show this part's card`}
-                onClick={() => selectPart(partId)}
-              >
-                <Image
-                  src={geom.cloudinaryId}
-                  alt=""
-                  width={geom.cropSize[0]}
-                  height={geom.cropSize[1]}
-                  sizes="20vw"
-                  className="vent-layered-part-img"
-                  draggable={false}
-                />
-              </button>
-            );
-          })}
-          <div className="vent-layered-installed" style={{ opacity: installedOpacity, zIndex: 5 }}>
+        <div
+          ref={stageRef}
+          className="vent-layered-stage"
+          onPointerUp={onStagePointerUp}
+          style={{ touchAction: partsInteractive ? "manipulation" : "auto" }}
+        >
+          <div className="vent-layered-stage-fit motion-fit" style={fitStyle}>
             <Image
-              src={VENTING_LAYERED_INSTALLED_ID}
-              alt={installedOpacity > 0.05 ? VENTING_PHOTOREAL_INSTALLED_ALT : ""}
+              src={VENTING_LAYERED_BASE_PLATE_ID}
+              alt=""
               fill
               sizes={`(max-width: 900px) 100vw, min(${LAYERED_EXPLORER_DISPLAY_WIDTH}px, 92vw)`}
-              className="vent-layered-installed-img"
+              className="vent-layered-base-img"
               priority
             />
-          </div>
-          <svg
-            className="vent-layered-labels"
-            viewBox={`0 0 ${CANVAS_W} ${CANVAS_H}`}
-            aria-hidden={labelsOpacity < 0.05}
-            style={{ opacity: labelsOpacity, pointerEvents: labelsOpacity > 0.05 ? "auto" : "none" }}
-          >
+            <div className="vent-layered-installed" style={{ opacity: installedOpacity, zIndex: 5 }}>
+              <Image
+                src={VENTING_LAYERED_INSTALLED_ID}
+                alt={installedOpacity > 0.05 ? VENTING_PHOTOREAL_INSTALLED_ALT : ""}
+                fill
+                sizes={`(max-width: 900px) 100vw, min(${LAYERED_EXPLORER_DISPLAY_WIDTH}px, 92vw)`}
+                className="vent-layered-installed-img"
+                priority
+              />
+            </div>
             {LAYERED_EXPLORER_PARTS.map((geom) => {
+              const pos = partAtExplode(geom, explode);
               const partId = geom.id as VentingPartId;
               const name = officialNameForLayeredPart(partId);
-              const anchor = labelAnchorAtExplode(geom, explode);
-              const pos = partAtExplode(geom, explode);
-              const cx = pos.x + geom.cropSize[0] / 2;
-              const cy = pos.y + geom.cropSize[1] / 2;
-              const side = geom.labelSide;
-              const textX = side === "left" ? anchor[0] - 14 : anchor[0] + 14;
-              const textAnchor = side === "left" ? "end" : "start";
+              const orderLabel = String(geom.stackOrder).padStart(2, "0");
+              const active = partId === selectedId;
               return (
-                <g key={`label-${geom.id}`} className="vent-layered-label">
-                  <polyline
-                    points={`${cx},${cy} ${anchor[0]},${anchor[1]} ${textX},${anchor[1]}`}
-                    fill="none"
-                    className="vent-layered-label-line"
+                <button
+                  key={geom.id}
+                  type="button"
+                  tabIndex={partsInteractive ? 0 : -1}
+                  className={`vent-layered-part${active ? " is-active" : ""}`}
+                  style={{
+                    left: pctX(pos.x),
+                    top: pctY(pos.y),
+                    width: pctW(geom.cropSize[0]),
+                    height: pctH(geom.cropSize[1]),
+                    opacity: partStackOpacity,
+                    zIndex: 10 + geom.stackOrder,
+                    pointerEvents: "none",
+                  }}
+                  aria-pressed={active}
+                  aria-label={`Part ${orderLabel}: ${name}, show this part's card`}
+                  aria-hidden={!partsInteractive}
+                  onClick={() => selectPart(partId)}
+                  onKeyDown={(e) => onPartKeyDown(e, partId)}
+                >
+                  <Image
+                    src={geom.cloudinaryId}
+                    alt=""
+                    width={geom.cropSize[0]}
+                    height={geom.cropSize[1]}
+                    sizes="20vw"
+                    className="vent-layered-part-img"
+                    draggable={false}
                   />
-                  <text
-                    x={textX}
-                    y={anchor[1]}
-                    textAnchor={textAnchor}
-                    dominantBaseline="middle"
-                    className="vent-layered-label-text"
-                  >
-                    {name}
-                  </text>
-                </g>
+                </button>
               );
             })}
-          </svg>
+            <svg
+              className="vent-layered-labels"
+              viewBox={`0 0 ${CANVAS_W} ${CANVAS_H}`}
+              aria-hidden={labelsOpacity < 0.05}
+              style={{
+                opacity: labelsOpacity,
+                pointerEvents: "none",
+                zIndex: 40,
+              }}
+            >
+              {placedLabels.map((placed) => {
+                const { partId, chipX, chipY, layout } = placed;
+                const { from, elbow, chipEdge } = layeredLabelLeaderPolylinePoints(placed);
+                const [cx, cy] = from;
+                const { textX, textY, lineDy, textAnchor } = layeredLabelTextRenderParams(placed);
+                return (
+                  <g key={`label-${partId}`} className="vent-layered-label">
+                    <polyline
+                      points={`${cx},${cy} ${elbow[0]},${elbow[1]} ${chipEdge[0]},${chipEdge[1]}`}
+                      fill="none"
+                      className="vent-layered-label-line"
+                    />
+                    <rect
+                      x={chipX}
+                      y={chipY}
+                      width={layout.chipW}
+                      height={layout.chipH}
+                      rx={6}
+                      className="vent-layered-label-chip"
+                    />
+                    <text
+                      x={textX}
+                      y={textY}
+                      textAnchor={textAnchor}
+                      dominantBaseline="middle"
+                      className="vent-layered-label-text"
+                      fontSize={layout.fontSize}
+                    >
+                      {layout.lines.map((line, i) => (
+                        <tspan key={`${partId}-line-${i}`} x={textX} dy={i === 0 ? 0 : lineDy}>
+                          {line}
+                        </tspan>
+                      ))}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
         </div>
       </div>
 
