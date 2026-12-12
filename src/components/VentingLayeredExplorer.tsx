@@ -213,6 +213,7 @@ export default function VentingLayeredExplorer() {
                   aria-pressed={active}
                   aria-label={`Part ${orderLabel}: ${name}, show this part's card`}
                   aria-hidden={!partsInteractive}
+                  onClick={() => selectPart(partId)}
                   onKeyDown={(e) => onPartKeyDown(e, partId)}
                 >
                   <Image

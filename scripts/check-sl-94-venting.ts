@@ -286,6 +286,53 @@ function assertStageCanvasRoundTrip(): void {
   assert.ok(Math.abs(back!.y - sample.y) < 1.5, "round-trip y");
 }
 
+const LAYERED_INSTALLED_Z_INDEX = 5;
+const LAYERED_PART_Z_BASE = 10;
+
+function layeredLabelsZIndexFloor(): number {
+  let maxPartZ = 0;
+  for (const geom of LAYERED_EXPLORER_PARTS) {
+    maxPartZ = Math.max(maxPartZ, LAYERED_PART_Z_BASE + geom.stackOrder);
+  }
+  return Math.max(LAYERED_INSTALLED_Z_INDEX, maxPartZ);
+}
+
+function parseVentLayeredLabelsZIndex(componentSrc: string): number {
+  const match = componentSrc.match(
+    /className="vent-layered-labels"[\s\S]*?style=\{\{[\s\S]*?zIndex:\s*(\d+)/,
+  );
+  assert.ok(match, "vent-layered-labels SVG must declare zIndex in style");
+  return Number(match[1]);
+}
+
+function assertLabelsZOrder(componentSrc: string): void {
+  const floor = layeredLabelsZIndexFloor();
+  const labelsZ = parseVentLayeredLabelsZIndex(componentSrc);
+  assert.ok(
+    labelsZ > floor,
+    `labels SVG zIndex ${labelsZ} must exceed max(part layers, installed) (${floor})`,
+  );
+  assert.match(
+    componentSrc,
+    /vent-layered-installed[\s\S]*?zIndex:\s*5\b/,
+    "installed render must use zIndex 5",
+  );
+}
+
+function assertLabelsZOrderMutationGuard(): void {
+  const rel = "src/components/VentingLayeredExplorer.tsx";
+  const src = readSrc(rel);
+  const floor = layeredLabelsZIndexFloor();
+  const mut = src.replace(
+    /(className="vent-layered-labels"[\s\S]*?zIndex:\s*)\d+/,
+    `$1${floor}`,
+  );
+  assert.notEqual(mut, src, "labels zIndex mutation must change component source");
+  assertMutationFails(() => {
+    assertLabelsZOrder(mut);
+  }, "MUTATION labels SVG zIndex not above parts must fail check");
+}
+
 function assertComponentWiring(layered: string): void {
   assert.match(layered, /layeredCompositionBoundsAtExplode/, "component uses composition bounds");
   assert.match(layered, /layeredFitTransformForStage/, "component uses fit transform");
@@ -297,10 +344,10 @@ function assertComponentWiring(layered: string): void {
     /pointerEvents:\s*["']none["']/,
     "part buttons must not capture pointer events; stage alpha pick only",
   );
-  assert.doesNotMatch(
+  assert.match(
     layered,
-    /onClick=\{[^}]*onPartClick/,
-    "part buttons must not select on click (would race stage pointerup)",
+    /onClick=\{\s*\(\)\s*=>\s*selectPart\(partId\)\s*\}/,
+    "part onClick for AT/voice activation without receiving pointer hits",
   );
   assert.match(layered, /layeredPartLoaderTransform|geom\.cloudinaryId/, "layers load from cloudinary ids");
   assert.match(layered, /vent-layered-label-chip/, "label chips in svg");
@@ -433,6 +480,8 @@ const layered = readSrc("src/components/VentingLayeredExplorer.tsx");
 const layeredLib = readSrc("src/lib/sl-93-layered-explorer.ts");
 const loader = readSrc("src/lib/cloudinary-loader.ts");
 assertThinLayerDelivery(layeredLib, loader);
+assertLabelsZOrder(layered);
+assertLabelsZOrderMutationGuard();
 assertComponentWiring(layered);
 
 const boundsMid = layeredCompositionBoundsAtExplode(0.5, STAGE_SIZES[1]!.width);
