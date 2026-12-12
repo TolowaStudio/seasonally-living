@@ -56,9 +56,11 @@ function assertExplorerAbsentFromRepo(): void {
     "src/app/venting/page.tsx",
     "src/components/VentingExplodedFlyoutSection.tsx",
     "src/components/VentingExplodedPoster.tsx",
-    assemblySrc,
+    "src/components/VentingScrollAssembly.tsx",
     "src/components/VentingInstalledShowcase.tsx",
-  ].join("\n");
+  ]
+    .map(readSrc)
+    .join("\n");
   assert.doesNotMatch(ventingTree, /vent-explorer-canvas/, "no explorer canvas markup classes");
   assert.doesNotMatch(ventingTree, /vent-explode-range/, "no explode slider id");
   assert.doesNotMatch(ventingTree, /vent-explorer-card/, "no explorer teaching card");
