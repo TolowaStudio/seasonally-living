@@ -70,6 +70,34 @@ const MULTI_STACK_ORACLE_POINTS: { x: number; y: number; explode: number }[] = [
 
 const alphaEntryByPartId = new Map(hitAlpha.parts.map((p) => [p.id, p]));
 
+const ALPHA_BYTE_FLOOR = Math.ceil(LAYERED_PART_HIT_OPACITY_THRESHOLD * 255);
+
+/** Minimum opaque alpha-grid cells per layer (baked hit-alpha); adapter/firestop are thin-callout layers. */
+const MIN_OPAQUE_CELLS_BY_PART: Record<VentingPartId, number> = {
+  "appliance-adapter": 60,
+  "connector-pipe": 200,
+  "ceiling-support-box": 130,
+  "chimney-pipe": 240,
+  "attic-insulation-shield": 170,
+  "firestop-radiation-shield": 25,
+  "elbow-strap": 190,
+  "tee-cap-support": 240,
+  "wall-thimble": 85,
+  flashing: 75,
+  "storm-collar": 110,
+  "chimney-cap": 300,
+};
+
+function opaqueCellCountForPart(partId: string): number {
+  const entry = alphaEntryByPartId.get(partId);
+  if (!entry) return 0;
+  let count = 0;
+  for (const byte of entry.alpha) {
+    if (byte >= ALPHA_BYTE_FLOOR) count += 1;
+  }
+  return count;
+}
+
 type HitAssertionCounts = { positive: number; negative: number };
 
 function minHitToleranceCanvas(hitTarget: { stageWidth: number; fitScale: number }): number {
@@ -726,6 +754,28 @@ function assertComponentWiring(layered: string): void {
   assert.match(layered, /vent-layered-label-chip/, "label chips in svg");
   assert.doesNotMatch(layered, /lengthAdjust/, "no glyph squeezing on labels");
   assert.doesNotMatch(layered, /labelChipRect/, "no stand-in chip bounds in component");
+  assertStageResizeWiring(layered);
+}
+
+function assertStageResizeWiring(componentSrc: string): void {
+  assert.match(
+    componentSrc,
+    /ref=\{stageRef\}[\s\S]*className="vent-layered-stage"/,
+    "stage ref on measurable vent-layered-stage element",
+  );
+  assert.match(componentSrc, /setStageSize\(\{ width: rect\.width, height: rect\.height \}\)/, "measure updates stageSize");
+  assert.match(componentSrc, /const ro = new ResizeObserver\(measure\)/, "ResizeObserver drives stage remeasure");
+  assert.match(componentSrc, /ro\.observe\(el\)/, "ResizeObserver watches stage element");
+}
+
+function assertStageResizeWiringMutationGuard(): void {
+  const rel = "src/components/VentingLayeredExplorer.tsx";
+  const src = readSrc(rel);
+  const mut = src.replace("    ro.observe(el);\n", "");
+  assert.notEqual(mut, src, "resize wiring mutation must change component");
+  assertMutationFails(() => {
+    assertStageResizeWiring(mut);
+  }, "MUTATION removed ResizeObserver.observe must fail check");
 }
 
 function assertThinLayerDelivery(layeredLib: string, loader: string): void {
@@ -733,6 +783,28 @@ function assertThinLayerDelivery(layeredLib: string, loader: string): void {
   assert.doesNotMatch(layeredLib, /e_outline:outer:2:303030/, "outline must not use blur-slot color token");
   assert.doesNotMatch(layeredLib, /e_sharpen/, "sharpen must not cancel outline on thin layers");
   assert.match(loader, /layeredPartLoaderTransform/, "cloudinary loader applies layered part transforms");
+}
+
+function assertLayerOpaqueCoverageAudit(): void {
+  assert.equal(typeof hitAlpha.sha256, "string", "hit-alpha must pin sha256");
+  assert.ok(hitAlpha.sha256.length > 16, "hit-alpha sha256 must be populated");
+  assert.equal(hitAlpha.parts.length, LAYERED_EXPLORER_PARTS.length, "hit-alpha must cover every explorer part");
+  for (const geom of LAYERED_EXPLORER_PARTS) {
+    const partId = geom.id as VentingPartId;
+    const count = opaqueCellCountForPart(partId);
+    const min = MIN_OPAQUE_CELLS_BY_PART[partId];
+    assert.ok(
+      count >= min,
+      `${partId} opaque cells ${count} must be >= ${min} (alpha≥0.25 in baked hit-alpha)`,
+    );
+  }
+}
+
+function assertLayerOpaqueCoverageMutationGuard(): void {
+  assertMutationFails(() => {
+    const count = opaqueCellCountForPart("appliance-adapter");
+    assert.ok(count >= 99_999, "MUTATION adapter must fail opaque coverage floor");
+  }, "MUTATION adapter opaque coverage floor must fail check");
 }
 
 function assertLabelFontReadableOnPhone(): void {
@@ -880,9 +952,12 @@ const layered = readSrc("src/components/VentingLayeredExplorer.tsx");
 const layeredLib = readSrc("src/lib/sl-93-layered-explorer.ts");
 const loader = readSrc("src/lib/cloudinary-loader.ts");
 assertThinLayerDelivery(layeredLib, loader);
+assertLayerOpaqueCoverageAudit();
+assertLayerOpaqueCoverageMutationGuard();
 assertLabelsZOrder(layered);
 assertLabelsZOrderMutationGuard();
 assertComponentWiring(layered);
+assertStageResizeWiringMutationGuard();
 
 const boundsMid = layeredCompositionBoundsAtExplode(0.5, STAGE_SIZES[1]!.width);
 const fitMid = layeredFitTransformForStage(boundsMid, STAGE_SIZES[1]!.width, STAGE_SIZES[1]!.height);
