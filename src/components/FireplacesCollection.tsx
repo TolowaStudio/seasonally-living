@@ -8,7 +8,8 @@ import SectionHead from "@/components/SectionHead";
 import type { HearthFuel } from "@/content/types";
 import {
   HEARTH_FUEL_CHIPS,
-  activeFuelFromUrlParam,
+  effectiveHearthFuelManual,
+  expireHearthFuelManualOnParamChange,
   filterFamiliesByFuel,
   resolveHearthActiveFuel,
   type HearthFuelManualOverride,
@@ -34,16 +35,35 @@ export default function FireplacesCollection({ kicker, title, lead, note, famili
   const searchParams = useSearchParams();
   const fuelParam = searchParams.get("fuel");
   const [manual, setManual] = useState<HearthFuelManualOverride | null>(null);
-  const active = resolveHearthActiveFuel(fuelParam, manual);
+  const [prevFuelParam, setPrevFuelParam] = useState(fuelParam);
+  const [overrideExpired, setOverrideExpired] = useState(false);
+
+  if (fuelParam !== prevFuelParam) {
+    const nextExpired = expireHearthFuelManualOnParamChange(
+      prevFuelParam,
+      fuelParam,
+      manual,
+      overrideExpired,
+    );
+    setPrevFuelParam(fuelParam);
+    if (nextExpired !== overrideExpired) {
+      setOverrideExpired(nextExpired);
+    }
+  }
+
+  const active = resolveHearthActiveFuel(
+    fuelParam,
+    effectiveHearthFuelManual(manual, overrideExpired, fuelParam),
+  );
 
   useEffect(() => {
     const onPop = () => {
-      const fromBar = activeFuelFromUrlParam(new URL(window.location.href).searchParams.get("fuel"));
-      setManual({ fuel: fromBar, fuelParamAtPick: fuelParam });
+      setOverrideExpired(false);
+      setManual(null);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [fuelParam]);
+  }, []);
 
   const syncUrl = useCallback((fuel: HearthFuel | null) => {
     const url = new URL(window.location.href);
@@ -54,6 +74,7 @@ export default function FireplacesCollection({ kicker, title, lead, note, famili
   }, []);
 
   const pick = (fuel: HearthFuel | null) => {
+    setOverrideExpired(false);
     setManual({ fuel, fuelParamAtPick: fuelParam });
     syncUrl(fuel);
   };

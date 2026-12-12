@@ -45,6 +45,29 @@ export type HearthFuelManualOverride = {
   fuelParamAtPick: string | null;
 };
 
+/** Chip override after `expireHearthFuelManualOnParamChange` (SL-99 round 2). */
+export function effectiveHearthFuelManual(
+  manual: HearthFuelManualOverride | null,
+  overrideExpired: boolean,
+  fuelParam: string | null,
+): HearthFuelManualOverride | null {
+  if (overrideExpired || manual === null) return null;
+  if (fuelParam !== manual.fuelParamAtPick) return null;
+  return manual;
+}
+
+/** Expire chip override on the first router ?fuel= change away from pick-time param. */
+export function expireHearthFuelManualOnParamChange(
+  prevFuelParam: string | null,
+  fuelParam: string | null,
+  manual: HearthFuelManualOverride | null,
+  overrideExpired: boolean,
+): boolean {
+  if (overrideExpired || manual === null || prevFuelParam === fuelParam) return overrideExpired;
+  if (prevFuelParam === manual.fuelParamAtPick && fuelParam !== manual.fuelParamAtPick) return true;
+  return overrideExpired;
+}
+
 /** URL drives the filter; chip picks win only while Next searchParams still match pick time. */
 export function resolveHearthActiveFuel(
   fuelParam: string | null,
