@@ -832,7 +832,7 @@ async function assertProductionSourceMutations(): Promise<void> {
   }
 
   const stackMutPath = join(root, "src/lib/__sl94_mut_hit_stack.ts");
-  let stackMut = hitSrc.replace(
+  const stackMut = hitSrc.replace(
     "if (stack > bestStack || (stack === bestStack && alpha > bestAlpha))",
     "if (stack < bestStack || (stack === bestStack && alpha > bestAlpha))",
   );
