@@ -10,6 +10,7 @@ import {
   LAYERED_EXPLORER_PARTS,
   partAtExplode,
 } from "../src/lib/sl-93-layered-part-travel.ts";
+import hitAlpha from "../src/data/layered-explorer-hit-alpha.json" with { type: "json" };
 import {
   LAYERED_STAGE_FIT_MARGIN_PX,
   layeredCompositionBoundsAtExplode,
@@ -18,6 +19,7 @@ import {
   layeredCanvasPointToStage,
   layeredFitTransformForStage,
   layeredLabelLayoutForName,
+  layeredLabelLeaderPolylinePoints,
   layeredLabelTextBoundsCanvas,
   layeredLabelTextRenderParams,
   layeredPlacedLabelsAtExplode,
@@ -28,11 +30,8 @@ import {
   LAYERED_MIN_HIT_TARGET_SCREEN_PX,
   LAYERED_PART_HIT_OPACITY_THRESHOLD,
   layeredHitPartAtCanvasPoint,
-  layeredNonOpaqueCanvasPointOutsideHitSlop,
   layeredPartAlphaAtCanvasPoint,
   layeredPartHitTargetRectAtExplode,
-  layeredTopmostOpaqueCanvasPointForPart,
-  pickTopmostOpaquePartAtCanvasPoint,
 } from "../src/lib/sl-94-layered-hit.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,12 +45,203 @@ const EXPLODE_FIT_SAMPLES = [0, 0.5, 1] as const;
 const PHONE_HIT_EXPLODES = [0.1, 0.2, 0.5, 1] as const;
 const DESKTOP_HIT_EXPLODES = [0.5, 1] as const;
 
-const REQUIRED_TOPMOST_HIT_SPOTLIGHTS: { partId: VentingPartId; explode: number }[] = [
-  { partId: "storm-collar", explode: 0.1 },
-  { partId: "flashing", explode: 0.2 },
-  { partId: "chimney-pipe", explode: 0.2 },
-  { partId: "chimney-cap", explode: 1 },
+const HIT_CANVAS_W = 1920;
+const HIT_CANVAS_H = 1280;
+
+/** Reviewer-verified canvas points — expectations come from the independent oracle, not the picker. */
+const LITERAL_HIT_SPOTLIGHTS: {
+  partId: VentingPartId;
+  explode: number;
+  x: number;
+  y: number;
+}[] = [
+  { partId: "storm-collar", explode: 0.1, x: 985.2, y: 741.9 },
+  { partId: "flashing", explode: 0.2, x: 900.8, y: 697.5 },
+  { partId: "chimney-pipe", explode: 0.2, x: 989.8, y: 811.1 },
+  { partId: "chimney-cap", explode: 1, x: 936.1, y: 54.0 },
 ];
+
+/** Canvas points with multiple opaque layers (stack order decides the oracle winner). */
+const MULTI_STACK_ORACLE_POINTS: { x: number; y: number; explode: number }[] = [
+  { x: 930, y: 730, explode: 0.1 },
+  { x: 970, y: 690, explode: 0.2 },
+  { x: 930, y: 690, explode: 0.5 },
+];
+
+const alphaEntryByPartId = new Map(hitAlpha.parts.map((p) => [p.id, p]));
+
+type HitAssertionCounts = { positive: number; negative: number };
+
+function minHitToleranceCanvas(hitTarget: { stageWidth: number; fitScale: number }): number {
+  if (hitTarget.stageWidth <= 0 || hitTarget.fitScale <= 0) return 1;
+  return LAYERED_MIN_HIT_TARGET_SCREEN_PX * (HIT_CANVAS_W / hitTarget.stageWidth / hitTarget.fitScale);
+}
+
+/** Independent oracle: alpha ≥ threshold, highest stackOrder wins (no production picker). */
+function oracleTopmostPartAtCanvasPoint(
+  canvasX: number,
+  canvasY: number,
+  explode: number,
+): VentingPartId | null {
+  let bestId: VentingPartId | null = null;
+  let bestStack = -1;
+  for (const geom of LAYERED_EXPLORER_PARTS) {
+    const alpha = layeredPartAlphaAtCanvasPoint(geom, canvasX, canvasY, explode);
+    if (alpha < LAYERED_PART_HIT_OPACITY_THRESHOLD) continue;
+    const stack = geom.stackOrder;
+    if (stack > bestStack) {
+      bestStack = stack;
+      bestId = geom.id as VentingPartId;
+    }
+  }
+  return bestId;
+}
+
+function oracleTopmostCanvasPointForPart(
+  partId: VentingPartId,
+  explode: number,
+): { x: number; y: number } | null {
+  const geom = LAYERED_EXPLORER_PARTS.find((p) => p.id === partId);
+  const entry = alphaEntryByPartId.get(partId);
+  if (!geom || !entry) return null;
+  const pos = partAtExplode(geom, explode);
+  const byteThreshold = Math.ceil(LAYERED_PART_HIT_OPACITY_THRESHOLD * 255);
+  for (let gy = 0; gy < entry.gridH; gy++) {
+    for (let gx = 0; gx < entry.gridW; gx++) {
+      const byte = entry.alpha[gy * entry.gridW + gx] ?? 0;
+      if (byte < byteThreshold) continue;
+      const x = pos.x + ((gx + 0.5) / entry.gridW) * entry.cropW;
+      const y = pos.y + ((gy + 0.5) / entry.gridH) * entry.cropH;
+      if (oracleTopmostPartAtCanvasPoint(x, y, explode) === partId) {
+        return { x, y };
+      }
+    }
+  }
+  return null;
+}
+
+function nearestOpaqueDistance2AnyPart(
+  canvasX: number,
+  canvasY: number,
+  explode: number,
+  maxCanvasDist: number,
+): number | null {
+  const maxDist2 = maxCanvasDist * maxCanvasDist;
+  let best: number | null = null;
+  for (const geom of LAYERED_EXPLORER_PARTS) {
+    const entry = alphaEntryByPartId.get(geom.id);
+    if (!entry) continue;
+    const pos = partAtExplode(geom, explode);
+    const byteThreshold = Math.ceil(LAYERED_PART_HIT_OPACITY_THRESHOLD * 255);
+    for (let gy = 0; gy < entry.gridH; gy++) {
+      for (let gx = 0; gx < entry.gridW; gx++) {
+        const byte = entry.alpha[gy * entry.gridW + gx] ?? 0;
+        if (byte < byteThreshold) continue;
+        const cx = pos.x + ((gx + 0.5) / entry.gridW) * entry.cropW;
+        const cy = pos.y + ((gy + 0.5) / entry.gridH) * entry.cropH;
+        const dx = cx - canvasX;
+        const dy = cy - canvasY;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > maxDist2) continue;
+        if (best === null || d2 < best) best = d2;
+      }
+    }
+  }
+  return best;
+}
+
+function globalCanvasPointOutsideAllHitSlop(
+  explode: number,
+  hitTarget: ReturnType<typeof hitCtx>,
+): { x: number; y: number } | null {
+  const tol = minHitToleranceCanvas(hitTarget);
+  const step = 24;
+  for (let y = step / 2; y < HIT_CANVAS_H; y += step) {
+    for (let x = step / 2; x < HIT_CANVAS_W; x += step) {
+      if (nearestOpaqueDistance2AnyPart(x, y, explode, tol) !== null) continue;
+      return { x, y };
+    }
+  }
+  return null;
+}
+
+function nonOpaqueCropPointWithOtherTopmost(
+  partId: VentingPartId,
+  explode: number,
+): { x: number; y: number } | null {
+  const geom = LAYERED_EXPLORER_PARTS.find((p) => p.id === partId);
+  if (!geom) return null;
+  const pos = partAtExplode(geom, explode);
+  const step = 8;
+  for (let ly = step / 2; ly < geom.cropSize[1]; ly += step) {
+    for (let lx = step / 2; lx < geom.cropSize[0]; lx += step) {
+      const x = pos.x + lx;
+      const y = pos.y + ly;
+      if (layeredPartAlphaAtCanvasPoint(geom, x, y, explode) >= LAYERED_PART_HIT_OPACITY_THRESHOLD) {
+        continue;
+      }
+      const top = oracleTopmostPartAtCanvasPoint(x, y, explode);
+      if (top !== null && top !== partId) {
+        return { x, y };
+      }
+    }
+  }
+  return null;
+}
+
+function assertPickerMatchesOracleAtPoint(
+  x: number,
+  y: number,
+  explode: number,
+  stageWidth: number,
+  stageHeight: number,
+  label: string,
+  counts: HitAssertionCounts,
+  context: string,
+): void {
+  const expected = oracleTopmostPartAtCanvasPoint(x, y, explode);
+  const ctx = hitCtx(stageWidth, stageHeight, explode);
+  const picked = layeredHitPartAtCanvasPoint(x, y, explode, 1, ctx);
+  assert.equal(
+    picked,
+    expected,
+    `${label} picker must match oracle @ (${x.toFixed(1)},${y.toFixed(1)}) explode=${explode} ${context}`,
+  );
+  counts.positive += 1;
+}
+
+function leaderChipEdgeOnRect(
+  chipEdge: [number, number],
+  chipX: number,
+  chipY: number,
+  chipW: number,
+  chipH: number,
+  side: "left" | "right",
+  tolerance = 1.5,
+): boolean {
+  const [ex, ey] = chipEdge;
+  const onVerticalEdge =
+    side === "left"
+      ? Math.abs(ex - (chipX + chipW)) <= tolerance
+      : Math.abs(ex - chipX) <= tolerance;
+  const onVerticalSpan = ey >= chipY - tolerance && ey <= chipY + chipH + tolerance;
+  return onVerticalEdge && onVerticalSpan;
+}
+
+function assertLeaderEndpointsOnChips(): void {
+  for (const size of STAGE_SIZES) {
+    for (const explode of EXPLODE_FIT_SAMPLES) {
+      const placed = layeredPlacedLabelsAtExplode(explode, size.width);
+      for (const p of placed) {
+        const { chipEdge } = layeredLabelLeaderPolylinePoints(p);
+        assert.ok(
+          leaderChipEdgeOnRect(chipEdge, p.chipX, p.chipY, p.layout.chipW, p.layout.chipH, p.side),
+          `leader must terminate on placed chip edge ${p.partId} @ ${size.name} explode=${explode}`,
+        );
+      }
+    }
+  }
+}
 
 function readSrc(rel: string): string {
   return readFileSync(join(root, rel), "utf8");
@@ -238,59 +428,96 @@ function assertLabelPlacements(): void {
   }
 }
 
-function assertFixedTopmostHitPoint(
-  partId: VentingPartId,
-  explode: number,
-  stageWidth: number,
-  stageHeight: number,
-  label: string,
-): void {
-  const point = layeredTopmostOpaqueCanvasPointForPart(partId, explode);
-  assert.ok(point, `${label} fixed topmost point for ${partId} @ explode=${explode}`);
-  assert.equal(
-    pickTopmostOpaquePartAtCanvasPoint(point!.x, point!.y, explode),
-    partId,
-    `alpha topmost at fixed point ${partId}@${explode}`,
-  );
-  const ctx = hitCtx(stageWidth, stageHeight, explode);
-  assert.equal(
-    layeredHitPartAtCanvasPoint(point!.x, point!.y, explode, 1, ctx),
-    partId,
-    `${label} picker @ fixed topmost (${point!.x.toFixed(1)},${point!.y.toFixed(1)}) ${partId} explode=${explode}`,
-  );
-}
-
 function assertFixedPointHitTableForStage(
   stageWidth: number,
   stageHeight: number,
   label: string,
   explodes: readonly number[],
-): void {
+): HitAssertionCounts {
+  const totals: HitAssertionCounts = { positive: 0, negative: 0 };
+
   for (const explode of explodes) {
+    const combo: HitAssertionCounts = { positive: 0, negative: 0 };
+
     for (const geom of LAYERED_EXPLORER_PARTS) {
       const partId = geom.id as VentingPartId;
-      assertFixedTopmostHitPoint(partId, explode, stageWidth, stageHeight, label);
-
-      const ctxNeg = hitCtx(stageWidth, stageHeight, explode);
-      const transparent = layeredNonOpaqueCanvasPointOutsideHitSlop(partId, explode, ctxNeg);
-      if (transparent) {
-        assert.notEqual(
-          pickTopmostOpaquePartAtCanvasPoint(transparent.x, transparent.y, explode),
-          partId,
-          `${label} non-opaque crop point must not be topmost ${partId} @${explode}`,
-        );
-        assert.notEqual(
-          layeredHitPartAtCanvasPoint(transparent.x, transparent.y, explode, 1, ctxNeg),
-          partId,
-          `${label} picker must not return ${partId} on non-opaque point outside hit slop @${explode}`,
-        );
-      }
+      const point = oracleTopmostCanvasPointForPart(partId, explode);
+      assert.ok(point, `${label} oracle topmost point for ${partId} @ explode=${explode}`);
+      assertPickerMatchesOracleAtPoint(
+        point!.x,
+        point!.y,
+        explode,
+        stageWidth,
+        stageHeight,
+        label,
+        combo,
+        `part=${partId}`,
+      );
     }
+
+    const ctxNeg = hitCtx(stageWidth, stageHeight, explode);
+    const globalNeg = globalCanvasPointOutsideAllHitSlop(explode, ctxNeg);
+    assert.ok(globalNeg, `${label} must find canvas point outside all 44px hit slop @ explode=${explode}`);
+    const globalPick = layeredHitPartAtCanvasPoint(globalNeg!.x, globalNeg!.y, explode, 1, ctxNeg);
+    assert.equal(
+      globalPick,
+      oracleTopmostPartAtCanvasPoint(globalNeg!.x, globalNeg!.y, explode),
+      `${label} picker on global slop-outside point must match oracle @ explode=${explode}`,
+    );
+    combo.negative += 1;
+
+    for (const geom of LAYERED_EXPLORER_PARTS) {
+      const partId = geom.id as VentingPartId;
+      const cropNeg = nonOpaqueCropPointWithOtherTopmost(partId, explode);
+      if (!cropNeg) continue;
+      const picked = layeredHitPartAtCanvasPoint(cropNeg.x, cropNeg.y, explode, 1, ctxNeg);
+      assert.notEqual(
+        picked,
+        partId,
+        `${label} picker must not return non-opaque ${partId} @ explode=${explode}`,
+      );
+      combo.negative += 1;
+    }
+
+    assert.ok(
+      combo.negative > 0,
+      `${label} must execute negative hit assertions @ explode=${explode} (got ${combo.negative})`,
+    );
+    totals.positive += combo.positive;
+    totals.negative += combo.negative;
   }
 
-  for (const spotlight of REQUIRED_TOPMOST_HIT_SPOTLIGHTS) {
+  for (const spotlight of LITERAL_HIT_SPOTLIGHTS) {
     if (!explodes.includes(spotlight.explode)) continue;
-    assertFixedTopmostHitPoint(spotlight.partId, spotlight.explode, stageWidth, stageHeight, label);
+    assert.equal(
+      oracleTopmostPartAtCanvasPoint(spotlight.x, spotlight.y, spotlight.explode),
+      spotlight.partId,
+      `${label} oracle at literal spotlight ${spotlight.partId}@${spotlight.explode}`,
+    );
+    assertPickerMatchesOracleAtPoint(
+      spotlight.x,
+      spotlight.y,
+      spotlight.explode,
+      stageWidth,
+      stageHeight,
+      label,
+      totals,
+      `literal=${spotlight.partId}`,
+    );
+  }
+
+  for (const multi of MULTI_STACK_ORACLE_POINTS) {
+    if (!explodes.includes(multi.explode)) continue;
+    assertPickerMatchesOracleAtPoint(
+      multi.x,
+      multi.y,
+      multi.explode,
+      stageWidth,
+      stageHeight,
+      label,
+      totals,
+      "multi-stack",
+    );
   }
 
   if (label === "phone") {
@@ -326,20 +553,64 @@ function assertFixedPointHitTableForStage(
       "chimney-cap",
       `${label} pad (946,566) @0.2 must not return chimney-cap`,
     );
+    totals.negative += 1;
+  }
+
+  return totals;
+}
+
+function assertReviewHitCases(): HitAssertionCounts {
+  const phone = STAGE_SIZES.find((s) => s.name === "phone")!;
+  const desktop = STAGE_SIZES.find((s) => s.name === "desktop")!;
+  const phoneCounts = assertFixedPointHitTableForStage(
+    phone.width,
+    phone.height,
+    "phone",
+    PHONE_HIT_EXPLODES,
+  );
+  const desktopCounts = assertFixedPointHitTableForStage(
+    desktop.width,
+    desktop.height,
+    "desktop",
+    DESKTOP_HIT_EXPLODES,
+  );
+  return {
+    positive: phoneCounts.positive + desktopCounts.positive,
+    negative: phoneCounts.negative + desktopCounts.negative,
+  };
+}
+
+function assertOraclePickerAgreementWithHitModule(
+  hitMod: { layeredHitPartAtCanvasPoint: typeof layeredHitPartAtCanvasPoint },
+  stageWidth: number,
+  stageHeight: number,
+): void {
+  for (const multi of MULTI_STACK_ORACLE_POINTS) {
+    const expected = oracleTopmostPartAtCanvasPoint(multi.x, multi.y, multi.explode);
+    const ctx = hitCtx(stageWidth, stageHeight, multi.explode);
+    const picked = hitMod.layeredHitPartAtCanvasPoint(multi.x, multi.y, multi.explode, 1, ctx);
+    assert.equal(
+      picked,
+      expected,
+      `MUTATION multi-stack oracle agreement @ (${multi.x},${multi.y}) explode=${multi.explode}`,
+    );
   }
 }
 
-function assertReviewHitCases(): void {
-  const phone = STAGE_SIZES.find((s) => s.name === "phone")!;
-  const desktop = STAGE_SIZES.find((s) => s.name === "desktop")!;
-  assertFixedPointHitTableForStage(phone.width, phone.height, "phone", PHONE_HIT_EXPLODES);
-  assertFixedPointHitTableForStage(desktop.width, desktop.height, "desktop", DESKTOP_HIT_EXPLODES);
-}
-
-function assertNoPickerSearchHelperInCheck(): void {
+function assertNoPickerOracleInCheck(): void {
   const self = readSrc("scripts/check-sl-94-venting.ts");
   const banned = "findOpaqueHitPoint" + "ForPart";
   assert.ok(!self.includes(`function ${banned}`), "check must not define picker pixel search helper");
+  assert.doesNotMatch(
+    self,
+    /layeredTopmostOpaqueCanvasPointForPart\(/,
+    "check must not use production picker search for expected hit points",
+  );
+  assert.doesNotMatch(
+    self,
+    /pickTopmostOpaquePartAtCanvasPoint\(/,
+    "check must not use production picker as hit oracle",
+  );
 }
 
 function assertHitContract(): void {
@@ -541,9 +812,14 @@ async function assertProductionSourceMutations(): Promise<void> {
   try {
     const hitMod = await import(pathToFileURL(hitMutPath).href);
     const ctx = hitCtx(390, 260, 0.2);
-    const pipePoint = layeredTopmostOpaqueCanvasPointForPart("chimney-pipe", 0.2);
-    assert.ok(pipePoint, "pipe fixed topmost point for hit mutation guard");
-    const hit = hitMod.layeredHitPartAtCanvasPoint(pipePoint.x, pipePoint.y, 0.2, 1, ctx);
+    const pipeSpot = LITERAL_HIT_SPOTLIGHTS.find((s) => s.partId === "chimney-pipe")!;
+    const hit = hitMod.layeredHitPartAtCanvasPoint(
+      pipeSpot.x,
+      pipeSpot.y,
+      pipeSpot.explode,
+      1,
+      ctx,
+    );
     assertMutationFails(() => {
       assert.equal(
         hit,
@@ -554,6 +830,24 @@ async function assertProductionSourceMutations(): Promise<void> {
   } finally {
     if (existsSync(hitMutPath)) unlinkSync(hitMutPath);
   }
+
+  const stackMutPath = join(root, "src/lib/__sl94_mut_hit_stack.ts");
+  let stackMut = hitSrc.replace(
+    "if (stack > bestStack || (stack === bestStack && alpha > bestAlpha))",
+    "if (stack < bestStack || (stack === bestStack && alpha > bestAlpha))",
+  );
+  assert.notEqual(stackMut, hitSrc, "stack inversion mutation must change source");
+  writeFileSync(stackMutPath, stackMut);
+  try {
+    const stackMod = await import(pathToFileURL(stackMutPath).href);
+    const phoneStage = STAGE_SIZES.find((s) => s.name === "phone")!;
+    assertMutationFails(() => {
+      assertOraclePickerAgreementWithHitModule(stackMod, phoneStage.width, phoneStage.height);
+    }, "MUTATION inverted stack priority must fail oracle vs picker checks");
+  } finally {
+    if (existsSync(stackMutPath)) unlinkSync(stackMutPath);
+  }
+
   void fitPath;
   void hitPath;
 }
@@ -572,10 +866,11 @@ for (const size of STAGE_SIZES) {
 }
 
 assertHitContract();
-assertReviewHitCases();
-assertNoPickerSearchHelperInCheck();
+const hitAssertionCounts = assertReviewHitCases();
+assertNoPickerOracleInCheck();
 assertStageCanvasRoundTrip();
 assertLabelPlacements();
+assertLeaderEndpointsOnChips();
 assertLabelTextInsideChips();
 await assertLabelTextInsideChipsMutationGuard();
 assertLabelFontReadableOnPhone();
@@ -599,4 +894,6 @@ const productionFits = layeredCompositionFitsStageWithTransform(
 );
 assert.ok(productionFits, "production fit transform must contain phone bounds at explode=0.5");
 
-console.log("check-sl-94-venting: ok");
+console.log(
+  `check-sl-94-venting: ok (hit positive=${hitAssertionCounts.positive} negative=${hitAssertionCounts.negative})`,
+);

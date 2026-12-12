@@ -375,6 +375,22 @@ export function labelTextX(side: "left" | "right", chipX: number, chipW: number)
 }
 
 /** SVG label text position derived only from the placed chip rect (same source as the chip). */
+/** Leader polyline vertices in canvas space (part centre → anchor elbow → chip edge at placed y). */
+export function layeredLabelLeaderPolylinePoints(placed: LayeredPlacedLabel): {
+  from: [number, number];
+  elbow: [number, number];
+  chipEdge: [number, number];
+} {
+  const { side, anchor, chipX, chipY, layout, leaderFrom } = placed;
+  const chipEdgeX = chipX + (side === "left" ? layout.chipW : 0);
+  const chipMidY = chipY + layout.chipH / 2;
+  return {
+    from: leaderFrom,
+    elbow: [anchor[0], anchor[1]],
+    chipEdge: [chipEdgeX, chipMidY],
+  };
+}
+
 export function layeredLabelTextRenderParams(placed: LayeredPlacedLabel): {
   textX: number;
   textY: number;

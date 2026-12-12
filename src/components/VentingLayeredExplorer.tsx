@@ -19,6 +19,7 @@ import {
 import {
   LAYERED_STAGE_FIT_MARGIN_PX,
   layeredCompositionBoundsAtExplode,
+  layeredLabelLeaderPolylinePoints,
   layeredLabelTextRenderParams,
   layeredFitTransformForStage,
   layeredPlacedLabelsAtExplode,
@@ -239,13 +240,14 @@ export default function VentingLayeredExplorer() {
               }}
             >
               {placedLabels.map((placed) => {
-                const { partId, side, anchor, chipX, chipY, layout, leaderFrom } = placed;
-                const [cx, cy] = leaderFrom;
+                const { partId, chipX, chipY, layout } = placed;
+                const { from, elbow, chipEdge } = layeredLabelLeaderPolylinePoints(placed);
+                const [cx, cy] = from;
                 const { textX, textY, lineDy, textAnchor } = layeredLabelTextRenderParams(placed);
                 return (
                   <g key={`label-${partId}`} className="vent-layered-label">
                     <polyline
-                      points={`${cx},${cy} ${anchor[0]},${anchor[1]} ${chipX + (side === "left" ? layout.chipW : 0)},${anchor[1]}`}
+                      points={`${cx},${cy} ${elbow[0]},${elbow[1]} ${chipEdge[0]},${chipEdge[1]}`}
                       fill="none"
                       className="vent-layered-label-line"
                     />
