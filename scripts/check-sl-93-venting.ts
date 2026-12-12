@@ -18,12 +18,7 @@ function readSrc(rel: string): string {
 }
 
 function assertMutationFails(fn: () => void, label: string): void {
-  try {
-    fn();
-    assert.fail(`mutation should fail: ${label}`);
-  } catch (err) {
-    assert.ok(err instanceof assert.AssertionError, `mutation ${label} threw`);
-  }
+  assert.throws(fn, assert.AssertionError, `mutation should fail: ${label}`);
 }
 
 function extractLayeredExplorerBlock(src: string): string {
@@ -99,13 +94,8 @@ function assertNoJsFallback(flyout: string, css: string): void {
   assert.match(flyout, /ssr:\s*false/, "layered explorer client-only for poster fallback");
   assert.match(
     css,
-    /html:not\(\.js\)[\s\S]*\.vent-explorer-canvas--loading[\s\S]*display:\s*none/,
-    "no-js CSS hides dynamic loading shell (poster-only fallback)",
-  );
-  assert.match(
-    css,
-    /html:not\(\.js\)[\s\S]*\.vent-layered-explorer[\s\S]*display:\s*none/,
-    "no-js CSS hides layered explorer root",
+    /html:not\(\.js\)\s+\.vent-layered-explorer\s*,\s*\nhtml:not\(\.js\)\s+\.vent-explorer-canvas--loading\s*\{[^}]*display:\s*none/,
+    "no-js CSS hides layered explorer and dynamic loading shell (poster-only fallback)",
   );
 }
 
@@ -210,9 +200,10 @@ assertMutationFails(() => {
 
 const css = readSrc("src/app/globals.css");
 const cssWithoutLoadingHide = css.replace(
-  /html:not\(\.js\) \.vent-explorer-canvas--loading,\s*\n/,
-  "",
+  /html:not\(\.js\) \.vent-layered-explorer,\s*\nhtml:not\(\.js\) \.vent-explorer-canvas--loading/,
+  "html:not(.js) .vent-layered-explorer",
 );
+assert.notEqual(cssWithoutLoadingHide, css, "mutation must change CSS (no silent no-op)");
 assertMutationFails(
   () => assertNoJsFallback(readSrc("src/components/VentingExplodedFlyoutSection.tsx"), cssWithoutLoadingHide),
   "MUTATION remove no-js hide for dynamic loading shell",
