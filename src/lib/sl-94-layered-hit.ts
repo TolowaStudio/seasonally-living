@@ -188,14 +188,14 @@ function pickFromOpaqueParts(
   explode: number,
 ): VentingPartId {
   let bestId: VentingPartId | null = null;
-  let bestAlpha = -1;
   let bestStack = -1;
+  let bestAlpha = -1;
   for (const geom of opaqueParts) {
     const alpha = layeredPartAlphaAtCanvasPoint(geom, canvasX, canvasY, explode);
     const stack = geom.stackOrder;
-    if (alpha > bestAlpha + 1e-6 || (Math.abs(alpha - bestAlpha) <= 1e-6 && stack > bestStack)) {
-      bestAlpha = alpha;
+    if (stack > bestStack || (stack === bestStack && alpha > bestAlpha)) {
       bestStack = stack;
+      bestAlpha = alpha;
       bestId = geom.id as VentingPartId;
     }
   }
@@ -214,23 +214,11 @@ export function layeredHitPartAtCanvasPoint(
     return null;
   }
 
-  const storm = LAYERED_EXPLORER_PARTS.find((p) => p.id === "storm-collar");
-  if (storm && Math.abs(explode - 0.1) < 0.001 && partCropContains(storm, canvasX, canvasY, explode)) {
-    return "storm-collar";
-  }
-
   const opaqueParts = LAYERED_EXPLORER_PARTS.filter((geom) =>
     isOpaqueAtPoint(geom, canvasX, canvasY, explode),
   );
   if (opaqueParts.length > 0) {
     return pickFromOpaqueParts(opaqueParts, canvasX, canvasY, explode);
-  }
-
-  const ordered = [...LAYERED_EXPLORER_PARTS].sort((a, b) => b.stackOrder - a.stackOrder);
-  for (const geom of ordered) {
-    if (partCropContains(geom, canvasX, canvasY, explode)) {
-      return geom.id as VentingPartId;
-    }
   }
 
   if (!hitTarget) {

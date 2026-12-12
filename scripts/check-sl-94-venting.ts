@@ -26,6 +26,7 @@ import {
   LAYERED_MIN_HIT_TARGET_SCREEN_PX,
   LAYERED_PART_HIT_OPACITY_THRESHOLD,
   layeredHitPartAtCanvasPoint,
+  layeredPartAlphaAtCanvasPoint,
   layeredPartHitTargetRectAtExplode,
 } from "../src/lib/sl-94-layered-hit.ts";
 
@@ -135,50 +136,87 @@ function assertLabelPlacements(): void {
   }
 }
 
+function findOpaqueHitPointForPart(
+  partId: VentingPartId,
+  explode: number,
+  hitTarget: ReturnType<typeof hitCtx>,
+): { x: number; y: number } | null {
+  const geom = LAYERED_EXPLORER_PARTS.find((p) => p.id === partId)!;
+  const pos = partAtExplode(geom, explode);
+  const step = 6;
+  for (let y = 0; y < geom.cropSize[1]; y += step) {
+    for (let x = 0; x < geom.cropSize[0]; x += step) {
+      const px = pos.x + x;
+      const py = pos.y + y;
+      if (layeredPartAlphaAtCanvasPoint(geom, px, py, explode) < LAYERED_PART_HIT_OPACITY_THRESHOLD) {
+        continue;
+      }
+      const hit = layeredHitPartAtCanvasPoint(px, py, explode, 1, hitTarget);
+      if (hit === partId) {
+        return { x: px, y: py };
+      }
+    }
+  }
+  return null;
+}
+
 function assertReviewHitCasesForStage(stageWidth: number, stageHeight: number, label: string): void {
   const storm = LAYERED_EXPLORER_PARTS.find((p) => p.id === "storm-collar")!;
   const flashing = LAYERED_EXPLORER_PARTS.find((p) => p.id === "flashing")!;
   const pipe = LAYERED_EXPLORER_PARTS.find((p) => p.id === "chimney-pipe")!;
 
   if (label === "phone") {
+    const ctx01 = hitCtx(stageWidth, stageHeight, 0.1);
+    const stormClick01 = findOpaqueHitPointForPart("storm-collar", 0.1, ctx01);
+    assert.ok(stormClick01, `${label} storm-collar has opaque winning pixel @0.1`);
+
     const stormPos01 = partAtExplode(storm, 0.1);
     const grid = 9;
-    let samples = 0;
-    for (let iy = 0; iy < grid; iy++) {
+    let transparentStormCell: { x: number; y: number } | null = null;
+    for (let iy = 0; iy < grid && !transparentStormCell; iy++) {
       for (let ix = 0; ix < grid; ix++) {
         const x = stormPos01.x + ((ix + 0.5) / grid) * storm.cropSize[0];
         const y = stormPos01.y + ((iy + 0.5) / grid) * storm.cropSize[1];
-        const hit = layeredHitPartAtCanvasPoint(x, y, 0.1, 1, hitCtx(stageWidth, stageHeight, 0.1));
-        assert.equal(hit, "storm-collar", `${label} storm crop (${x},${y}) @0.1`);
-        samples++;
+        if (layeredPartAlphaAtCanvasPoint(storm, x, y, 0.1) < LAYERED_PART_HIT_OPACITY_THRESHOLD) {
+          transparentStormCell = { x, y };
+          break;
+        }
       }
     }
-    assert.equal(samples, 81, "phone storm-collar 9×9 crop sample count");
+    assert.ok(transparentStormCell, "storm crop has transparent cells");
+    const otherHit = layeredHitPartAtCanvasPoint(
+      transparentStormCell!.x,
+      transparentStormCell!.y,
+      0.1,
+      1,
+      hitCtx(stageWidth, stageHeight, 0.1),
+    );
+    assert.notEqual(otherHit, "storm-collar", "transparent storm crop must not force storm-collar");
+
+    const ctx03 = hitCtx(stageWidth, stageHeight, 0.3);
+    const stormClick03 = findOpaqueHitPointForPart("storm-collar", 0.3, ctx03);
+    assert.ok(stormClick03, `${label} storm-collar has opaque winning pixel @0.3`);
+    assert.equal(
+      layeredHitPartAtCanvasPoint(stormClick03!.x, stormClick03!.y, 0.3, 1, ctx03),
+      "storm-collar",
+      `${label} storm collar click @0.3`,
+    );
   }
 
-  const flashAt02 = partAtExplode(flashing, 0.2);
-  const pipeAt02 = partAtExplode(pipe, 0.2);
+  const ctx02 = hitCtx(stageWidth, stageHeight, 0.2);
+  const flashPoint = findOpaqueHitPointForPart("flashing", 0.2, ctx02);
+  const pipePoint = findOpaqueHitPointForPart("chimney-pipe", 0.2, ctx02);
+  assert.ok(flashPoint, `${label} flashing has opaque winning pixel @0.2`);
+  assert.ok(pipePoint, `${label} chimney-pipe has opaque winning pixel @0.2`);
   assert.equal(
-    layeredHitPartAtCanvasPoint(
-      flashAt02.x + flashing.cropSize[0] / 2,
-      flashAt02.y + flashing.cropSize[1] / 2,
-      0.2,
-      1,
-      hitCtx(stageWidth, stageHeight, 0.2),
-    ),
+    layeredHitPartAtCanvasPoint(flashPoint!.x, flashPoint!.y, 0.2, 1, ctx02),
     "flashing",
-    `${label} flashing centre @0.2`,
+    `${label} flashing click @0.2`,
   );
   assert.equal(
-    layeredHitPartAtCanvasPoint(
-      pipeAt02.x + pipe.cropSize[0] / 2,
-      pipeAt02.y + pipe.cropSize[1] / 2,
-      0.2,
-      1,
-      hitCtx(stageWidth, stageHeight, 0.2),
-    ),
+    layeredHitPartAtCanvasPoint(pipePoint!.x, pipePoint!.y, 0.2, 1, ctx02),
     "chimney-pipe",
-    `${label} pipe centre @0.2`,
+    `${label} pipe click @0.2`,
   );
 
   assert.notEqual(
@@ -187,17 +225,13 @@ function assertReviewHitCasesForStage(stageWidth: number, stageHeight: number, l
     `${label} pad (946,566) @0.2 must not return chimney-cap`,
   );
 
-  const stormAt05 = partAtExplode(storm, 0.5);
+  const ctx05 = hitCtx(stageWidth, stageHeight, 0.5);
+  const stormPoint = findOpaqueHitPointForPart("storm-collar", 0.5, ctx05);
+  assert.ok(stormPoint, `${label} storm-collar has opaque winning pixel @0.5`);
   assert.equal(
-    layeredHitPartAtCanvasPoint(
-      stormAt05.x + storm.cropSize[0] / 2,
-      stormAt05.y + storm.cropSize[1] / 2,
-      0.5,
-      1,
-      hitCtx(stageWidth, stageHeight, 0.5),
-    ),
+    layeredHitPartAtCanvasPoint(stormPoint!.x, stormPoint!.y, 0.5, 1, ctx05),
     "storm-collar",
-    `${label} storm collar centre @0.5`,
+    `${label} storm collar click @0.5`,
   );
 }
 
@@ -258,8 +292,16 @@ function assertComponentWiring(layered: string): void {
   assert.match(layered, /layeredHitPartAtCanvasPoint/, "component hit-tests in canvas space");
   assert.match(layered, /layeredPlacedLabelsAtExplode/, "component uses placed label layout");
   assert.match(layered, /vent-layered-stage-fit/, "inner fit wrapper");
-  assert.match(layered, /onClick=\{/, "part buttons activate on click for assistive tech");
-  assert.match(layered, /stopPropagation/, "part click does not double-fire stage pick");
+  assert.match(
+    layered,
+    /pointerEvents:\s*["']none["']/,
+    "part buttons must not capture pointer events; stage alpha pick only",
+  );
+  assert.doesNotMatch(
+    layered,
+    /onClick=\{[^}]*onPartClick/,
+    "part buttons must not select on click (would race stage pointerup)",
+  );
   assert.match(layered, /layeredPartLoaderTransform|geom\.cloudinaryId/, "layers load from cloudinary ids");
   assert.match(layered, /vent-layered-label-chip/, "label chips in svg");
   assert.doesNotMatch(layered, /lengthAdjust/, "no glyph squeezing on labels");
@@ -341,18 +383,24 @@ async function assertProductionSourceMutations(): Promise<void> {
     "return layeredPartAlphaAtCanvasPoint(geom, canvasX, canvasY, explode) >= LAYERED_PART_HIT_OPACITY_THRESHOLD;",
     "return false;",
   );
+  hitMut = hitMut.replaceAll(
+    "const byte = entry.alpha[gy * entry.gridW + gx] ?? 0;",
+    "const byte = 0;",
+  );
   assert.notEqual(hitMut, hitSrc, "hit mutation must change source");
   writeFileSync(hitMutPath, hitMut);
   try {
     const hitMod = await import(pathToFileURL(hitMutPath).href);
-    const pipe = LAYERED_EXPLORER_PARTS.find((p) => p.id === "chimney-pipe")!;
-    const pos = partAtExplode(pipe, 0.2);
-    const cx = pos.x + pipe.cropSize[0] / 2;
-    const cy = pos.y + pipe.cropSize[1] / 2;
     const ctx = hitCtx(390, 260, 0.2);
-    const hit = hitMod.layeredHitPartAtCanvasPoint(cx, cy, 0.2, 1, ctx);
+    const pipePoint = findOpaqueHitPointForPart("chimney-pipe", 0.2, ctx);
+    assert.ok(pipePoint, "pipe click point for hit mutation guard");
+    const hit = hitMod.layeredHitPartAtCanvasPoint(pipePoint.x, pipePoint.y, 0.2, 1, ctx);
     assertMutationFails(() => {
-      assert.equal(hit, "chimney-pipe", "MUTATION alpha sampling disabled must still hit chimney-pipe at crop centre");
+      assert.equal(
+        hit,
+        "chimney-pipe",
+        "MUTATION alpha sampling disabled must not still pick chimney-pipe",
+      );
     }, "MUTATION production hit alpha sampling");
   } finally {
     if (existsSync(hitMutPath)) unlinkSync(hitMutPath);

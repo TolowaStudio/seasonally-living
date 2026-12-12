@@ -154,14 +154,6 @@ export default function VentingLayeredExplorer() {
     [selectPart],
   );
 
-  const onPartClick = useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>, partId: VentingPartId) => {
-      event.stopPropagation();
-      selectPart(partId);
-    },
-    [selectPart],
-  );
-
   return (
     <div className="vent-layered-explorer">
       <div
@@ -216,12 +208,11 @@ export default function VentingLayeredExplorer() {
                     height: pctH(geom.cropSize[1]),
                     opacity: partStackOpacity,
                     zIndex: 10 + geom.stackOrder,
-                    pointerEvents: partsInteractive ? "auto" : "none",
+                    pointerEvents: "none",
                   }}
                   aria-pressed={active}
                   aria-label={`Part ${orderLabel}: ${name}, show this part's card`}
                   aria-hidden={!partsInteractive}
-                  onClick={(e) => onPartClick(e, partId)}
                   onKeyDown={(e) => onPartKeyDown(e, partId)}
                 >
                   <Image
