@@ -17,12 +17,7 @@ const RETIRED_SL94_PATHS = [
 ];
 
 function assertMutationFails(fn: () => void, label: string): void {
-  try {
-    fn();
-    assert.fail(`mutation should fail: ${label}`);
-  } catch (err) {
-    assert.ok(err instanceof assert.AssertionError, `mutation ${label} threw`);
-  }
+  assert.throws(fn, assert.AssertionError, `mutation should fail: ${label}`);
 }
 
 for (const rel of RETIRED_SL94_PATHS) {

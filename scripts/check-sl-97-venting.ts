@@ -34,12 +34,7 @@ const LAYERED_MARKERS = [
 ];
 
 function assertMutationFails(fn: () => void, label: string): void {
-  try {
-    fn();
-    assert.fail(`mutation should fail: ${label}`);
-  } catch (err) {
-    assert.ok(err instanceof assert.AssertionError, `mutation ${label} threw`);
-  }
+  assert.throws(fn, assert.AssertionError, `mutation should fail: ${label}`);
 }
 
 function servedVentingMarkup(): string {
@@ -75,7 +70,7 @@ assert.match(
 );
 
 assert.match(flyout, /id="explorer"/, "#explorer anchor on poster section");
-assert.match(flyout, /VentingExplodedPoster/, "poster is the section visual");
+assert.match(flyout, /<VentingExplodedPoster\s/, "poster element in flyout JSX");
 assert.doesNotMatch(flyout, /dynamic\s*\(/, "no layered client chunk on flyout section");
 assert.doesNotMatch(flyout, /"use client"/, "flyout section is server-rendered shell around poster");
 
@@ -97,8 +92,8 @@ assertMutationFails(() => {
 }, "MUTATION reintroduce explode slider in served venting markup");
 
 assertMutationFails(() => {
-  const noPoster = flyout.replace("<VentingExplodedPoster", "<div");
-  assert.match(noPoster, /VentingExplodedPoster/, "poster component");
+  const noPoster = flyout.replace(/\s*<VentingExplodedPoster[^/]*\/>\s*/, "\n");
+  assert.match(noPoster, /<VentingExplodedPoster\s/, "poster element in flyout JSX");
 }, "MUTATION remove poster from flyout section");
 
 console.log("check-sl-97-venting: ok");

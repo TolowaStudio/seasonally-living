@@ -22,12 +22,7 @@ const RETIRED_SL93_PATHS = [
 ];
 
 function assertMutationFails(fn: () => void, label: string): void {
-  try {
-    fn();
-    assert.fail(`mutation should fail: ${label}`);
-  } catch (err) {
-    assert.ok(err instanceof assert.AssertionError, `mutation ${label} threw`);
-  }
+  assert.throws(fn, assert.AssertionError, `mutation should fail: ${label}`);
 }
 
 for (const rel of RETIRED_SL93_PATHS) {
@@ -56,11 +51,8 @@ assert.doesNotMatch(css, /\.vent-layered-explorer\b/, "css must not style layere
 assert.doesNotMatch(loader, /layeredPartLoaderTransform/, "cloudinary loader must not wire layered transforms");
 
 assertMutationFails(() => {
-  const revived = flyout.replace(
-    "<VentingExplodedPoster",
-    'import dynamic from "next/dynamic";\n<VentingLayeredExplorer',
-  );
-  assert.doesNotMatch(revived, /VentingLayeredExplorer/, "layered import");
+  const revived = `${flyout}\n        <VentingLayeredExplorer />\n`;
+  assert.doesNotMatch(revived, /VentingLayeredExplorer/, "layered explorer JSX");
 }, "MUTATION reintroduce VentingLayeredExplorer in flyout");
 
 console.log("check-sl-93-venting: ok (layered explorer retired, SL-97)");
