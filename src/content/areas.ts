@@ -35,7 +35,7 @@ export const AREAS: AreaContent[] = [
     slug: "wenatchee",
     name: "Wenatchee",
     label: "Wenatchee",
-    title: "Hot Tubs, Fireplaces & Pools in Wenatchee",
+    title: "Tubs & Fireplaces, Wenatchee",
     description:
       `Seasonally Living, 1407 Maiden Ln next to Home Depot: Cal Spas hot tubs and swim spas, pools, Stûv fireplaces and venting in Wenatchee since ${FOUNDED}.`,
     hero: {
@@ -70,7 +70,7 @@ export const AREAS: AreaContent[] = [
     slug: "east-wenatchee",
     name: "East Wenatchee",
     label: "East Wenatchee",
-    title: "Hot Tubs, Fireplaces & Pools for East Wenatchee",
+    title: "Tubs & Fire, East Wenatchee",
     description:
       "Hot tubs, swim spas, pools and Stûv fireplaces for East Wenatchee homes, from Seasonally Living a few minutes across the river.",
     hero: {
@@ -105,7 +105,7 @@ export const AREAS: AreaContent[] = [
     slug: "leavenworth",
     name: "Leavenworth",
     label: "Leavenworth",
-    title: "Hot Tubs & Stoves for Leavenworth Homes and Cabins",
+    title: "Tubs & Stoves, Leavenworth",
     description:
       "Hot tubs, swim spas and wood stoves for Leavenworth homes, cabins and second homes, from the Seasonally Living showroom in Wenatchee.",
     hero: {
@@ -140,7 +140,7 @@ export const AREAS: AreaContent[] = [
     slug: "chelan",
     name: "Chelan",
     label: "Chelan & Manson",
-    title: "Hot Tubs, Swim Spas & Stoves in Chelan and Manson",
+    title: "Tubs & Spas, Chelan & Manson",
     description:
       "Hot tubs, swim spas, pools and Stûv wood stoves for Chelan and Manson lake homes, from Seasonally Living in Wenatchee.",
     hero: {
@@ -174,7 +174,7 @@ export const AREAS: AreaContent[] = [
     slug: "cashmere",
     name: "Cashmere",
     label: "Cashmere",
-    title: "Fireplace Inserts, Venting & Hot Tubs in Cashmere",
+    title: "Fireplaces & Tubs, Cashmere",
     description:
       "Fireplace inserts, wood stoves, venting inspections and Cal Spas hot tubs for Cashmere homes, from Seasonally Living in Wenatchee.",
     hero: {
