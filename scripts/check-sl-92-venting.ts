@@ -48,15 +48,17 @@ function assertExplorerAbsentFromRepo(): void {
   assert.doesNotMatch(page, /dynamic\s*\(/, "page must not lazy-load a client explorer chunk");
   assert.doesNotMatch(page, /from\s+["']three/, "page must not import three");
 
+  const assemblySrc = readSrc("src/components/VentingScrollAssembly.tsx");
+  assert.doesNotMatch(assemblySrc, /Open the 3D explorer/i, "scroll assembly must not advertise removed 3D explorer");
+  assert.doesNotMatch(assemblySrc, /spin and explode/i, "scroll assembly must not describe removed 3D interactions");
+
   const ventingTree = [
     "src/app/venting/page.tsx",
     "src/components/VentingExplodedFlyoutSection.tsx",
     "src/components/VentingExplodedPoster.tsx",
-    "src/components/VentingScrollAssembly.tsx",
+    assemblySrc,
     "src/components/VentingInstalledShowcase.tsx",
-  ]
-    .map(readSrc)
-    .join("\n");
+  ].join("\n");
   assert.doesNotMatch(ventingTree, /vent-explorer-canvas/, "no explorer canvas markup classes");
   assert.doesNotMatch(ventingTree, /vent-explode-range/, "no explode slider id");
   assert.doesNotMatch(ventingTree, /vent-explorer-card/, "no explorer teaching card");
@@ -102,17 +104,28 @@ const pageWithoutFlyout = readSrc("src/app/venting/page.tsx").replace(
   "",
 );
 assertMutationFails(
-  () => assert.match(pageWithoutFlyout, /VentingExplodedFlyoutSection/, "flyout on page"),
+  () => assert.match(pageWithoutFlyout, /<VentingExplodedFlyoutSection\s*\/>/, "flyout component rendered on page"),
   "MUTATION remove flyout section from page",
 );
 
 const flyoutWithoutPoster = readSrc("src/components/VentingExplodedFlyoutSection.tsx").replace(
-  "<VentingExplodedPoster",
-  "<div",
+  "<VentingExplodedPoster ",
+  "<div ",
 );
 assertMutationFails(
-  () => assert.match(flyoutWithoutPoster, /VentingExplodedPoster/, "poster in flyout section"),
+  () => assert.match(flyoutWithoutPoster, /<VentingExplodedPoster\s/, "poster element in flyout section"),
   "MUTATION drop VentingExplodedPoster from flyout section",
+);
+
+const stale3dCopy = readSrc("src/components/VentingScrollAssembly.tsx").replace(
+  "See the labeled exploded diagram",
+  "Open the 3D explorer",
+);
+assertMutationFails(
+  () => {
+    assert.doesNotMatch(stale3dCopy, /Open the 3D explorer/i, "no 3D explorer promo");
+  },
+  "MUTATION restore 3D explorer scroll-assembly link text",
 );
 
 console.log("check-sl-92-venting: ok");

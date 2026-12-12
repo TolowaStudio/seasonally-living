@@ -133,9 +133,9 @@ export default function VentingScrollAssembly() {
         <p className="body-muted" style={{ marginTop: 12, maxWidth: "52ch" }}>
           Scroll the through-the-ceiling Class A stack the way we teach at the counter. Official DuraVent names, in the order they stack.{" "}
           <a href="#explorer" style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>
-            Open the 3D explorer
+            See the labeled exploded diagram
           </a>{" "}
-          below to spin and explode the full twelve-part system.
+          below for all twelve parts in listed order.
         </p>
 
         <StackPoster parts={scrollParts} />
