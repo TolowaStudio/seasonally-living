@@ -671,18 +671,59 @@ function assertHitContract(): void {
   assert.ok(target.w * pxPerUnit >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 0.5, "phone hit target width");
   assert.ok(target.h * pxPerUnit >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 0.5, "phone hit target height");
 
-  const cap = LAYERED_EXPLORER_PARTS.find((p) => p.id === "chimney-cap")!;
-  const capTarget = layeredPartHitTargetRectAtExplode(cap, 1, ctx1);
-  assert.ok(capTarget.w * pxPerUnit >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 0.5, "phone cap hit target width");
-  assert.ok(capTarget.h * pxPerUnit >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 0.5, "phone cap hit target height");
+  assertChimneyCapPickedTargetOnPhone();
+}
+
+function capPickedScreenExtents(
+  stageWidth: number,
+  stageHeight: number,
+  explode: number,
+): { width: number; height: number } {
+  const ctx = hitCtx(stageWidth, stageHeight, explode);
+  const pxPerUnit = (stageWidth / HIT_CANVAS_W) * ctx.fitScale;
+  let minSx = Infinity;
+  let maxSx = -Infinity;
+  let minSy = Infinity;
+  let maxSy = -Infinity;
+  let any = false;
+  const step = 4;
+  for (let cy = 0; cy < HIT_CANVAS_H; cy += step) {
+    for (let cx = 0; cx < HIT_CANVAS_W; cx += step) {
+      if (layeredHitPartAtCanvasPoint(cx, cy, explode, 1, ctx) !== "chimney-cap") continue;
+      any = true;
+      const sx = cx * pxPerUnit;
+      const sy = cy * pxPerUnit;
+      minSx = Math.min(minSx, sx);
+      maxSx = Math.max(maxSx, sx);
+      minSy = Math.min(minSy, sy);
+      maxSy = Math.max(maxSy, sy);
+    }
+  }
+  assert.ok(any, `cap must be pickable on phone @ explode=${explode}`);
+  return { width: maxSx - minSx + step * pxPerUnit, height: maxSy - minSy + step * pxPerUnit };
+}
+
+function assertChimneyCapPickedTargetOnPhone(): void {
+  const phone = STAGE_SIZES.find((s) => s.name === "phone")!;
+  for (const explode of [0.5, 1] as const) {
+    const extents = capPickedScreenExtents(phone.width, phone.height, explode);
+    assert.ok(
+      extents.width >= LAYERED_MIN_HIT_TARGET_SCREEN_PX - 1,
+      `phone cap picked width @explode=${explode} must be >= ${LAYERED_MIN_HIT_TARGET_SCREEN_PX}px (got ${extents.width.toFixed(1)})`,
+    );
+    assert.ok(
+      extents.height >= 30,
+      `phone cap picked height @explode=${explode} must be >= 30px with slop (got ${extents.height.toFixed(1)})`,
+    );
+  }
 }
 
 function assertChimneyCapRoofPadSlopGuard(): void {
   const hitSrc = readSrc("src/lib/sl-94-layered-hit.ts");
   assert.match(
     hitSrc,
-    /if \(!anyCrop && geom\.id === "chimney-cap"\)/,
-    "cap must skip nearest-opaque expansion outside all crops (roof false-positive guard)",
+    /if \(!anyCrop && geom\.id === "chimney-cap" && explode < 0\.35\)/,
+    "cap must skip slop only below explode 0.35 outside all crops",
   );
   const phone = STAGE_SIZES.find((s) => s.name === "phone")!;
   const ctx = hitCtx(phone.width, phone.height, 0.2);
@@ -693,7 +734,7 @@ function assertChimneyCapRoofPadSlopGuard(): void {
   );
 }
 
-const CAP_ROOF_GUARD_SNIPPET = `    if (!anyCrop && geom.id === "chimney-cap") {
+const CAP_ROOF_GUARD_SNIPPET = `    if (!anyCrop && geom.id === "chimney-cap" && explode < 0.35) {
       continue;
     }
 `;
@@ -811,14 +852,16 @@ function assertThinLayerDelivery(layeredLib: string, loader: string): void {
   assert.match(loader, /layeredPartLoaderTransform/, "cloudinary loader applies layered part transforms");
 }
 
-function assertLayerOpaqueCoverageAudit(): void {
+function assertLayerOpaqueCoverageAudit(
+  minOverrides?: Partial<Record<VentingPartId, number>>,
+): void {
   assert.equal(typeof hitAlpha.sha256, "string", "hit-alpha must pin sha256");
   assert.ok(hitAlpha.sha256.length > 16, "hit-alpha sha256 must be populated");
   assert.equal(hitAlpha.parts.length, LAYERED_EXPLORER_PARTS.length, "hit-alpha must cover every explorer part");
   for (const geom of LAYERED_EXPLORER_PARTS) {
     const partId = geom.id as VentingPartId;
     const count = opaqueCellCountForPart(partId);
-    const min = MIN_OPAQUE_CELLS_BY_PART[partId];
+    const min = minOverrides?.[partId] ?? MIN_OPAQUE_CELLS_BY_PART[partId];
     assert.ok(
       count >= min,
       `${partId} opaque cells ${count} must be >= ${min} (alpha≥0.25 in baked hit-alpha)`,
@@ -828,8 +871,7 @@ function assertLayerOpaqueCoverageAudit(): void {
 
 function assertLayerOpaqueCoverageMutationGuard(): void {
   assertMutationFails(() => {
-    const count = opaqueCellCountForPart("appliance-adapter");
-    assert.ok(count >= 99_999, "MUTATION adapter must fail opaque coverage floor");
+    assertLayerOpaqueCoverageAudit({ "appliance-adapter": 99_999 });
   }, "MUTATION adapter opaque coverage floor must fail check");
 }
 

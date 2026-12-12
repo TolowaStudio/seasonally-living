@@ -247,9 +247,9 @@ export function layeredHitPartAtCanvasPoint(
     if (!expansionAllowsPart(geom, canvasX, canvasY, explode, hitTarget)) {
       continue;
     }
-    // Outside every crop, the cap's min-target expansion spans most of the canvas on phone;
-    // nearest-opaque would snap roof/shingle taps to the cap (check: 946,566 @explode=0.2).
-    if (!anyCrop && geom.id === "chimney-cap") {
+    // Below ~0.35 explode, cap slop outside crops steals hits from collar/flashing (946,566 @0.2).
+    // At higher explode the cap crop is isolated enough to honour the 44px min target on phone.
+    if (!anyCrop && geom.id === "chimney-cap" && explode < 0.35) {
       continue;
     }
     const d2 = nearestOpaqueOnPart(geom, canvasX, canvasY, explode, tol);
