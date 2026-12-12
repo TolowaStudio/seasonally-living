@@ -1036,7 +1036,10 @@ button.vent-assembly-layer .vent-assembly-layer-glyph { display: block; pointer-
 html.js .vent-explorer-poster--noscript-fallback { display: none; }
 .vent-explorer-poster--noscript-fallback { display: block; margin-top: 32px; }
 .vent-layered-explorer { margin-top: 32px; }
-html:not(.js) .vent-layered-explorer { display: none; }
+html:not(.js) .vent-layered-explorer,
+html:not(.js) .vent-explorer-canvas--loading {
+  display: none;
+}
 
 .vent-explorer-canvas {
   border-radius: var(--radius);

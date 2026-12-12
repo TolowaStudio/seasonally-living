@@ -93,10 +93,20 @@ function assertReducedMotion(layered: string, css: string): void {
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.vent-layered-part/, "css disables layered transitions");
 }
 
-function assertNoJsFallback(flyout: string): void {
-  assert.match(flyout, /VentingExplodedPoster/, "noscript/fallback poster component");
+function assertNoJsFallback(flyout: string, css: string): void {
   assert.match(flyout, /vent-explorer-poster--noscript-fallback/, "fallback wrapper class");
+  assert.match(flyout, /vent-explorer-canvas--loading/, "dynamic loading shell class in flyout section");
   assert.match(flyout, /ssr:\s*false/, "layered explorer client-only for poster fallback");
+  assert.match(
+    css,
+    /html:not\(\.js\)[\s\S]*\.vent-explorer-canvas--loading[\s\S]*display:\s*none/,
+    "no-js CSS hides dynamic loading shell (poster-only fallback)",
+  );
+  assert.match(
+    css,
+    /html:not\(\.js\)[\s\S]*\.vent-layered-explorer[\s\S]*display:\s*none/,
+    "no-js CSS hides layered explorer root",
+  );
 }
 
 function assertGeometryMatchesParts(): void {
@@ -166,7 +176,7 @@ function runContract(): void {
   assertTeachingCard(layered, card);
   assertFullCanvasStage(css);
   assertReducedMotion(layered, css);
-  assertNoJsFallback(flyout);
+  assertNoJsFallback(flyout, css);
   assertGeometryMatchesParts();
   assertPartTravelEndpoints(readSrc("src/lib/sl-93-layered-part-travel.ts"));
 }
@@ -197,5 +207,15 @@ assertMutationFails(() => {
     "old explode*t formula must not satisfy assembled@0",
   );
 }, "MUTATION partAtExplode without explode-1 travel");
+
+const css = readSrc("src/app/globals.css");
+const cssWithoutLoadingHide = css.replace(
+  /html:not\(\.js\) \.vent-explorer-canvas--loading,\s*\n/,
+  "",
+);
+assertMutationFails(
+  () => assertNoJsFallback(readSrc("src/components/VentingExplodedFlyoutSection.tsx"), cssWithoutLoadingHide),
+  "MUTATION remove no-js hide for dynamic loading shell",
+);
 
 console.log("check-sl-93-venting: ok");
