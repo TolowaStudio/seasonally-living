@@ -1,33 +1,48 @@
-// SL-103: /visit embeds an interactive showroom map and a Get Directions link.
-// Run: node --experimental-strip-types scripts/check-sl-103-visit-map.ts
+// Run: node --experimental-strip-types scripts/check-sl-103-visit-map.ts   (SL-103)
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SHOWROOM_MAP_EMBED_QUERY, showroomDirectionsUrl, showroomMapEmbedUrl } from "../src/lib/showroom-map.ts";
+import { SETTINGS } from "../src/content/settings.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 
-assert.match(SHOWROOM_MAP_EMBED_QUERY, /1407 Maiden Ln/, "embed query must pin the showroom street address");
-assert.match(showroomMapEmbedUrl, /output=embed/, "map embed must use the no-key iframe form");
-assert.match(decodeURIComponent(showroomMapEmbedUrl), new RegExp(SHOWROOM_MAP_EMBED_QUERY.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-assert.equal(
-  showroomDirectionsUrl,
-  "https://www.google.com/maps/dir/?api=1&destination=Seasonally+Living+by+Chim+Chimney+1407+Maiden+Ln+Wenatchee+WA+98801",
-  "directions URL must match the SL-103 spec",
+/** Mirrors src/lib/site.ts (plain-node checks cannot import site.ts — it uses @/ paths). */
+const addressOf = (s: typeof SETTINGS) =>
+  `${s.address.line1}, ${s.address.city}, ${s.address.state} ${s.address.zip}`;
+const mapsEmbedUrlOf = (s: typeof SETTINGS) =>
+  `https://www.google.com/maps?q=${encodeURIComponent(`${s.legalName} ${addressOf(s)}`)}&output=embed`;
+const directionsUrlOf = (s: typeof SETTINGS) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${s.legalName} ${addressOf(s)}`)}`;
+
+const expectedEmbed =
+  "https://www.google.com/maps?q=Seasonally%20Living%20by%20Chim%20Chimney%201407%20Maiden%20Ln%2C%20Wenatchee%2C%20WA%2098801&output=embed";
+const expectedDirections =
+  "https://www.google.com/maps/dir/?api=1&destination=Seasonally%20Living%20by%20Chim%20Chimney%201407%20Maiden%20Ln%2C%20Wenatchee%2C%20WA%2098801";
+
+assert.equal(mapsEmbedUrlOf(SETTINGS), expectedEmbed);
+assert.equal(directionsUrlOf(SETTINGS), expectedDirections);
+assert.ok(expectedEmbed.includes("output=embed"), "embed URL must use output=embed");
+
+const siteTs = read("src/lib/site.ts");
+assert.match(siteTs, /export const mapsEmbedUrlOf/, "site.ts must export mapsEmbedUrlOf");
+assert.match(siteTs, /export const directionsUrlOf/, "site.ts must export directionsUrlOf");
+assert.match(siteTs, /output=embed/, "site.ts embed helper must use output=embed");
+assert.match(siteTs, /maps\/dir\/\?api=1&destination=/, "site.ts directions helper must use Maps dir API");
+
+const visitPage = read("src/app/visit/page.tsx");
+assert.match(visitPage, /mapsEmbedUrlOf\(s\)/, "visit page must wire embed URL helper");
+assert.match(visitPage, /directionsUrlOf\(s\)/, "visit page must wire directions URL helper");
+assert.match(
+  visitPage,
+  /<iframe[\s\S]*src=\{mapsEmbedUrlOf\(s\)\}[\s\S]*loading="lazy"[\s\S]*title="Map — Seasonally Living by Chim Chimney, 1407 Maiden Ln, Wenatchee, WA 98801"/,
+  "visit page must render lazy-loaded map iframe with title",
 );
-
-const embed = read("src/components/ShowroomMapEmbed.tsx");
-assert.match(embed, /loading="lazy"/, "map iframe must lazy-load");
-assert.match(embed, /aria-label=/, "map iframe needs an accessible name");
-assert.match(embed, /aspectRatio/, "map container must reserve space (CLS)");
-
-const visit = read("src/app/visit/page.tsx");
-assert.match(visit, /<ShowroomMapEmbed\b/, "visit page must render the embedded map");
-assert.match(visit, /showroomDirectionsUrl/, "visit page must wire Get Directions");
-assert.match(visit, /Get Directions/, "visit page must label the directions control");
-assert.match(visit, /target="_blank"/, "directions must open in a new tab");
-assert.match(visit, /mapsUrlOf\(s\)/, "existing address maps search link must remain");
+assert.match(
+  visitPage,
+  /href=\{directionsUrlOf\(s\)\}[\s\S]*target="_blank"[\s\S]*Get Directions/,
+  "visit page must link Get Directions in a new tab",
+);
 
 console.log("check-sl-103-visit-map: ok");

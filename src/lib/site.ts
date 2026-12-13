@@ -11,6 +11,10 @@ export const addressOf = (s: Pick<SiteSettings, "address">) =>
   `${s.address.line1}, ${s.address.city}, ${s.address.state} ${s.address.zip}`;
 export const mapsUrlOf = (s: Pick<SiteSettings, "address" | "legalName">) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.legalName} ${addressOf(s)}`)}`;
+export const mapsEmbedUrlOf = (s: Pick<SiteSettings, "address" | "legalName">) =>
+  `https://www.google.com/maps?q=${encodeURIComponent(`${s.legalName} ${addressOf(s)}`)}&output=embed`;
+export const directionsUrlOf = (s: Pick<SiteSettings, "address" | "legalName">) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${s.legalName} ${addressOf(s)}`)}`;
 
 export const addressBlock = addressOf(SETTINGS);
 export const mapsUrl = mapsUrlOf(SETTINGS);

@@ -4,9 +4,7 @@ import { HERO_ART } from "@/content/heroes";
 import Icon from "@/components/Icon";
 import LeadForm from "@/components/LeadForm";
 import { INTEREST_IDS } from "@/lib/interests";
-import ShowroomMapEmbed from "@/components/ShowroomMapEmbed";
-import { addressOf, mapsUrlOf } from "@/lib/site";
-import { showroomDirectionsUrl } from "@/lib/showroom-map";
+import { addressOf, directionsUrlOf, mapsEmbedUrlOf, mapsUrlOf } from "@/lib/site";
 import Crumbs from "@/components/Crumbs";
 import { getPage, getSettings } from "@/lib/sanity";
 import { publicBookingUrl } from "@/lib/public-booking";
@@ -44,18 +42,30 @@ export default async function VisitPage({ searchParams }: { searchParams: Promis
               <li><Icon name="phone" size={16} /> <a className="ul-link" href={`tel:${s.phoneTel}`}>{s.phoneDisplay}</a></li>
               <li><Icon name="mail" size={16} /> <a className="ul-link" href={`mailto:${s.email}`}>{s.email}</a></li>
             </ul>
-            <ShowroomMapEmbed />
-            <p style={{ marginTop: 16 }}>
-              <a
-                className="btn btn-lg"
-                href={showroomDirectionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ display: "inline-flex", gap: 8, alignItems: "center" }}
-              >
-                Get Directions <Icon name="arrow" size={18} />
+            <p style={{ marginTop: 26 }}>
+              <a className="btn btn-primary" href={directionsUrlOf(s)} target="_blank" rel="noopener noreferrer">
+                Get Directions
               </a>
             </p>
+            <div
+              style={{
+                marginTop: 20,
+                width: "100%",
+                aspectRatio: "4 / 3",
+                borderRadius: "var(--r-md)",
+                overflow: "hidden",
+                border: "1px solid var(--ink-10)",
+              }}
+            >
+              <iframe
+                src={mapsEmbedUrlOf(s)}
+                loading="lazy"
+                title="Map — Seasonally Living by Chim Chimney, 1407 Maiden Ln, Wenatchee, WA 98801"
+                aria-label="Map — Seasonally Living by Chim Chimney, 1407 Maiden Ln, Wenatchee, WA 98801"
+                referrerPolicy="no-referrer-when-downgrade"
+                style={{ display: "block", width: "100%", height: "100%", border: 0 }}
+              />
+            </div>
             <p className="small body-muted" style={{ marginTop: 28 }}>{VISIT_SMALL_BUSINESS_DISCLAIMER}</p>
           </aside>
           <div id="book" className="card" style={{ padding: "clamp(24px, 4vw, 44px)", scrollMarginTop: "calc(var(--nav-h) + 20px)" }}>
