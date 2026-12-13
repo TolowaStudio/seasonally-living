@@ -5,6 +5,7 @@
 // code defaults: if staff delete or reorder a model, the next model must not inherit the deleted
 // one's photo or "In our showroom" badge. A list from Sanity replaces the code list whole; a blank
 // top-level field (hero image, summary...) falls back to the code default for the same brand.
+import { RETIRED_BRAND_HERO_ALTS, RETIRED_BRAND_HERO_IMAGES } from "../content/retired-heroes.ts";
 import type { BrandContent, BrandModel, BrandSection } from "@/content/types";
 
 type Raw = Record<string, unknown>;
@@ -47,8 +48,17 @@ export function brandFromSanity(raw: unknown, fallback?: BrandContent): BrandCon
   if (!isObj(raw)) return null;
   const slug = str(raw.slug) ?? fallback?.slug;
   const name = str(raw.name) ?? fallback?.name;
-  const heroImage = str(raw.heroImage) ?? fallback?.heroImage;
+  let heroImage = str(raw.heroImage) ?? fallback?.heroImage;
+  let heroAlt = str(raw.heroAlt) ?? fallback?.heroAlt ?? name;
   if (!slug || !name || !heroImage) return null;
+  heroAlt = heroAlt ?? name;
+
+  if (fallback && RETIRED_BRAND_HERO_IMAGES.has(heroImage)) {
+    heroImage = fallback.heroImage;
+    heroAlt = fallback.heroAlt ?? name;
+  } else if (fallback && RETIRED_BRAND_HERO_ALTS[fallback.slug] === heroAlt) {
+    heroAlt = fallback.heroAlt ?? name;
+  }
 
   const tagline = isObj(raw.tagline) ? raw.tagline : {};
   const hasTagline = !!(str(tagline.before) || str(tagline.emphasis) || str(tagline.after));
@@ -68,7 +78,7 @@ export function brandFromSanity(raw: unknown, fallback?: BrandContent): BrandCon
       : (fallback?.tagline ?? { emphasis: name }),
     summary: str(raw.summary) ?? fallback?.summary ?? "",
     heroImage,
-    heroAlt: str(raw.heroAlt) ?? fallback?.heroAlt ?? name,
+    heroAlt,
     heroPosition: str(raw.heroPosition) ?? fallback?.heroPosition,
     points: points.length ? points : (fallback?.points ?? []),
     sections: sections.length ? sections : (fallback?.sections ?? []),

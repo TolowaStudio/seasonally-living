@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { ALL_PAGES } from "@/content/pages";
 import { LANDING_SLUGS } from "@/content/landing";
 import type { LineContent } from "@/content/types";
-import { getArea, getBrand, getLanding, getPage, getSettings } from "@/lib/sanity";
+import { getArea, getBrand, getLanding, getPage, getSettings, getVentingPage } from "@/lib/sanity";
 import { addressOf } from "@/lib/site";
 import { cloudinaryUrl } from "@/lib/seo";
 
@@ -32,6 +32,10 @@ async function resolve(k: string): Promise<Card | null> {
   const def = ALL_PAGES.find((p) => key(p.pageId) === k);
   if (!def) return null;
   if (def._type === "simplePage") return def.image ? { kicker: def.kicker, title: def.seo.title, image: def.image } : null;
+  if (def._type === "ventingPage") {
+    const c = await getVentingPage();
+    return { kicker: c.hero.kicker, title: c.seo.title, image: c.hero.image };
+  }
   const c = await getPage<LineContent>(def.pageId);
   return { kicker: c.hero.kicker, title: c.seo.title, image: c.hero.image };
 }

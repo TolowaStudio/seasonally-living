@@ -117,7 +117,7 @@ export default async function PreOwnedSpaPage({ params }: Props) {
               {reserved && <p className="body-muted" style={{ marginTop: 8 }}>This one is reserved. Ask us anyway, or tell us what you want and we&apos;ll watch for a match.</p>}
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 22 }}>
                 <a href={reserved ? "#alert" : "#inquire"} className="btn btn-primary btn-lg">
-                  {reserved ? "Tell me about one like it" : "Ask about this spa"} <Icon name="arrow" size={18} />
+                  {reserved ? "Tell me about one like it" : "I'm Interested"} <Icon name="arrow" size={18} />
                 </a>
                 <a href={`tel:${settings.phoneTel}`} className="btn btn-outline btn-lg"><Icon name="phone" size={18} /> {reserved ? "Call" : "Call to purchase"}</a>
               </div>
@@ -186,9 +186,9 @@ export default async function PreOwnedSpaPage({ params }: Props) {
           ) : (
             <>
               <span className="kicker">Interested?</span>
-              <h2 className="h-lg" style={{ marginTop: 16 }}>Ask about this spa.</h2>
-              <p className="body-muted" style={{ margin: "12px 0 28px" }}>Send a note and we&apos;ll call you back, or ring {settings.phoneDisplay} to purchase.</p>
-              <LeadForm unit={`${spa.title} (${spa.slug})`} unitLabel={spa.title} />
+              <h2 className="h-lg" style={{ marginTop: 16 }}>I&apos;m interested in this spa.</h2>
+              <p className="body-muted" style={{ margin: "12px 0 28px" }}>Send your details and we&apos;ll confirm by email with a quick booking link. To purchase now, ring {settings.phoneDisplay}.</p>
+              <LeadForm unit={`${spa.title} (${spa.slug})`} unitLabel={spa.title} ctaLabel="I'm Interested" />
             </>
           )}
         </div>

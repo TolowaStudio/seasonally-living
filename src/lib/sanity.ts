@@ -5,12 +5,33 @@ import { SETTINGS } from "@/content/settings";
 import { DEMO_PRE_OWNED } from "@/content/pre-owned";
 import { JUST_ARRIVED_DAYS, RECENTLY_SOLD_DAYS, RECON_CHECKLIST } from "@/content/pre-owned-checklist";
 import { BRANDS } from "@/content/brands";
+import { RETIRED_LANDING_HERO_IMAGES } from "@/content/retired-heroes";
 import { AREAS, type AreaContent } from "@/content/areas";
 import { LANDING_PAGES, type LandingContent } from "@/content/landing";
 import { REVIEW_PAGE, type ReviewPageContent } from "@/content/review";
 import { GUIDES, type Guide } from "@/content/guides";
-import type { BrandContent, PageContent, PreOwnedSpa, PreOwnedStatus, SiteSettings } from "@/content/types";
+import type {
+  BrandContent,
+  FireplacesContent,
+  HomeContent,
+  LineContent,
+  PageContent,
+  PreOwnedSpa,
+  PreOwnedStatus,
+  ServiceContent,
+  SiteSettings,
+} from "@/content/types";
+import { applyRetiredPageHero } from "./coerce-heroes";
+import { applyFireplaceSplitToAreaLines, applyFireplaceSplitToHome, applyFireplaceSplitToSettings } from "./fireplace-split";
+import { applySl61ToFireplacesPage, applySl61ToSettings } from "./hearth-catalog-sl61";
 import { mergeContent } from "./merge";
+import { applySl63ToHotTubsPage } from "./sl-63-therapy-saunas";
+import { applySl83ToServicePage } from "./sl-83-service-seo";
+import { applySl76ToHome, applySl76ToSaunasPage, applySl76ToSettings } from "./sl-76-wellness-section";
+import { applySl77ToSettings } from "./sl-77-fire-nav";
+import { VENTING } from "@/content/venting-page";
+import { applySl78ToHearthSupplies, applySl78ToSettings, ventingPageAfterSanityMerge } from "./sl-78-venting";
+import type { VentingPageContent } from "@/content/types";
 import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
 import { SPA_FIELDS, publicPrice } from "./pre-owned-public";
@@ -32,7 +53,7 @@ const client = createClient({
   perspective: "published",
 });
 
-/** Stable document id for a page path, e.g. "/fireplaces/gas-electric" -> "page-fireplaces-gas-electric".
+/** Stable document id for a page path, e.g. "/fireplaces/gas" -> "page-fireplaces-gas".
  *  (No dots: Sanity treats dotted IDs as private paths that the public API cannot read.) */
 export function pageDocId(pageId: string) {
   return "page-" + (pageId === "/" ? "home" : pageId.replace(/^\//, "").replace(/\//g, "-"));
@@ -55,11 +76,53 @@ const fetchDoc = cache(async (id: string): Promise<unknown> => {
 export async function getPage<T extends PageContent>(pageId: string): Promise<T> {
   const fallback = ALL_PAGES.find((p) => p.pageId === pageId) as T | undefined;
   if (!fallback) throw new Error(`No default content for ${pageId}`);
-  return mergeContent(fallback, await fetchDoc(pageDocId(pageId)));
+  let merged = mergeContent(fallback, await fetchDoc(pageDocId(pageId)));
+  if (pageId === "/") {
+    merged = applySl76ToHome(
+      applyFireplaceSplitToHome(merged as HomeContent, fallback as HomeContent) as HomeContent,
+      fallback as HomeContent,
+    ) as T;
+  } else if (pageId === "/saunas") {
+    merged = applySl76ToSaunasPage(merged as LineContent, fallback as LineContent) as T;
+  } else if (pageId === "/hot-tubs") {
+    merged = applySl63ToHotTubsPage(merged as LineContent, fallback as LineContent) as T;
+  } else if (pageId === "/hearth-supplies") {
+    merged = applySl78ToHearthSupplies(merged as LineContent) as T;
+  }
+  if (pageId === "/service") {
+    merged = applySl83ToServicePage(merged as ServiceContent, fallback as ServiceContent) as T;
+  }
+  if (pageId === "/fireplaces") {
+    merged = applySl61ToFireplacesPage(merged as FireplacesContent, fallback as FireplacesContent) as T;
+  }
+  if ("hero" in merged && merged.hero && "hero" in fallback && fallback.hero) {
+    merged = applyRetiredPageHero(pageId, merged, fallback) as T;
+  }
+  return merged;
+}
+
+export async function getVentingPage(): Promise<VentingPageContent> {
+  const overlay = await fetchDoc(pageDocId("/venting"));
+  let merged = ventingPageAfterSanityMerge((overlay && typeof overlay === "object" ? overlay : null) as Partial<VentingPageContent>);
+  if ("hero" in merged && merged.hero) {
+    merged = applyRetiredPageHero("/venting", merged, VENTING) as VentingPageContent;
+  }
+  return merged;
 }
 
 export async function getSettings(): Promise<SiteSettings> {
-  return withDarkSectionsHidden(mergeContent(SETTINGS, await fetchDoc("siteSettings")));
+  const base = mergeContent(SETTINGS, await fetchDoc("siteSettings"));
+  const merged = applySl78ToSettings(
+    applySl77ToSettings(
+      applySl76ToSettings(
+        applyFireplaceSplitToSettings(applySl61ToSettings(base, SETTINGS), SETTINGS),
+        SETTINGS,
+      ),
+      SETTINGS,
+    ),
+    SETTINGS,
+  );
+  return withDarkSectionsHidden(merged);
 }
 
 // ---- Pre-owned spas ("on the floor") ----
@@ -158,9 +221,9 @@ export async function getPreOwnedSpa(slug: string): Promise<PreOwnedSpa | null> 
 }
 
 // ---- Hearth brands (/fireplaces/[brand]) ----
-// Documents of type "hearthBrand" (ids "hearthBrand-<slug>"). Once Sanity has any brand, its list is
-// the list: a brand deleted in the Studio leaves the site. With none (unseeded dataset, Sanity down),
-// the code list in src/content/brands.ts renders instead.
+// Documents of type "hearthBrand" (ids "hearthBrand-<slug>"). The code list in src/content/brands.ts
+// is the canonical catalog (routes and /fireplaces grid). Sanity overrides content per slug when a
+// doc exists; Studio-only slugs not in code are appended. With Sanity down, code defaults render.
 const BRAND_FIELDS = `"slug": slug.current, name, origin, categories, tagline, summary, heroImage, heroAlt, heroPosition,
   points[]{title, body}, sections[]{name, summary, image, alt, models[]{name, type, description, facts, image, alt, url, inShowroom}},
   makerUrl, sourceNote`;
@@ -171,14 +234,20 @@ export const getBrands = cache(async (): Promise<BrandContent[]> => {
     `*[_type == "hearthBrand" && defined(slug.current)] | order(coalesce(sortOrder, 999) asc, name asc){${BRAND_FIELDS}}`,
     {},
   );
-  const brands = (rows ?? [])
-    .map((r) => {
-      const slug = r && typeof r === "object" ? (r as { slug?: unknown }).slug : undefined;
-      return brandFromSanity(r, BRANDS.find((b) => b.slug === slug));
-    })
-    .filter((b): b is BrandContent => !!b)
-    .filter((b, i, all) => all.findIndex((x) => x.slug === b.slug) === i);
-  return brands.length ? brands : BRANDS;
+  const sanityBySlug = new Map<string, BrandContent>();
+  for (const r of rows ?? []) {
+    const slug = r && typeof r === "object" ? (r as { slug?: unknown }).slug : undefined;
+    const slugStr = typeof slug === "string" ? slug : undefined;
+    const merged = brandFromSanity(r, BRANDS.find((b) => b.slug === slugStr));
+    if (merged) sanityBySlug.set(merged.slug, merged);
+  }
+  if (!sanityBySlug.size) return BRANDS;
+
+  const ordered = BRANDS.map((code) => sanityBySlug.get(code.slug) ?? code);
+  for (const [slug, brand] of sanityBySlug) {
+    if (!BRANDS.some((b) => b.slug === slug)) ordered.push(brand);
+  }
+  return ordered;
 });
 
 export async function getBrand(slug: string): Promise<BrandContent | undefined> {
@@ -195,7 +264,11 @@ const AREA_FIELDS = `"slug": slug, name, label, title, description, interest, se
 
 function areaFromSanity(raw: unknown, fallback: AreaContent): AreaContent {
   const merged = mergeContent(fallback, raw);
-  return { ...merged, slug: fallback.slug };
+  return {
+    ...merged,
+    slug: fallback.slug,
+    lines: applyFireplaceSplitToAreaLines(merged.lines, fallback.lines),
+  };
 }
 
 export const getAreas = cache(async (): Promise<AreaContent[]> => {
@@ -219,7 +292,10 @@ export async function getReviewPage(): Promise<ReviewPageContent> {
 export async function getLanding(slug: string): Promise<LandingContent | null> {
   const fallback = LANDING_PAGES.find((p) => p.slug === slug);
   if (!fallback) return null;
-  return mergeContent(fallback, await fetchDoc(`landingPage-${slug}`));
+  const merged = mergeContent(fallback, await fetchDoc(`landingPage-${slug}`));
+  const retired = RETIRED_LANDING_HERO_IMAGES[slug];
+  if (retired?.has(merged.hero.image)) return { ...merged, hero: fallback.hero };
+  return merged;
 }
 
 // ---- Lead-magnet guides (/guides/[slug]) ----

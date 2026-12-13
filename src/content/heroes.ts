@@ -2,9 +2,10 @@
 //
 // Set in code on purpose: Sanity page documents carry older hero images (some of them stock shot far from
 // central Washington), and this art must win over them until a Studio field takes it over.
-// Every image here was generated with scripts/generate-heroes.mjs (prompts in that file) and ships in
-// public/hero/, sized by scripts/hero-sizes.mjs. They show the kind of home and evening we want to invite people
-// into; alt text never presents them as a real customer's home or a real install.
+// Most frames were generated with scripts/generate-heroes.mjs (prompts in that file) and ship in public/hero/,
+// sized by scripts/hero-sizes.mjs. The /saunas frames use official Cal Saunas manufacturer photos (same pipeline,
+// no AI). They show the kind of home and evening we want to invite people into; alt text never presents generated
+// art as a real customer's home or a real install.
 
 export type HeroArt = {
   /** 16:9 frame for wide screens. */
@@ -29,8 +30,16 @@ const art = (slug: string, alt: string, position?: string, phonePosition?: strin
 export const HERO_ART: Record<string, HeroArt> = {
   "/": art("home", "A mountain-modern home above the Columbia River at dusk, a fire glowing inside and a hot tub steaming on the deck, orchards on the slope below"),
   "/fireplaces": art("fireplaces", "A wood stove burning in a great room, with a winter view over orchards and the Columbia River valley at blue hour"),
-  "/fireplaces/gas-electric": art("fireplaces-gas-electric", "A linear gas fireplace in a modern living room, the Wenatchee Valley at dusk through the windows"),
+  "/saunas": art(
+    "saunas",
+    "A Cal Saunas Solara outdoor infrared sauna on a stone patio in a garden",
+    "center 45%",
+    "center 40%",
+  ),
+  "/fireplaces/gas": art("fireplaces-gas-electric", "A linear gas fireplace in a modern living room, the Wenatchee Valley at dusk through the windows"),
+  "/fireplaces/electric": art("fireplaces-gas-electric", "An electric fireplace glowing in a mantel, evening light through the windows over the Wenatchee Valley"),
   "/service": art("service", "A stone chimney with a steel cap and a thin wisp of wood smoke over a snowy roof at dusk"),
+  "/venting": art("service", "Evening light over a snowy roofline and a clean chimney stack — atmosphere only, not a parts diagram"),
   "/hearth-supplies": art("hearth-supplies", "A fire in a cast-iron stove beside a stack of split wood and a pair of leather gloves"),
   "/hot-tubs": art("hot-tubs", "A hot tub steaming on a snowy cedar deck above orchards and the Columbia River at winter twilight"),
   "/swim-spas": art("swim-spas", "A swim spa set into a stone terrace above a lake and golden hills on a summer evening"),

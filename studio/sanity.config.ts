@@ -7,6 +7,7 @@ const SINGLETONS = [
   { id: "page-home", type: "homePageV2", title: "Home page" },
   { id: "page-fireplaces", type: "fireplacesPage", title: "Fireplaces (Stûv)" },
   { id: "page-service", type: "servicePage", title: "Venting & service" },
+  { id: "page-venting", type: "ventingPage", title: "Class A venting (/venting)" },
   { id: "page-about", type: "aboutPage", title: "Our story" },
   { id: "reviewPage", type: "reviewPage", title: "Review page (/review)" },
 ];

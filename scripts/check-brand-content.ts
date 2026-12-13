@@ -41,4 +41,18 @@ assert.equal(blank.summary, BRANDS[0].summary);
 assert.equal(brandFromSanity({ slug: "new-brand", name: "New" }), null);
 assert.equal(brandFromSanity(null), null);
 
+// 5. Retired Sanity hero images fall back to code (SL-64).
+const staleStuv = brandFromSanity(
+  { slug: "stuv", name: "Stûv", heroImage: "seasonally-living/brands/stuv/s-21-sf-2", heroAlt: "brick wall" },
+  brand("stuv"),
+)!;
+assert.equal(staleStuv.heroImage, brand("stuv").heroImage);
+assert.equal(staleStuv.heroAlt, brand("stuv").heroAlt);
+
+const staleNap = brandFromSanity(
+  { slug: "napoleon", name: "Napoleon", heroImage: "seasonally-living/brands/napoleon/hero", heroAlt: "A Napoleon linear gas fireplace with a wide, low flame" },
+  brand("napoleon"),
+)!;
+assert.equal(staleNap.heroAlt, brand("napoleon").heroAlt);
+
 console.log("brand-content checks passed");

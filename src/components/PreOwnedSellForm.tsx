@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Icon from "./Icon";
+import { leadMetaPayload, visitLeadConversionAfterSuccess } from "@/lib/lead-conversion-flow";
+import { getMetaBrowserIds, newConversionEventId, trackConversion } from "@/lib/track";
 
 // "Sell or trade in your old hot tub." Posts to /api/lead as interest "pre-owned-supply"; every answer travels in
 // the message field (the lead route is not changed for this). Photos follow by email or at the shop (no uploads here).
@@ -30,6 +32,9 @@ export default function PreOwnedSellForm() {
     setStatus("sending");
     setError("");
     try {
+      const eventId = newConversionEventId();
+      const { fbp, fbc } = getMetaBrowserIds();
+      const path = window.location.pathname + window.location.search;
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -41,13 +46,22 @@ export default function PreOwnedSellForm() {
           phone: fd.get("phone"),
           message,
           optIn: false,
-          source: window.location.pathname + window.location.search,
+          source: path,
           company: fd.get("company"),
+          ...leadMetaPayload(eventId, fbp, fbc),
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) throw new Error(data.error || "Something went wrong");
       setStatus("sent");
+      const conversion = visitLeadConversionAfterSuccess({
+        ok: true,
+        success: true,
+        eventId,
+        interest: "pre-owned-supply",
+        path: window.location.pathname,
+      });
+      if (conversion) trackConversion(conversion.name, conversion.props);
     } catch (err) {
       setStatus("error");
       setError(err instanceof Error ? err.message : "Something went wrong");

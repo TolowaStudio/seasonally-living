@@ -14,7 +14,7 @@ import { getPage } from "@/lib/sanity";
 import { SITE_TITLE_SUFFIX, socialMeta } from "@/lib/seo";
 import type { LineContent } from "@/content/types";
 
-/** "/fireplaces/gas-electric" -> "fireplaces-gas-electric" (the /og/<key> share image). */
+/** "/fireplaces/gas" -> "fireplaces-gas" (the /og/<key> share image). */
 export const ogKeyOf = (pageId: string) => (pageId === "/" ? "home" : pageId.replace(/^\//, "").replace(/\//g, "-"));
 
 export async function lineMetadata(pageId: string): Promise<Metadata> {
@@ -58,12 +58,18 @@ export default async function LinePage({ pageId, afterHero }: { pageId: string; 
       </section>
 
       {models && models.items?.some((m) => m.name) && (
-        <section className="section-sm" style={{ paddingTop: 0 }}>
+        <section className="section-sm" id={pageId === "/hot-tubs" ? "therapy" : undefined} style={{ paddingTop: 0, scrollMarginTop: pageId === "/hot-tubs" ? "var(--nav-h)" : undefined }}>
           <div className="wrap">
             <SectionHead kicker={models.kicker} title={models.title} lead={models.lead} />
             <div className={models.items.length === 2 ? "grid-2" : "grid-3"} style={{ marginTop: 40 }}>
               {models.items.filter((m) => m.name).map((m) => (
-                <div key={m.name} className="card" style={{ padding: 30 }}>
+                <article key={m.name} className={`card${m.image ? " brand-model" : ""}`} style={{ padding: m.image ? 0 : 30 }}>
+                  {m.image && (
+                    <div className="brand-model-photo">
+                      <Image src={m.image} alt={m.alt ?? m.name} fill sizes="(max-width: 640px) 100vw, (max-width: 940px) 50vw, 33vw" />
+                    </div>
+                  )}
+                  <div style={{ padding: m.image ? 24 : 0 }}>
                   {m.tag && <span className="eyebrow">{m.tag}</span>}
                   <h3 className="h-md" style={{ marginTop: m.tag ? 10 : 0 }}>{m.name}</h3>
                   <p className="body-muted" style={{ marginTop: 10 }}>{m.body}</p>
@@ -74,7 +80,8 @@ export default async function LinePage({ pageId, afterHero }: { pageId: string; 
                       ))}
                     </ul>
                   )}
-                </div>
+                  </div>
+                </article>
               ))}
             </div>
           </div>

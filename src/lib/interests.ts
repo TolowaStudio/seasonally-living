@@ -1,5 +1,6 @@
 export const INTERESTS = [
   { id: "hearth", label: "Fireplaces & stoves", magnet: "Burn-ban-ready fireplace guide" },
+  { id: "sauna", label: "Saunas & wellness", magnet: "Sauna and red light therapy guide" },
   { id: "venting", label: "Venting", magnet: "Pre-season venting checklist" },
   { id: "hot-tub", label: "Hot tubs", magnet: "Winter hot tub care guide" },
   { id: "pre-owned", label: "Pre-owned spas", magnet: "First look at pre-owned arrivals" },

@@ -87,7 +87,8 @@ export const AREAS: AreaContent[] = [
       "Bring a photo or a measurement of the spot you're picturing, whether that's a corner of the deck, a living-room wall or a back yard. We'll tell you what fits and what it would take.",
     ],
     lines: [
-      { href: "/fireplaces/gas-electric", title: "Gas & electric fireplaces", body: "A good fit for newer homes without a chimney, with the venting planned from the start." },
+      { href: "/fireplaces/gas", title: "Gas fireplaces", body: "Built-in and insert gas fireplaces with venting planned from the start." },
+      { href: "/fireplaces/electric", title: "Electric fireplaces", body: "A good fit when there is no chimney run, or venting would be costly." },
       { href: "/swim-spas", title: "Swim spas", body: "Swim all year in a footprint a fraction of a pool's." },
       { href: "/pools", title: "Swimming pools", body: "In-ground pools installed by our own crew." },
       { href: "/service", title: "Venting & service", body: "Design, installation and inspections for stoves, inserts and fireplaces." },
@@ -123,7 +124,8 @@ export const AREAS: AreaContent[] = [
     lines: [
       { href: "/hot-tubs", title: "Hot tubs", body: "Winter soaking for the deck, with delivery and setup planned for snow and slope." },
       { href: "/fireplaces", title: "Wood stoves & inserts", body: "The cabin fire, vented properly. Stûv, Kuma, Morsø and Napoleon." },
-      { href: "/fireplaces/gas-electric", title: "Gas & electric inserts", body: "Instant heat when you walk in, and a fire on burn-ban days." },
+      { href: "/fireplaces/gas", title: "Gas inserts", body: "Instant heat when you walk in, and a fire on burn-ban days." },
+      { href: "/fireplaces/electric", title: "Electric fireplaces", body: "Zone heat and flame with no venting when burn bans hit." },
       { href: "/pre-owned", title: "Pre-owned spas", body: "Inspected trade-ins, a good way into a tub for a second home." },
     ],
     faqs: [

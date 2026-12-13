@@ -5,6 +5,9 @@ export type RichTitle = { before?: string; emphasis?: string; after?: string };
 export type Seo = { title: string; description: string };
 export type Item = { title: string; body: string };
 
+/** Fuel kind for /fireplaces collection family cards (SL-75). */
+export type HearthFuel = "gas" | "electric" | "wood" | "pellet";
+
 export type Hero = {
   kicker: string;
   title: RichTitle;
@@ -22,7 +25,12 @@ export type LineContent = {
   interest: string;
   hero: Hero;
   points: { kicker: string; title: string; lead: string; items: Item[] };
-  models?: { kicker: string; title: string; lead?: string; items: { tag?: string; name: string; body: string; bullets?: string[] }[] };
+  models?: {
+    kicker: string;
+    title: string;
+    lead?: string;
+    items: { tag?: string; name: string; body: string; bullets?: string[]; image?: string; alt?: string }[];
+  };
   feature: { kicker: string; title: string; body: string; bullets: string[]; image: string; alt: string };
   magnet?: { title: string; body: string };
   closing: { title: string; body: string; cta: string };
@@ -61,7 +69,13 @@ export type FireplacesContent = {
   pageId: "/fireplaces";
   seo: Seo;
   hero: Hero & { secondaryCta: string };
-  collection: { kicker: string; title: string; lead: string; note: string; families: { kicker: string; title: string; body: string; models: string[] }[] };
+  collection: {
+    kicker: string;
+    title: string;
+    lead: string;
+    note: string;
+    families: { kicker: string; title: string; body: string; fuel?: HearthFuel; models: string[] }[];
+  };
   burnBan: { kicker: string; title: string; body: string; bullets: string[]; image: string; alt: string };
   steps: { kicker: string; title: string; items: Item[] };
   magnet: { title: string; body: string };
@@ -82,6 +96,13 @@ export type AboutContent = {
   pageId: "/about";
   seo: Seo;
   hero: Hero;
+  /** Exterior photo of the Maiden Lane showroom; fallbackImage until Cloudinary has image uploaded. */
+  showroomExterior?: {
+    image: string;
+    alt: string;
+    fallbackImage: string;
+    fallbackAlt: string;
+  };
   owners?: { kicker: string; title: string; paragraphs: string[]; image: string; alt: string; caption?: string };
   timeline: { kicker: string; title: string; items: { year: string; title: string; body: string }[] };
   values: { kicker: string; title: string; body: string; bullets: string[]; image: string; alt: string };
@@ -135,7 +156,30 @@ export type SiteSettings = {
   navLinks: NavLink[];
 };
 
-export type PageContent = LineContent | HomeContent | FireplacesContent | ServiceContent | AboutContent | SimpleContent;
+export type VentingPageContent = {
+  _type: "ventingPage";
+  pageId: "/venting";
+  seo: Seo;
+  interest: string;
+  hero: Hero;
+  hook: { title: string; lead: string; bullets: string[] };
+  system: { kicker: string; title: string; lead: string };
+  wrongLooks: { kicker: string; title: string; items: { title: string; body: string }[] };
+  brands: { kicker: string; title: string; lead: string; items: { name: string; note: string }[] };
+  connectorVsChimney: { kicker: string; title: string; body: string; bullets: string[] };
+  faq: { question: string; answer: string }[];
+  closing: { title: string; body: string; cta: string };
+  safetyTagline: string;
+};
+
+export type PageContent =
+  | LineContent
+  | HomeContent
+  | FireplacesContent
+  | ServiceContent
+  | AboutContent
+  | SimpleContent
+  | VentingPageContent;
 
 /** Public status of a pre-owned spa. Intake and reconditioning stages exist in Sanity but never reach the site. */
 export type PreOwnedStatus = "listed" | "reserved" | "sold";

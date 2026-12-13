@@ -91,7 +91,7 @@ const route = readFileSync(join(root, "src/app/api/lead/route.ts"), "utf8");
 const storeAt = route.indexOf("await storeLead(");
 assert.ok(storeAt > 0, "route must call storeLead");
 assert.ok(storeAt < route.indexOf("await sendConfirmation()"), "Twenty write must come before the confirmation email");
-assert.ok(storeAt < route.indexOf("await sendMail({ to: staffRecipients()"), "Twenty write must come before the staff email");
+assert.ok(storeAt < route.indexOf("to: staffRecipients()"), "Twenty write must come before the staff email");
 assert.match(route, /if \(!stored\.ok\) \{[\s\S]{0,200}delivery_failed/, "error only when the Twenty write and the staff email both failed");
 
 console.log("ok: lead store (form types, source standard, fallback, store-before-email)");

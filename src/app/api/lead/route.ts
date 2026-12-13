@@ -10,8 +10,20 @@ import { NOTE_CONSENT_TEXT, NOTE_CONSENT_VERSION } from "@/lib/note-consent";
 import { signingAvailable } from "@/lib/tokens";
 import { confirmLink, linkBase } from "@/lib/note-links";
 import { confirmRequestEmail } from "@/emails/note-emails";
+import {
+  preOwnedBookingUrl,
+  preOwnedInquiryAckEmail,
+  preOwnedPhotoUrl,
+  staffPreOwnedTextLines,
+  staffVisitMailHtml,
+  type PreOwnedUnitMail,
+} from "@/lib/pre-owned-inquiry-mail";
+import type { PreOwnedSpa } from "@/content/types";
+import { publicBookingUrl } from "@/lib/public-booking";
+import { maybeSendVisitAck } from "@/lib/visit-ack-send";
 import { getGuide, getPreOwnedSpa } from "@/lib/sanity";
 import { leadStoreConfigured, storeLead } from "@/lib/lead-store";
+import { dispatchLeadMetaCapi } from "@/lib/lead-meta-dispatch";
 
 // POST /api/lead: visit requests ("visit") and note / guide signups ("note").
 // Order (TS-4997): validate -> save to Twenty (store of record) -> email. The visitor sees success if either the
@@ -34,6 +46,9 @@ type Payload = {
   guide?: unknown;
   attribution?: unknown;
   company?: unknown; // honeypot
+  eventId?: unknown;
+  fbp?: unknown;
+  fbc?: unknown;
 };
 
 const MAX_BODY = 20_000;
@@ -105,10 +120,14 @@ export async function POST(req: NextRequest) {
 
   // A unit is only accepted if its slug is a real pre-owned spa; the title is then rebuilt from our data.
   let unit = "";
+  let preOwnedSpa: PreOwnedSpa | null = null;
   if (kind === "visit" && interests.includes("pre-owned")) {
     const slug = /\(([a-z0-9-]{1,96})\)\s*$/.exec(oneLine(d.unit, 200))?.[1];
     const spa = slug ? await getPreOwnedSpa(slug) : null;
-    if (spa) unit = oneLine(`${spa.title} (${spa.slug})`, 160);
+    if (spa) {
+      unit = oneLine(`${spa.title} (${spa.slug})`, 160);
+      preOwnedSpa = spa;
+    }
   }
 
   const optIn = kind === "note" || (!feedback && d.optIn === true);
@@ -121,6 +140,19 @@ export async function POST(req: NextRequest) {
   const attribution = cleanAttribution(d.attribution);
   const rid = randomUUID().slice(0, 8);
   const base = linkBase(req.nextUrl.origin);
+  const preOwnedMail: PreOwnedUnitMail | undefined = preOwnedSpa
+    ? {
+        title: preOwnedSpa.title,
+        slug: preOwnedSpa.slug,
+        pageUrl: `${base}/pre-owned/${preOwnedSpa.slug}`,
+        ...(preOwnedSpa.photos?.[0]
+          ? {
+              photoUrl: preOwnedPhotoUrl(preOwnedSpa.photos[0].image, 600),
+              photoAlt: oneLine(preOwnedSpa.photos[0].alt || preOwnedSpa.title, 200),
+            }
+          : {}),
+      }
+    : undefined;
 
   // Store of record first, so a mail outage can't lose the lead.
   const message = multiLine(d.message, 2000);
@@ -151,6 +183,7 @@ export async function POST(req: NextRequest) {
     `CRM: ${stored.ok ? `saved in Twenty${stored.id ? ` (${stored.id})` : ""}` : "NOT saved in Twenty. Please add it by hand."}`,
     "",
     kind === "visit" ? `Message:\n${message || "(none)"}` : "",
+    ...(preOwnedMail ? staffPreOwnedTextLines(preOwnedMail) : []),
   ]
     .filter((l, i, all) => l !== "" || all[i - 1] !== "")
     .join("\n");
@@ -182,7 +215,14 @@ export async function POST(req: NextRequest) {
     if (!stored.ok) return fail(502, "confirm_failed", "We couldn't send the confirmation email. Please try again.");
     confirmFailed = true;
   }
-  const staff = await sendMail({ to: staffRecipients(), subject: confirmFailed ? `${subject} [confirmation email failed]` : subject, text, replyTo: email ?? undefined });
+  const staffHtml = kind === "visit" && preOwnedMail ? staffVisitMailHtml(text, preOwnedMail) : undefined;
+  const staff = await sendMail({
+    to: staffRecipients(),
+    subject: confirmFailed ? `${subject} [confirmation email failed]` : subject,
+    text,
+    ...(staffHtml ? { html: staffHtml } : {}),
+    replyTo: email ?? undefined,
+  });
   const devSkip = !!staff.skipped && !isProd;
   if (!staff.ok && !devSkip) {
     console.error(JSON.stringify({ event: "lead.mail_error", rid, status: staff.status, stored: stored.ok }));
@@ -191,7 +231,28 @@ export async function POST(req: NextRequest) {
       return fail(502, "delivery_failed", "We couldn't send that. Please call (509) 667-8833.");
     }
   }
-  if (kind === "visit") await sendConfirmation();
+  if (kind === "visit") {
+    await sendConfirmation();
+    if (preOwnedMail && email) {
+      const ack = preOwnedInquiryAckEmail({ name, unitTitle: preOwnedMail.title, bookingUrl: preOwnedBookingUrl(base) });
+      const ackMail = await sendMail({ to: email, subject: ack.subject, text: ack.text, html: ack.html });
+      const ackSkip = !!ackMail.skipped && !isProd;
+      if (!ackMail.ok && !ackSkip) {
+        console.error(JSON.stringify({ event: "lead.mail_error", rid, note: "pre_owned_ack", status: ackMail.status, stored: stored.ok }));
+      }
+    } else {
+      await maybeSendVisitAck({
+        kind,
+        feedback,
+        email,
+        name,
+        rid,
+        isProd,
+        bookingUrl: publicBookingUrl(),
+        sendMail,
+      });
+    }
+  }
 
   console.log(JSON.stringify({
     event: "lead",
@@ -209,6 +270,21 @@ export async function POST(req: NextRequest) {
     staffMail: staff.ok ? "sent" : devSkip ? "dev-log" : "failed",
     crm: stored.ok ? stored.mode : stored.skipped ? "not-configured" : "failed",
   }));
+
+  dispatchLeadMetaCapi({
+    feedback,
+    kind,
+    rawEventId: d.eventId,
+    rawFbp: d.fbp,
+    rawFbc: d.fbc,
+    email,
+    phone: d.phone,
+    base,
+    source,
+    interests,
+    userAgent: req.headers.get("user-agent"),
+    clientIp: ip,
+  });
 
   return NextResponse.json({ success: true, pending, ...(confirmFailed ? { confirmFailed: true } : {}) });
 }

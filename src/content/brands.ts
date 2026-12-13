@@ -1,4 +1,5 @@
 import type { BrandContent } from "./types";
+import { SL61_HEARTH_BRANDS } from "./brands-sl61.ts";
 
 // Hearth brand pages (/fireplaces/[brand]). Generated from manufacturer research (2026-11-12), then edited.
 // Images: Cloudinary public IDs (cloud tolowa-studio) copied from each maker's site for dealer use.
@@ -17,9 +18,9 @@ export const BRANDS: BrandContent[] = [
       "emphasis": "the fire, designed."
     },
     "summary": "Stûv designs and builds wood stoves, inserts and fireplaces in Belgium, adapted for North America. Clean lines, big windows on the fire and clean-burning combustion, from the compact Stûv 6 to the rotating Stûv 30.",
-    "heroImage": "seasonally-living/brands/stuv/s-21-sf-2",
-    "heroAlt": "A double-sided Stûv 21 wood fireplace burning in a brick wall between two rooms",
-    "heroPosition": "center 50%",
+    "heroImage": "seasonally-living/brands/stuv/hero",
+    "heroAlt": "Stûv s[16]cube wood stove with a wide window on the fire",
+    "heroPosition": "center 45%",
     "points": [
       {
         "title": "A fire you can watch",
@@ -261,17 +262,17 @@ export const BRANDS: BrandContent[] = [
       "Cookstoves"
     ],
     "tagline": {
-      "before": "Kuma: ",
+      "before": "Made in Idaho · ",
       "emphasis": "built for real winters."
     },
-    "summary": "Kuma builds heavy-duty wood stoves, inserts and a wood cookstove in Idaho. Their LE-1 line burns clean and holds a long, steady fire, made for homes that heat with wood.",
+    "summary": "Made in Idaho: Kuma builds heavy-duty wood stoves, inserts and a wood cookstove with Pacific Northwest craftsmanship. Their LE-1 line burns clean and holds a long, steady fire for homes that heat with wood.",
     "heroImage": "seasonally-living/brands/kuma/alpine-le-1",
     "heroAlt": "A Kuma Alpine wood insert burning in a brick fireplace",
     "heroPosition": "center 55%",
     "points": [
       {
-        "title": "Made in the Northwest",
-        "body": "Built in Idaho for long, cold winters, by people who heat their own homes with wood."
+        "title": "Made in Idaho",
+        "body": "Pacific Northwest local craftsmanship: built in Idaho for long, cold winters, by people who heat their own homes with wood."
       },
       {
         "title": "Clean, long burns",
@@ -310,7 +311,8 @@ export const BRANDS: BrandContent[] = [
             ],
             "image": "seasonally-living/brands/kuma/cascade-le-1",
             "alt": "Kuma Cascade LE-1",
-            "url": "https://www.kumastoves.com/Store/ProductDetails/cascade-le"
+            "url": "https://www.kumastoves.com/Store/ProductDetails/cascade-le",
+            "inShowroom": true
           }
         ]
       },
@@ -573,7 +575,7 @@ export const BRANDS: BrandContent[] = [
     },
     "summary": "Napoleon builds gas and electric fireplaces in Ontario, from traditional full-view fireplaces to wide linear designs. Instant heat, no ash, and warm on burn-ban days.",
     "heroImage": "seasonally-living/brands/napoleon/hero",
-    "heroAlt": "A Napoleon linear gas fireplace with a wide, low flame",
+    "heroAlt": "Napoleon Tall Linear Vector 62 (TLV-62) gas fireplace with Luminous Logs",
     "heroPosition": "center 50%",
     "points": [
       {
@@ -718,6 +720,7 @@ export const BRANDS: BrandContent[] = [
     "makerUrl": "https://www.napoleon.com/en/us/fireplaces",
     "sourceNote": "Product images and specifications courtesy of Napoleon."
   },
+  ...SL61_HEARTH_BRANDS,
 ];
 
 export function getBrand(slug: string): BrandContent | undefined {

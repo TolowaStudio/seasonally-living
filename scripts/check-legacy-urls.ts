@@ -29,6 +29,13 @@ export function hasPage(path: string) {
   return existsSync(join(root, "src/app", dir, "page.tsx"));
 }
 
+/** Paths that used to be real pages and must 301 to the split gas/electric routes (SL-62). */
+export const SPLIT_FIREPLACE_LEGACY = [
+  { source: "/fireplaces/gas-electric", destination: "/fireplaces/gas" },
+  { source: "/gas-fireplace", destination: "/fireplaces/gas" },
+  { source: "/electric-fireplaces", destination: "/fireplaces/electric" },
+] as const;
+
 const redirects = parseRedirects(readFileSync(join(root, "next.config.ts"), "utf8"));
 for (const p of SQUARESPACE_PATHS) {
   if (hasPage(p)) continue;
@@ -37,4 +44,14 @@ for (const p of SQUARESPACE_PATHS) {
   assert.ok(r.permanent, `${p} must redirect permanently (301/308)`);
   assert.ok(hasPage(r.destination), `${p} redirects to ${r.destination}, which has no page`);
 }
-console.log(`ok: all ${SQUARESPACE_PATHS.length} Squarespace sitemap URLs resolve (page or one permanent redirect)`);
+for (const { source, destination } of SPLIT_FIREPLACE_LEGACY) {
+  const r = redirects.get(source);
+  assert.ok(r, `${source} must redirect permanently to ${destination}`);
+  assert.ok(r.permanent, `${source} must redirect permanently (301/308)`);
+  assert.equal(r.destination, destination, `${source} must redirect to ${destination}, not ${r.destination}`);
+  assert.ok(hasPage(destination), `${source} redirects to ${destination}, which has no page`);
+  assert.ok(!hasPage(source), `${source} must not remain a static page (redirect only)`);
+}
+console.log(
+  `ok: all ${SQUARESPACE_PATHS.length} Squarespace sitemap URLs and ${SPLIT_FIREPLACE_LEGACY.length} split-fireplace legacy paths resolve`,
+);

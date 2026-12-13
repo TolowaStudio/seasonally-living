@@ -7,7 +7,9 @@ import { INTEREST_IDS } from "@/lib/interests";
 import { addressOf, mapsUrlOf } from "@/lib/site";
 import Crumbs from "@/components/Crumbs";
 import { getPage, getSettings } from "@/lib/sanity";
+import { publicBookingUrl } from "@/lib/public-booking";
 import { SITE_TITLE_SUFFIX, socialMeta } from "@/lib/seo";
+import { BOOKING_CALENDAR_CTA, VISIT_SMALL_BUSINESS_DISCLAIMER } from "@/lib/visit-copy";
 import type { SimpleContent } from "@/content/types";
 
 // Content: Sanity documents "page-visit" + "siteSettings" (fallback: src/content). Dynamic (reads ?interest=).
@@ -19,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function VisitPage({ searchParams }: { searchParams: Promise<{ interest?: string }> }) {
   const [{ interest }, c, s] = await Promise.all([searchParams, getPage<SimpleContent>("/visit"), getSettings()]);
   const initial = interest && INTEREST_IDS.includes(interest) ? interest : "hot-tub";
+  const bookingUrl = publicBookingUrl();
   return (
     <main>
       <Crumbs path="/visit" />
@@ -39,9 +42,17 @@ export default async function VisitPage({ searchParams }: { searchParams: Promis
               <li><Icon name="phone" size={16} /> <a className="ul-link" href={`tel:${s.phoneTel}`}>{s.phoneDisplay}</a></li>
               <li><Icon name="mail" size={16} /> <a className="ul-link" href={`mailto:${s.email}`}>{s.email}</a></li>
             </ul>
+            <p className="small body-muted" style={{ marginTop: 28 }}>{VISIT_SMALL_BUSINESS_DISCLAIMER}</p>
           </aside>
           <div id="book" className="card" style={{ padding: "clamp(24px, 4vw, 44px)", scrollMarginTop: "calc(var(--nav-h) + 20px)" }}>
-            <LeadForm defaultInterest={initial} />
+            {bookingUrl && (
+              <p style={{ margin: "0 0 22px" }}>
+                <a className="btn btn-lg" href={bookingUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+                  {BOOKING_CALENDAR_CTA} <Icon name="arrow" size={18} />
+                </a>
+              </p>
+            )}
+            <LeadForm defaultInterest={initial} bookingUrl={bookingUrl} />
           </div>
         </div>
       </section>

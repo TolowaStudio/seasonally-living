@@ -158,7 +158,12 @@ export const schemaTypes = [
       str("interest", "Lead-form interest tag", { readOnly: true }),
       obj("hero", "Hero", heroFields),
       obj("points", "Why / how (3 points)", [str("kicker"), str("title"), txt("lead"), list("items", "Points", itemFields)]),
-      obj("models", "Models / options", [str("kicker"), str("title"), txt("lead"), list("items", "Models", [str("tag"), req("name"), txt("body"), strings("bullets")], "name")]),
+      obj("models", "Models / options", [
+        str("kicker"),
+        str("title"),
+        txt("lead"),
+        list("items", "Models", [str("tag"), req("name"), txt("body"), strings("bullets"), str("image", "Product photo (optional)", { description: IMAGE_HELP }), str("alt", "Photo alt text")], "name"),
+      ]),
       obj("feature", "Feature", [str("kicker"), str("title"), txt("body"), strings("bullets"), img(), str("alt")]),
       obj("magnet", "Lead magnet", [str("title"), txt("body")]),
       obj("closing", "Closing call to action", [str("title"), txt("body"), str("cta")]),
@@ -235,13 +240,51 @@ export const schemaTypes = [
       pageId(),
       defineField({ name: "seo", type: "seo" }),
       obj("hero", "Hero", [...heroFields, str("secondaryCta", "Second button label")]),
-      obj("collection", "Collection by kind of fire", [str("kicker"), str("title"), txt("lead"), txt("note"), list("families", "Families", [str("kicker"), str("title"), txt("body"), strings("models")])]),
+      obj("collection", "Collection by kind of fire", [
+        str("kicker"),
+        str("title"),
+        txt("lead"),
+        txt("note"),
+        list("families", "Families", [
+          str("kicker"),
+          str("title"),
+          txt("body"),
+          defineField({
+            name: "fuel",
+            title: "Fuel type",
+            type: "string",
+            options: { list: ["wood", "pellet", "gas", "electric"], layout: "radio" },
+            description: "Drives the /fireplaces fuel filter (code defaults apply when blank).",
+          }),
+          strings("models"),
+        ]),
+      ]),
       obj("burnBan", "Burn-ban section", [str("kicker"), str("title"), txt("body"), strings("bullets"), img(), str("alt")]),
       obj("steps", "Steps", [str("kicker"), str("title"), list("items", "Steps", itemFields)]),
       obj("magnet", "Lead magnet", [str("title"), txt("body")]),
       obj("closing", "Closing call to action", [str("title"), txt("body"), str("cta")]),
     ],
     preview: { prepare: () => ({ title: "Fireplaces hub" }) },
+  }),
+  defineType({
+    name: "ventingPage",
+    title: "Class A venting education (/venting)",
+    type: "document",
+    fields: [
+      pageId(),
+      defineField({ name: "seo", type: "seo" }),
+      str("interest", "Visit form interest key"),
+      obj("hero", "Hero", heroFields),
+      obj("hook", "Hook", [str("title"), txt("lead"), strings("bullets", "Bullets")]),
+      obj("system", "System story", [str("kicker"), str("title"), txt("lead")]),
+      obj("wrongLooks", "What wrong looks like", [str("kicker"), str("title"), list("items", "Cards", itemFields)]),
+      obj("connectorVsChimney", "Connector vs Class A", [str("kicker"), str("title"), txt("body"), strings("bullets", "Bullets")]),
+      obj("brands", "Venting Counter brands", [str("kicker"), str("title"), txt("lead"), list("items", "Brands", [str("name"), txt("note")])]),
+      list("faq", "FAQ", [str("question"), txt("answer")]),
+      obj("closing", "Closing CTA", [str("title"), txt("body"), str("cta")]),
+      txt("safetyTagline", "Comfort, Safety, and Leisure line"),
+    ],
+    preview: { prepare: () => ({ title: "Class A venting (/venting)" }) },
   }),
   defineType({
     name: "servicePage",
@@ -264,6 +307,12 @@ export const schemaTypes = [
       pageId(),
       defineField({ name: "seo", type: "seo" }),
       obj("hero", "Hero", heroFields),
+      obj("showroomExterior", "Showroom building (exterior)", [
+        img("image", "Cloudinary id when exterior photo is live"),
+        str("alt"),
+        img("fallbackImage", "Fallback until exterior is uploaded"),
+        str("fallbackAlt"),
+      ]),
       obj("owners", "Cam & Susan (owners)", [str("kicker"), str("title"), strings("paragraphs", "Paragraphs"), img(), str("alt"), str("caption")]),
       obj("timeline", "Timeline", [str("kicker"), str("title"), list("items", "Milestones", [str("year"), str("title"), txt("body")])]),
       obj("values", "Values", [str("kicker"), str("title"), txt("body"), strings("bullets"), img(), str("alt")]),
@@ -430,8 +479,8 @@ export const schemaTypes = [
         validation: (r) =>
           r.required().custom((v) =>
             !v?.current || /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v.current)
-              ? v?.current === "gas-electric"
-                ? "gas-electric is taken by the gas & electric page"
+              ? v?.current === "gas" || v?.current === "electric"
+                ? `${v.current} is reserved for the ${v.current} fireplaces page`
                 : true
               : "Lowercase letters, numbers and dashes only, e.g. stuv",
           ),
