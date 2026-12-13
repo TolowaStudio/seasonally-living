@@ -3,10 +3,15 @@ import { createClient } from "@sanity/client";
 import { DEFAULT_POSTS, JOURNAL_TAG_IDS, type JournalPost, type JournalSeason, type JournalStatus, type PortableBlock } from "@/content/journal";
 import { SANITY_DATASET, SANITY_PROJECT_ID, REVALIDATE_SECONDS } from "@/lib/sanity";
 import { getSiteUrl } from "@/lib/site";
+import { isVisible, POSTED_GROQ, POST_STATUSES } from "@/lib/journal-state";
+
+export { isVisible };
 
 // Journal posts: Sanity documents of type "post", merged over the code defaults in src/content/journal.ts.
 // A post is visible when its status is approved, scheduled or published AND its publishAt (if any) has passed.
 // "approved" counts so a Facebook post that links to the article never points at a 404.
+// Status "hidden" takes the article off the site even when it was posted (SL-49). "Posted" comes from the
+// separate postState document the automation owns, never from the post itself (src/lib/journal-state.ts).
 // A Sanity post with the same slug as a default replaces it (status "draft" retires the default).
 
 const client = createClient({
@@ -17,9 +22,8 @@ const client = createClient({
   perspective: "published",
 });
 
-const FIELDS = `_id, title, "slug": slug.current, tags, season, heroImage, heroAlt, excerpt, body, status, publishAt, "updatedAt": _updatedAt, "posted": defined(results.facebookUrl) || defined(results.instagramUrl) || defined(results.gbpUrl)`;
-const VISIBLE: JournalStatus[] = ["approved", "scheduled", "published"];
-const STATUSES: JournalStatus[] = ["draft", "approved", "scheduled", "published"];
+const FIELDS = `_id, title, "slug": slug.current, tags, season, heroImage, heroAlt, excerpt, body, status, publishAt, "updatedAt": _updatedAt, "posted": ${POSTED_GROQ}`;
+const STATUSES: JournalStatus[] = POST_STATUSES;
 const SEASONS: JournalSeason[] = ["winter", "spring", "summer", "fall", "year-round"];
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -49,13 +53,6 @@ export function postFromSanity(row: unknown): JournalPost | null {
     publishAt: publishAt && !Number.isNaN(Date.parse(publishAt)) ? publishAt : undefined,
     updatedAt: str(r.updatedAt) || undefined,
   };
-}
-
-/** True when the post should be on the public site right now. */
-export function isVisible(p: Pick<JournalPost, "status" | "publishAt" | "posted">, now = Date.now()): boolean {
-  if (p.posted) return true; // already linked from Facebook / Instagram / Google
-  if (!VISIBLE.includes(p.status)) return false;
-  return !p.publishAt || Date.parse(p.publishAt) <= now;
 }
 
 /** Newest first. Posts without a date sort last, by title, so the order is stable. */

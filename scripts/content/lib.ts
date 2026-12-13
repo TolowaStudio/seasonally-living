@@ -230,7 +230,11 @@ export type PostDoc = {
   _draftMeta: Record<string, unknown>;
 };
 
-/** Builds a Sanity-shaped post document (always status "draft"). `_draftMeta` is stripped on import. */
+/**
+ * Builds a Sanity-shaped post document (always status "draft"). `_draftMeta` is stripped on import.
+ * It carries NO posting state (no results, links, posted flag or claim): that lives in the separate
+ * "postState-<id>" document the n8n workflow owns, so importing or editing a draft can never overwrite it (SL-49).
+ */
 export function toPostDoc(d: Draft, ctx: { season: JournalSeason; publishAt: string; hero?: { id: string; alt: string }; meta: Record<string, unknown>; article: boolean; notes?: string[] }): PostDoc {
   const hero = ctx.hero ?? heroFor(d.tags as Line[], ctx.season);
   return {

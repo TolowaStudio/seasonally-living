@@ -14,6 +14,8 @@ import { SANITY_DATASET, SANITY_PROJECT_ID } from "@/lib/sanity";
 // It flips ONE field on ONE post: status draft -> approved (or scheduled when publishAt is in the
 // future), and records who and when. It posts nothing; the n8n workflow does the posting. It refuses
 // a post that still has "check with Cam or Susan" items, unfilled [[ADD]] placeholders, or no text.
+// It never touches the posting state: result links, posted status and claim markers live in the separate
+// "postState-<id>" document that only the n8n workflow writes (SL-49). It also never un-hides a hidden post.
 // Treat the secret like a password: long and random, in Phase / the Cloud Run env only.
 
 const API = `https://${SANITY_PROJECT_ID}.api.sanity.io/v2025-01-01/data`;
@@ -70,6 +72,7 @@ export async function POST(req: NextRequest) {
   const row = ((await found.json()) as { result: PostRow | null }).result;
   if (!row) return json({ ok: false, error: "No such post" }, 404);
 
+  if (row.status === "hidden") return json({ ok: false, error: "This post is hidden from the site; change its status in the Studio" }, 409);
   if (row.status === "approved" || row.status === "scheduled" || row.status === "published") return json({ ok: true, id, status: row.status, note: "Already approved" });
   if ((row.needsConfirm?.length ?? 0) > 0) return json({ ok: false, error: "This post still has items to check with Cam or Susan" }, 409);
   if (!row.text || /\[\[[^\]]*\]\]/.test(row.text)) return json({ ok: false, error: "This post is empty or still has [[ADD]] placeholders" }, 409);

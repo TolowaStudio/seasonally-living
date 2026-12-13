@@ -2,7 +2,10 @@ import { defineArrayMember, defineField, defineType } from "sanity";
 
 // Journal post: one document feeds the site (/journal), Facebook, Instagram, Google Business Profile
 // and (later) the monthly note. Mirrors src/content/journal.ts. Lifecycle:
-//   draft -> approved (Cam or Kimberly) -> [scheduled if publishAt is in the future] -> published (set by n8n after posting).
+//   draft -> approved (Cam or Kimberly) -> [scheduled if publishAt is in the future] -> posted by n8n.
+// Posting results (links, posted time, errors, claim markers) are NOT on this document: n8n writes them to a
+// separate "postState-<post id>" document (postStateType below) that the Studio never edits, so publishing an
+// edit to a post can never overwrite what was posted (SL-49). Status "hidden" takes a posted article off the site.
 // See automation/README.md. The dataset is PUBLIC: never put anything private in a post.
 
 const TAGS = [
@@ -30,6 +33,34 @@ const LIVE = ["approved", "scheduled", "published"];
 
 const resultUrl = (name: string, title: string) =>
   defineField({ name, title, type: "url", readOnly: true, validation: (r) => r.uri({ scheme: ["https"] }) });
+
+// Written only by the n8n workflow (id "postState-<post id>"). Read-only in the Studio and not creatable there.
+export const postStateType = defineType({
+  name: "postState",
+  title: "Posting result (automatic)",
+  type: "document",
+  readOnly: true,
+  description: "Filled in by the posting queue. Nothing here can be edited, and editing the post never changes it.",
+  fields: [
+    defineField({ name: "postId", title: "Post id", type: "string" }),
+    defineField({ name: "state", type: "string", description: "claimed (a run is posting it), posted (every channel done) or failed (see Last problem).", options: { list: ["claimed", "posted", "failed"] } }),
+    resultUrl("facebookUrl", "Facebook post"),
+    resultUrl("instagramUrl", "Instagram post"),
+    resultUrl("gbpUrl", "Google post"),
+    defineField({ name: "postedAt", type: "datetime" }),
+    defineField({ name: "lastError", title: "Last problem", type: "text", rows: 3 }),
+    defineField({ name: "claimedAt", title: "Claimed at", type: "datetime" }),
+    defineField({ name: "claimedBy", title: "Claimed by (n8n execution)", type: "string" }),
+    defineField({ name: "failedRev", title: "Post revision that failed", type: "string", description: "The queue retries a failed post only after the post itself has been edited and published again." }),
+  ],
+  preview: {
+    select: { title: "postId", state: "state", postedAt: "postedAt" },
+    prepare: ({ title, state, postedAt }: { title?: string; state?: string; postedAt?: string }) => ({
+      title,
+      subtitle: [state, postedAt ? postedAt.slice(0, 10) : null].filter(Boolean).join(" · "),
+    }),
+  },
+});
 
 export const postType = defineType({
   name: "post",
@@ -151,7 +182,7 @@ export const postType = defineType({
       name: "status",
       type: "string",
       group: "queue",
-      description: "After you change this, press PUBLISH (bottom right). The site and the posting queue only see published changes.",
+      description: "After you change this, press PUBLISH (bottom right). The site and the posting queue only see published changes. Hidden takes the article off the site even if it was already posted; it never un-posts or re-posts anything.",
       initialValue: "draft",
       options: {
         list: [
@@ -159,6 +190,7 @@ export const postType = defineType({
           { title: "Approved (goes out at the next check)", value: "approved" },
           { title: "Scheduled (approved, waiting for the date)", value: "scheduled" },
           { title: "Published (posted everywhere)", value: "published" },
+          { title: "Hidden (off the site; stays posted)", value: "hidden" },
         ],
         layout: "radio",
       },
@@ -171,20 +203,6 @@ export const postType = defineType({
     defineField({ name: "publishAt", title: "Publish at", type: "datetime", group: "queue", description: "Optional. Leave blank to post at the next check after approval. Pick a time for a scheduled post." }),
     defineField({ name: "approvedBy", title: "Approved by", type: "string", group: "queue", readOnly: true }),
     defineField({ name: "approvedAt", title: "Approved at", type: "datetime", group: "queue", readOnly: true }),
-    defineField({
-      name: "results",
-      title: "Where it went (filled in automatically)",
-      type: "object",
-      group: "queue",
-      options: { collapsible: true, collapsed: false },
-      fields: [
-        resultUrl("facebookUrl", "Facebook post"),
-        resultUrl("instagramUrl", "Instagram post"),
-        resultUrl("gbpUrl", "Google post"),
-        defineField({ name: "postedAt", type: "datetime", readOnly: true }),
-        defineField({ name: "lastError", title: "Last problem", type: "text", rows: 3, readOnly: true }),
-      ],
-    }),
   ],
   orderings: [
     { title: "Publish date, newest first", name: "publishAtDesc", by: [{ field: "publishAt", direction: "desc" }] },
