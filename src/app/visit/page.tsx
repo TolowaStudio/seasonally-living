@@ -4,7 +4,9 @@ import { HERO_ART } from "@/content/heroes";
 import Icon from "@/components/Icon";
 import LeadForm from "@/components/LeadForm";
 import { INTEREST_IDS } from "@/lib/interests";
+import ShowroomMapEmbed from "@/components/ShowroomMapEmbed";
 import { addressOf, mapsUrlOf } from "@/lib/site";
+import { showroomDirectionsUrl } from "@/lib/showroom-map";
 import Crumbs from "@/components/Crumbs";
 import { getPage, getSettings } from "@/lib/sanity";
 import { publicBookingUrl } from "@/lib/public-booking";
@@ -42,6 +44,18 @@ export default async function VisitPage({ searchParams }: { searchParams: Promis
               <li><Icon name="phone" size={16} /> <a className="ul-link" href={`tel:${s.phoneTel}`}>{s.phoneDisplay}</a></li>
               <li><Icon name="mail" size={16} /> <a className="ul-link" href={`mailto:${s.email}`}>{s.email}</a></li>
             </ul>
+            <ShowroomMapEmbed />
+            <p style={{ marginTop: 16 }}>
+              <a
+                className="btn btn-lg"
+                href={showroomDirectionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: "inline-flex", gap: 8, alignItems: "center" }}
+              >
+                Get Directions <Icon name="arrow" size={18} />
+              </a>
+            </p>
             <p className="small body-muted" style={{ marginTop: 28 }}>{VISIT_SMALL_BUSINESS_DISCLAIMER}</p>
           </aside>
           <div id="book" className="card" style={{ padding: "clamp(24px, 4vw, 44px)", scrollMarginTop: "calc(var(--nav-h) + 20px)" }}>
