@@ -27,3 +27,11 @@ export function publicPrice(status: PreOwnedStatus, raw: unknown): number | unde
 export function formatPrice(dollars: number): string {
   return "$" + dollars.toLocaleString("en-US", { maximumFractionDigits: 0 });
 }
+
+/** Gallery and detail price line: dollar amount when priced; listed/reserved without a price → "Call us"; sold → nothing. */
+export function priceLabel(status: PreOwnedStatus, raw: unknown): string | undefined {
+  const dollars = publicPrice(status, raw);
+  if (dollars !== undefined) return formatPrice(dollars);
+  if (status === "listed" || status === "reserved") return "Call us";
+  return undefined;
+}
