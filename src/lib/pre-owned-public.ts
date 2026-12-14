@@ -1,6 +1,6 @@
 // What the public site may read and show about a pre-owned spa. Pure (type-only imports), so it can be
 // checked under plain node (scripts/check-pre-owned-prices.ts).
-import type { PreOwnedStatus } from "@/content/types";
+import type { PreOwnedSpa, PreOwnedStatus } from "@/content/types";
 
 /** The GROQ projection for public reads. Internal intake fields (source, acquisitionCost, reconCost,
  *  intakeNotes, receivedDate) must never appear here; the check script fails if one does.
@@ -26,6 +26,11 @@ export function publicPrice(status: PreOwnedStatus, raw: unknown): number | unde
 /** "$4,995" */
 export function formatPrice(dollars: number): string {
   return "$" + dollars.toLocaleString("en-US", { maximumFractionDigits: 0 });
+}
+
+/** True when at least one spa on the public floor has a published asking price (price sort is meaningful). */
+export function anyListedSpaHasUsablePrice(spas: Pick<PreOwnedSpa, "status" | "price">[]): boolean {
+  return spas.some((s) => publicPrice(s.status, s.price) !== undefined);
 }
 
 /** Gallery and detail price line: dollar amount when priced; listed/reserved without a price → "Call us"; sold → nothing. */

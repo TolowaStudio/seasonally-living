@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import Icon from "./Icon";
 import { SPA_FEATURES } from "@/content/pre-owned-checklist";
 import type { PreOwnedSpa } from "@/content/types";
-import { priceLabel } from "@/lib/pre-owned-public";
+import { anyListedSpaHasUsablePrice, priceLabel } from "@/lib/pre-owned-public";
 import { SEAT_BANDS, seatBandOf, sortSpas, specLine, statusLabel, type SpaSort } from "@/lib/pre-owned-ui";
 
 type Sort = SpaSort;
@@ -28,6 +28,13 @@ export default function PreOwnedBrowser({ spas }: { spas: PreOwnedSpa[] }) {
   const [features, setFeatures] = useState<string[]>([]);
   const [sort, setSort] = useState<Sort>("arrival");
 
+  const showPriceSort = anyListedSpaHasUsablePrice(spas);
+  const sorts = useMemo(
+    () => SORTS.filter((s) => showPriceSort || !s.id.startsWith("price-")),
+    [showPriceSort],
+  );
+  const effectiveSort: Sort = sorts.some((s) => s.id === sort) ? sort : "arrival";
+
   const allBrands = useMemo(() => [...new Set(spas.map((s) => s.brand).filter((b): b is string => !!b))].sort(), [spas]);
   const allFeatures = useMemo(() => SPA_FEATURES.filter((f) => spas.some((s) => s.features?.includes(f))), [spas]);
 
@@ -38,8 +45,8 @@ export default function PreOwnedBrowser({ spas }: { spas: PreOwnedSpa[] }) {
         (!brands.length || brands.includes(s.brand ?? "")) &&
         features.every((f) => s.features?.includes(f)),
     );
-    return sortSpas(out, sort);
-  }, [spas, bands, brands, features, sort]);
+    return sortSpas(out, effectiveSort);
+  }, [spas, bands, brands, features, effectiveSort]);
 
   const active = bands.length + brands.length + features.length;
   const clear = () => {
@@ -86,12 +93,16 @@ export default function PreOwnedBrowser({ spas }: { spas: PreOwnedSpa[] }) {
           </div>
         )}
         <div className="po-filter-row po-sortbar">
-          <label className="field-label" htmlFor="po-sort">Sort</label>
-          <select id="po-sort" className="select" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            {SORTS.map((s) => (
-              <option key={s.id} value={s.id}>{s.label}</option>
-            ))}
-          </select>
+          {sorts.length > 1 && (
+            <>
+              <label className="field-label" htmlFor="po-sort">Sort</label>
+              <select id="po-sort" className="select" value={effectiveSort} onChange={(e) => setSort(e.target.value as Sort)}>
+                {sorts.map((s) => (
+                  <option key={s.id} value={s.id}>{s.label}</option>
+                ))}
+              </select>
+            </>
+          )}
           <span className="small body-muted" role="status" aria-live="polite">
             {shown.length} of {spas.length} {spas.length === 1 ? "spa" : "spas"}
           </span>
