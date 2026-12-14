@@ -39,7 +39,7 @@ export default function NoteForm({ compact = false, defaultInterest, guide, guid
           email: fd.get("email"),
           optIn: true,
           source: path,
-          company: fd.get("company"),
+          sl_hp: fd.get("sl_hp"),
           ...leadMetaPayload(eventId, fbp, fbc),
         }),
       });
@@ -98,7 +98,7 @@ export default function NoteForm({ compact = false, defaultInterest, guide, guid
         {!compact && <input name="name" className="input" placeholder="First name" autoComplete="given-name" aria-label="First name" />}
         <input name="email" className="input" type="email" required placeholder="Email address" autoComplete="email" aria-label="Email address" />
       </div>
-      <input name="company" tabIndex={-1} autoComplete="off" aria-hidden style={{ position: "absolute", left: -9999 }} />
+      <input name="sl_hp" tabIndex={-1} autoComplete="off" aria-hidden style={{ position: "absolute", left: -9999 }} />
       <button className="btn btn-primary" type="submit" disabled={status === "sending"} style={{ justifySelf: "start" }}>
         {status === "sending" ? "Sending..." : submitLabel ?? "Get the note"} <Icon name="arrow" size={16} />
       </button>

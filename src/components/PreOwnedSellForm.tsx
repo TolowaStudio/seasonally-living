@@ -47,7 +47,7 @@ export default function PreOwnedSellForm() {
           message,
           optIn: false,
           source: path,
-          company: fd.get("company"),
+          sl_hp: fd.get("sl_hp"),
           ...leadMetaPayload(eventId, fbp, fbc),
         }),
       });
@@ -142,7 +142,7 @@ export default function PreOwnedSellForm() {
         <input type="checkbox" name="photos" style={{ marginTop: 5 }} />
         I&apos;ll send photos after this. Please ask me for them.
       </label>
-      <input name="company" tabIndex={-1} autoComplete="off" aria-hidden style={{ position: "absolute", left: -9999 }} />
+      <input name="sl_hp" tabIndex={-1} autoComplete="off" aria-hidden style={{ position: "absolute", left: -9999 }} />
       {status === "error" && <p className="err-msg" style={{ color: "#d4573f" }}>{error}. Please call (509) 667-8833.</p>}
       <button className="btn btn-primary btn-lg" type="submit" disabled={status === "sending"} style={{ justifySelf: "start" }}>
         {status === "sending" ? "Sending..." : "Send it to the shop"} <Icon name="arrow" size={18} />
