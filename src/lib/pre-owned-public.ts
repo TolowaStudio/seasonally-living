@@ -35,12 +35,3 @@ export function priceLabel(status: PreOwnedStatus, raw: unknown): string | undef
   if (status === "listed" || status === "reserved") return "Call us";
   return undefined;
 }
-
-/** True when a listed or reserved spa has a public dollar price (sort + price-sort UI). */
-export function spaHasUsableListedPrice(spa: { status: PreOwnedStatus; price?: unknown }): boolean {
-  return publicPrice(spa.status, spa.price) !== undefined;
-}
-
-export function anySpaHasUsableListedPrice(spas: { status: PreOwnedStatus; price?: unknown }[]): boolean {
-  return spas.some(spaHasUsableListedPrice);
-}
