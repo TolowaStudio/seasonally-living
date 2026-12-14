@@ -6,6 +6,7 @@ import { PICKABLE_INTERESTS } from "@/lib/interests";
 import { NOTE_CONSENT_TEXT } from "@/lib/note-consent";
 import { getAttribution } from "@/lib/attribution";
 import { leadMetaPayload, noteLeadConversionAfterSuccess } from "@/lib/lead-conversion-flow";
+import { LEAD_HONEYPOT_FIELD } from "@/lib/lead-honeypot";
 import { getMetaBrowserIds, newConversionEventId, trackConversion } from "@/lib/track";
 
 // With `guide` set (a /guides/[slug] page) the topic is fixed by the guide and the person gets that guide after confirming.
@@ -39,7 +40,7 @@ export default function NoteForm({ compact = false, defaultInterest, guide, guid
           email: fd.get("email"),
           optIn: true,
           source: path,
-          company: fd.get("company"),
+          [LEAD_HONEYPOT_FIELD]: fd.get(LEAD_HONEYPOT_FIELD),
           ...leadMetaPayload(eventId, fbp, fbc),
         }),
       });
@@ -98,7 +99,7 @@ export default function NoteForm({ compact = false, defaultInterest, guide, guid
         {!compact && <input name="name" className="input" placeholder="First name" autoComplete="given-name" aria-label="First name" />}
         <input name="email" className="input" type="email" required placeholder="Email address" autoComplete="email" aria-label="Email address" />
       </div>
-      <input name="company" tabIndex={-1} autoComplete="off" aria-hidden style={{ position: "absolute", left: -9999 }} />
+      <input name={LEAD_HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden style={{ position: "absolute", left: -9999 }} />
       <button className="btn btn-primary" type="submit" disabled={status === "sending"} style={{ justifySelf: "start" }}>
         {status === "sending" ? "Sending..." : submitLabel ?? "Get the note"} <Icon name="arrow" size={16} />
       </button>

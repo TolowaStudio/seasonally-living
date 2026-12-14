@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Icon from "./Icon";
 import { leadMetaPayload, visitLeadConversionAfterSuccess } from "@/lib/lead-conversion-flow";
+import { LEAD_HONEYPOT_FIELD } from "@/lib/lead-honeypot";
 import { getMetaBrowserIds, newConversionEventId, trackConversion } from "@/lib/track";
 
 // "Sell or trade in your old hot tub." Posts to /api/lead as interest "pre-owned-supply"; every answer travels in
@@ -47,7 +48,7 @@ export default function PreOwnedSellForm() {
           message,
           optIn: false,
           source: path,
-          company: fd.get("company"),
+          [LEAD_HONEYPOT_FIELD]: fd.get(LEAD_HONEYPOT_FIELD),
           ...leadMetaPayload(eventId, fbp, fbc),
         }),
       });
@@ -142,7 +143,7 @@ export default function PreOwnedSellForm() {
         <input type="checkbox" name="photos" style={{ marginTop: 5 }} />
         I&apos;ll send photos after this. Please ask me for them.
       </label>
-      <input name="company" tabIndex={-1} autoComplete="off" aria-hidden style={{ position: "absolute", left: -9999 }} />
+      <input name={LEAD_HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden style={{ position: "absolute", left: -9999 }} />
       {status === "error" && <p className="err-msg" style={{ color: "#d4573f" }}>{error}. Please call (509) 667-8833.</p>}
       <button className="btn btn-primary btn-lg" type="submit" disabled={status === "sending"} style={{ justifySelf: "start" }}>
         {status === "sending" ? "Sending..." : "Send it to the shop"} <Icon name="arrow" size={18} />

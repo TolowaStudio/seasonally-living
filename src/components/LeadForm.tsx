@@ -7,6 +7,7 @@ import { NOTE_CONSENT_TEXT } from "@/lib/note-consent";
 import { getAttribution } from "@/lib/attribution";
 import { leadMetaPayload, visitLeadConversionAfterSuccess } from "@/lib/lead-conversion-flow";
 import { getMetaBrowserIds, newConversionEventId, trackConversion } from "@/lib/track";
+import { LEAD_HONEYPOT_FIELD } from "@/lib/lead-honeypot";
 import { BOOKING_CALENDAR_CTA, VISIT_SMALL_BUSINESS_DISCLAIMER } from "@/lib/visit-copy";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -62,7 +63,7 @@ export default function LeadForm({
           message: fd.get("message"),
           optIn: noteOptIn,
           source: path,
-          company: fd.get("company"),
+          [LEAD_HONEYPOT_FIELD]: fd.get(LEAD_HONEYPOT_FIELD),
           attribution: getAttribution(),
           ...leadMetaPayload(eventId, fbp, fbc),
         }),
@@ -159,7 +160,7 @@ export default function LeadForm({
         <label htmlFor="lf-msg">Anything we should know?</label>
         <textarea id="lf-msg" name="message" className="textarea" placeholder={unit ? "Where the tub would go, a trade-in, questions about this spa..." : "Room size, existing fireplace, where the tub would go..."} />
       </div>
-      <input name="company" tabIndex={-1} autoComplete="off" aria-hidden style={{ position: "absolute", left: -9999 }} />
+      <input name={LEAD_HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden style={{ position: "absolute", left: -9999 }} />
       <label className="small body-muted" style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
         <input type="checkbox" name="optIn" style={{ marginTop: 5 }} />
         {NOTE_CONSENT_TEXT}
