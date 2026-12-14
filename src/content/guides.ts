@@ -150,7 +150,7 @@ export const GUIDES: Guide[] = [
     sections: [
       {
         heading: "How the first look works",
-        body: "When a pre-owned spa is ready to show, subscribers get an email with the details before it is announced more widely. Pre-owned spas on our site are listed without prices: call or stop in for the number.",
+        body: "When a pre-owned spa is ready to show, subscribers get an email with the details before it is announced more widely. Call us or stop in for pricing on what's on the floor.",
       },
       {
         heading: "Questions to ask about any used hot tub",

@@ -19,7 +19,7 @@ export default async function PreOwnedGallery() {
           <span className="kicker">On the floor</span>
           <h2 className="h-xl" style={{ marginTop: 18 }}>What&apos;s here right now.</h2>
           <p className="body-muted" style={{ marginTop: 12, maxWidth: "56ch" }}>
-            Every used tub we have, with its price posted. Open any spa for photos and details, then call{" "}
+            Pre-owned tubs in the shop right now. Open a listing for details, then call{" "}
             <a href={`tel:${settings.phoneTel}`} style={{ color: "var(--clay)", fontWeight: 600 }}>{settings.phoneDisplay}</a> or stop in to buy it.
           </p>
           {spas.length === 0 ? (
@@ -31,7 +31,7 @@ export default async function PreOwnedGallery() {
                 <div className="card" id="alert" style={{ padding: "clamp(24px, 4vw, 36px)", scrollMarginTop: "var(--nav-h)" }}>
                   <span className="kicker">Buying</span>
                   <h3 className="h-md" style={{ marginTop: 12 }}>Hear about the next one first.</h3>
-                  <p className="body-muted" style={{ marginTop: 8, marginBottom: 20 }}>Tell us the size you want. We&apos;ll email you when a tub like it is on the floor, with its price.</p>
+                  <p className="body-muted" style={{ marginTop: 8, marginBottom: 20 }}>Tell us the size you want. We&apos;ll email you when a tub like it is on the floor.</p>
                   <PreOwnedAlertForm />
                 </div>
                 <div className="card" id="sell" style={{ padding: "clamp(24px, 4vw, 36px)", scrollMarginTop: "var(--nav-h)" }}>

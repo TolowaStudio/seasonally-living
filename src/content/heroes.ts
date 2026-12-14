@@ -75,5 +75,5 @@ export const HOME_HERO = {
 export const HOME_DOORS = [
   { href: "/fireplaces", kicker: "Fire", title: "Stoves, inserts & venting", body: "Wood, gas and electric, fitted to your room and vented by our own crew.", art: HERO_ART["/fireplaces"] },
   { href: "/hot-tubs", kicker: "Water", title: "Cal Spas hot tubs", body: "Sit in a running tub at the showroom before you decide.", art: HERO_ART["/hot-tubs"] },
-  { href: "/pre-owned", kicker: "Pre-owned", title: "A great tub, for less", body: "Trade-ins inspected and repaired in our own shop, every price posted.", art: HERO_ART["/pre-owned"] },
+  { href: "/pre-owned", kicker: "Pre-owned", title: "A great tub, for less", body: "Trade-ins inspected and repaired in our own shop. Call us for what's on the floor.", art: HERO_ART["/pre-owned"] },
 ] as const;

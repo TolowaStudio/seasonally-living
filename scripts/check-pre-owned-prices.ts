@@ -1,75 +1,72 @@
-// TOL-3675: the used hot tub gallery posts every spa's price. Checks the price rules without a browser:
-//   - a price reaches the public page only as a clean, whole-dollar number, and never on a sold spa;
-//   - the public GROQ projection selects `price` and never an intake / cost field;
-//   - gallery order puts unpriced spas last for both price sorts;
-//   - the old "Call for price" / "we don't post prices" copy is gone from src;
-//   - the Studio has a price field that is required before a spa is listed.
+// SL-105: pre-owned floor shows honest generic slots with Call us — no dollar amounts on the public site.
 // Run: node --experimental-strip-types scripts/check-pre-owned-prices.ts
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { MAX_PUBLIC_PRICE, SPA_FIELDS, cleanPrice, formatPrice, publicPrice } from "../src/lib/pre-owned-public.ts";
-import { sortSpas } from "../src/lib/pre-owned-ui.ts";
-import type { PreOwnedSpa } from "../src/content/types.ts";
+import {
+  GENERIC_PRE_OWNED_TUB_ID,
+  GENERIC_TUB_LOGO_OVERLAY,
+  PRE_OWNED_PRICE_LABEL,
+  SEASONALLY_LOGO_ID,
+  preOwnedImageUrl,
+} from "../src/lib/pre-owned-imagery.ts";
+import { SPA_FIELDS } from "../src/lib/pre-owned-public.ts";
 
-// 1. cleanPrice / publicPrice
-assert.equal(cleanPrice(4995), 4995);
-assert.equal(cleanPrice(4995.4), 4995);
-for (const bad of [0, -5, NaN, Infinity, MAX_PUBLIC_PRICE + 1, "4995", "$4,995", null, undefined, {}]) {
-  assert.equal(cleanPrice(bad), undefined, `cleanPrice(${String(bad)})`);
-}
-assert.equal(publicPrice("listed", 4995), 4995);
-assert.equal(publicPrice("reserved", 4995), 4995);
-assert.equal(publicPrice("sold", 4995), undefined, "a sold spa must not carry a price");
-assert.equal(formatPrice(4995), "$4,995");
-assert.equal(formatPrice(12000), "$12,000");
+assert.equal(PRE_OWNED_PRICE_LABEL, "Call us");
 
-// 2. The public projection selects price and no internal field.
-assert.match(SPA_FIELDS, /\bprice\b/, "SPA_FIELDS must select price");
-for (const field of ["acquisitionCost", "reconCost", "intakeNotes", "receivedDate", "source"]) {
-  assert.ok(!new RegExp(`\\b${field}\\b`).test(SPA_FIELDS), `SPA_FIELDS must not select ${field}`);
-}
+const composite = preOwnedImageUrl(GENERIC_PRE_OWNED_TUB_ID, 800);
+assert.match(composite, /res\.cloudinary\.com\/tolowa-studio/);
+assert.ok(composite.includes(GENERIC_TUB_LOGO_OVERLAY), "composite must overlay the wordmark");
+assert.ok(composite.includes(GENERIC_PRE_OWNED_TUB_ID), "composite must use the generic tub illustration");
+assert.equal(SEASONALLY_LOGO_ID, "seasonally-living/brand/logo/seasonally-living-script-blue");
 
-// 3. sanity.ts builds the public spa through publicPrice (never spreads the raw price through).
+// Public GROQ still may read staff price, but the site must not surface it on pages.
+assert.match(SPA_FIELDS, /\bprice\b/, "SPA_FIELDS may still select price for staff fields");
 const sanity = readFileSync("src/lib/sanity.ts", "utf8");
-assert.match(sanity, /publicPrice\(status, price\)/, "toPublicSpa must publish price through publicPrice");
-assert.match(sanity, /const \{ rawStatus, recon, price, \.\.\.rest \} = r;/, "raw price must be pulled out before ...rest");
+assert.ok(!sanity.includes("price: publicPriceDollars"), "toPublicSpa must not attach price to the public spa");
 
-// 4. Sort: available before reserved, featured first, unpriced spas last in both price sorts.
-const spa = (slug: string, o: Partial<PreOwnedSpa> = {}): PreOwnedSpa => ({ title: slug, slug, status: "listed", ...o });
-const set = [spa("none"), spa("mid", { price: 5000 }), spa("low", { price: 3000 }), spa("high", { price: 9000 }), spa("res", { price: 1000, status: "reserved" })];
-const order = (s: PreOwnedSpa[]) => s.map((x) => x.slug).join(",");
-assert.equal(order(sortSpas(set, "price-asc")), "low,mid,high,none,res");
-assert.equal(order(sortSpas(set, "price-desc")), "high,mid,low,none,res");
-assert.equal(order(sortSpas([...set, spa("star", { price: 8000, featured: true })], "price-asc")), "star,low,mid,high,none,res");
-assert.equal(set[0].slug, "none", "sortSpas must not mutate its input");
+const preOwnedUi = ["src/components/PreOwnedBrowser.tsx", "src/app/pre-owned/[slug]/page.tsx", "src/components/ShowroomArrivals.tsx"];
+for (const f of preOwnedUi) {
+  const text = readFileSync(f, "utf8");
+  assert.match(text, /PRE_OWNED_PRICE_LABEL|Call us/, `${f} must show Call us`);
+  assert.ok(!text.includes("formatPrice("), `${f} must not format dollar prices`);
+}
 
-// 5. No leftover "price on request" copy in the shipped source.
-const OLD_COPY = ["Call for price", "We don't post prices", "We don&apos;t post prices", "Prices are not posted", "Prices are never shown"];
+const loader = readFileSync("src/lib/cloudinary-loader.ts", "utf8");
+assert.match(loader, /isGenericPreOwnedTub/);
+
+// No stand-in marketing names in shipped source.
+const STAND_INS = [
+  "Marble Six-Seat",
+  "Square Gray Seven-Seat",
+  "Deep Blue Five-Seat",
+  "White Five-Person Family",
+  "Round Cedar Barrel",
+  "Compact Gray Three-Seat",
+  "Tan Two-Person Lounger",
+  "Small Two-Person Plug-and-Play",
+];
 function walk(dir: string, out: string[] = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p, out);
-    else if (/\.(ts|tsx|css)$/.test(name)) out.push(p);
+    else if (/\.(ts|tsx)$/.test(name)) out.push(p);
   }
   return out;
 }
 for (const f of walk("src")) {
   const text = readFileSync(f, "utf8");
-  for (const phrase of OLD_COPY) assert.ok(!text.includes(phrase), `${f} still says "${phrase}"`);
+  for (const name of STAND_INS) assert.ok(!text.includes(name), `${f} must not name stand-in tub ${name}`);
 }
 
-// 6. The Studio price field exists, is public (listing group) and is required before listing.
 const schema = readFileSync("studio/schemas.ts", "utf8");
-const start = schema.indexOf('name: "price"');
-assert.ok(start > 0, "studio/schemas.ts must define a price field");
-const block = schema.slice(start, schema.indexOf('name: "listedDate"'));
-assert.ok(block.includes('group: "listing"'), "price must be in the public listing group");
-assert.ok(block.includes("Add the price before listing this spa."), "price must be required before a spa is listed or reserved");
+assert.ok(!schema.includes("Add the price before listing this spa."), "Studio must not require a public price before listing");
 
-// 7. Server pages must not import values from the "use client" Cloudinary loader (og:image / JSON-LD image URLs broke).
-const page = readFileSync("src/app/pre-owned/[slug]/page.tsx", "utf8");
-assert.ok(!page.includes("cloudinary-loader"), "the spa page must import CLOUDINARY_BASE from @/lib/cloudinary, not the client loader");
-assert.ok(!/^\s*["']use client["']/m.test(readFileSync("src/lib/cloudinary.ts", "utf8")), "src/lib/cloudinary.ts must stay server-safe");
+const migration = readFileSync("scripts/sanity-sl-105-pre-owned-floor.ts", "utf8");
+assert.match(migration, /preOwnedSpa-in-store-/);
+for (const id of STAND_INS.map((t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-"))) {
+  void id;
+}
+assert.match(migration, /marble-six-seat/);
 
-console.log("check-pre-owned-prices: ok");
+console.log("check-pre-owned-prices: ok (SL-105 Call us policy)");

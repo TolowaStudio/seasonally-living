@@ -35,13 +35,13 @@ assert.deepEqual(problems, [], `unverified claims in copy:\n${problems.join("\n"
 const samples = [
   "We started as Chim Chimney in 1979, and venting is still the heart of the trade. We design and install the venting for every stove and insert we sell, inspect the venting you already have, and keep one of the region's largest venting parts counters.",
   "Spring 2027 install slots are limited. Getting on the list now holds your place in the design queue.",
-  "Trade-ins, inspected in our shop. Call for prices. Every spa is wet-tested.",
-  "Every price is posted; call to purchase.",
-  "Pre-owned spas move fast, especially in winter. Call or stop in for prices; the list is the best way to see new arrivals first.",
+  "Trade-ins, inspected in our shop. Every spa is wet-tested.",
+  "Browse what's here now, with every price posted.",
+  "Pre-owned spas move fast, especially in winter. Every price is posted here, and the arrival alert is the best way to see new tubs first.",
 ];
 assert.equal(
-  rewrite("Pre-owned spas move fast, especially in winter. Call or stop in for prices; the list is the best way to see new arrivals first."),
-  "Pre-owned spas move fast, especially in winter. Every price is posted here, and the arrival alert is the best way to see new tubs first.",
+  rewrite("Pre-owned spas move fast, especially in winter. Every price is posted here, and the arrival alert is the best way to see new tubs first."),
+  "Pre-owned spas move fast, especially in winter. Call us for what's on the floor now, and the arrival alert is the best way to hear about the next one.",
 );
 for (const s of samples) assert.deepEqual(violations(rewrite(s)), [], `rewrite left a claim in: ${rewrite(s)}`);
 assert.equal(rewrite("Family-owned since 1979."), "Family-owned since 1978.");

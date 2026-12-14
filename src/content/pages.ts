@@ -94,7 +94,7 @@ export const HOME: HomeContent = {
     image: IMG.csMountain,
     alt: "A Cal Spas hot tub on a stone patio with mountains behind",
     cta: "See Cal Spas hot tubs",
-    preOwnedTitle: "Pre-owned spas, every price posted.",
+    preOwnedTitle: "Pre-owned spas in the shop now.",
     preOwnedBody: "Trade-ins inspected and repaired in our own shop. Browse what's on the floor, or sell us the tub you're done with.",
     preOwnedCta: "See pre-owned spas",
   },
@@ -314,8 +314,8 @@ export const LINES: LineContent[] = [
     pageId: "/pre-owned",
     seo: { title: "Pre-owned Hot Tubs", description: "Pre-owned hot tubs in Wenatchee, inspected and repaired by the Seasonally Living shop. Get on the list to see arrivals first." },
     interest: "pre-owned",
-    hero: { kicker: "Pre-owned spas", title: { before: "A great tub, ", emphasis: "for less." }, lead: "Every trade-in comes back through our own shop. It's inspected, repaired and cleaned before it goes on the floor. Browse what's here now, with every price posted.", image: IMG.hotTubSnow, alt: "A hot tub in a snowy forest", cta: "Ask about a spa" },
-    points: { kicker: "How it works", title: "From trade-in to your backyard.", lead: "Pre-owned spas move fast, especially in winter. Every price is posted here, and the arrival alert is the best way to see new tubs first.", items: [
+    hero: { kicker: "Pre-owned spas", title: { before: "A great tub, ", emphasis: "for less." }, lead: "Every trade-in comes back through our own shop. It's inspected, repaired and cleaned before it goes on the floor. Browse what's here now and call us for pricing.", image: IMG.hotTubSnow, alt: "A hot tub in a snowy forest", cta: "Ask about a spa" },
+    points: { kicker: "How it works", title: "From trade-in to your backyard.", lead: "Pre-owned spas move fast, especially in winter. Call us for what's on the floor now, and the arrival alert is the best way to hear about the next one.", items: [
       { title: "Inspected", body: "Our techs check pumps, heater, controls, jets and shell before anything is listed." },
       { title: "Repaired and cleaned", body: "Worn parts replaced, lines flushed and the tub cleaned and sanitized." },
       { title: "Delivered", body: "Our crew delivers, places and starts it up like a new tub. Electrical hook-up is an add-on only when the right circuit is already in place—we do not run new electrical wiring." },

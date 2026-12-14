@@ -6,9 +6,8 @@ import LeadForm from "@/components/LeadForm";
 import PreOwnedAlertForm from "@/components/PreOwnedAlertForm";
 import PreOwnedPhotos from "@/components/PreOwnedPhotos";
 import ShareLinks from "@/components/ShareLinks";
-import { CLOUDINARY_BASE } from "@/lib/cloudinary";
 import { seatBandOf, specLine, statusLabel } from "@/lib/pre-owned-ui";
-import { formatPrice } from "@/lib/pre-owned-public";
+import { preOwnedImageUrl, PRE_OWNED_PRICE_LABEL } from "@/lib/pre-owned-imagery";
 import { getPreOwnedSpa, getSettings } from "@/lib/sanity";
 import { businessSchemaId } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site";
@@ -17,13 +16,13 @@ export const revalidate = 60;
 
 type Props = { params: Promise<{ slug: string }> };
 
-const imageUrl = (id: string) => `${CLOUDINARY_BASE}/f_auto,q_auto,c_limit,w_1200/${id}`;
+const imageUrl = (id: string) => preOwnedImageUrl(id, 1200);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const spa = await getPreOwnedSpa(slug);
   if (!spa) return { title: "Pre-owned spa" };
-  const description = `${spa.title}${spa.seats ? `, ${spa.seats}-seat` : ""} pre-owned hot tub${spa.price !== undefined ? ` for ${formatPrice(spa.price)}` : ""} from the Seasonally Living shop in Wenatchee. Call to purchase.`;
+  const description = `${spa.title}${spa.seats ? `, ${spa.seats}-seat` : ""} pre-owned hot tub from the Seasonally Living shop in Wenatchee. ${PRE_OWNED_PRICE_LABEL} for pricing.`;
   const photo = spa.photos?.[0];
   return {
     title: spa.title,
@@ -69,7 +68,6 @@ export default async function PreOwnedSpaPage({ params }: Props) {
         offers: {
           "@type": "Offer",
           url: pageUrl,
-          ...(spa.price !== undefined ? { price: spa.price, priceCurrency: "USD" } : {}),
           itemCondition: "https://schema.org/UsedCondition",
           availability: reserved ? "https://schema.org/LimitedAvailability" : "https://schema.org/InStock",
           seller: {
@@ -110,7 +108,7 @@ export default async function PreOwnedSpaPage({ params }: Props) {
                   <span key={f}>{f}</span>
                 ))}
               </p>
-              {spa.price !== undefined && <p className="po-price po-price-lg">{formatPrice(spa.price)}</p>}
+              <p className="po-price po-price-lg">{PRE_OWNED_PRICE_LABEL}</p>
               <p className="lead" style={{ marginTop: 18 }}>
                 Call to purchase: <a href={`tel:${settings.phoneTel}`} style={{ color: "var(--clay)" }}>{settings.phoneDisplay}</a>
               </p>

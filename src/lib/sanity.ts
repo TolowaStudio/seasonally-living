@@ -34,7 +34,7 @@ import { applySl78ToHearthSupplies, applySl78ToSettings, ventingPageAfterSanityM
 import type { VentingPageContent } from "@/content/types";
 import { withDarkSectionsHidden } from "./sections";
 import { brandFromSanity } from "./brand-content";
-import { SPA_FIELDS, publicPrice } from "./pre-owned-public";
+import { SPA_FIELDS } from "./pre-owned-public";
 
 export { mergeContent };
 
@@ -156,13 +156,13 @@ export function toPublicSpa(r: RawSpa): PreOwnedSpa | null {
   if (!status || !r.slug) return null;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { rawStatus, recon, price, ...rest } = r;
-  const publicPriceDollars = publicPrice(status, price);
   const checklist = RECON_CHECKLIST.filter((c) => recon?.[c.key] === true).map((c) => c.label);
+  // SL-105: `price` is staff-only; the public site always shows Call us (see pre-owned-imagery.ts).
+  void price;
   return {
     ...rest,
     status,
     checklist,
-    ...(publicPriceDollars !== undefined ? { price: publicPriceDollars } : {}),
     justArrived: status === "listed" && daysSince(r.listedDate) <= JUST_ARRIVED_DAYS,
   };
 }

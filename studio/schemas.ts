@@ -388,14 +388,14 @@ export const schemaTypes = [
       }),
       defineField({
         name: "price",
-        title: "Price (shown on the site)",
+        title: "Staff reference price ($)",
         group: "listing",
         type: "number",
-        description: "The public asking price in whole US dollars, e.g. 4995. Shown on the gallery and the spa page. Never enter what the shop paid or spent here: acquisition and recon costs live under Intake (staff only).",
+        description:
+          "Optional internal asking price in whole US dollars (e.g. 4995). The public site shows Call us (SL-105); this field is for staff and future use only. Never enter acquisition or recon costs here — those live under Intake (staff only).",
         validation: (r) =>
-          r.custom((v, ctx) => {
-            const status = (ctx.document as { status?: string } | undefined)?.status;
-            if (v === undefined || v === null) return status === "listed" || status === "reserved" ? "Add the price before listing this spa." : true;
+          r.custom((v) => {
+            if (v === undefined || v === null) return true;
             if (typeof v !== "number" || !Number.isInteger(v) || v < 1 || v > 250000) return "Whole dollars between 1 and 250,000, e.g. 4995.";
             return true;
           }),
