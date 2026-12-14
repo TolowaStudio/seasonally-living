@@ -8,7 +8,7 @@ import PreOwnedPhotos from "@/components/PreOwnedPhotos";
 import ShareLinks from "@/components/ShareLinks";
 import { CLOUDINARY_BASE } from "@/lib/cloudinary";
 import { seatBandOf, specLine, statusLabel } from "@/lib/pre-owned-ui";
-import { formatPrice } from "@/lib/pre-owned-public";
+import { formatPrice, priceLabel } from "@/lib/pre-owned-public";
 import { getPreOwnedSpa, getSettings } from "@/lib/sanity";
 import { businessSchemaId } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site";
@@ -41,6 +41,7 @@ export default async function PreOwnedSpaPage({ params }: Props) {
   const base = getSiteUrl();
   const pageUrl = `${base}/pre-owned/${spa.slug}`;
   const reserved = spa.status === "reserved";
+  const priceLine = priceLabel(spa.status, spa.price);
 
   const specs: [string, string | number | undefined][] = [
     ["Brand", spa.brand],
@@ -110,7 +111,7 @@ export default async function PreOwnedSpaPage({ params }: Props) {
                   <span key={f}>{f}</span>
                 ))}
               </p>
-              {spa.price !== undefined && <p className="po-price po-price-lg">{formatPrice(spa.price)}</p>}
+              {priceLine && <p className="po-price po-price-lg">{priceLine}</p>}
               <p className="lead" style={{ marginTop: 18 }}>
                 Call to purchase: <a href={`tel:${settings.phoneTel}`} style={{ color: "var(--clay)" }}>{settings.phoneDisplay}</a>
               </p>
