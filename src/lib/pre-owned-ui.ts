@@ -1,4 +1,5 @@
 import type { PreOwnedSpa, PreOwnedStatus } from "@/content/types";
+import { publicPrice } from "./pre-owned-public.ts";
 
 // Pure helpers shared by server and client components (no Sanity client in here).
 
@@ -30,6 +31,28 @@ export function monthYear(iso?: string) {
 }
 
 export type SpaSort = "arrival" | "seats-desc" | "seats-asc" | "year-desc" | "price-asc" | "price-desc";
+
+export type SpaSortOption = { id: SpaSort; label: string };
+
+const BASE_SORT_OPTIONS: SpaSortOption[] = [
+  { id: "arrival", label: "Newest arrivals" },
+  { id: "price-asc", label: "Price: low to high" },
+  { id: "price-desc", label: "Price: high to low" },
+  { id: "seats-desc", label: "Most seats" },
+  { id: "seats-asc", label: "Fewest seats" },
+  { id: "year-desc", label: "Newest model year" },
+];
+
+export function spaHasUsablePrice(spa: PreOwnedSpa): boolean {
+  return publicPrice(spa.status, spa.price) !== undefined;
+}
+
+/** Sort menu for the floor gallery. Price sorts appear only when at least one spa has a public price. */
+export function buildSpaSortOptions(spas: PreOwnedSpa[]): SpaSortOption[] {
+  if (spas.length === 0) return [];
+  const showPrice = spas.some(spaHasUsablePrice);
+  return BASE_SORT_OPTIONS.filter((o) => showPrice || (o.id !== "price-asc" && o.id !== "price-desc"));
+}
 
 /** Spas with no usable price sort last for both price sorts, so a missing price never reads as "cheapest". */
 const priceKey = (s: PreOwnedSpa, dir: 1 | -1) => (s.price === undefined ? Infinity : s.price * dir);

@@ -6,18 +6,10 @@ import { useMemo, useState } from "react";
 import Icon from "./Icon";
 import { SPA_FEATURES } from "@/content/pre-owned-checklist";
 import type { PreOwnedSpa } from "@/content/types";
-import { anyListedSpaHasUsablePrice, priceLabel } from "@/lib/pre-owned-public";
-import { SEAT_BANDS, seatBandOf, sortSpas, specLine, statusLabel, type SpaSort } from "@/lib/pre-owned-ui";
+import { priceLabel } from "@/lib/pre-owned-public";
+import { buildSpaSortOptions, SEAT_BANDS, seatBandOf, sortSpas, specLine, statusLabel, type SpaSort } from "@/lib/pre-owned-ui";
 
 type Sort = SpaSort;
-const SORTS: { id: Sort; label: string }[] = [
-  { id: "arrival", label: "Newest arrivals" },
-  { id: "price-asc", label: "Price: low to high" },
-  { id: "price-desc", label: "Price: high to low" },
-  { id: "seats-desc", label: "Most seats" },
-  { id: "seats-asc", label: "Fewest seats" },
-  { id: "year-desc", label: "Newest model year" },
-];
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
@@ -27,13 +19,8 @@ export default function PreOwnedBrowser({ spas }: { spas: PreOwnedSpa[] }) {
   const [brands, setBrands] = useState<string[]>([]);
   const [features, setFeatures] = useState<string[]>([]);
   const [sort, setSort] = useState<Sort>("arrival");
-
-  const showPriceSort = anyListedSpaHasUsablePrice(spas);
-  const sorts = useMemo(
-    () => SORTS.filter((s) => showPriceSort || !s.id.startsWith("price-")),
-    [showPriceSort],
-  );
-  const effectiveSort: Sort = sorts.some((s) => s.id === sort) ? sort : "arrival";
+  const sortOptions = useMemo(() => buildSpaSortOptions(spas), [spas]);
+  const activeSort = sortOptions.some((o) => o.id === sort) ? sort : "arrival";
 
   const allBrands = useMemo(() => [...new Set(spas.map((s) => s.brand).filter((b): b is string => !!b))].sort(), [spas]);
   const allFeatures = useMemo(() => SPA_FEATURES.filter((f) => spas.some((s) => s.features?.includes(f))), [spas]);
@@ -45,8 +32,8 @@ export default function PreOwnedBrowser({ spas }: { spas: PreOwnedSpa[] }) {
         (!brands.length || brands.includes(s.brand ?? "")) &&
         features.every((f) => s.features?.includes(f)),
     );
-    return sortSpas(out, effectiveSort);
-  }, [spas, bands, brands, features, effectiveSort]);
+    return sortSpas(out, activeSort);
+  }, [spas, bands, brands, features, activeSort]);
 
   const active = bands.length + brands.length + features.length;
   const clear = () => {
@@ -93,11 +80,11 @@ export default function PreOwnedBrowser({ spas }: { spas: PreOwnedSpa[] }) {
           </div>
         )}
         <div className="po-filter-row po-sortbar">
-          {sorts.length > 1 && (
+          {sortOptions.length > 0 && (
             <>
               <label className="field-label" htmlFor="po-sort">Sort</label>
-              <select id="po-sort" className="select" value={effectiveSort} onChange={(e) => setSort(e.target.value as Sort)}>
-                {sorts.map((s) => (
+              <select id="po-sort" className="select" value={activeSort} onChange={(e) => setSort(e.target.value as Sort)}>
+                {sortOptions.map((s) => (
                   <option key={s.id} value={s.id}>{s.label}</option>
                 ))}
               </select>

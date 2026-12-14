@@ -3,7 +3,7 @@ import PreOwnedAlertForm from "./PreOwnedAlertForm";
 import PreOwnedBrowser from "./PreOwnedBrowser";
 import PreOwnedSellForm from "./PreOwnedSellForm";
 import PreOwnedSold from "./PreOwnedSold";
-import { PRE_OWNED_FLOOR_INTRO } from "@/content/pre-owned-floor";
+import { PRE_OWNED_FLOOR_INTRO, PRE_OWNED_FLOOR_INTRO_PHONE } from "@/lib/pre-owned-floor-intro";
 import { getPreOwnedSpas, getSettings } from "@/lib/sanity";
 
 /**
@@ -20,8 +20,9 @@ export default async function PreOwnedGallery() {
           <span className="kicker">On the floor</span>
           <h2 className="h-xl" style={{ marginTop: 18 }}>What&apos;s here right now.</h2>
           <p className="body-muted" style={{ marginTop: 12, maxWidth: "56ch" }}>
-            {PRE_OWNED_FLOOR_INTRO}{" "}
-            <a href={`tel:${settings.phoneTel}`} style={{ color: "var(--clay)", fontWeight: 600 }}>{settings.phoneDisplay}</a>.
+            {PRE_OWNED_FLOOR_INTRO.split(PRE_OWNED_FLOOR_INTRO_PHONE)[0]}
+            <a href={`tel:${settings.phoneTel}`} style={{ color: "var(--clay)", fontWeight: 600 }}>{settings.phoneDisplay}</a>
+            {PRE_OWNED_FLOOR_INTRO.split(PRE_OWNED_FLOOR_INTRO_PHONE)[1]}
           </p>
           {spas.length === 0 ? (
             <div className="po-empty" style={{ marginTop: 28 }}>
