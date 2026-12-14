@@ -54,3 +54,9 @@ assert.deepEqual(buildSpaSortOptions([]), [], "empty list yields no sort options
 const browser = readFileSync("src/components/PreOwnedBrowser.tsx", "utf8");
 assert.match(browser, /buildSpaSortOptions/, "PreOwnedBrowser must use buildSpaSortOptions");
 assert.match(browser, /sortOptions\.length\s*>\s*0/, "PreOwnedBrowser must hide Sort when buildSpaSortOptions returns nothing");
+
+const applySanity = readFileSync("scripts/apply-sl-107-sanity.ts", "utf8");
+assert.ok(!/createOrReplace\s*:/.test(applySanity), "apply-sl-107-sanity must not createOrReplace the whole document");
+assert.match(applySanity, /patch:\s*\{\s*id:\s*(DOC_ID|["']page-pre-owned["'])/, "apply-sl-107-sanity must patch page-pre-owned by id");
+assert.match(applySanity, /["']hero\.lead["']/, "apply-sl-107-sanity must target hero.lead");
+assert.match(applySanity, /["']points\.lead["']/, "apply-sl-107-sanity must target points.lead");
