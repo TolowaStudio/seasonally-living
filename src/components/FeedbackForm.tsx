@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Icon from "./Icon";
 import { FEEDBACK_INTEREST } from "@/lib/interests";
+import { LEAD_HONEYPOT_FIELD } from "@/lib/lead-honeypot";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -28,7 +29,7 @@ export default function FeedbackForm({ phoneDisplay }: { phoneDisplay: string })
           phone: fd.get("phone"),
           message: fd.get("message"),
           source: window.location.pathname,
-          company: fd.get("company"),
+          [LEAD_HONEYPOT_FIELD]: fd.get(LEAD_HONEYPOT_FIELD),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -72,7 +73,7 @@ export default function FeedbackForm({ phoneDisplay }: { phoneDisplay: string })
         <input id="fb-phone" name="phone" className="input" type="tel" autoComplete="tel" />
         <span className="tiny body-muted" style={{ letterSpacing: 0 }}>Email or phone, so Cam can write or call back.</span>
       </div>
-      <input name="company" tabIndex={-1} autoComplete="off" aria-hidden style={{ position: "absolute", left: -9999 }} />
+      <input name={LEAD_HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden style={{ position: "absolute", left: -9999 }} />
       {status === "error" && <p className="err-msg" role="alert" style={{ color: "#d4573f" }}>{error}. You can also call {phoneDisplay}.</p>}
       <button className="btn btn-outline btn-lg" type="submit" disabled={status === "sending"} style={{ justifySelf: "start" }}>
         {status === "sending" ? "Sending..." : "Send to Cam"} <Icon name="arrow" size={18} />

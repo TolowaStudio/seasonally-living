@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Icon from "./Icon";
+import { LEAD_HONEYPOT_FIELD } from "@/lib/lead-honeypot";
 import { SEAT_BANDS } from "@/lib/pre-owned-ui";
 
 // "Tell me when a tub like this arrives." Posts to /api/lead as interest "pre-owned-alert";
@@ -40,7 +41,7 @@ export default function PreOwnedAlertForm({ defaultSeats, from }: { defaultSeats
           message,
           optIn: false,
           source: window.location.pathname + window.location.search,
-          company: fd.get("company"),
+          [LEAD_HONEYPOT_FIELD]: fd.get(LEAD_HONEYPOT_FIELD),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -101,7 +102,7 @@ export default function PreOwnedAlertForm({ defaultSeats, from }: { defaultSeats
         <label htmlFor="pa-notes">Anything else?</label>
         <textarea id="pa-notes" name="notes" className="textarea" placeholder="Lounger seat, a certain brand, needs to fit a tight spot..." />
       </div>
-      <input name="company" tabIndex={-1} autoComplete="off" aria-hidden style={{ position: "absolute", left: -9999 }} />
+      <input name={LEAD_HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden style={{ position: "absolute", left: -9999 }} />
       {status === "error" && <p className="err-msg" style={{ color: "#d4573f" }}>{error}. Please call (509) 667-8833.</p>}
       <button className="btn btn-primary btn-lg" type="submit" disabled={status === "sending"} style={{ justifySelf: "start" }}>
         {status === "sending" ? "Sending..." : "Tell me when one arrives"} <Icon name="arrow" size={18} />

@@ -24,6 +24,7 @@ import { maybeSendVisitAck } from "@/lib/visit-ack-send";
 import { getGuide, getPreOwnedSpa } from "@/lib/sanity";
 import { leadStoreConfigured, storeLead } from "@/lib/lead-store";
 import { dispatchLeadMetaCapi } from "@/lib/lead-meta-dispatch";
+import { honeypotFilled, logHoneypotDrop } from "@/lib/lead-honeypot";
 
 // POST /api/lead: visit requests ("visit") and note / guide signups ("note").
 // Order (TS-4997): validate -> save to Twenty (store of record) -> email. The visitor sees success if either the
@@ -45,7 +46,7 @@ type Payload = {
   unit?: unknown;
   guide?: unknown;
   attribution?: unknown;
-  company?: unknown; // honeypot
+  sl_hp?: unknown; // honeypot (see lead-honeypot.ts)
   eventId?: unknown;
   fbp?: unknown;
   fbc?: unknown;
@@ -82,8 +83,10 @@ export async function POST(req: NextRequest) {
   }
   if (!d || typeof d !== "object" || Array.isArray(d)) return fail(400, "bad_json", "Invalid request");
 
-  // Bots fill the hidden field; pretend success and do nothing.
-  if (typeof d.company === "string" && d.company.trim()) return NextResponse.json({ success: true });
+  if (honeypotFilled(d as Record<string, unknown>)) {
+    logHoneypotDrop(d, String(d.sl_hp ?? ""));
+    return NextResponse.json({ success: true });
+  }
 
   const kind = d.kind === "note" ? "note" : "visit";
   const email = cleanEmail(d.email);
