@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/Nav";
 import Reveal from "@/components/RevealWrapper";
-import { formatPrice } from "@/lib/pre-owned-public";
+import { priceLabel } from "@/lib/pre-owned-public";
 import { getPreOwnedSpas, getSettings } from "@/lib/sanity";
 import { addressOf, mapsUrlOf } from "@/lib/site";
 import { COMPS, CREDENTIALS, type V } from "./data";
@@ -146,7 +146,7 @@ export async function Arrivals({ v, title = "Just arrived", lead = "Trade-ins, i
                   <Link href={`/pre-owned/${s.slug}`} className="cmp-spa">
                     <div className="cmp-spa-ph">{s.photos?.[0] && <Photo src={s.photos[0].image} alt={s.photos[0].alt || s.title} sizes="(max-width: 700px) 70vw, 25vw" />}</div>
                     <p className="cmp-spa-t">{s.title}</p>
-                    <p className="cmp-spa-s">{[s.seats && `${s.seats} seats`, s.price !== undefined && formatPrice(s.price)].filter(Boolean).join(" · ")}</p>
+                    <p className="cmp-spa-s">{[s.seats && `${s.seats} seats`, priceLabel(s.price)].filter(Boolean).join(" · ")}</p>
                   </Link>
                 </li>
               ))

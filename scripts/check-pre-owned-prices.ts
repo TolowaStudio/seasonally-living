@@ -1,14 +1,15 @@
-// TOL-3675: the used hot tub gallery posts every spa's price. Checks the price rules without a browser:
+// Pre-owned gallery price rules (TOL-3675, SL-105). Checks without a browser:
 //   - a price reaches the public page only as a clean, whole-dollar number, and never on a sold spa;
 //   - the public GROQ projection selects `price` and never an intake / cost field;
 //   - gallery order puts unpriced spas last for both price sorts;
 //   - the old "Call for price" / "we don't post prices" copy is gone from src;
-//   - the Studio has a price field that is required before a spa is listed.
+//   - unpriced listed/reserved spas show “Call us” through priceLabel();
+//   - the Studio price field is optional (blank = Call us on the site).
 // Run: node --experimental-strip-types scripts/check-pre-owned-prices.ts
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { MAX_PUBLIC_PRICE, SPA_FIELDS, cleanPrice, formatPrice, publicPrice } from "../src/lib/pre-owned-public.ts";
+import { CALL_US_PRICE_LABEL, MAX_PUBLIC_PRICE, SPA_FIELDS, cleanPrice, formatPrice, priceLabel, publicPrice } from "../src/lib/pre-owned-public.ts";
 import { sortSpas } from "../src/lib/pre-owned-ui.ts";
 import type { PreOwnedSpa } from "../src/content/types.ts";
 
@@ -23,6 +24,8 @@ assert.equal(publicPrice("reserved", 4995), 4995);
 assert.equal(publicPrice("sold", 4995), undefined, "a sold spa must not carry a price");
 assert.equal(formatPrice(4995), "$4,995");
 assert.equal(formatPrice(12000), "$12,000");
+assert.equal(priceLabel(undefined), CALL_US_PRICE_LABEL);
+assert.equal(priceLabel(4995), "$4,995");
 
 // 2. The public projection selects price and no internal field.
 assert.match(SPA_FIELDS, /\bprice\b/, "SPA_FIELDS must select price");
@@ -59,13 +62,14 @@ for (const f of walk("src")) {
   for (const phrase of OLD_COPY) assert.ok(!text.includes(phrase), `${f} still says "${phrase}"`);
 }
 
-// 6. The Studio price field exists, is public (listing group) and is required before listing.
+// 6. The Studio price field exists, is public (listing group) and may be blank (Call us on the site).
 const schema = readFileSync("studio/schemas.ts", "utf8");
 const start = schema.indexOf('name: "price"');
 assert.ok(start > 0, "studio/schemas.ts must define a price field");
 const block = schema.slice(start, schema.indexOf('name: "listedDate"'));
 assert.ok(block.includes('group: "listing"'), "price must be in the public listing group");
-assert.ok(block.includes("Add the price before listing this spa."), "price must be required before a spa is listed or reserved");
+assert.ok(!block.includes("Add the price before listing this spa."), "price must be optional when listing (SL-105)");
+assert.ok(block.includes("Call us"), "price field description must document Call us when blank");
 
 // 7. Server pages must not import values from the "use client" Cloudinary loader (og:image / JSON-LD image URLs broke).
 const page = readFileSync("src/app/pre-owned/[slug]/page.tsx", "utf8");

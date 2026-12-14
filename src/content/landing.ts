@@ -54,7 +54,7 @@ export const LANDING_PAGES: LandingContent[] = [
       { title: "Repaired and cleaned", body: "Worn parts replaced, lines flushed and the tub cleaned and sanitized." },
       { title: "Delivered", body: "Our crew delivers, places and starts it up like a new tub. Electrical hook-up is an add-on only when the right circuit is already in place—we do not run new electrical wiring." },
     ] },
-    feature: { kicker: "Inventory changes week to week", title: "Tell us what you're after.", body: "Call or ask below and we'll tell you what's on the floor and what's coming. Trading up? We'll take a look at your old tub and give you a straight number.", bullets: ["Every pre-owned spa has its price posted", "Trade-in toward new or pre-owned", "We haul the old one away"], image: IMG.csEscape, alt: "A Cal Spas Escape hot tub on a patio" },
+    feature: { kicker: "Inventory changes week to week", title: "Tell us what you're after.", body: "Call or ask below and we'll tell you what's on the floor and what's coming. Trading up? We'll take a look at your old tub and give you a straight number.", bullets: ["Call us for pricing on pre-owned spas", "Trade-in toward new or pre-owned", "We haul the old one away"], image: IMG.csEscape, alt: "A Cal Spas Escape hot tub on a patio" },
     form: { title: "Ask about a spa", lead: "Tell us what you're looking for. We'll call or email within one business day with what's on the floor." },
   }),
   lp({

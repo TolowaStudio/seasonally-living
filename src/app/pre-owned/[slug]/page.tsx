@@ -8,7 +8,7 @@ import PreOwnedPhotos from "@/components/PreOwnedPhotos";
 import ShareLinks from "@/components/ShareLinks";
 import { CLOUDINARY_BASE } from "@/lib/cloudinary";
 import { seatBandOf, specLine, statusLabel } from "@/lib/pre-owned-ui";
-import { formatPrice } from "@/lib/pre-owned-public";
+import { priceLabel } from "@/lib/pre-owned-public";
 import { getPreOwnedSpa, getSettings } from "@/lib/sanity";
 import { businessSchemaId } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site";
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const spa = await getPreOwnedSpa(slug);
   if (!spa) return { title: "Pre-owned spa" };
-  const description = `${spa.title}${spa.seats ? `, ${spa.seats}-seat` : ""} pre-owned hot tub${spa.price !== undefined ? ` for ${formatPrice(spa.price)}` : ""} from the Seasonally Living shop in Wenatchee. Call to purchase.`;
+  const description = `${spa.title}${spa.seats ? `, ${spa.seats}-seat` : ""} pre-owned hot tub from the Seasonally Living shop in Wenatchee. ${spa.price !== undefined ? `Listed at ${priceLabel(spa.price)}.` : priceLabel(undefined) + " for pricing."} Call to purchase.`;
   const photo = spa.photos?.[0];
   return {
     title: spa.title,
@@ -110,7 +110,7 @@ export default async function PreOwnedSpaPage({ params }: Props) {
                   <span key={f}>{f}</span>
                 ))}
               </p>
-              {spa.price !== undefined && <p className="po-price po-price-lg">{formatPrice(spa.price)}</p>}
+              <p className="po-price po-price-lg">{priceLabel(spa.price)}</p>
               <p className="lead" style={{ marginTop: 18 }}>
                 Call to purchase: <a href={`tel:${settings.phoneTel}`} style={{ color: "var(--clay)" }}>{settings.phoneDisplay}</a>
               </p>

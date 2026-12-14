@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import Icon from "./Icon";
 import { SPA_FEATURES } from "@/content/pre-owned-checklist";
 import type { PreOwnedSpa } from "@/content/types";
-import { formatPrice } from "@/lib/pre-owned-public";
+import { priceLabel } from "@/lib/pre-owned-public";
 import { SEAT_BANDS, seatBandOf, sortSpas, specLine, statusLabel, type SpaSort } from "@/lib/pre-owned-ui";
 
 type Sort = SpaSort;
@@ -21,7 +21,7 @@ const SORTS: { id: Sort; label: string }[] = [
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-/** Filter + sort + card grid for the pre-owned floor. Each card shows the spa's posted price. */
+/** Filter + sort + card grid for the pre-owned floor. Each card shows a price or “Call us”. */
 export default function PreOwnedBrowser({ spas }: { spas: PreOwnedSpa[] }) {
   const [bands, setBands] = useState<string[]>([]);
   const [brands, setBrands] = useState<string[]>([]);
@@ -132,7 +132,7 @@ export default function PreOwnedBrowser({ spas }: { spas: PreOwnedSpa[] }) {
                   <h3 className="h-md" style={{ fontSize: 22 }}>{s.title}</h3>
                   <p className="body-muted small" style={{ marginTop: 6 }}>{specLine(s)}</p>
                   {s.features && s.features.length > 0 && <p className="po-tags">{s.features.slice(0, 3).join(" · ")}</p>}
-                  {s.price !== undefined && <p className="po-price">{formatPrice(s.price)}</p>}
+                  <p className="po-price">{priceLabel(s.price)}</p>
                   <span className="po-cta">{s.status === "reserved" ? "See details" : "I'm Interested"} <Icon name="arrow" size={16} /></span>
                 </div>
               </Link>
