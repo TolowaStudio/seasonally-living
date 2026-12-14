@@ -28,16 +28,18 @@ export function formatPrice(dollars: number): string {
   return "$" + dollars.toLocaleString("en-US", { maximumFractionDigits: 0 });
 }
 
-/** Shown on the gallery and spa page when no public price is set (SL-105). */
 export const CALL_US_PRICE_LABEL = "Call us";
-
-/** Public price line for a listed or reserved spa. Never prints a dollar figure when price is unset. */
-export function priceLabel(price: number | undefined): string {
-  return price !== undefined ? formatPrice(price) : CALL_US_PRICE_LABEL;
-}
 
 /** Generic floor tile art (teal/cream tub illustration with script wordmark baked in). */
 export const PRE_OWNED_GENERIC_TUB_IMAGE = "seasonally-living/pre-owned/generic-tub";
 
 /** Official wordmark composited on generic tiles — must match the baked asset, not generated text. */
 export const PRE_OWNED_WORDMARK_IMAGE = "seasonally-living/brand/logo/seasonally-living-script-blue";
+
+/** Gallery and detail price line: dollar amount when priced; listed/reserved without a price → "Call us"; sold → nothing. */
+export function priceLabel(status: PreOwnedStatus, raw: unknown): string | undefined {
+  const dollars = publicPrice(status, raw);
+  if (dollars !== undefined) return formatPrice(dollars);
+  if (status === "listed" || status === "reserved") return CALL_US_PRICE_LABEL;
+  return undefined;
+}

@@ -24,7 +24,7 @@ export default async function ShowroomArrivals({ title = "Just arrived", lead = 
                 <Link href={`/pre-owned/${s.slug}`} className="sh-spa" style={{ display: "block" }}>
                   <div className="sh-spa-ph">{s.photos?.[0] && <Image src={s.photos[0].image} alt={s.photos[0].alt || s.title} fill sizes="(max-width: 620px) 74vw, (max-width: 1000px) 50vw, 25vw" />}</div>
                   <p className="sh-spa-t">{s.title}</p>
-                  <p className="sh-spa-s">{[s.seats && `${s.seats} seats`, priceLabel(s.price)].filter(Boolean).join(" · ")}</p>
+                  <p className="sh-spa-s">{[s.seats && `${s.seats} seats`, priceLabel(s.status, s.price)].filter(Boolean).join(" · ")}</p>
                 </Link>
               </li>
             ))}

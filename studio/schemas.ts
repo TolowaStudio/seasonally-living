@@ -392,7 +392,7 @@ export const schemaTypes = [
         group: "listing",
         type: "number",
         description:
-          "Optional public asking price in whole US dollars, e.g. 4995. Leave blank to show “Call us” on the gallery and spa page. Never enter what the shop paid or spent here: acquisition and recon costs live under Intake (staff only).",
+          "The public asking price in whole US dollars, e.g. 4995. Shown on the gallery and the spa page when set; leave blank to show Call us on the site. Never enter what the shop paid or spent here: acquisition and recon costs live under Intake (staff only).",
         validation: (r) =>
           r.custom((v) => {
             if (v === undefined || v === null) return true;

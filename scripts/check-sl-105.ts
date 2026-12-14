@@ -13,7 +13,7 @@ import {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-assert.equal(priceLabel(undefined), CALL_US_PRICE_LABEL);
+assert.equal(priceLabel("listed", undefined), CALL_US_PRICE_LABEL);
 assert.equal(PRE_OWNED_GENERIC_TUB_IMAGE, "seasonally-living/pre-owned/generic-tub");
 assert.equal(PRE_OWNED_WORDMARK_IMAGE, "seasonally-living/brand/logo/seasonally-living-script-blue");
 
@@ -36,13 +36,13 @@ const preOwnedSurfaces = [
   "src/components/PreOwnedBrowser.tsx",
   "src/app/pre-owned/[slug]/page.tsx",
   "src/components/ShowroomArrivals.tsx",
+  "src/comps/shared.tsx",
 ];
 
 for (const rel of preOwnedSurfaces) {
   const text = readFileSync(join(root, rel), "utf8");
   assert.match(text, /priceLabel\(/, `${rel} must use priceLabel()`);
-  assert.ok(!/\bformatPrice\(/.test(text), `${rel} must not call formatPrice directly`);
-  assert.ok(!/price !== undefined &&/.test(text), `${rel} must always show a price line (Call us when unset)`);
+  assert.ok(!/\bformatPrice\(/.test(text), `${rel} must not call formatPrice directly for card/detail price lines`);
 }
 
 const pages = readFileSync(join(root, "src/content/pages.ts"), "utf8");

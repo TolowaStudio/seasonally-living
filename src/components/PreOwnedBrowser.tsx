@@ -21,7 +21,7 @@ const SORTS: { id: Sort; label: string }[] = [
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-/** Filter + sort + card grid for the pre-owned floor. Each card shows a price or “Call us”. */
+/** Filter + sort + card grid for the pre-owned floor. Each card shows the posted price or "Call us". */
 export default function PreOwnedBrowser({ spas }: { spas: PreOwnedSpa[] }) {
   const [bands, setBands] = useState<string[]>([]);
   const [brands, setBrands] = useState<string[]>([]);
@@ -113,6 +113,7 @@ export default function PreOwnedBrowser({ spas }: { spas: PreOwnedSpa[] }) {
         <div className="po-grid">
           {shown.map((s, n) => {
             const photo = s.photos?.[0];
+            const priceLine = priceLabel(s.status, s.price);
             return (
               <Link
                 key={s.slug}
@@ -132,7 +133,7 @@ export default function PreOwnedBrowser({ spas }: { spas: PreOwnedSpa[] }) {
                   <h3 className="h-md" style={{ fontSize: 22 }}>{s.title}</h3>
                   <p className="body-muted small" style={{ marginTop: 6 }}>{specLine(s)}</p>
                   {s.features && s.features.length > 0 && <p className="po-tags">{s.features.slice(0, 3).join(" · ")}</p>}
-                  <p className="po-price">{priceLabel(s.price)}</p>
+                  {priceLine && <p className="po-price">{priceLine}</p>}
                   <span className="po-cta">{s.status === "reserved" ? "See details" : "I'm Interested"} <Icon name="arrow" size={16} /></span>
                 </div>
               </Link>
