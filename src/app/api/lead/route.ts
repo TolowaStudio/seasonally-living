@@ -45,7 +45,7 @@ type Payload = {
   unit?: unknown;
   guide?: unknown;
   attribution?: unknown;
-  company?: unknown; // honeypot
+  sl_hp?: unknown; // honeypot
   eventId?: unknown;
   fbp?: unknown;
   fbc?: unknown;
@@ -83,7 +83,17 @@ export async function POST(req: NextRequest) {
   if (!d || typeof d !== "object" || Array.isArray(d)) return fail(400, "bad_json", "Invalid request");
 
   // Bots fill the hidden field; pretend success and do nothing.
-  if (typeof d.company === "string" && d.company.trim()) return NextResponse.json({ success: true });
+  if (typeof d.sl_hp === "string" && d.sl_hp.trim()) {
+    console.warn(
+      JSON.stringify({
+        event: "lead.honeypot_drop",
+        kind: d.kind === "note" ? "note" : d.kind === "visit" ? "visit" : "unknown",
+        ts: new Date().toISOString(),
+        marker: "sl_hp",
+      }),
+    );
+    return NextResponse.json({ success: true });
+  }
 
   const kind = d.kind === "note" ? "note" : "visit";
   const email = cleanEmail(d.email);
