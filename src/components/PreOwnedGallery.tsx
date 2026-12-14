@@ -19,8 +19,8 @@ export default async function PreOwnedGallery() {
           <span className="kicker">On the floor</span>
           <h2 className="h-xl" style={{ marginTop: 18 }}>What&apos;s here right now.</h2>
           <p className="body-muted" style={{ marginTop: 12, maxWidth: "56ch" }}>
-            Every used tub we have, with its price posted. Open any spa for photos and details, then call{" "}
-            <a href={`tel:${settings.phoneTel}`} style={{ color: "var(--clay)", fontWeight: 600 }}>{settings.phoneDisplay}</a> or stop in to buy it.
+            Every used tub on the floor right now. Prices by phone while we photograph each one — call{" "}
+            <a href={`tel:${settings.phoneTel}`} style={{ color: "var(--clay)", fontWeight: 600 }}>{settings.phoneDisplay}</a>.
           </p>
           {spas.length === 0 ? (
             <div className="po-empty" style={{ marginTop: 28 }}>
