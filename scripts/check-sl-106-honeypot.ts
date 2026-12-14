@@ -1,23 +1,59 @@
 // Run: node --experimental-strip-types scripts/check-sl-106-honeypot.ts   (SL-106)
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 
+const companyHoneypotPatterns: { re: RegExp; label: string }[] = [
+  { re: /name="company"/, label: 'name="company"' },
+  { re: /fd\.get\("company"\)/, label: 'fd.get("company")' },
+  { re: /d\.company/, label: "d.company" },
+  { re: /company\?: unknown/, label: "company?: unknown" },
+];
+
+const walkSrcTs = (dir: string): string[] => {
+  const out: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const abs = join(dir, name);
+    if (statSync(abs).isDirectory()) out.push(...walkSrcTs(abs));
+    else if (name.endsWith(".ts") || name.endsWith(".tsx")) out.push(abs);
+  }
+  return out;
+};
+
+const extractSlHpBranchBlock = (routeTs: string): string => {
+  const branchHead = 'if (typeof d.sl_hp === "string" && d.sl_hp.trim())';
+  const idx = routeTs.indexOf(branchHead);
+  assert.ok(idx >= 0, "route.ts must have sl_hp honeypot if-branch");
+  const braceOpen = routeTs.indexOf("{", idx + branchHead.length);
+  assert.ok(braceOpen >= 0, "honeypot branch must open a block");
+  let depth = 0;
+  for (let i = braceOpen; i < routeTs.length; i++) {
+    if (routeTs[i] === "{") depth++;
+    else if (routeTs[i] === "}") {
+      depth--;
+      if (depth === 0) return routeTs.slice(idx, i + 1);
+    }
+  }
+  throw new Error("unclosed sl_hp honeypot branch block");
+};
+
 const routeTs = read("src/app/api/lead/route.ts");
 assert.match(routeTs, /sl_hp\?: unknown; \/\/ honeypot/, "route.ts Payload must declare sl_hp honeypot field");
-assert.doesNotMatch(routeTs, /company\?: unknown; \/\/ honeypot/, "route.ts must not use company honeypot field");
-assert.match(routeTs, /typeof d\.sl_hp === "string" && d\.sl_hp\.trim\(\)/, "route.ts must check d.sl_hp in honeypot branch");
-assert.doesNotMatch(routeTs, /d\.company/, "route.ts must not reference d.company for honeypot");
-assert.match(
-  routeTs,
-  /lead\.honeypot_drop[\s\S]*return NextResponse\.json\(\{ success: true \}\)/,
-  "route.ts honeypot drop must log lead.honeypot_drop before fake success return",
-);
-assert.match(routeTs, /marker: "sl_hp"/, "honeypot drop log must include marker sl_hp");
+
+const honeypotBranch = extractSlHpBranchBlock(routeTs);
+assert.match(honeypotBranch, /console\.warn/, "honeypot branch must log via console.warn");
+const logEventIdx = honeypotBranch.indexOf('event: "lead.honeypot_drop"');
+const logMarkerIdx = honeypotBranch.indexOf('marker: "sl_hp"');
+const fakeSuccessIdx = honeypotBranch.indexOf("return NextResponse.json({ success: true })");
+assert.ok(logEventIdx >= 0, "honeypot branch must log event lead.honeypot_drop");
+assert.ok(logMarkerIdx >= 0, "honeypot branch log must include marker sl_hp");
+assert.ok(fakeSuccessIdx >= 0, "honeypot branch must return fake success");
+assert.ok(logEventIdx < fakeSuccessIdx, "lead.honeypot_drop log must precede fake success return inside branch");
+assert.ok(logMarkerIdx < fakeSuccessIdx, "marker sl_hp must precede fake success return inside branch");
 
 const formPaths = [
   "src/components/LeadForm.tsx",
@@ -31,8 +67,14 @@ for (const rel of formPaths) {
   const src = read(rel);
   assert.match(src, /name="sl_hp"/, `${rel} hidden input must use name="sl_hp"`);
   assert.match(src, /fd\.get\("sl_hp"\)/, `${rel} payload must read sl_hp from form data`);
-  assert.doesNotMatch(src, /name="company"/, `${rel} must not use name="company" honeypot`);
-  assert.doesNotMatch(src, /fd\.get\("company"\)/, `${rel} must not read company honeypot`);
+}
+
+for (const abs of walkSrcTs(join(root, "src"))) {
+  const src = readFileSync(abs, "utf8");
+  const rel = relative(root, abs);
+  for (const { re, label } of companyHoneypotPatterns) {
+    assert.doesNotMatch(src, re, `${rel} must not contain company honeypot pattern ${label}`);
+  }
 }
 
 console.log("check-sl-106-honeypot: ok");
