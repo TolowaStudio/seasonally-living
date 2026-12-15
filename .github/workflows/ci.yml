@@ -51,4 +51,14 @@ jobs:
           done
 
       - name: Build
+        # SL-82: dummy analytics values prove the build bakes them in (verified in the next step).
+        env:
+          NEXT_PUBLIC_POSTHOG_KEY: phc_ci_dummy_key_not_real
+          NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ci-dummy-verification-token
         run: npm run build
+
+      - name: Built output carries PostHog key and GSC meta (SL-82)
+        env:
+          NEXT_PUBLIC_POSTHOG_KEY: phc_ci_dummy_key_not_real
+          NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ci-dummy-verification-token
+        run: node scripts/verify-sl-82-built.mjs

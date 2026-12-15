@@ -3,6 +3,7 @@
 // Docker build arg (see Dockerfile), then redeploy. With none set, no tag script loads and no request is made.
 //
 // Safe to import from server and client code. No secrets here (META_CAPI_TOKEN lives in meta-capi.ts only).
+import { BAKED_POSTHOG_HOST } from "./analytics-baked.ts";
 
 const clean = (v: string | undefined) => {
   const t = (v ?? "").trim();
@@ -33,7 +34,9 @@ export const tracking = {
   } as Record<ConversionName, string | undefined>,
   metaPixelId: clean(process.env.NEXT_PUBLIC_META_PIXEL_ID),
   posthogKey: clean(process.env.NEXT_PUBLIC_POSTHOG_KEY),
-  posthogHost: clean(process.env.NEXT_PUBLIC_POSTHOG_HOST) ?? "https://us.i.posthog.com",
+  posthogHost: clean(process.env.NEXT_PUBLIC_POSTHOG_HOST) ?? BAKED_POSTHOG_HOST,
+  /** Search Console URL-prefix verification token, rendered as <meta name="google-site-verification">. */
+  googleSiteVerification: clean(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION),
   /** What Google tags assume before the visitor chooses. "denied" unless explicitly "granted". */
   consentDefault: process.env.NEXT_PUBLIC_CONSENT_DEFAULT === "granted" ? ("granted" as const) : ("denied" as const),
 };

@@ -9,6 +9,7 @@ import Tracking from "@/components/Tracking";
 import JsonLd from "@/components/JsonLd";
 import AttributionCapture from "@/components/AttributionCapture";
 import { getSiteUrl, site } from "@/lib/site";
+import { tracking } from "@/lib/tracking-config";
 import { getAreas, getPage, getSettings } from "@/lib/sanity";
 import { cloudinaryUrl, localBusinessJsonLd, ogImageMeta } from "@/lib/seo";
 import type { HomeContent } from "@/content/types";
@@ -42,6 +43,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: site.name, locale: "en_US", images: [ogImageMeta("home", "Seasonally Living: hot tubs, swim spas, pools and Stûv fireplaces in Wenatchee")] },
   twitter: { card: "summary_large_image" },
   robots: process.env.NEXT_PUBLIC_NOINDEX === "1" ? { index: false, follow: false } : undefined,
+  verification: tracking.googleSiteVerification ? { google: tracking.googleSiteVerification } : undefined,
 };
 
 export const viewport: Viewport = { themeColor: "#f2f2ef" };
