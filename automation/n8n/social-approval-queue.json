@@ -114,7 +114,7 @@
           "parameters": [
             {
               "name": "query",
-              "value": "*[_type == \"post\" && status in [\"approved\",\"scheduled\"] && (!defined(publishAt) || dateTime(publishAt) <= dateTime(now())) && (!defined(needsConfirm) || count(needsConfirm) == 0)]{_id, title, \"slug\": slug.current, heroImage, \"channels\": coalesce(channels, []), social, \"results\": coalesce(results, {}), \"hasArticle\": count(coalesce(body, [])) > 0} | order(publishAt asc)[0...5]"
+              "value": "*[_type == \"post\" && status in [\"approved\",\"scheduled\"] && (!defined(publishAt) || dateTime(publishAt) <= dateTime(now())) && (!defined(needsConfirm) || count(needsConfirm) == 0) && count(*[_type == \"postState\" && _id == \"postState-\" + ^._id && (state in [\"claimed\",\"posted\"] || (state == \"failed\" && failedRev == ^._rev))]) == 0]{_id, _rev, title, \"slug\": slug.current, heroImage, \"channels\": coalesce(channels, []), social, \"results\": coalesce(*[_type == \"postState\" && _id == \"postState-\" + ^._id][0]{facebookUrl, instagramUrl, gbpUrl, postedAt}, {}), \"hasArticle\": count(coalesce(body, [])) > 0} | order(publishAt asc)[0...5]"
             },
             {
               "name": "perspective",
@@ -136,7 +136,8 @@
           "id": "REPLACE_AFTER_IMPORT",
           "name": "Seasonally Living: Sanity token"
         }
-      }
+      },
+      "notes": "Reads the post (editor-owned) and, separately, its postState-<id> document (automation-owned: result links, claim, failure). A post is skipped while claimed, once posted, or after a failure until the post itself is edited and published again (new _rev). Nothing is ever written to the post."
     },
     {
       "parameters": {
@@ -155,7 +156,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "\nconst cfg = $('Config').first().json;\nconst p = $json;\nconst s = p.social || {};\nconst problems = [];\nconst text = [s.facebook, s.instagram && s.instagram.caption, s.gbp && s.gbp.text].filter(Boolean).join('\\n');\nif (/\\[\\[|TODO|lorem/i.test(text)) problems.push('Still has an [[ADD]] / TODO placeholder in the social text');\nconst channels = p.channels.length ? p.channels : ['facebook', 'instagram', 'gbp'];\nconst want = (c) => channels.includes(c) && !(p.results && p.results[c === 'gbp' ? 'gbpUrl' : c + 'Url']);\nconst hashtags = ((s.instagram && s.instagram.hashtags) || []).slice(0, 10);\nconst igCaption = ((s.instagram && s.instagram.caption) || '').trim() + (hashtags.length ? '\\n\\n' + hashtags.join(' ') : '');\nif (want('facebook') && !(s.facebook || '').trim()) problems.push('Facebook text is empty');\nif (want('instagram') && !igCaption.trim()) problems.push('Instagram caption is empty');\nif (want('instagram') && igCaption.length > 2200) problems.push('Instagram caption is over 2,200 characters');\nif (want('gbp') && !((s.gbp && s.gbp.text) || '').trim()) problems.push('Google post text is empty');\nif (want('gbp') && ((s.gbp && s.gbp.text) || '').length > 1500) problems.push('Google post is over 1,500 characters');\nconst img = (t) => 'https://res.cloudinary.com/tolowa-studio/image/upload/' + t + '/' + p.heroImage;\nconst articleUrl = p.hasArticle ? cfg.siteUrl + '/journal/' + p.slug : cfg.siteUrl + '/visit';\nreturn {\n  json: {\n    id: p._id, title: p.title, slug: p.slug, articleUrl, hasArticle: p.hasArticle,\n    problems,\n    wantFacebook: want('facebook'), wantInstagram: want('instagram'), wantGbp: want('gbp'),\n    facebookMessage: (s.facebook || '').trim(), instagramCaption: igCaption,\n    gbpText: ((s.gbp && s.gbp.text) || '').trim(), gbpCta: (s.gbp && s.gbp.cta) || 'LEARN_MORE',\n    imageFacebook: img('f_jpg,q_auto,c_fill,ar_1.91:1,w_1200'),\n    imageInstagram: img('f_jpg,q_auto,c_fill,ar_4:5,w_1080'),\n    imageGbp: img('f_jpg,q_auto,c_fill,ar_4:3,w_1200'),\n    results: p.results || {}, errors: [],\n  },\n};"
+        "jsCode": "\nconst cfg = $('Config').first().json;\nconst p = $json;\nconst s = p.social || {};\nconst problems = [];\nconst text = [s.facebook, s.instagram && s.instagram.caption, s.gbp && s.gbp.text].filter(Boolean).join('\\n');\nif (/\\[\\[|TODO|lorem/i.test(text)) problems.push('Still has an [[ADD]] / TODO placeholder in the social text');\nconst channels = p.channels.length ? p.channels : ['facebook', 'instagram', 'gbp'];\nconst want = (c) => channels.includes(c) && !(p.results && p.results[c === 'gbp' ? 'gbpUrl' : c + 'Url']);\nconst hashtags = ((s.instagram && s.instagram.hashtags) || []).slice(0, 10);\nconst igCaption = ((s.instagram && s.instagram.caption) || '').trim() + (hashtags.length ? '\\n\\n' + hashtags.join(' ') : '');\nif (want('facebook') && !(s.facebook || '').trim()) problems.push('Facebook text is empty');\nif (want('instagram') && !igCaption.trim()) problems.push('Instagram caption is empty');\nif (want('instagram') && igCaption.length > 2200) problems.push('Instagram caption is over 2,200 characters');\nif (want('gbp') && !((s.gbp && s.gbp.text) || '').trim()) problems.push('Google post text is empty');\nif (want('gbp') && ((s.gbp && s.gbp.text) || '').length > 1500) problems.push('Google post is over 1,500 characters');\nconst img = (t) => 'https://res.cloudinary.com/tolowa-studio/image/upload/' + t + '/' + p.heroImage;\nconst articleUrl = p.hasArticle ? cfg.siteUrl + '/journal/' + p.slug : cfg.siteUrl + '/visit';\nreturn {\n  json: {\n    id: p._id, rev: p._rev, title: p.title, slug: p.slug, articleUrl, hasArticle: p.hasArticle,\n    problems,\n    wantFacebook: want('facebook'), wantInstagram: want('instagram'), wantGbp: want('gbp'),\n    facebookMessage: (s.facebook || '').trim(), instagramCaption: igCaption,\n    gbpText: ((s.gbp && s.gbp.text) || '').trim(), gbpCta: (s.gbp && s.gbp.cta) || 'LEARN_MORE',\n    imageFacebook: img('f_jpg,q_auto,c_fill,ar_1.91:1,w_1200'),\n    imageInstagram: img('f_jpg,q_auto,c_fill,ar_4:5,w_1080'),\n    imageGbp: img('f_jpg,q_auto,c_fill,ar_4:3,w_1200'),\n    results: p.results || {}, errors: [],\n  },\n};"
       },
       "id": "5e1a7c00-0000-4000-8000-000000000015",
       "name": "Guard and build payloads",
@@ -242,8 +243,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1320,
-        400
+        2640,
+        300
       ]
     },
     {
@@ -325,7 +326,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "\nconst prev = $('Post to Facebook?').item.json;\nconst res = $json;\nif (res.error || !res.id) return { json: { ...prev, errors: [...prev.errors, 'Facebook: ' + (res.error && (res.error.message || JSON.stringify(res.error)) || 'no post id returned')] } };\nconst url = 'https://www.facebook.com/' + res.id;\nreturn { json: { ...prev, results: { ...prev.results, facebookUrl: url }, persist: [{ patch: { id: prev.id, setIfMissing: { results: {} } } }, { patch: { id: prev.id, set: { 'results.facebookUrl': url } } }] } };"
+        "jsCode": "\nconst prev = $('Post to Facebook?').item.json;\nconst res = $json;\nif (res.error || !res.id) return { json: { ...prev, errors: [...prev.errors, 'Facebook: ' + (res.error && (res.error.message || JSON.stringify(res.error)) || 'no post id returned')] } };\nconst url = 'https://www.facebook.com/' + res.id;\nreturn { json: { ...prev, results: { ...prev.results, facebookUrl: url }, persist: [{ createIfNotExists: { _id: 'postState-' + prev.id, _type: 'postState', postId: prev.id } }, { patch: { id: 'postState-' + prev.id, set: { facebookUrl: url } } }] } };"
       },
       "id": "5e1a7c00-0000-4000-8000-000000000024",
       "name": "Facebook result",
@@ -506,7 +507,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "\nconst prev = $('Post to Instagram?').item.json;\nconst created = $('Instagram: create media').item.json;\nconst published = $('Instagram: publish media').item.json;\nconst link = $json;\nif (created.error || !created.id) return { json: { ...prev, errors: [...prev.errors, 'Instagram (create): ' + (created.error && (created.error.message || JSON.stringify(created.error)) || 'no media id returned')] } };\n// A retry after a lost response hits an already-published container: Instagram then says so. That means the photo IS live, so do not send the post back to Draft (a re-approval would create a second copy).\nconst msg = published.error ? String(published.error.message || JSON.stringify(published.error)) : '';\nconst alreadyLive = /already (been )?published/i.test(msg);\nif (!alreadyLive && (published.error || !published.id)) return { json: { ...prev, errors: [...prev.errors, 'Instagram (publish): ' + (msg || 'no media id returned')] } };\n// The photo is live even if the permalink lookup failed; keep a usable link.\nconst url = (!alreadyLive && link && link.permalink) || 'https://www.instagram.com/';\nreturn { json: { ...prev, results: { ...prev.results, instagramUrl: url }, persist: [{ patch: { id: prev.id, setIfMissing: { results: {} } } }, { patch: { id: prev.id, set: { 'results.instagramUrl': url } } }] } };"
+        "jsCode": "\nconst prev = $('Post to Instagram?').item.json;\nconst created = $('Instagram: create media').item.json;\nconst published = $('Instagram: publish media').item.json;\nconst link = $json;\nif (created.error || !created.id) return { json: { ...prev, errors: [...prev.errors, 'Instagram (create): ' + (created.error && (created.error.message || JSON.stringify(created.error)) || 'no media id returned')] } };\n// A retry after a lost response hits an already-published container: Instagram then says so. That means the photo IS live, so do not send the post back to Draft (a re-approval would create a second copy).\nconst msg = published.error ? String(published.error.message || JSON.stringify(published.error)) : '';\nconst alreadyLive = /already (been )?published/i.test(msg);\nif (!alreadyLive && (published.error || !published.id)) return { json: { ...prev, errors: [...prev.errors, 'Instagram (publish): ' + (msg || 'no media id returned')] } };\n// The photo is live even if the permalink lookup failed; keep a usable link.\nconst url = (!alreadyLive && link && link.permalink) || 'https://www.instagram.com/';\nreturn { json: { ...prev, results: { ...prev.results, instagramUrl: url }, persist: [{ createIfNotExists: { _id: 'postState-' + prev.id, _type: 'postState', postId: prev.id } }, { patch: { id: 'postState-' + prev.id, set: { instagramUrl: url } } }] } };"
       },
       "id": "5e1a7c00-0000-4000-8000-000000000031",
       "name": "Instagram result",
@@ -585,7 +586,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "\nconst prev = $('Post to Google?').item.json;\nconst res = $json;\nif (res.error || !res.name) return { json: { ...prev, errors: [...prev.errors, 'Google: ' + (res.error && (res.error.message || JSON.stringify(res.error)) || 'no post name returned')] } };\nconst url = res.searchUrl || ('https://business.google.com/posts/l/' + res.name);\nreturn { json: { ...prev, results: { ...prev.results, gbpUrl: url }, persist: [{ patch: { id: prev.id, setIfMissing: { results: {} } } }, { patch: { id: prev.id, set: { 'results.gbpUrl': url } } }] } };"
+        "jsCode": "\nconst prev = $('Post to Google?').item.json;\nconst res = $json;\nif (res.error || !res.name) return { json: { ...prev, errors: [...prev.errors, 'Google: ' + (res.error && (res.error.message || JSON.stringify(res.error)) || 'no post name returned')] } };\nconst url = res.searchUrl || ('https://business.google.com/posts/l/' + res.name);\nreturn { json: { ...prev, results: { ...prev.results, gbpUrl: url }, persist: [{ createIfNotExists: { _id: 'postState-' + prev.id, _type: 'postState', postId: prev.id } }, { patch: { id: 'postState-' + prev.id, set: { gbpUrl: url } } }] } };"
       },
       "id": "5e1a7c00-0000-4000-8000-000000000035",
       "name": "Google result",
@@ -599,7 +600,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "\nconst r = $json;\nconst failed = r.errors.length > 0 || r.problems.length > 0;\nconst set = {};\nif (r.problems.length) {\n  // Never posted: back to Draft with the reason, so it cannot loop.\n  set['results.lastError'] = 'Not posted: ' + r.problems.join('; ');\n  set.status = 'draft';\n} else {\n  if (r.results.facebookUrl) set['results.facebookUrl'] = r.results.facebookUrl;\n  if (r.results.instagramUrl) set['results.instagramUrl'] = r.results.instagramUrl;\n  if (r.results.gbpUrl) set['results.gbpUrl'] = r.results.gbpUrl;\n  set['results.postedAt'] = new Date().toISOString();\n  set['results.lastError'] = failed ? r.errors.join(' | ') : '';\n  // Success -> published. Any failure -> back to Draft so it can't loop; channels that worked keep their links and are skipped next time.\n  set.status = failed ? 'draft' : 'published';\n}\nreturn { json: { ...r, failed, patch: [\n  { patch: { id: r.id, setIfMissing: { results: {} } } },\n  { patch: { id: r.id, set } },\n] } };"
+        "jsCode": "\nconst r = $json;\nconst failed = r.errors.length > 0 || r.problems.length > 0;\nconst sid = 'postState-' + r.id;\nconst set = {};\nconst unset = ['claimedAt', 'claimedBy'];\nif (r.problems.length) {\n  // Never posted: recorded as failed for this revision of the post, so it cannot loop. The post itself is not touched.\n  set.lastError = 'Not posted: ' + r.problems.join('; ');\n  set.state = 'failed';\n  set.failedRev = r.rev;\n} else {\n  if (r.results.facebookUrl) set.facebookUrl = r.results.facebookUrl;\n  if (r.results.instagramUrl) set.instagramUrl = r.results.instagramUrl;\n  if (r.results.gbpUrl) set.gbpUrl = r.results.gbpUrl;\n  set.postedAt = new Date().toISOString();\n  set.lastError = failed ? r.errors.join(' | ') : '';\n  // Success -> posted. Any failure -> failed for this revision (it is retried only after the post is edited and published again); channels that worked keep their links and are skipped next time.\n  set.state = failed ? 'failed' : 'posted';\n  if (failed) set.failedRev = r.rev; else unset.push('failedRev');\n}\nreturn { json: { ...r, failed, patch: [\n  { createIfNotExists: { _id: sid, _type: 'postState', postId: r.id } },\n  { patch: { id: sid, set, unset } },\n] } };"
       },
       "id": "5e1a7c00-0000-4000-8000-000000000036",
       "name": "Build the Sanity update",
@@ -641,7 +642,7 @@
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 3000,
-      "notes": "Safe to retry: set operations are idempotent."
+      "notes": "Safe to retry: set/unset operations are idempotent. Writes only the postState-<id> document, never the post."
     },
     {
       "parameters": {
@@ -684,7 +685,7 @@
         "sendTo": "={{ $('Config').first().json.alertEmail }}",
         "subject": "={{ 'Social post needs a look: ' + $('Build the Sanity update').item.json.title }}",
         "emailType": "text",
-        "message": "={{ $('Build the Sanity update').item.json.errors.concat($('Build the Sanity update').item.json.problems).join('\\n') + '\\n\\nThe post is back in Draft in the Studio. Anything that did post is not repeated. Fix the problem, then approve it again.' }}",
+        "message": "={{ $('Build the Sanity update').item.json.errors.concat($('Build the Sanity update').item.json.problems).join('\\n') + '\\n\\nThe post stays as it is in the Studio and nothing is posted for it until it is edited and published again. Anything that did post is not repeated. See Where posts went in the Studio for details. Fix the problem, then press Publish on the post again.' }}",
         "options": {}
       },
       "id": "5e1a7c00-0000-4000-8000-000000000040",
@@ -944,6 +945,209 @@
         4640,
         340
       ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "method": "POST",
+        "url": "=https://{{ $('Config').first().json.sanityProject }}.api.sanity.io/v2025-01-01/data/mutate/{{ $('Config').first().json.sanityDataset }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mutations: $json.claimMutations }) }}"
+      },
+      "id": "5e1a7c00-0000-4000-8000-000000000053",
+      "name": "Sanity: claim post",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Seasonally Living: Sanity token"
+        }
+      },
+      "notes": "Exclusive claim. Sends the mutation planned by 'Plan the claim': an exclusive create when the postState document does not exist yet, or a patch guarded by ifRevisionID (the revision just read) when it does. If two runs race, Sanity applies one and rejects the other (HTTP 409), and only the run whose save succeeded goes on to post. Never retried on purpose: a retry after a lost response would be rejected and read as a lost claim, which is the safe outcome. A claim that is never cleared means a run crashed mid-post: see 'Releasing a stuck claim' in automation/README.md."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nreturn { json: $('Guard and build payloads').item.json };"
+      },
+      "id": "5e1a7c00-0000-4000-8000-000000000054",
+      "name": "Restore after claim",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "timeout": 30000
+        },
+        "method": "GET",
+        "url": "=https://{{ $('Config').first().json.sanityProject }}.api.sanity.io/v2025-01-01/data/query/{{ $('Config').first().json.sanityDataset }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "*[_id == $sid][0]{_rev, state, failedRev}"
+            },
+            {
+              "name": "$sid",
+              "value": "={{ JSON.stringify('postState-' + $json.id) }}"
+            },
+            {
+              "name": "perspective",
+              "value": "published"
+            }
+          ]
+        }
+      },
+      "id": "5e1a7c00-0000-4000-8000-000000000055",
+      "name": "Sanity: read post state",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Seasonally Living: Sanity token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "notes": "Reads the revision and state of postState-<id> immediately before claiming it. The claim is guarded by this revision, so anything that changed it since (another run) makes the claim fail."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\n// Decide how to claim this post. Never decides to post: it only builds the claim mutation, and the Sanity write that follows is what is atomic.\nconst post = $('Guard and build payloads').item.json;\nconst cur = $json.result;\nconst sid = 'postState-' + post.id;\nconst mine = { state: 'claimed', claimedAt: new Date().toISOString(), claimedBy: String($execution.id) };\nlet claimMutations = [];\nlet skipped = '';\nif (!cur) {\n  // No state document yet: an exclusive create. If another run creates it first, Sanity rejects this one.\n  claimMutations = [{ create: { _id: sid, _type: 'postState', postId: post.id, ...mine } }];\n} else if (cur.state === 'claimed' || cur.state === 'posted') {\n  skipped = 'already ' + cur.state;\n} else if (cur.state === 'failed' && cur.failedRev === post.rev) {\n  skipped = 'already failed at this revision';\n} else {\n  // A state document exists (links saved, or failed at an older revision): patch it only if nobody has changed it since it was read.\n  claimMutations = [{ patch: { id: sid, ifRevisionID: cur._rev, set: mine } }];\n}\nreturn { json: { ...post, claimMutations, skipped } };\n"
+      },
+      "id": "5e1a7c00-0000-4000-8000-000000000056",
+      "name": "Plan the claim",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ],
+      "notes": "Builds the claim mutation from the state just read (see 'Sanity: read post state'). If the post is already claimed, posted, or failed at this revision, there is nothing to claim and the run stops for this post."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5e1a7c00-0000-4000-8000-000000000058",
+              "leftValue": "={{ $json.claimMutations.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5e1a7c00-0000-4000-8000-000000000057",
+      "name": "Anything to claim?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "5e1a7c00-0000-4000-8000-000000000059",
+      "name": "Stop: already claimed or posted",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        160
+      ],
+      "notes": "Another run has this post, or it is already posted. Nothing is sent and nothing is written."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5e1a7c00-0000-4000-8000-000000000061",
+              "leftValue": "={{ $json.statusCode >= 200 && $json.statusCode < 300 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5e1a7c00-0000-4000-8000-000000000060",
+      "name": "Won the claim?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "5e1a7c00-0000-4000-8000-000000000062",
+      "name": "Stop: another run claimed it first",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        160
+      ],
+      "notes": "Sanity rejected the claim (the state document was created or changed by another run). That run posts it; this one sends nothing and writes nothing."
     }
   ],
   "connections": {
@@ -1013,7 +1217,7 @@
         ],
         [
           {
-            "node": "Problems found?",
+            "node": "Sanity: read post state",
             "type": "main",
             "index": 0
           }
@@ -1338,6 +1542,86 @@
         [
           {
             "node": "Email the approvers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanity: claim post": {
+      "main": [
+        [
+          {
+            "node": "Won the claim?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore after claim": {
+      "main": [
+        [
+          {
+            "node": "Problems found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanity: read post state": {
+      "main": [
+        [
+          {
+            "node": "Plan the claim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan the claim": {
+      "main": [
+        [
+          {
+            "node": "Anything to claim?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything to claim?": {
+      "main": [
+        [
+          {
+            "node": "Sanity: claim post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: already claimed or posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Won the claim?": {
+      "main": [
+        [
+          {
+            "node": "Restore after claim",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: another run claimed it first",
             "type": "main",
             "index": 0
           }

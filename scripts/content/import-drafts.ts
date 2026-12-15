@@ -9,6 +9,7 @@
 // (createIfNotExists); the draft metadata is stripped. The token needs write access to project 83r23z7t.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { POST_STATE_KEYS } from "../../src/lib/journal-state.ts";
 
 const PROJECT = "83r23z7t";
 const DATASET = "production";
@@ -25,6 +26,7 @@ const docs = files.map((f) => {
   const { _draftMeta, ...doc } = JSON.parse(readFileSync(f, "utf8")) as Record<string, unknown> & { _draftMeta?: unknown; slug: { current: string }; status: string; title: string; needsConfirm?: string[] };
   void _draftMeta;
   if (doc._type !== "post") throw new Error(`${f}: not a post document`);
+  for (const k of POST_STATE_KEYS) if (k in doc) throw new Error(`${f}: "${k}" is posting state; it lives in the postState document, never in a post`);
   if (doc.status !== "draft") throw new Error(`${f}: status is "${doc.status}"; only drafts can be imported`);
   return { file: f, doc: { _id: `post-${doc.slug.current}`, ...doc } };
 });

@@ -82,6 +82,7 @@ export default defineConfig({
             S.documentTypeListItem("simplePage").title("Visit & note pages"),
             S.divider(),
             S.documentTypeListItem("post").title("Journal & social posts"),
+            S.documentTypeListItem("postState").title("Where posts went (automatic, read-only)"),
           ]),
     }),
   ],
@@ -91,7 +92,7 @@ export default defineConfig({
     templates: (templates) =>
       templates.filter(
         ({ schemaType }) =>
-          !SINGLETONS.some((s) => s.type === schemaType) && schemaType !== "landingPage" && schemaType !== "serviceAreaPage",
+          !SINGLETONS.some((s) => s.type === schemaType) && schemaType !== "landingPage" && schemaType !== "serviceAreaPage" && schemaType !== "postState",
       ),
   },
 });

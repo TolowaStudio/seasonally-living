@@ -6,7 +6,7 @@
 // TODO-confirm markers: every shop-specific claim in these defaults is listed in the PR for
 // Cam & Susan to check. Marked in code with `TODO-confirm` comments, not in the published copy.
 
-export type JournalStatus = "draft" | "approved" | "scheduled" | "published";
+export type JournalStatus = "draft" | "approved" | "scheduled" | "published" | "hidden";
 export type JournalSeason = "winter" | "spring" | "summer" | "fall" | "year-round";
 export type GbpCta = "LEARN_MORE" | "CALL" | "BOOK" | "ORDER" | "SHOP" | "SIGN_UP";
 
@@ -41,7 +41,7 @@ export type JournalPost = {
   body: PortableBlock[];
   social?: SocialVariants;
   status: JournalStatus;
-  /** True once any channel has a posted link: the post stays on the site even if it was sent back to Draft, so a live Facebook link never 404s. */
+  /** True once any channel has a posted link (read from the separate postState document): the post stays on the site even if it was sent back to Draft, so a live Facebook link never 404s. Status "hidden" overrides this. */
   posted?: boolean;
   /** ISO date/time. Posts with a future value stay off the site and out of the queue. */
   publishAt?: string;
