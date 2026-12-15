@@ -1,6 +1,9 @@
 # Cloud Build for the Cloud Run image (TS-4981). NEXT_PUBLIC_* values are baked in at build time.
 #   gcloud builds submit --project=tolowa-studio --region=us-west1 --config=cloudbuild.yaml \
-#     --substitutions=_TAG=$(git rev-parse --short HEAD),_GA4_ID=G-XXXX,_POSTHOG_KEY=phc_xxx
+#     --substitutions=_TAG=$(git rev-parse --short HEAD),_POSTHOG_KEY=phc_xxx,_GOOGLE_SITE_VERIFICATION=xxx
+# SL-82: the PostHog key and Search Console token are never stored in the repo. Set them as substitutions on
+# the Cloud Build trigger. The first step fails the build if either is missing, so an image that silently
+# ships without analytics or without the verification meta tag cannot be built.
 substitutions:
   _IMAGE: us-west1-docker.pkg.dev/tolowa-studio/cloud-run-source-deploy/seasonally-living
   _TAG: manual
@@ -9,7 +12,21 @@ substitutions:
   _GA4_ID: ""
   _POSTHOG_KEY: ""
   _POSTHOG_HOST: https://us.i.posthog.com
+  _GOOGLE_SITE_VERIFICATION: ""
 steps:
+  - name: gcr.io/cloud-builders/docker
+    id: require-analytics-substitutions
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        POSTHOG_KEY="$$(printf '%s' "$${POSTHOG_KEY}" | tr -d '[:space:]')"
+        GSC_TOKEN="$$(printf '%s' "$${GSC_TOKEN}" | tr -d '[:space:]')"
+        test -n "$${POSTHOG_KEY}" || { echo "SL-82: _POSTHOG_KEY substitution is empty" >&2; exit 1; }
+        test -n "$${GSC_TOKEN}" || { echo "SL-82: _GOOGLE_SITE_VERIFICATION substitution is empty" >&2; exit 1; }
+    env:
+      - POSTHOG_KEY=${_POSTHOG_KEY}
+      - GSC_TOKEN=${_GOOGLE_SITE_VERIFICATION}
   - name: gcr.io/cloud-builders/docker
     args:
       - build
@@ -20,6 +37,7 @@ steps:
       - --build-arg=NEXT_PUBLIC_GA4_ID=${_GA4_ID}
       - --build-arg=NEXT_PUBLIC_POSTHOG_KEY=${_POSTHOG_KEY}
       - --build-arg=NEXT_PUBLIC_POSTHOG_HOST=${_POSTHOG_HOST}
+      - --build-arg=NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=${_GOOGLE_SITE_VERIFICATION}
       - .
 images:
   - ${_IMAGE}:${_TAG}
