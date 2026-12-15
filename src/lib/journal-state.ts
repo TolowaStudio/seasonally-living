@@ -9,6 +9,11 @@ import type { JournalStatus } from "../content/journal.ts";
 /** Id of the posting-state document for a post. A plain "-" id (not a "." path) so the public site can read it. */
 export const postStateId = (postId: string) => `postState-${postId.replace(/^drafts\./, "")}`;
 
+/** Every field that belongs to the postState document. A post (or an imported draft) must never carry one. */
+export const POST_STATE_KEYS = [
+  "results", "posted", "postState", "state", "facebookUrl", "instagramUrl", "gbpUrl", "postedAt", "lastError", "claimedAt", "claimedBy", "failedRev",
+] as const;
+
 /** Statuses a person sets on the post. "hidden" takes an already-posted article off the site without unpublishing the post. */
 export const POST_STATUSES: JournalStatus[] = ["draft", "approved", "scheduled", "published", "hidden"];
 const VISIBLE: JournalStatus[] = ["approved", "scheduled", "published"];

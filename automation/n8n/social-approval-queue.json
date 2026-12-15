@@ -243,8 +243,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1320,
-        400
+        2640,
+        300
       ]
     },
     {
@@ -949,7 +949,13 @@
     {
       "parameters": {
         "options": {
-          "timeout": 30000
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
         },
         "method": "POST",
         "url": "=https://{{ $('Config').first().json.sanityProject }}.api.sanity.io/v2025-01-01/data/mutate/{{ $('Config').first().json.sanityDataset }}",
@@ -958,14 +964,71 @@
         "sendBody": true,
         "contentType": "json",
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ mutations: [ { createIfNotExists: { _id: 'postState-' + $json.id, _type: 'postState', postId: $json.id } }, { patch: { id: 'postState-' + $json.id, set: { state: 'claimed', claimedAt: $now.toISO(), claimedBy: String($execution.id) } } } ] }) }}"
+        "jsonBody": "={{ JSON.stringify({ mutations: $json.claimMutations }) }}"
       },
       "id": "5e1a7c00-0000-4000-8000-000000000053",
       "name": "Sanity: claim post",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1540,
+        1980,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Seasonally Living: Sanity token"
+        }
+      },
+      "notes": "Exclusive claim. Sends the mutation planned by 'Plan the claim': an exclusive create when the postState document does not exist yet, or a patch guarded by ifRevisionID (the revision just read) when it does. If two runs race, Sanity applies one and rejects the other (HTTP 409), and only the run whose save succeeded goes on to post. Never retried on purpose: a retry after a lost response would be rejected and read as a lost claim, which is the safe outcome. A claim that is never cleared means a run crashed mid-post: see 'Releasing a stuck claim' in automation/README.md."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nreturn { json: $('Guard and build payloads').item.json };"
+      },
+      "id": "5e1a7c00-0000-4000-8000-000000000054",
+      "name": "Restore after claim",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "timeout": 30000
+        },
+        "method": "GET",
+        "url": "=https://{{ $('Config').first().json.sanityProject }}.api.sanity.io/v2025-01-01/data/query/{{ $('Config').first().json.sanityDataset }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "*[_id == $sid][0]{_rev, state, failedRev}"
+            },
+            {
+              "name": "$sid",
+              "value": "={{ JSON.stringify('postState-' + $json.id) }}"
+            },
+            {
+              "name": "perspective",
+              "value": "published"
+            }
+          ]
+        }
+      },
+      "id": "5e1a7c00-0000-4000-8000-000000000055",
+      "name": "Sanity: read post state",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
         300
       ],
       "credentials": {
@@ -977,21 +1040,114 @@
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 2000,
-      "notes": "Claim marker, written to the postState-<id> document BEFORE anything is sent. The due query skips claimed posts, so an overlapping run cannot pick the same post. If this save fails the run stops here and nothing is posted. A claim is cleared by 'Build the Sanity update'; a claim that is never cleared means a run crashed mid-post: check the three channels, then delete that postState document to release it."
+      "notes": "Reads the revision and state of postState-<id> immediately before claiming it. The claim is guarded by this revision, so anything that changed it since (another run) makes the claim fail."
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "\nreturn { json: $('Problems found?').item.json };"
+        "jsCode": "\n// Decide how to claim this post. Never decides to post: it only builds the claim mutation, and the Sanity write that follows is what is atomic.\nconst post = $('Guard and build payloads').item.json;\nconst cur = $json.result;\nconst sid = 'postState-' + post.id;\nconst mine = { state: 'claimed', claimedAt: new Date().toISOString(), claimedBy: String($execution.id) };\nlet claimMutations = [];\nlet skipped = '';\nif (!cur) {\n  // No state document yet: an exclusive create. If another run creates it first, Sanity rejects this one.\n  claimMutations = [{ create: { _id: sid, _type: 'postState', postId: post.id, ...mine } }];\n} else if (cur.state === 'claimed' || cur.state === 'posted') {\n  skipped = 'already ' + cur.state;\n} else if (cur.state === 'failed' && cur.failedRev === post.rev) {\n  skipped = 'already failed at this revision';\n} else {\n  // A state document exists (links saved, or failed at an older revision): patch it only if nobody has changed it since it was read.\n  claimMutations = [{ patch: { id: sid, ifRevisionID: cur._rev, set: mine } }];\n}\nreturn { json: { ...post, claimMutations, skipped } };\n"
       },
-      "id": "5e1a7c00-0000-4000-8000-000000000054",
-      "name": "Restore after claim",
+      "id": "5e1a7c00-0000-4000-8000-000000000056",
+      "name": "Plan the claim",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ],
+      "notes": "Builds the claim mutation from the state just read (see 'Sanity: read post state'). If the post is already claimed, posted, or failed at this revision, there is nothing to claim and the run stops for this post."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5e1a7c00-0000-4000-8000-000000000058",
+              "leftValue": "={{ $json.claimMutations.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5e1a7c00-0000-4000-8000-000000000057",
+      "name": "Anything to claim?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
       "position": [
         1760,
         300
       ]
+    },
+    {
+      "parameters": {},
+      "id": "5e1a7c00-0000-4000-8000-000000000059",
+      "name": "Stop: already claimed or posted",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        160
+      ],
+      "notes": "Another run has this post, or it is already posted. Nothing is sent and nothing is written."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5e1a7c00-0000-4000-8000-000000000061",
+              "leftValue": "={{ $json.statusCode >= 200 && $json.statusCode < 300 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5e1a7c00-0000-4000-8000-000000000060",
+      "name": "Won the claim?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "5e1a7c00-0000-4000-8000-000000000062",
+      "name": "Stop: another run claimed it first",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        160
+      ],
+      "notes": "Sanity rejected the claim (the state document was created or changed by another run). That run posts it; this one sends nothing and writes nothing."
     }
   ],
   "connections": {
@@ -1061,7 +1217,7 @@
         ],
         [
           {
-            "node": "Problems found?",
+            "node": "Sanity: read post state",
             "type": "main",
             "index": 0
           }
@@ -1079,7 +1235,7 @@
         ],
         [
           {
-            "node": "Sanity: claim post",
+            "node": "Post to Facebook?",
             "type": "main",
             "index": 0
           }
@@ -1396,7 +1552,7 @@
       "main": [
         [
           {
-            "node": "Restore after claim",
+            "node": "Won the claim?",
             "type": "main",
             "index": 0
           }
@@ -1407,7 +1563,65 @@
       "main": [
         [
           {
-            "node": "Post to Facebook?",
+            "node": "Problems found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanity: read post state": {
+      "main": [
+        [
+          {
+            "node": "Plan the claim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan the claim": {
+      "main": [
+        [
+          {
+            "node": "Anything to claim?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything to claim?": {
+      "main": [
+        [
+          {
+            "node": "Sanity: claim post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: already claimed or posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Won the claim?": {
+      "main": [
+        [
+          {
+            "node": "Restore after claim",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: another run claimed it first",
             "type": "main",
             "index": 0
           }

@@ -73,10 +73,14 @@ Manager (project `tolowa-studio`), never in the JSON or this repo. `metaGraphVer
 ## Failure behaviour (it never loops and never double-posts)
 
 - **Nothing is retried automatically on a publish call.** A retried publish could post twice.
-- **The post is claimed before anything is sent.** A claim marker goes into the post's `postState`
-  document first; the queue skips claimed posts, so an overlapping run cannot pick the same post. If the
-  claim cannot be saved, the run stops and nothing is posted. A claim that is never cleared means a run
-  crashed mid-post: check the three channels, then delete that `postState` document to release it.
+- **The post is claimed, exclusively, before anything is sent.** n8n reads the post's `postState`
+  document and writes a claim marker into it: a create that Sanity rejects if the document already exists,
+  or a patch that Sanity rejects if the document changed since it was read (`ifRevisionID`). When two
+  runs overlap, Sanity applies one claim and rejects the other, and only the run whose claim was
+  accepted goes on to post. The other run stops without sending or writing anything. A post that is
+  already claimed, posted, or failed at its current revision is not claimed at all. If the claim cannot
+  be saved, the run stops and nothing is posted. See "Releasing a stuck claim" below if a claim is never
+  cleared.
 - **Every channel's link is saved to the post's `postState` document the moment that channel posts**
   (before the next channel starts), so a crash later in the run cannot repost it.
 - **A channel fails** (expired token, API error): the `postState` is marked `failed` with the reason in
@@ -141,7 +145,27 @@ curl -X POST https://seasonallyliving.com/api/content/approve \
   single-photo post on Instagram and Google. No video, carousels or stories yet.
 - A post set back to Draft **stays on the site** once any channel has a link (read from its `postState`
   document), so a live Facebook or Instagram link never lands on a 404. Use Status = Hidden to take it down.
-- A `postState` document is only ever written by the n8n workflow. Deleting one by hand (to release a
-  stuck claim) is the one manual step, and it forgets the links: add them back first if a channel posted.
+- A `postState` document is only ever written by the n8n workflow. Releasing a stuck claim is the one
+  manual step; follow "Releasing a stuck claim" below. Do not delete the document: that forgets the links.
+
+### Releasing a stuck claim
+
+A claim stays on a post when a run crashes after claiming it (or its link save failed). The post is then
+held: it is never posted again until you release it.
+
+1. Open the three channels and check whether the post went up on each. In the Studio, "Where posts went"
+   shows the links that were saved.
+2. If a channel posted but its link is missing, add that link first (`facebookUrl`, `instagramUrl` or
+   `gbpUrl`). A channel with a link is skipped on the next run.
+3. Release the claim without touching the links (needs an Editor token in `SANITY_TOKEN`):
+
+   ```bash
+   curl -sS -X POST "https://83r23z7t.api.sanity.io/v2025-01-01/data/mutate/production" \
+     -H "Authorization: Bearer $SANITY_TOKEN" -H "Content-Type: application/json" \
+     -d '{"mutations":[{"patch":{"id":"postState-<post id>","unset":["state","claimedAt","claimedBy"]}}]}'
+   ```
+
+   The queue picks the post up on its next run and posts only the channels that have no link. To keep the
+   post from posting again at all, set `"set":{"state":"posted"}` instead of unsetting `state`.
 - The Sanity dataset is public (published documents are readable by anyone). Never put anything private
   in a post.
