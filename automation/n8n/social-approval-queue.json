@@ -685,7 +685,7 @@
         "sendTo": "={{ $('Config').first().json.alertEmail }}",
         "subject": "={{ 'Social post needs a look: ' + $('Build the Sanity update').item.json.title }}",
         "emailType": "text",
-        "message": "={{ $('Build the Sanity update').item.json.errors.concat($('Build the Sanity update').item.json.problems).join('\\n') + '\\n\\nThe post stays as it is in the Studio and nothing is posted for it until it is edited and published again. Anything that did post is not repeated. Details are under 'Where posts went' in the Studio. Fix the problem, then press Publish on the post again.' }}",
+        "message": "={{ $('Build the Sanity update').item.json.errors.concat($('Build the Sanity update').item.json.problems).join('\\n') + '\\n\\nThe post stays as it is in the Studio and nothing is posted for it until it is edited and published again. Anything that did post is not repeated. See Where posts went in the Studio for details. Fix the problem, then press Publish on the post again.' }}",
         "options": {}
       },
       "id": "5e1a7c00-0000-4000-8000-000000000040",

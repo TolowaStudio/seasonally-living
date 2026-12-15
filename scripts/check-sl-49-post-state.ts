@@ -63,6 +63,18 @@ function run(name: string, $json: Json, byName: Record<string, Json> = {}): Json
   return out.json;
 }
 
+// Evaluate the exact expression from the exported node. No email is sent.
+const message = String(node("Email the approvers").message);
+assert.ok(message.startsWith("={{") && message.endsWith("}}"));
+const alertText = vm.runInNewContext(message.slice(3, -2), {
+  $: (name: string) => {
+    assert.equal(name, "Build the Sanity update");
+    return { item: { json: { errors: ["Delivery failed"], problems: ["Check the image"] } } };
+  },
+}, { timeout: 1000 });
+assert.match(alertText, /^Delivery failed\nCheck the image\n/);
+assert.match(alertText, /Where posts went/);
+
 const POST_ID = "post-first-fire";
 const duePost = {
   _id: POST_ID, _rev: "rev-1", title: "First fire", slug: "first-fire", heroImage: "seasonally-living/brand/x", channels: ["facebook", "instagram", "gbp"],
