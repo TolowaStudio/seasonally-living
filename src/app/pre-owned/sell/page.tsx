@@ -67,7 +67,7 @@ export default async function SellPage() {
           <span className="kicker">How it works</span>
           <h2 className="h-xl" style={{ marginTop: 18 }}>From your backyard to our shop.</h2>
           <p className="lead" style={{ marginTop: 16, maxWidth: "56ch" }}>
-            Every tub we take in goes through our own shop. It&apos;s checked, repaired and cleaned, and the good ones go up in the <Link href="/pre-owned" style={{ color: "var(--clay)" }}>pre-owned gallery</Link>, so we pay close attention to what you tell us.
+            Every tub we take in goes through our own shop. It&apos;s checked, repaired and cleaned, and the good ones go up in the <Link href="/pre-owned" style={{ color: "var(--clay)" }}>pre-owned gallery</Link>, so we pay close attention to what you tell us. Curious what buyers look for? Here is the <Link href="/pre-owned/inspection-checklist" style={{ color: "var(--clay)" }}>used hot tub inspection checklist</Link>.
           </p>
           <div className="steps4">
             {SELL_STEPS.map((s, i) => (

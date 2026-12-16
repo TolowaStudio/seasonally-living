@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...allPagesOf(settings).map((p) => p.href),
       ...brands.map((b) => `/fireplaces/${b.slug}`),
       "/pre-owned/sell",
+      "/pre-owned/inspection-checklist",
       ...spas.map((s) => `/pre-owned/${s.slug}`),
       "/guides",
       ...guides.map((g) => `/guides/${g.slug}`),
