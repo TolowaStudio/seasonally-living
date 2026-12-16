@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/areas",
       ...AREAS.map((a) => `/areas/${a.slug}`),
       "/venting",
+      "/spa-care/cloudy-water",
       "/journal",
       "/privacy",
     ]),
