@@ -11,6 +11,13 @@ export type PageFaqBlock = { kicker: string; title: string; items: PageFaq[] };
 
 export const FAQ_TOKENS = ["{{phone}}", "{{address}}", "{{hours}}"] as const;
 
+export type FaqContact = { phone: string; address: string; hours: string };
+
+/** Fills {{phone}} / {{address}} / {{hours}}. Replacer functions, so "$" in a value is never read as a pattern. */
+export function fillFaqTokens(text: string, c: FaqContact): string {
+  return text.replaceAll("{{phone}}", () => c.phone).replaceAll("{{address}}", () => c.address).replaceAll("{{hours}}", () => c.hours);
+}
+
 /** Core pages that carry a FAQ block (the routes that already had one: /venting, /pre-owned/sell, /areas/*, keep theirs). */
 export const FAQ_PAGE_IDS = ["/", "/hot-tubs", "/swim-spas", "/saunas", "/pre-owned", "/pools", "/spa-care", "/fireplaces", "/service", "/visit"] as const;
 
