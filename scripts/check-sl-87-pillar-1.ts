@@ -9,17 +9,20 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_POSTS, type JournalPost, type PortableBlock } from "../src/content/journal.ts";
+import { DEFAULT_POSTS, type JournalPost } from "../src/content/journal.ts";
 import { PILLAR_1_FAILS_SLUG, PILLAR_1_STOVEPIPE_SLUG } from "../src/content/journal-venting-pillar.ts";
 import { VENTING_PARTS } from "../src/content/venting-parts.ts";
 import { isVisible } from "../src/lib/journal-state.ts";
+import { bodyHtml, bodyText, readingMinutes } from "../src/lib/journal-body.ts";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import ts from "typescript";
 import { violations } from "./claims.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
-
-const bodyText = (body: PortableBlock[]) =>
-  body.map((b) => (b.table ? [b.table.caption, ...b.table.header, ...b.table.rows.flat()].join("\n") : b.children.map((c) => c.text).join(""))).join("\n\n");
 
 const bySlug = (slug: string): JournalPost => {
   const post = DEFAULT_POSTS.find((x) => x.slug === slug);
@@ -95,9 +98,36 @@ assert.match(tableRow("Through a wall, ceiling or attic?")[2], /^Yes\b/, "table:
 assert.match(tableRow("DuraVent name")[1], /DVL \/ DuraBlack Connector Pipe/);
 assert.match(tableRow("DuraVent name")[2], /DuraTech Chimney Pipe/);
 assert.match(tableRow("Listing")[2], /UL 103 HT/);
-// The table renders (component), is carried into the feed and counts toward reading time (lib).
-assert.match(read("src/components/PortableBody.tsx"), /b\.table/, "PortableBody renders table blocks");
-assert.match(read("src/lib/journal.ts"), /<table>/, "bodyHtml writes the table into the feed");
+// The table really renders: transpile the real PortableBody.tsx and render the real article body with React.
+const compiled = ts.transpileModule(read("src/components/PortableBody.tsx"), {
+  compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+}).outputText.replace('from "next/link"', 'from "next/link.js"');
+const cacheDir = join(root, "node_modules", ".cache", "sl-87");
+mkdirSync(cacheDir, { recursive: true });
+writeFileSync(join(cacheDir, "PortableBody.mjs"), compiled);
+const PortableBody = (await import(pathToFileURL(join(cacheDir, "PortableBody.mjs")).href)).default as (props: { blocks: typeof stove.body }) => unknown;
+const html = renderToStaticMarkup(createElement(PortableBody as never, { blocks: stove.body }));
+const reEsc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const htmlEsc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+const cell = (tag: string, text: string) => new RegExp(`<${tag}[^>]*>${reEsc(htmlEsc(text))}</${tag}>`);
+assert.match(html, /<table class="jr-table"><caption>Connector pipe \(stovepipe\) compared with Class A chimney pipe<\/caption>/, "rendered table has its caption");
+for (const h of t.header.filter(Boolean)) assert.match(html, cell("th", h), `rendered header "${h}"`);
+for (const r of t.rows) {
+  assert.match(html, cell("th", r[0]), `rendered row header "${r[0]}"`);
+  for (const c of r.slice(1)) assert.match(html, cell("td", c), `rendered cell "${c}"`);
+}
+assert.match(html, /<th scope="col">/, "column headers carry scope");
+assert.match(html, /<th scope="row">DuraVent name<\/th>/, "row headers carry scope");
+assert.match(html, /role="region"[^>]*tabindex="0"|tabindex="0"[^>]*role="region"/, "the scroll region is labelled and keyboard reachable");
+assert.equal((html.match(/<table/g) ?? []).length, 1, "exactly one table rendered");
+assert.ok(html.indexOf("<table") > html.indexOf("What is chimney pipe?") && html.indexOf("<table") < html.indexOf("How do they connect?"), "table sits between the definitions and the connection section");
+// The same fixture through the feed HTML and reading-time text (the real functions, not source regexes).
+const feed = bodyHtml(stove.body);
+assert.match(feed, /<table><caption>Connector pipe \(stovepipe\) compared with Class A chimney pipe<\/caption><thead><tr><th><\/th><th>Stovepipe \(connector pipe\)<\/th><th>Chimney pipe \(Class A\)<\/th><\/tr><\/thead>/, "feed table head");
+for (const r of t.rows) assert.ok(feed.includes(`<th>${r[0]}</th>`) && r.slice(1).every((c) => feed.includes(`<td>${c.replace(/&/g, "&amp;")}</td>`)), `feed row "${r[0]}"`);
+assert.ok(bodyText(stove.body).includes("Stovepipe (connector pipe) | Chimney pipe (Class A)"), "text for reading time includes the header row");
+assert.ok(readingMinutes(stove.body) >= 2, "reading time counts the whole article");
+assert.equal(bodyHtml([{ _type: "block", style: "normal", children: [{ _type: "span", text: "a" }], table: { caption: "c<", header: ["", "x"], rows: [["r&", "y"]] } }]), "<table><caption>c&lt;</caption><thead><tr><th></th><th>x</th></tr></thead><tbody><tr><th>r&amp;</th><td>y</td></tr></tbody></table>", "table cells are HTML-escaped");
 for (const post of pillar) {
   const faqAt = post.body.findIndex((b) => b.style === "h2" && b.children[0]?.text === "Frequently asked questions");
   assert.ok(faqAt > 0, `${post.slug}: has a "Frequently asked questions" section`);
@@ -218,7 +248,41 @@ for (const post of pillar) {
   }
   assert.ok(!/single-wall[^.]*\b(only|is fine|is allowed|is okay)\b[^.]*(wall|ceiling)/i.test(text), `${post.slug}: no permission for single-wall through structure`);
 }
-assert.match(stoveText, /Connector pipe does not go through the thimble\./, "the thimble sentence says connector pipe stays out");
+// Identification and the wall transition (DuraVent: black-painted DuraTech chimney pipe and stainless DuraBlack
+// connector pipe both exist; DuraTech catalog p. 15: on a wall route the chimney section projects into the room
+// past the interior wall, so connector pipe never runs to the wall face or into the wall). Each rule has negative cases.
+const NEGATED = /\b(not|never|no|n't|neither)\b/i;
+function identificationProblems(text: string, requireMarkings: boolean): string[] {
+  const out: string[] = [];
+  for (const sentence of sentencesOf(text)) {
+    if (/\b(black|silver|stainless|painted|galvanized|chrome|gr[ae]y|shiny)\b/i.test(sentence) && !NEGATED.test(sentence)) out.push(`identifies pipe by color or finish: "${sentence}"`);
+  }
+  if (requireMarkings && !(/\b(marking|label|stamp)\b/i.test(text) && /\bmanual|listing documents\b/i.test(text))) out.push("identification must point to markings and the listing documents");
+  return out;
+}
+function wallProblems(text: string, connectorWhereItGoes?: string): string[] {
+  const out: string[] = [];
+  for (const sentence of sentencesOf(text)) {
+    if (/connector pipe|stovepipe/i.test(sentence) && /\b(to|reaches|runs? to|up to) the (wall thimble|thimble|wall)\b|into the wall/i.test(sentence) && !NEGATED.test(sentence)) out.push(`connector pipe described as reaching the wall or thimble: "${sentence}"`);
+  }
+  if (connectorWhereItGoes !== undefined && /thimble/i.test(connectorWhereItGoes)) out.push(`table sends connector pipe to the Wall Thimble: "${connectorWhereItGoes}"`);
+  return out;
+}
+// Negative cases: the statements review round 3 found wrong must fail; the corrected ones must pass.
+assert.ok(identificationProblems("If it's a plain black pipe you can see in the room, it is connector pipe.", false).length > 0, "color-based connector test fails");
+assert.ok(identificationProblems("If it's silver or stainless, thick, and disappears into the ceiling, it is chimney pipe.", false).length > 0, "color-based chimney test fails");
+assert.ok(identificationProblems("Black pipe straight into the framing is mistake 1.", false).length > 0, "color shorthand fails");
+assert.ok(identificationProblems("Some text with no way to identify the pipe.", true).length > 0, "missing marking guidance fails");
+assert.ok(wallProblems("Connector pipe runs to the Wall Thimble.").length > 0, "connector pipe to the thimble fails");
+assert.ok(wallProblems("Connector pipe then goes into the wall.").length > 0, "connector pipe into the wall fails");
+assert.ok(wallProblems("", "In the room, from the stove to the Ceiling Support Box or the Wall Thimble").length > 0, "the old table cell fails");
+assert.deepEqual(wallProblems("Connector pipe stops in the room and joins the projecting chimney section. It never enters the wall.", t.rows.find((r) => r[0] === "Where it goes")![1]), [], "corrected wall wording passes");
+assert.deepEqual(identificationProblems(stoveText, true), [], "stovepipe article identifies pipe by markings and paperwork, never by color");
+assert.deepEqual(identificationProblems(failsText, false), [], "four-ways article never identifies pipe by color");
+assert.deepEqual(wallProblems(stoveText, t.rows.find((r) => r[0] === "Where it goes")![1]), [], "stovepipe article keeps connector pipe out of the wall and thimble");
+assert.deepEqual(wallProblems(failsText), [], "four-ways article keeps connector pipe out of the wall and thimble");
+assert.match(stoveText, /chimney section projects into the room past the wall\. Connector pipe stops in the room and joins the projecting chimney section\. It never enters the wall and does not go through the thimble\./, "the wall route says what projects and what joins it");
+assert.match(stoveText, /Do not go by color or finish/, "the article says not to identify pipe by color");
 assert.match(stoveText, /No\. Connector pipe is not made for concealed spaces\./);
 assert.match(stoveText, /No\. A chimney system is listed and tested as a matched set/);
 

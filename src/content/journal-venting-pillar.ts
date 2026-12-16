@@ -53,7 +53,7 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
         rows: [
           ["DuraVent name", "DVL / DuraBlack Connector Pipe", "DuraTech Chimney Pipe"],
           ["Construction", "DVL is double-wall; DuraBlack is single-wall", "Insulated double-wall Class A pipe"],
-          ["Where it goes", "In the room, from the stove to the Ceiling Support Box or the Wall Thimble", "Through the ceiling or wall, the attic and the roof"],
+          ["Where it goes", "In the room, from the stove up to the Ceiling Support Box, or across to the chimney section that projects into the room on a wall route", "Through the ceiling or wall, the attic and the roof; on a wall route the Wall Thimble carries it through the wall"],
           ["Through a wall, ceiling or attic?", "No. Listed for living space only", "Yes, at the clearances in its listing"],
           ["Listing", "Connector pipe, for open living space", "UL 103 HT chimney system, tested as a set"],
           ["Job", "Take exhaust from the stove's flue collar to the chimney", "Carry exhaust safely through the house and out above the roof"],
@@ -61,12 +61,13 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
       }),
       h2("How do they connect?"),
       p("The handoff happens at the ceiling. Connector pipe rises from the stove to a Ceiling Support Box, which carries the weight of the chimney and makes the transition. Above that, DuraTech Chimney Pipe runs through the framing and the attic. An Attic Insulation Shield keeps insulation off the hot pipe, Roof Flashing and a Storm Collar seal the roof, and a Chimney Cap finishes the top."),
-      p("Going out through a wall works the same way in principle: connector pipe stops in the room, and a listed Wall Thimble is the pass-through for insulated chimney pipe. Connector pipe does not go through the thimble."),
+      p("Going out through a wall works the same way in principle: a listed Wall Thimble is the pass-through for insulated chimney pipe, and that chimney section projects into the room past the wall. Connector pipe stops in the room and joins the projecting chimney section. It never enters the wall and does not go through the thimble."),
       h2("How do I tell what I have?"),
+      p("Do not go by color or finish. Both kinds of pipe are made in black and in stainless, so how it looks does not tell you which one it is. Go by the marking and the paperwork instead."),
       ...ul([
-        "If it's a plain black pipe you can see in the room, between the stove and the ceiling or wall, it is connector pipe.",
-        "If it's silver or stainless, thick, and disappears into the ceiling, a wall or the roof, it is chimney pipe.",
-        "If black pipe goes straight into a ceiling or a wall with nothing else between, that is the thing to look at first. Take a photo and call us.",
+        "Read the label or stamp on the pipe. Connector pipe is marked as DVL or DuraBlack; chimney pipe carries its system name, DuraTech, and its UL 103 HT listing.",
+        "Check the manual or listing documents that came with the stove and the chimney. They name the parts the system was installed with.",
+        "If any pipe goes straight into a ceiling or a wall and you cannot read a marking, treat it as a problem until someone qualified has looked. Take a photo and call us.",
       ]),
       h2("Frequently asked questions"),
       h3("Can I use stovepipe through a wall or ceiling?"),
@@ -82,7 +83,8 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
     // TODO-confirm (shop / DuraVent catalog), before this goes live:
     // - "both appear in the DuraVent line as DVL / DuraBlack Connector Pipe" and "the two kinds we stock" (stock claim).
     // - UL 103 HT, "built to handle a chimney fire" (DuraTech listing text).
-    // - Appearance test ("plain black" vs "silver or stainless"): true for DuraBlack/DVL vs DuraTech, not for every brand or painted pipe.
+    // - Identification by markings, never by color: DuraVent sells black-painted DuraTech chimney pipe and stainless DuraBlack connector pipe (review round 3). Confirm which marks each product carries (DVL, DuraBlack, DuraTech, UL 103 HT label).
+    // - Wall route: chimney pipe projects into the room past the interior wall and connector pipe joins it (DuraTech catalog p. 15, per review). Confirm the right adapter name with DuraVent before naming one in copy.
     // - "chimney is never smaller than the stove's outlet" (general rule; confirm against the stove manuals we carry).
     // - Wall route wording matches the Wall Thimble row in src/content/venting-parts.ts (chimney pipe through the thimble, connector pipe in the room).
     status: "draft",
@@ -100,7 +102,7 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
     body: [
       p("Four mistakes cause most of the venting trouble we see: single-wall or connector pipe run through a ceiling or wall, a flue too small for the stove, no Attic Insulation Shield, and elbows added without extra height. Each one shows up as heat where it shouldn't be, smoke where it shouldn't be, or creosote where nobody can reach it. Each has a plain fix, and the fix is almost always a listed part used the way its listing says."),
       h2("1. Connector pipe through a ceiling or wall"),
-      p("What it looks like: black stovepipe disappearing into a ceiling, a wall or a framed chase."),
+      p("What it looks like: stovepipe or connector pipe disappearing into a ceiling, a wall or a framed chase."),
       p("Why it fails: DVL and DuraBlack connector pipe are listed for open living space only. Concealed, they put exhaust heat against framing that nothing was tested to protect."),
       p("What right looks like: connector pipe ends at a Ceiling Support Box, and DuraTech Chimney Pipe carries the run through the structure. On a wall route, a listed Wall Thimble is the pass-through, and it carries chimney pipe, not connector pipe."),
       h2("2. An undersized flue"),
@@ -117,7 +119,7 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
       p("What right looks like: keep turns to what the route needs, support each Elbow and Elbow Strap as the Installation Key says, and add height when you add a turn. On a through-the-wall run, the Tee, Cap and Tee Support is how the horizontal section gets cleaned."),
       h2("Can I check my own venting?"),
       ...ul([
-        "Look at where pipe meets a ceiling or wall. Black pipe straight into the framing is mistake 1.",
+        "Look at where pipe meets a ceiling or wall. Connector pipe going straight into the framing is mistake 1. If you are not sure which pipe it is, read its marking; color will not tell you.",
         "Open the stove door slowly. Smoke coming into the room points toward mistakes 2 or 4.",
         "Look in the attic with a flashlight. Insulation touching the pipe is mistake 3.",
         "Check the manual. Flue size, clearances and approved parts are all in it.",
