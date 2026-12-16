@@ -124,7 +124,7 @@ export function bodyHtml(body: PortableBlock[]): string {
 
 /** Plain text of a body, for reading time and feeds. */
 export function bodyText(body: PortableBlock[]): string {
-  return body.map((b) => (b.table ? [b.table.caption, ...b.table.rows.map((r) => r.join(": "))].join("\n") : b.children.map((c) => c.text).join(""))).join("\n\n");
+  return body.map((b) => (b.table ? [b.table.caption, b.table.header.filter(Boolean).join(" | "), ...b.table.rows.map((r) => r.join(": "))].join("\n") : b.children.map((c) => c.text).join(""))).join("\n\n");
 }
 
 export const readingMinutes = (body: PortableBlock[]) => Math.max(1, Math.round(bodyText(body).split(/\s+/).filter(Boolean).length / 220));

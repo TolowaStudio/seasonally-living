@@ -113,25 +113,39 @@ for (const post of pillar) {
 }
 
 // ---------- safety copy tracks the listings (NFPA 211 / DuraVent), exactly ----------
-// Every number-with-unit and every listing name in the copy must be on this allowlist, each with its source.
-// Anything new fails here until a person adds it with a source, so clearances can't drift in unreviewed.
-const LISTING_FACTS: { text: RegExp; source: string }[] = [
-  { text: /^3 feet$/, source: "NFPA 211 / IRC chimney termination: 3 ft above the roof penetration (3-2-10 rule)" },
-  { text: /^2 feet$/, source: "NFPA 211 / IRC chimney termination: 2 ft above anything within 10 ft (3-2-10 rule)" },
-  { text: /^10 feet$/, source: "NFPA 211 / IRC chimney termination: within 10 ft (3-2-10 rule)" },
+// The only measurements the articles may state are the 3-2-10 chimney termination rule, and only in the one
+// reviewed sentence below (DuraVent DuraTech guidance p. 7 names "any portion of a building", not any object;
+// NFPA 211 and the IRC say the same). A number anywhere else, or the rule reworded, fails. A new measurement
+// needs its reviewed sentence added here, with its source, by a person.
+const APPROVED_MEASUREMENT_SENTENCES = [
+  "The NFPA 211 3-2-10 rule puts the top of the chimney at least 3 feet above where it passes through the roof and at least 2 feet higher than any part of the building within 10 feet.",
 ];
-const ALLOWED_LISTINGS = ["UL 103 HT"];
-for (const post of pillar) {
-  const text = bodyText(post.body);
-  const units = text.match(/\b\d+(?:\.\d+)?\s?(?:feet|foot|ft|inch(?:es)?|in\.|"|°F|°C|gauge|mm|cm)\b/gi) ?? [];
-  for (const u of units) assert.ok(LISTING_FACTS.some((f) => f.text.test(u)), `${post.slug}: "${u}" is a measurement with no listed source; add it to LISTING_FACTS with its NFPA 211 or DuraVent source`);
-  for (const m of text.match(/\b(?:UL|ULC|NFPA|ASTM|CSA)\s?[\w-]+(?: HT)?/g) ?? []) {
-    assert.ok(ALLOWED_LISTINGS.includes(m) || m === "NFPA 211", `${post.slug}: listing reference "${m}" is not allowlisted`);
+const UNIT = /\b\d+(?:\.\d+)?\s?(?:feet|foot|ft|inch(?:es)?|in\.|"|°F|°C|gauge|mm|cm)\b/i;
+const ALLOWED_LISTINGS = ["UL 103 HT", "NFPA 211"];
+const sentencesOf = (text: string) => text.split(/\n+/).flatMap((line) => line.split(/(?<=[.!?])\s+/));
+function listingProblems(text: string): string[] {
+  const out: string[] = [];
+  for (const sentence of sentencesOf(text)) {
+    const clean = sentence.replace(/^What right looks like: .*?\bheight\. /, "").trim();
+    if (UNIT.test(sentence) && !APPROVED_MEASUREMENT_SENTENCES.includes(clean)) out.push(`measurement outside its reviewed sentence: "${sentence}"`);
   }
-  assert.ok(!/\b\d+\s?(?:"|inch)\s?clearance|clearance of \d/i.test(text), `${post.slug}: no invented clearance numbers; say "the clearances in its listing"`);
+  if (/\banything within\b/i.test(text)) out.push('3-2-10 must say "any part of the building", not "anything"');
+  for (const m of text.match(/\b(?:UL|ULC|NFPA|ASTM|CSA)\s?[\w-]+(?: HT)?/g) ?? []) {
+    if (!ALLOWED_LISTINGS.includes(m)) out.push(`listing reference "${m}" is not allowlisted`);
+  }
+  if (/\b\d+\s?(?:"|inch)\s?clearance|clearance of \d/i.test(text)) out.push('no invented clearance numbers; say "the clearances in its listing"');
+  return out;
 }
-// 3-2-10 is stated in full and attributed.
-assert.match(failsText, /NFPA 211 3-2-10 rule puts the top of the chimney at least 3 feet above where it passes through the roof and at least 2 feet higher than anything within 10 feet/);
+// The validator itself is tested: the right sentence passes, misapplied or reworded measurements fail.
+assert.deepEqual(listingProblems(APPROVED_MEASUREMENT_SENTENCES[0]), [], "approved 3-2-10 sentence passes");
+assert.ok(listingProblems("Maintain 3 feet of clearance from framing.").length > 0, "3 feet misapplied to framing fails");
+assert.ok(listingProblems("Keep the pipe 2 feet from the wall.").length > 0, "2 feet misapplied to a wall fails");
+assert.ok(listingProblems("The 3-2-10 rule puts the top at least 3 feet above the roof and 2 feet higher than anything within 10 feet.").length > 0, '"anything within 10 feet" fails');
+assert.ok(listingProblems("The listing is UL 999 and ASTM E119.").length > 0, "unknown listing references fail");
+assert.ok(listingProblems("Keep 18 inches clearance.").length > 0, "invented clearance fails");
+for (const post of pillar) assert.deepEqual(listingProblems(bodyText(post.body)), [], `${post.slug}: safety copy matches the reviewed listing sentences`);
+assert.match(failsText, /at least 2 feet higher than any part of the building within 10 feet/);
+assert.ok(!/anything within/.test(read("src/content/journal-venting-pillar.ts").replace(/\/\/.*$/gm, "")), "no 'anything within' in the article source");
 // The article claims agree with the single-source part data behind /venting (SL-78), which follows the DuraVent Installation Key.
 const part = (id: string) => {
   const found = VENTING_PARTS.find((x) => x.id === id);
@@ -157,6 +171,40 @@ for (const name of ["DuraTech Chimney Pipe", "Ceiling Support Box", "Attic Insul
 const ventingPage = read("src/content/venting-page.ts");
 for (const title of ["Undersized flue", "Single-wall through a ceiling", "No attic insulation shield", "Elbows without added height"]) {
   assert.ok(ventingPage.includes(`title: "${title}"`), `/venting still lists "${title}"`);
+}
+
+// ---------- each numbered section covers its /venting failure: topic, why it fails, corrective guidance ----------
+// Each hub item (src/content/venting-page.ts `wrongLooks`) maps to one numbered section. The section must carry
+// the three labelled paragraphs, name the hub topic in its heading, and say the hub's reason and the fix.
+const hubBody = (title: string) => {
+  const m = ventingPage.indexOf(`title: "${title}"`);
+  assert.ok(m >= 0, `hub item ${title}`);
+  return ventingPage.slice(m, ventingPage.indexOf("}", m));
+};
+const TOPICS: { n: number; hub: string; heading: RegExp; hubTerms: RegExp[]; why: RegExp[]; right: RegExp[] }[] = [
+  { n: 1, hub: "Single-wall through a ceiling", heading: /connector pipe through a ceiling or wall/i, hubTerms: [/Connector pipe/, /framed ceiling/, /Class A/], why: [/living space only/i, /framing/i], right: [/Ceiling Support Box/, /DuraTech Chimney Pipe/, /Wall Thimble/] },
+  { n: 2, hub: "Undersized flue", heading: /undersized flue/i, hubTerms: [/Smoke/, /creosote/i, /flue/], why: [/flue smaller than the appliance/i, /creosote/i, /smoke/i], right: [/manual sets the flue size/i, /make and model/i, /Appliance Adapter/] },
+  { n: 3, hub: "No attic insulation shield", heading: /no attic insulation shield/i, hubTerms: [/insulation/i, /hot pipe/, /fire risk/, /draft/], why: [/insulation touching hot pipe/i, /fire risk/i, /draft/i], right: [/Attic Insulation Shield around the pipe/] },
+  { n: 4, hub: "Elbows without added height", heading: /elbows without added height/i, hubTerms: [/Extra turns/, /height/, /draft/, /spillage/], why: [/every turn slows the exhaust/i, /sluggish draft/i, /smoke spilling/i], right: [/add height when you add a turn/i, /Elbow Strap/] },
+];
+const sectionBlocks = (n: number) => {
+  const start = fails.body.findIndex((b) => b.style === "h2" && b.children[0].text.startsWith(`${n}. `));
+  assert.ok(start >= 0, `four-ways section ${n} exists`);
+  const end = fails.body.findIndex((b, i) => i > start && b.style === "h2");
+  return { heading: fails.body[start].children[0].text, paras: fails.body.slice(start + 1, end).map((b) => b.children.map((c) => c.text).join("")) };
+};
+for (const t of TOPICS) {
+  const { heading, paras } = sectionBlocks(t.n);
+  assert.match(heading, t.heading, `section ${t.n} heading names the hub failure "${t.hub}"`);
+  const hub = hubBody(t.hub);
+  for (const re of t.hubTerms) assert.match(hub, re, `hub item "${t.hub}" still says ${re} (the section is checked against it)`);
+  assert.equal(paras.length, 3, `section ${t.n}: three paragraphs`);
+  const [looks, why, right] = paras;
+  assert.match(looks, /^What it looks like: .{30,}/, `section ${t.n}: says what it looks like`);
+  assert.match(why, /^Why it fails: .{30,}/, `section ${t.n}: says why it fails`);
+  assert.match(right, /^What right looks like: .{30,}/, `section ${t.n}: says the fix`);
+  for (const re of t.why) assert.match(why, re, `section ${t.n} why-it-fails covers ${re}`);
+  for (const re of t.right) assert.match(right, re, `section ${t.n} fix covers ${re}`);
 }
 
 // ---------- safety: connector pipe never passes through structure ----------

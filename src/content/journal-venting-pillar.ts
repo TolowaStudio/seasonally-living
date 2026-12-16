@@ -106,7 +106,7 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
       h2("2. An undersized flue"),
       p("What it looks like: smoke rolling out the stove door when you open it, a stove that is hard to start, soot at the joints."),
       p("Why it fails: a flue smaller than the appliance calls for cannot carry the exhaust. Smoke spills into the room and creosote forms where the gases slow and cool."),
-      p("What right looks like: the stove's manual sets the flue size. Size from the appliance make and model, keep the diameter from the Appliance Adapter to the cap, and mind the height. The NFPA 211 3-2-10 rule puts the top of the chimney at least 3 feet above where it passes through the roof and at least 2 feet higher than anything within 10 feet."),
+      p("What right looks like: the stove's manual sets the flue size. Size from the appliance make and model, keep the diameter from the Appliance Adapter to the cap, and mind the height. The NFPA 211 3-2-10 rule puts the top of the chimney at least 3 feet above where it passes through the roof and at least 2 feet higher than any part of the building within 10 feet."),
       h2("3. No Attic Insulation Shield"),
       p("What it looks like: blown or batt insulation packed right up against the chimney pipe in the attic."),
       p("Why it fails: insulation touching hot pipe is a fire risk, and it chills the chimney, which weakens the draft."),
@@ -135,7 +135,7 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
     // TODO-confirm (shop / DuraVent Installation Key), before this goes live:
     // - Symptoms listed per failure are reader-friendly shorthand of the failure modes in src/content/venting-parts.ts and /venting; confirm wording with Cam or Susan.
     // - "Venting Counter is built for exactly this" (positioning line; matches /venting).
-    // - 3-2-10 rule is attributed to NFPA 211 and repeated from the journal post "Why we design venting before we sell a stove" (TODO-confirm there too).
+    // - 3-2-10 wording ("any part of the building", not "anything") follows DuraVent DuraTech guidance p. 7; confirm against the current manual and NFPA 211. The 3-2-10 rule is attributed to NFPA 211 and repeated from the journal post "Why we design venting before we sell a stove" (TODO-confirm there too).
     // - FAQ answers (flue never stepped down along the run; stop using the stove if you suspect a fault): general guidance, confirm against the stove manuals and DuraVent Installation Key.
     // - Tee, Cap and Tee Support is the exterior cleanout on the horizontal Class A run (venting-parts.ts); confirm that wording for the typical wall route.
     status: "draft",
