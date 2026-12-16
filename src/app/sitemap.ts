@@ -29,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/venting",
       HEAT_GUIDES_PATH,
       ...HEAT_GUIDES.map((g) => `${HEAT_GUIDES_PATH}/${g.slug}`),
+      "/spa-care/cloudy-water",
       "/journal",
       "/privacy",
     ]),
