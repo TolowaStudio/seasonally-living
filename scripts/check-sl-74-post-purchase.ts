@@ -1,6 +1,5 @@
 // SL-74: post-delivery follow-ups (spa registration, 1-10 score, Google review link). Test data only; sends nothing.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import {
   POST_PURCHASE_SEQUENCE, SCORE_VALUES, feedbackScoreEmail, parseScore, postPurchaseMessage, reviewLinkEmail,
   reviewLinkOf, scoreLink, spaRegistrationEmail, type PostPurchaseInput,
@@ -31,7 +30,8 @@ const sc = feedbackScoreEmail(base);
 assert.match(sc.text, /How was Kimberly\?/);
 for (const n of SCORE_VALUES) assert.ok(sc.text.includes(`${n}: https://www.seasonallyliving.com/review/score?s=${n}&r=ORD-123`), `score ${n}`);
 assert.equal(scoreLink({ siteUrl: base.siteUrl }, 4), "https://www.seasonallyliving.com/review/score?s=4");
-assert.match(feedbackScoreEmail({ ...base, staffName: undefined }).text, /How was us\?|How did we do/);
+assert.ok(!/How was us/.test(feedbackScoreEmail({ ...base, staffName: undefined }).text));
+assert.match(feedbackScoreEmail({ ...base, staffName: undefined }).text, /^How did we do\? On a scale of 1 to 10/m);
 
 // Review link: Google URL once populated, /review before; identical for every buyer (no score input exists).
 assert.equal(reviewLinkOf(base), "https://www.seasonallyliving.com/review");
@@ -46,11 +46,6 @@ assert.equal(postPurchaseMessage("review-link", base).subject, reviewLinkEmail(b
 for (const m of [reg, sc, reviewLinkEmail(base)]) assert.ok(!/discount|free |gift|entry|reward|coupon/i.test(m.text), m.subject);
 assert.ok(!spaRegistrationEmail({ ...base, firstName: "<b>x" }).html.includes("<b>x"));
 
-// Gating guard: the score form's success state and the score API must not branch on the score for the review link.
-const form = readFileSync(new URL("../src/components/ScoreForm.tsx", import.meta.url), "utf8");
-assert.ok(!/score\s*[>=<]+\s*\d/.test(form.split("status === \"sent\"")[1] ?? ""), "review link must not depend on the score value");
-assert.match(form, /Leave a Google review/);
-
-// Footer CTA exists.
-assert.match(readFileSync(new URL("../src/components/Footer.tsx", import.meta.url), "utf8"), /href="\/review"/);
+// Review-gating, submit handling, API delivery and the on-site CTA are exercised for real in
+// scripts/check-sl-74-post-purchase-runtime.ts (route, rendered form, footer, Sanity populated and empty).
 console.log("SL-74 post-purchase checks passed");

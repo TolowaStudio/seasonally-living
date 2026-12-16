@@ -34,7 +34,7 @@ export type PostPurchaseInput = {
   firstName?: string;
   /** Plain words, e.g. "spa". Defaults to "spa" for the registration reminder. */
   purchase?: string;
-  /** Who helped them, e.g. "Kimberly". Optional: the score question falls back to "us". */
+  /** Who helped them, e.g. "Kimberly". Optional: the score question falls back to "How did we do?". */
   staffName?: string;
   /** Opaque order/customer reference carried into the score link so staff can match it. Optional. */
   ref?: string;
@@ -88,8 +88,8 @@ export function spaRegistrationEmail(i: PostPurchaseInput): Message {
 
 export function feedbackScoreEmail(i: PostPurchaseInput): Message {
   const name = hi(i.firstName);
-  const who = i.staffName?.trim() || "us";
-  const q = `How was ${who}? On a scale of 1 to 10, how did we do?`;
+  const who = i.staffName?.trim();
+  const q = who ? `How was ${who}? On a scale of 1 to 10, how did we do?` : "How did we do? On a scale of 1 to 10, how would you rate your experience?";
   const note = "Your answer goes straight to Cam, not to a review site, and we read every one. Tell us how it went whatever the number is.";
   const s = sign(i);
   const links = SCORE_VALUES.map((n) => ({ n, url: scoreLink(i, n) }));
