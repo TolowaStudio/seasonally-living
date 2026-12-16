@@ -3,6 +3,7 @@ import { AREAS } from "@/content/areas";
 import { allPagesOf, getSiteUrl } from "@/lib/site";
 import { getBrands, getGuides, getPreOwnedSpas, getSettings } from "@/lib/sanity";
 import { getPosts } from "@/lib/journal";
+import { WELLNESS_ARTICLES } from "@/content/wellness-articles";
 import { isDarkPath, sectionsLive } from "@/lib/sections";
 
 export const revalidate = 3600;
@@ -28,6 +29,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/venting",
       "/journal",
       "/privacy",
+      // SL-117: wellness articles are listed only after the owner approves the copy.
+      ...WELLNESS_ARTICLES.filter((a) => a.ownerApproved).map((a) => a.path),
     ]),
   ];
   // TS-5000: journal and guides stay out until the "live" switch is on in Site settings.
