@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { AREAS } from "@/content/areas";
+import { HEAT_GUIDES, HEAT_GUIDES_PATH } from "@/content/heat-guides";
 import { allPagesOf, getSiteUrl } from "@/lib/site";
 import { getBrands, getGuides, getPreOwnedSpas, getSettings } from "@/lib/sanity";
 import { getPosts } from "@/lib/journal";
@@ -26,6 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/areas",
       ...AREAS.map((a) => `/areas/${a.slug}`),
       "/venting",
+      HEAT_GUIDES_PATH,
+      ...HEAT_GUIDES.map((g) => `${HEAT_GUIDES_PATH}/${g.slug}`),
       "/journal",
       "/privacy",
     ]),
