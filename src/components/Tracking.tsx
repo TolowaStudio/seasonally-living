@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { CONSENT_KEY, isGranted, setConsent, useConsent } from "@/lib/consent";
 import { trackConversion } from "@/lib/track";
 import { ANALYTICS_SITE, ANALYTICS_VENTURE } from "@/lib/analytics-baked";
-import { anyTagEnabled, googleEnabled, metaEnabled, posthogEnabled, tracking } from "@/lib/tracking-config";
+import { analyticsExcluded, anyTagEnabled, googleEnabled, metaEnabled, posthogEnabled, tracking } from "@/lib/tracking-config";
 
 // Mounted once in the root layout. With no NEXT_PUBLIC_* tag env set it renders nothing and attaches nothing.
 //  - Google (GA4 / Ads): loads right away in Consent Mode v2, defaulting to denied (no cookies) until the visitor accepts.
@@ -41,7 +41,7 @@ posthog.register({site:${j(ANALYTICS_SITE)},venture:${j(ANALYTICS_VENTURE)}});
 const MAP_HOSTS = /^(https?:)?\/\/(www\.google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.apple\.com|goo\.gl\/maps|maps\.app\.goo\.gl)/i;
 
 /** Click and booking-form focus listeners. LeadForm / NoteForm fire conversions directly. Only attached when a tag is enabled. */
-function useConversionListeners() {
+function useConversionListeners(excluded: boolean) {
   const bookingFocused = useRef(false);
   const pathname = usePathname();
   // "Once per page view": a client-side navigation starts a new one.
@@ -49,7 +49,7 @@ function useConversionListeners() {
     bookingFocused.current = false;
   }, [pathname]);
   useEffect(() => {
-    if (!anyTagEnabled) return;
+    if (!anyTagEnabled || excluded) return;
 
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
@@ -87,7 +87,7 @@ function useConversionListeners() {
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("focusin", onFocusIn, true);
     };
-  }, []);
+  }, [excluded]);
 }
 
 function ConsentBanner() {
@@ -122,8 +122,10 @@ function ConsentBanner() {
 
 export default function Tracking() {
   const consent = useConsent();
-  useConversionListeners();
-  if (!anyTagEnabled) return null;
+  const excluded = analyticsExcluded(usePathname());
+  useConversionListeners(excluded);
+  // The score page URL holds the private score and order reference: load no tag there, so nothing can read it.
+  if (!anyTagEnabled || excluded) return null;
   const granted = isGranted(consent);
   return (
     <>
