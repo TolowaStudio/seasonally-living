@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { AREAS } from "@/content/areas";
 import { allPagesOf, getSiteUrl } from "@/lib/site";
 import { getBrands, getGuides, getPreOwnedSpas, getSettings } from "@/lib/sanity";
+import { ANSWER_GUIDES } from "@/content/answer-guides";
+import { answerGuideHref, publishedAnswerGuides, todayPacific } from "@/lib/answer-guide";
 import { getPosts } from "@/lib/journal";
 import { isDarkPath, sectionsLive } from "@/lib/sections";
 
@@ -23,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...spas.map((s) => `/pre-owned/${s.slug}`),
       "/guides",
       ...guides.map((g) => `/guides/${g.slug}`),
+      ...publishedAnswerGuides(ANSWER_GUIDES, todayPacific()).map((g) => answerGuideHref(g.slug)),
       "/areas",
       ...AREAS.map((a) => `/areas/${a.slug}`),
       "/venting",
