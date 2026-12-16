@@ -18,7 +18,9 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9+ ]+/g, " ").replac
 const words = (s: string) => norm(s).split(" ").filter((w) => w && !STOP.has(w));
 
 // Questions about a dose, a medical issue or a purchase can't be answered safely from general content.
-const COUNTER_ONLY = /\b(how much|how many (?:tablets|ounces|oz|scoops|cups)|dose|dosage|dosing|ounces|oz|teaspoons?|tablespoons?|price|cost|in stock|rash|burn|itch|irritat\w*|sick|pregnan\w*|baby|infant|medical|allerg\w*)\b/i;
+const COUNTER_ONLY = /\b(how much|how many|dose|dosage|dosing|ounces?|oz|grams?|kg|kilograms?|pounds?|lbs?|teaspoons?|tablespoons?|cups?|scoops?|price|prices|cost|costs|in stock|stock|carry|carries|sell|sells|available|rash|burn\w*|itch\w*|skin|eyes?|breath\w*|cough\w*|sick|pregnan\w*|baby|infant|medical|allerg\w*|irritat\w*)\b/i;
+// Mixing questions always surface the safety entry first.
+const MIXING = /\b(mix|mixes|mixing|mixed|together)\b/i;
 
 function score(q: string, qWords: string[], e: ChemicalKbEntry): number {
   let s = 0;
@@ -40,15 +42,16 @@ export function askChemicalKb(question: unknown, kb: ChemicalKbEntry[] = CHEMICA
   if (!q || !qWords.length) return { status: "fallback", reason: "empty" };
   if (COUNTER_ONLY.test(text)) return { status: "fallback", reason: "needs_counter" };
 
+  const mixing = MIXING.test(text);
   const ranked = kb
-    .map((e) => ({ e, s: score(q, qWords, e) }))
+    .map((e) => ({ e, s: score(q, qWords, e) + (mixing && e.id === "mixing-safety" ? 100 : 0) }))
     .filter((r) => r.s >= MIN_SCORE)
     .sort((a, b) => b.s - a.s);
   if (!ranked.length) return { status: "fallback", reason: "no_match" };
 
   const top = ranked[0].s;
   const answers = ranked
-    .filter((r) => r.s >= top - 2)
+    .filter((r) => r.s >= top - 2 || (mixing && r.e.id === "mixing-safety"))
     .slice(0, MAX_ANSWERS)
     .map(({ e }) => ({ id: e.id, title: e.title, answer: e.answer, points: e.points ?? [], source: e.source }));
   return { status: "answer", answers };

@@ -57,7 +57,7 @@ export const CHEMICAL_KB: ChemicalKbEntry[] = [
       "Chlorine is easier to switch away from. Moving to or from bromine is best done with a drain and refill, or with a staff check at the counter.",
       "Your spa maker's manual may require one or the other. Check it first.",
     ],
-    keywords: ["chlorine vs bromine", "bromine vs chlorine", "chlorine or bromine", "bromine or chlorine", "difference between chlorine and bromine", "which is better", "chlorine versus bromine", "switch", "switching", "compare", "vs"],
+    keywords: ["chlorine vs bromine", "bromine vs chlorine", "chlorine or bromine", "bromine or chlorine", "difference between chlorine and bromine", "chlorine versus bromine", "bromine versus chlorine", "switch to bromine", "switch to chlorine", "switching to bromine", "switching to chlorine", "bromine instead of chlorine", "chlorine instead of bromine"],
     source: KB_SOURCE_GENERAL,
   },
   {

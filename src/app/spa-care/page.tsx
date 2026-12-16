@@ -10,6 +10,6 @@ export const generateMetadata = () => lineMetadata("/spa-care");
 
 export default async function Page() {
   const s = await getSettings();
-  const kb = CHEMICAL_KB.map(({ id, title, answer, source }) => ({ id, title, answer, source }));
+  const kb = CHEMICAL_KB.map(({ id, title, answer, points, source }) => ({ id, title, answer, points: points ?? [], source }));
   return <LinePage pageId="/spa-care" afterHero={<ChemicalQA phoneDisplay={s.phoneDisplay} phoneTel={s.phoneTel} kb={kb} />} />;
 }

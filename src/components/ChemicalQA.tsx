@@ -6,7 +6,7 @@ import { fallbackCopy, type ChemResult } from "@/lib/chem-qa";
 
 const EXAMPLES = ["What should I use bromine for?", "Chlorine vs. bromine?", "What does UV do?"];
 
-type Props = { phoneDisplay: string; phoneTel: string; kb: { id: string; title: string; answer: string; source: string }[] };
+type Props = { phoneDisplay: string; phoneTel: string; kb: { id: string; title: string; answer: string; points: string[]; source: string }[] };
 
 export default function ChemicalQA({ phoneDisplay, phoneTel, kb }: Props) {
   const [q, setQ] = useState("");
@@ -100,6 +100,12 @@ export default function ChemicalQA({ phoneDisplay, phoneTel, kb }: Props) {
               <article key={e.id} id={`kb-${e.id}`} className="season-card" style={{ scrollMarginTop: "var(--nav-h)" }}>
                 <p className="h-md" style={{ fontSize: 20 }}>{e.title}</p>
                 <p className="body-muted" style={{ marginTop: 8 }}>{e.answer}</p>
+                {e.points.length > 0 && (
+                  <ul className="list-check" style={{ marginTop: 10 }}>
+                    {e.points.map((p) => <li key={p}><Icon name="check" size={16} /> {p}</li>)}
+                  </ul>
+                )}
+                <p className="body-muted" style={{ fontSize: 13, marginTop: 8 }}>Source: {e.source}</p>
               </article>
             ))}
           </div>
