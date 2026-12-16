@@ -4,6 +4,7 @@ import { BRANDS } from "@/content/brands";
 import type { SiteSettings } from "@/content/types";
 import { getSiteUrl, mapsUrlOf } from "@/lib/site";
 import { faqJsonLd } from "@/lib/faq-jsonld";
+export { articleJsonLd, howToJsonLd } from "./schema-ld";
 
 const CLOUDINARY = "https://res.cloudinary.com/tolowa-studio/image/upload";
 

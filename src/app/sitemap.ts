@@ -7,6 +7,7 @@ import { answerGuideHref, publishedAnswerGuides, todayPacific } from "@/lib/answ
 import { getPosts } from "@/lib/journal";
 import { WELLNESS_ARTICLES } from "@/content/wellness-articles";
 import { isDarkPath, sectionsLive } from "@/lib/sections";
+import { PAGE_LASTMOD, validDate } from "@/lib/lastmod";
 
 export const revalidate = 3600;
 
@@ -40,8 +41,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   // TS-5000: journal and guides stay out until the "live" switch is on in Site settings.
   const live = sectionsLive(settings);
+  // SL-110: lastModified only where a real content date exists (guide dates, code-page dates). Never build time.
+  const guideDates = new Map(guides.map((g) => [`/guides/${g.slug}`, validDate(g.updatedAt ?? g.publishedAt)]));
   const pages: MetadataRoute.Sitemap = paths.filter((p) => live || !isDarkPath(p)).map((p) => ({
     url: `${base}${p}`,
+    ...((guideDates.get(p) ?? PAGE_LASTMOD[p]) ? { lastModified: guideDates.get(p) ?? PAGE_LASTMOD[p] } : {}),
     changeFrequency: p.startsWith("/pre-owned/") ? "weekly" : "monthly",
     priority: p === "" ? 1 : p === "/hot-tubs" || p === "/fireplaces" ? 0.9 : p.startsWith("/areas") ? 0.6 : 0.7,
   }));

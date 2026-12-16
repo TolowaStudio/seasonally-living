@@ -20,11 +20,16 @@ export type Guide = {
   closing: { title: string; body: string; cta: string };
   todoConfirm?: string[];
   seo?: { title: string; description: string };
+  /** SL-110: real content dates (ISO). Code defaults carry the commit dates; a Studio edit can only move updatedAt later. */
+  publishedAt?: string;
+  updatedAt?: string;
 };
 
 export const GUIDES: Guide[] = [
   {
     slug: "winter-hot-tub-care",
+    publishedAt: "2026-11-12",
+    updatedAt: "2026-12-11",
     interest: "hot-tub",
     kicker: "Hot tubs",
     title: "The winter hot tub care guide",
@@ -85,6 +90,8 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "burn-ban-fireplace-guide",
+    publishedAt: "2026-11-12",
+    updatedAt: "2026-12-11",
     interest: "hearth",
     kicker: "Fireplaces & stoves",
     title: "The burn-ban-ready fireplace guide",
@@ -139,6 +146,8 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "pre-owned-first-look",
+    publishedAt: "2026-11-12",
+    updatedAt: "2026-12-11",
     interest: "pre-owned",
     kicker: "Pre-owned spas",
     title: "First look at pre-owned arrivals",
@@ -186,6 +195,8 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "spring-2027-pool-planning",
+    publishedAt: "2026-11-12",
+    updatedAt: "2026-12-11",
     interest: "pool",
     kicker: "Swimming pools",
     title: "The spring 2027 pool planning guide",
