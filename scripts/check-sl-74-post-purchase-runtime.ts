@@ -2,6 +2,7 @@
 // Executes the real route handler, ScoreForm (in jsdom), score page and Footer. Sends nothing: Brevo's fetch is mocked.
 import assert from "node:assert/strict";
 import { register } from "node:module";
+import { randomUUID } from "node:crypto";
 import { JSDOM } from "jsdom";
 
 register("./test-support/ts-loader.mjs", import.meta.url);
@@ -12,7 +13,11 @@ for (const k of ["window", "document", "navigator", "HTMLElement", "FormData", "
   Object.defineProperty(g, k, { value: (dom.window as unknown as Record<string, unknown>)[k], configurable: true, writable: true });
 }
 g.IS_REACT_ACT_ENVIRONMENT = true;
-process.env.BREVO_API_KEY = "test-key-not-real";
+// Ephemeral per-run value: no credential literal in the repo. Brevo itself is mocked below.
+const TEST_KEY = `test-${randomUUID()}`;
+process.env.BREVO_API_KEY = TEST_KEY;
+// Private-URL analytics regression (below) needs a tag configured; tracking-config reads this at import.
+process.env.NEXT_PUBLIC_GA4_ID = "G-TEST000000";
 process.env.LEAD_TO_EMAIL = "staff1@example.com, staff2@example.com";
 const setEnv = (v: string) => { (process.env as Record<string, string>).NODE_ENV = v; };
 setEnv("development"); // React exposes act() only outside production
@@ -27,6 +32,9 @@ const { POST } = await import("../src/app/api/score/route.ts");
 const ScoreForm = (await import("../src/components/ScoreForm.tsx")).default;
 const ScorePage = (await import("../src/app/review/score/page.tsx")).default;
 const Footer = (await import("../src/components/Footer.tsx")).default;
+const ReviewPage = (await import("../src/app/review/page.tsx")).default;
+const Tracking = (await import("../src/components/Tracking.tsx")).default;
+const { analyticsExcluded } = await import("../src/lib/tracking-config.ts");
 const sanity = (await import("@/lib/sanity")) as unknown as { state: { settings: Record<string, unknown> } };
 const { SETTINGS } = await import("../src/content/settings.ts");
 const { postPurchaseMessage, POST_PURCHASE_SEQUENCE, SCORE_VALUES } = await import("../src/lib/post-purchase.ts");
@@ -101,7 +109,7 @@ assert.equal((await post({ score: 6 })).status, 502);
 brevoStatus = 200;
 delete process.env.BREVO_API_KEY;
 assert.equal((await post({ score: 6 })).status, 503);
-process.env.BREVO_API_KEY = "test-key-not-real";
+process.env.BREVO_API_KEY = TEST_KEY;
 setEnv("development");
 
 // ---- Rendered form: JS-off safety, preselection, one submission ----
@@ -174,6 +182,45 @@ for (const [label, settings] of [["populated", populated], ["empty", empty]] as 
   assert.match(html, /<a[^>]*href="\/review"[^>]*>\s*Leave a Google review/, `footer CTA (${label})`);
 }
 
+
+// ---- Review delivery is score-independent: distinct low/middle/high scores reach the same destination ----
+const SCORES = [1, 5, 10];
+for (const [label, settings, want] of [["populated", populated, GOOGLE], ["empty", empty, null]] as const) {
+  const seen = new Set<string>();
+  for (const n of SCORES) {
+    sanity.state.settings = settings;
+    const el = (await (ScorePage as (p: { searchParams: Promise<{ s: string }> }) => Promise<React.ReactElement>)({ searchParams: Promise.resolve({ s: String(n) }) })) as React.ReactElement;
+    type N = { props?: { reviewUrl?: string; initial?: number | null; children?: unknown } } | null | undefined;
+    const find = (x: unknown): N => (x && typeof x === "object" ? ((x as N)?.props?.reviewUrl !== undefined ? (x as N) : ([] as unknown[]).concat((x as N)?.props?.children ?? []).map(find).find(Boolean)) : undefined);
+    const p = find(el)!.props!;
+    assert.equal(p.initial, n, `${label}: score ${n} preselected`);
+    seen.add(p.reviewUrl!);
+    if (want) assert.equal(p.reviewUrl, want, `${label}: score ${n} gets the Google URL`);
+  }
+  assert.equal(seen.size, 1, `${label}: one review destination for scores ${SCORES.join(", ")}`);
+}
+// The sequence review step (below) takes no score input at all and carries the same GOOGLE destination.
+
+// ---- The real /review page: Google button destination with Sanity populated and empty ----
+const reviewPageHtml = async (settings: Record<string, unknown>) => {
+  sanity.state.settings = settings;
+  return renderToStaticMarkup(await (ReviewPage as () => Promise<React.ReactElement>)());
+};
+const popHtml = await reviewPageHtml(populated);
+assert.match(popHtml, new RegExp(`<a[^>]*href="${GOOGLE.replace(/[./]/g, "\\$&")}"[^>]*>\\s*Leave a Google review`), "/review Google button -> configured URL");
+const emptyHtml = await reviewPageHtml(empty);
+assert.match(emptyHtml, /<a[^>]*href="https:\/\/www\.google\.com\/maps\/search\/[^"]*"[^>]*>\s*Find us on Google/, "/review Google button -> Maps stop-gap when Sanity is empty");
+assert.ok(!emptyHtml.includes(GOOGLE));
+
+// ---- Analytics never sees the private score page ----
+assert.equal(analyticsExcluded("/review/score"), true);
+assert.equal(analyticsExcluded("/review/score/"), true);
+assert.equal(analyticsExcluded("/review"), false, "the public /review page keeps normal analytics");
+assert.equal(analyticsExcluded("/"), false);
+const trackingAt = (path: string) => { (globalThis as { __testPathname?: string }).__testPathname = path; return renderToStaticMarkup(React.createElement(Tracking)); };
+assert.ok(trackingAt("/").length > 0, "control: with a GA4 id set, Tracking renders on a normal page");
+assert.equal(trackingAt("/review/score"), "", "no tag script, banner or listener markup on the score page");
+
 // ---- Sequence: each step's content and destination, both formats; generation sends nothing ----
 globalThis.fetch = (async () => { throw new Error("a customer send was attempted"); }) as typeof fetch;
 const inp = { firstName: "Pat", staffName: "Kimberly", ref: "ORD-5", siteUrl: "https://www.seasonallyliving.com", phoneDisplay: "(509) 667-8833", googleReviewUrl: GOOGLE, registrationUrl: "https://example.com/reg" };
@@ -195,8 +242,6 @@ for (const step of POST_PURCHASE_SEQUENCE) {
   if (step.id !== "review-link") assert.ok(!m.text.includes(GOOGLE), `${step.id} has no Google link`);
   if (step.id !== "feedback-score") assert.ok(!m.text.includes("/review/score"), `${step.id} has no score links`);
 }
-// Review email is byte-identical whatever came before it (no score input exists).
-assert.equal(postPurchaseMessage("review-link", inp).text, postPurchaseMessage("review-link", { ...inp }).text);
 // Before the Sanity value exists, the review step points at /review.
 assert.ok(postPurchaseMessage("review-link", { ...inp, googleReviewUrl: "" }).text.includes("https://www.seasonallyliving.com/review"));
 

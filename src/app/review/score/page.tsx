@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: { absolute: `How did we do? | ${SITE_TITLE_SUFFIX}` },
   robots: { index: false, follow: false },
+  referrer: "no-referrer", // the URL holds the private score and order ref; never send it on to Google
 };
 
 export default async function ScorePage({ searchParams }: { searchParams: Promise<{ s?: string; r?: string }> }) {
