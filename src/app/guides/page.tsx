@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import { ANSWER_GUIDES } from "@/content/answer-guides";
-import { estimateMinutes, firstSentence, publishedAnswerGuides } from "@/lib/answer-guide";
+import { answerGuideHref, estimateMinutes, todayPacific, firstSentence, publishedAnswerGuides } from "@/lib/answer-guide";
 import { getGuides } from "@/lib/sanity";
 
 export const revalidate = 60;
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default async function GuidesIndex() {
   const guides = await getGuides();
-  const answers = publishedAnswerGuides(ANSWER_GUIDES, new Date().toISOString().slice(0, 10));
+  const answers = publishedAnswerGuides(ANSWER_GUIDES, todayPacific());
   return (
     <main style={{ paddingTop: "var(--nav-h)" }}>
       <section className="section">
@@ -26,7 +26,7 @@ export default async function GuidesIndex() {
               <h2 className="h-md" style={{ marginTop: 48 }}>Straight answers</h2>
               <div className="grid-2" style={{ marginTop: 20 }}>
                 {answers.map((a) => (
-                  <Link key={a.slug} href={`/guides/${a.slug}`} className="card hoverable" style={{ padding: 30, display: "block" }}>
+                  <Link key={a.slug} href={answerGuideHref(a.slug)} className="card hoverable" style={{ padding: 30, display: "block" }}>
                     <span className="eyebrow">{a.kicker} · {estimateMinutes(a)} min read</span>
                     <h3 className="h-md" style={{ marginTop: 10 }}>{a.title}</h3>
                     <p className="body-muted" style={{ marginTop: 10 }}>{firstSentence(a.answer)}</p>

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ANSWER_GUIDES, type AnswerGuide } from "../src/content/answer-guides.ts";
-import { answerGuideArticleJsonLd, answerGuideFaqJsonLd, firstSentence, publishedAnswerGuides, validateAnswerGuide } from "../src/lib/answer-guide.ts";
+import { answerGuideByline, answerGuideFooter, answerGuideHref, todayPacific, answerGuideArticleJsonLd, answerGuideFaqJsonLd, firstSentence, publishedAnswerGuides, validateAnswerGuide } from "../src/lib/answer-guide.ts";
 
 const good: AnswerGuide = {
   slug: "how-often-test-hot-tub-water",
@@ -37,7 +37,19 @@ const newer = { ...good, slug: "newer", publishedAt: "2026-12-05" };
 const future = { ...good, slug: "future", publishedAt: "2027-01-01" };
 const bad = { ...good, slug: "bad", title: "Not a question" };
 const dupe = { ...good, publishedAt: "2026-11-01" };
-assert.deepEqual(publishedAnswerGuides([good, future, bad, newer, dupe], "2026-12-16").map((g) => g.slug), ["newer", good.slug]);
+assert.deepEqual(publishedAnswerGuides([good, future, bad, newer, dupe], "2026-12-16").map((g) => g.slug), ["newer"], "a slug used twice is dropped entirely");
+assert.deepEqual(publishedAnswerGuides([good, future, bad, newer], "2026-12-16").map((g) => g.slug), ["newer", good.slug]);
+assert.deepEqual(publishedAnswerGuides([{ ...good, slug: "b-guide", publishedAt: "2026-12-05" }, newer], "2026-12-16").map((g) => g.slug), ["b-guide", "newer"], "equal dates sort by slug");
+assert.ok(validateAnswerGuide({ ...good, sections: [good.sections[0], good.sections[0]] }).some((m) => /twice/.test(m)));
+// Pacific day: 2026-12-17 03:00 UTC is still 12-16 in Pacific.
+assert.equal(todayPacific(new Date("2026-12-17T03:00:00Z")), "2026-12-16");
+assert.equal(todayPacific(new Date("2026-12-17T09:00:00Z")), "2026-12-17");
+
+// Rendered strings the hub and template use.
+const store = { name: "Seasonally Living", city: "Wenatchee", state: "WA", line1: "1 Main St", phoneDisplay: "(509) 555-0100" };
+assert.equal(answerGuideHref(good.slug), "/guides/how-often-test-hot-tub-water");
+assert.equal(answerGuideByline(good, store), "By Seasonally Living, Wenatchee");
+assert.equal(answerGuideFooter(store), "Written by the team at Seasonally Living, 1 Main St, Wenatchee, WA. Call (509) 555-0100 or stop by the showroom.");
 
 // Article JSON-LD: store is author and publisher, linked to the site-wide business entity.
 const article = answerGuideArticleJsonLd(good, { name: "Seasonally Living" }, "https://www.seasonallyliving.com/");
@@ -65,10 +77,14 @@ const read = (p: string) => readFileSync(join(root, p), "utf8");
 const tpl = read("src/components/AnswerGuideArticle.tsx");
 assert.match(tpl, /answerGuideArticleJsonLd\(/);
 assert.match(tpl, /answerGuideFaqJsonLd\(/);
+assert.match(tpl, /answerGuideByline\(g, store\)/);
+assert.match(tpl, /answerGuideFooter\(store\)/);
 assert.match(tpl, /<h1[^>]*>\{g\.title\}/);
 assert.match(tpl, /<h2[^>]*>\{sec\.question\}/);
 assert.match(read("src/app/guides/[slug]/page.tsx"), /<AnswerGuideArticle guide=\{a\} \/>/);
 assert.match(read("src/app/guides/page.tsx"), /publishedAnswerGuides\(ANSWER_GUIDES/);
+assert.match(read("src/app/guides/page.tsx"), /href=\{answerGuideHref\(a\.slug\)\}/);
+assert.doesNotMatch(read("src/app/guides/page.tsx") + read("src/app/sitemap.ts") + read("src/app/guides/[slug]/page.tsx"), /toISOString\(\)\.slice\(0, 10\)/, "today must be the Pacific date");
 assert.match(read("src/app/sitemap.ts"), /publishedAnswerGuides\(ANSWER_GUIDES/);
 
 console.log("check-sl-86-answer-guides: ok");

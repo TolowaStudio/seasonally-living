@@ -2,7 +2,7 @@ import Link from "next/link";
 import CtaBand from "@/components/CtaBand";
 import JsonLd from "@/components/JsonLd";
 import type { AnswerGuide } from "@/content/answer-guides";
-import { answerGuideArticleJsonLd, answerGuideFaqJsonLd, estimateMinutes } from "@/lib/answer-guide";
+import { answerGuideArticleJsonLd, answerGuideByline, answerGuideFaqJsonLd, answerGuideFooter, estimateMinutes } from "@/lib/answer-guide";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { getSettings } from "@/lib/sanity";
 import { getSiteUrl } from "@/lib/site";
@@ -13,6 +13,7 @@ const paras = (t?: string) => (t ?? "").split(/\n\s*\n/).map((p) => p.trim()).fi
 /** The reusable answer-block article: question headings, direct answer first, specifics after, store byline, Article + FAQPage JSON-LD. */
 export default async function AnswerGuideArticle({ guide: g }: { guide: AnswerGuide }) {
   const s = await getSettings();
+  const store = { name: s.name, city: s.address.city, state: s.address.state, line1: s.address.line1, phoneDisplay: s.phoneDisplay };
   const ld = [
     answerGuideArticleJsonLd(g, { name: s.name }, getSiteUrl()),
     answerGuideFaqJsonLd(g),
@@ -26,7 +27,7 @@ export default async function AnswerGuideArticle({ guide: g }: { guide: AnswerGu
         <div className="wrap-narrow">
           <Link href="/guides" className="small body-muted">&larr; All guides</Link>
           <p className="jr-meta" style={{ marginTop: 28 }}>
-            {g.kicker} · By {s.name}, {s.address.city} · {g.updatedAt && g.updatedAt !== g.publishedAt ? `Updated ${fmt(g.updatedAt)}` : fmt(g.publishedAt)} · {estimateMinutes(g)} min read
+            {g.kicker} · {answerGuideByline(g, store)} · {g.updatedAt && g.updatedAt !== g.publishedAt ? `Updated ${fmt(g.updatedAt)}` : fmt(g.publishedAt)} · {estimateMinutes(g)} min read
           </p>
           <h1 className="h-xl" style={{ marginTop: 14 }}>{g.title}</h1>
           <p className="lead" style={{ marginTop: 18 }}>{g.answer}</p>
@@ -56,9 +57,7 @@ export default async function AnswerGuideArticle({ guide: g }: { guide: AnswerGu
               </div>
             </section>
           )}
-          <p className="small body-muted" style={{ marginTop: 40 }}>
-            Written by the team at {s.name}, {s.address.line1}, {s.address.city}, {s.address.state}. Call {s.phoneDisplay} or stop by the showroom.
-          </p>
+          <p className="small body-muted" style={{ marginTop: 40 }}>{answerGuideFooter(store)}</p>
         </div>
       </article>
       <CtaBand title="Questions about your own place?" body="Bring a photo, or just call. We're happy to talk it through." />

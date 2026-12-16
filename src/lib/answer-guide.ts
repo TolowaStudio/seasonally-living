@@ -35,6 +35,11 @@ export function validateAnswerGuide(g: AnswerGuide): string[] {
     need(s.question.trim().endsWith("?"), `section ${i + 1}: heading must be a question`);
     lead(`section ${i + 1}`, s.answer);
   });
+  const qs = new Set<string>();
+  for (const sec of g.sections) {
+    need(!qs.has(sec.question), `section "${sec.question}" is listed twice`);
+    qs.add(sec.question);
+  }
   const seen = new Set<string>();
   for (const f of g.faqs ?? []) {
     need(f.q.trim().endsWith("?") && !!f.a.trim(), `faq "${f.q}": needs a question ending in "?" and an answer`);
@@ -44,14 +49,26 @@ export function validateAnswerGuide(g: AnswerGuide): string[] {
   return out;
 }
 
-/** Published = valid and dated on or before `today` (YYYY-MM-DD). Invalid guides are dropped, never half-shown. */
+/** Today as YYYY-MM-DD in the store's time zone (Pacific), so a guide dated for a local day goes live that day. */
+export const todayPacific = (now = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+
+/** Published = valid and dated on or before `today` (YYYY-MM-DD). Invalid guides are dropped, never half-shown; a slug used twice is dropped entirely. Newest first, slug breaks ties. */
 export function publishedAnswerGuides(all: AnswerGuide[], today: string): AnswerGuide[] {
-  const slugs = new Set<string>();
+  const count = new Map<string, number>();
+  for (const g of all) count.set(g.slug, (count.get(g.slug) ?? 0) + 1);
   return all
-    .filter((g) => g.publishedAt <= today && validateAnswerGuide(g).length === 0)
-    .filter((g) => (slugs.has(g.slug) ? false : (slugs.add(g.slug), true)))
-    .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
+    .filter((g) => count.get(g.slug) === 1 && g.publishedAt <= today && validateAnswerGuide(g).length === 0)
+    .sort((a, b) => (a.publishedAt === b.publishedAt ? a.slug.localeCompare(b.slug) : a.publishedAt < b.publishedAt ? 1 : -1));
 }
+
+/** Where a guide lives. The hub cards, sitemap and template all use this. */
+export const answerGuideHref = (slug: string) => `/guides/${slug}`;
+
+export type StoreInfo = { name: string; city: string; state: string; line1: string; phoneDisplay: string };
+
+/** Visible store attribution: the byline above the title and the footer line under the article. */
+export const answerGuideByline = (g: AnswerGuide, s: StoreInfo) => `By ${s.name}, ${s.city}`;
+export const answerGuideFooter = (s: StoreInfo) => `Written by the team at ${s.name}, ${s.line1}, ${s.city}, ${s.state}. Call ${s.phoneDisplay} or stop by the showroom.`;
 
 export type Attribution = { name: string; legalName?: string };
 
@@ -60,7 +77,7 @@ const normalise = (base: string) => base.replace(/\/$/, "");
 /** Article JSON-LD. Author and publisher are the store, linked to the site-wide LocalBusiness by @id. */
 export function answerGuideArticleJsonLd(g: AnswerGuide, store: Attribution, baseUrl: string) {
   const base = normalise(baseUrl);
-  const url = `${base}/guides/${g.slug}`;
+  const url = `${base}${answerGuideHref(g.slug)}`;
   const org = { "@type": "Organization", "@id": `${base}/#business`, name: store.name };
   return {
     "@context": "https://schema.org",
