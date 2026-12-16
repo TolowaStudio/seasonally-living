@@ -6,6 +6,7 @@ import LeadForm from "@/components/LeadForm";
 import { INTEREST_IDS } from "@/lib/interests";
 import { addressOf, directionsUrlOf, mapsEmbedUrlOf, mapsUrlOf } from "@/lib/site";
 import Crumbs from "@/components/Crumbs";
+import FaqSection from "@/components/FaqSection";
 import { getPage, getSettings } from "@/lib/sanity";
 import { publicBookingUrl } from "@/lib/public-booking";
 import { SITE_TITLE_SUFFIX, socialMeta } from "@/lib/seo";
@@ -80,6 +81,7 @@ export default async function VisitPage({ searchParams }: { searchParams: Promis
           </div>
         </div>
       </section>
+      <FaqSection pageId="/visit" settings={s} />
     </main>
   );
 }

@@ -10,7 +10,8 @@ import RelatedLines from "./RelatedLines";
 import RichTitle from "./RichTitle";
 import { HERO_ART } from "@/content/heroes";
 import Crumbs from "./Crumbs";
-import { getPage } from "@/lib/sanity";
+import FaqSection from "./FaqSection";
+import { getPage, getSettings } from "@/lib/sanity";
 import { SITE_TITLE_SUFFIX, socialMeta } from "@/lib/seo";
 import type { LineContent } from "@/content/types";
 
@@ -28,7 +29,7 @@ export async function lineMetadata(pageId: string): Promise<Metadata> {
 
 /** Renders a product-line page from its Sanity document (falls back to src/content/pages.ts). */
 export default async function LinePage({ pageId, afterHero }: { pageId: string; afterHero?: React.ReactNode }) {
-  const { interest, hero, points, models, feature, magnet, closing, quickLinks } = await getPage<LineContent>(pageId);
+  const [{ interest, hero, points, models, feature, magnet, closing, quickLinks }, settings] = await Promise.all([getPage<LineContent>(pageId), getSettings()]);
   const book = `/visit?interest=${interest}#book`;
   return (
     <main>
@@ -129,6 +130,8 @@ export default async function LinePage({ pageId, afterHero }: { pageId: string; 
           </div>
         </section>
       )}
+
+      <FaqSection pageId={pageId} settings={settings} />
 
       <RelatedLines current={pageId} />
 
