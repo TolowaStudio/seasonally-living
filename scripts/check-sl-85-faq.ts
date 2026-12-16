@@ -44,7 +44,7 @@ for (const [id, file] of Object.entries(direct)) {
   assert.match(read(file), new RegExp(`<FaqSection pageId="${id}"`), `${file} must render <FaqSection pageId="${id}">`);
 }
 assert.match(read("src/components/LinePage.tsx"), /<FaqSection pageId=\{pageId\}/, "LinePage must render FaqSection");
-for (const id of ["/hot-tubs", "/swim-spas", "/saunas", "/pre-owned", "/pools"]) {
+for (const id of ["/hot-tubs", "/swim-spas", "/saunas", "/pre-owned", "/pools", "/spa-care"]) {
   const slug = id.slice(1);
   const page = read(`src/app/${slug}/page.tsx`);
   assert.match(page, new RegExp(`LinePage pageId="${id}"`), `${id} must render through LinePage`);

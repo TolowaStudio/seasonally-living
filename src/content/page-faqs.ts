@@ -12,7 +12,7 @@ export type PageFaqBlock = { kicker: string; title: string; items: PageFaq[] };
 export const FAQ_TOKENS = ["{{phone}}", "{{address}}", "{{hours}}"] as const;
 
 /** Core pages that carry a FAQ block (the routes that already had one: /venting, /pre-owned/sell, /areas/*, keep theirs). */
-export const FAQ_PAGE_IDS = ["/", "/hot-tubs", "/swim-spas", "/saunas", "/pre-owned", "/pools", "/fireplaces", "/service", "/visit"] as const;
+export const FAQ_PAGE_IDS = ["/", "/hot-tubs", "/swim-spas", "/saunas", "/pre-owned", "/pools", "/spa-care", "/fireplaces", "/service", "/visit"] as const;
 
 export const PAGE_FAQS: Record<string, PageFaqBlock> = {
   "/": {
@@ -83,6 +83,18 @@ export const PAGE_FAQS: Record<string, PageFaqBlock> = {
       { q: "Who is a pool install a good fit for?", a: "Most of our pool clients own their land, want to swim within the year and want one accountable crew from design to the first swim." },
       { q: "Can I add a hot tub or swim spa?", a: "Yes. Add a Cal Spas hot tub or swim spa to the plan and we'll set it up alongside the pool." },
       { q: "Do you sell pool chemicals?", a: "Yes. Pool and spa chemicals, filters, cover lifters, steps and handrails are at the showroom. See Pool & Spa Care." },
+    ],
+  },
+  "/spa-care": {
+    kicker: "Questions",
+    title: "Pool and spa water care, answered.",
+    items: [
+      { q: "What pool and spa supplies do you carry?", a: "Pool chemicals (sanitizers, shock, balancers and clarifiers), spa chemicals for hot tubs and swim spas, replacement filters, and accessories such as steps, cover lifters and handrails." },
+      { q: "Can I get replacement filters for a tub I didn't buy from you?", a: "Often, yes. We carry replacement filters for the tubs we sell and many we don't. Call {{phone}} or bring the old filter by the showroom." },
+      { q: "What can I bring in if my water is cloudy or foamy?", a: "Bring your questions about cloudy water, foam or a filter that won't stay clean, and we'll help you sort it out at the counter." },
+      { q: "Can you have my order ready when I arrive?", a: "Yes. Call ahead on {{phone}} and we'll have your order ready at the counter at {{address}}." },
+      { q: "Do you service hot tubs, and winterize them?", a: "Yes: start-ups, repairs, winterizing, and seasonal open and close for second homes around Chelan and Leavenworth." },
+      { q: "When are you open for supplies?", a: "The showroom hours are {{hours}}." },
     ],
   },
   "/fireplaces": {
