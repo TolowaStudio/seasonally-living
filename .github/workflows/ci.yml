@@ -57,6 +57,9 @@ jobs:
           NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ci-dummy-verification-token
         run: npm run build
 
+      - name: Built pages carry one FAQPage block, schema = visible text (SL-85)
+        run: node scripts/verify-sl-85-built.mjs
+
       - name: Built output carries PostHog key and GSC meta (SL-82)
         env:
           NEXT_PUBLIC_POSTHOG_KEY: phc_ci_dummy_key_not_real

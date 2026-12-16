@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import CtaBand from "@/components/CtaBand";
+import FaqSection from "@/components/FaqSection";
 import RichTitle from "@/components/RichTitle";
 import ShowroomArrivals from "@/components/ShowroomArrivals";
 import PageHero from "@/components/PageHero";
@@ -205,6 +206,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <FaqSection pageId="/" settings={s} />
 
       <CtaBand title="Come sit in the water. Or by the fire." />
     </main>
