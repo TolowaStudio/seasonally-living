@@ -27,7 +27,7 @@ export default function CloudyWaterPage() {
       <JsonLd
         data={[
           cloudyArticleJsonLd({ url, image: absoluteUrl(ogImagePath("spa-care")), publisherName: site.name, publisherId: `${absoluteUrl("/")}/#business` }),
-          faqJsonLd([...c.faqs]),
+          faqJsonLd(c.faqs),
           breadcrumbJsonLd([{ name: "Pool & spa care", path: "/spa-care" }, { name: "Cloudy hot tub water", path: CLOUDY_WATER_PATH }]),
         ]}
       />

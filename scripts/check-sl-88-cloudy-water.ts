@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CLOUDY_WATER as C, CLOUDY_WATER_PATH, cloudyArticleJsonLd } from "../src/content/cloudy-water.ts";
 import { violations } from "./claims.ts";
+import { faqJsonLd } from "../src/lib/faq-jsonld.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
@@ -46,8 +47,17 @@ assert.match(C.counter.body, /water sample/i);
 
 // 6. Page wiring: schema (Article + FAQPage + breadcrumbs), direct answer, CTA, hub link, sitemap.
 const page = read("src/app/spa-care/cloudy-water/page.tsx");
+const faq = faqJsonLd(C.faqs);
+assert.equal(faq["@type"], "FAQPage");
+assert.equal(faq.mainEntity.length, C.faqs.length);
+faq.mainEntity.forEach((e, i) => {
+  assert.equal(e["@type"], "Question");
+  assert.equal(e.name, C.faqs[i].q);
+  assert.equal(e.acceptedAnswer["@type"], "Answer");
+  assert.equal(e.acceptedAnswer.text, C.faqs[i].a);
+});
 assert.match(page, /cloudyArticleJsonLd\(/, "page must render Article JSON-LD");
-assert.match(page, /faqJsonLd\(\[\.\.\.c\.faqs\]\)/, "page must render FAQPage JSON-LD from the same FAQ list it shows");
+assert.match(page, /faqJsonLd\(c\.faqs\)/, "page must render FAQPage JSON-LD from the same FAQ list it shows");
 assert.match(page, /breadcrumbJsonLd\(/, "page must render breadcrumbs");
 assert.match(page, /c\.directAnswer\.text/, "page must render the direct answer");
 assert.match(page, /<CtaBand[^>]*c\.counter\./, "page must end at the counter CTA");
@@ -58,13 +68,13 @@ assert.match(read("src/app/sitemap.ts"), /"\/spa-care\/cloudy-water"/, "sitemap 
 // 7. Accuracy guard: nothing fabricated. Ranges stay within the commonly published spa ranges, no dangerous advice,
 // no shop claims we cannot back up.
 const all = JSON.stringify(C);
-const nums = (re: RegExp) => [...all.matchAll(re)].map((m) => m.slice(1).map(Number));
-for (const [a, b] of nums(/pH (\d\.\d) to (\d\.\d)/g)) assert.ok(a === 7.2 && b === 7.8, `pH range must be 7.2 to 7.8, got ${a} to ${b}`);
-for (const [a, b] of nums(/alkalinity (\d+) to (\d+) ppm/g)) assert.ok(a === 80 && b === 120, `alkalinity range must be 80 to 120 ppm, got ${a} to ${b}`);
+const ranges = (re: RegExp) => [...all.matchAll(re)].map((m) => m.slice(1).join("-"));
+assert.deepEqual(ranges(/pH (\d+\.\d) to (\d+\.\d)/g), ["7.2-7.8"], "pH range must appear exactly once, as 7.2 to 7.8");
+assert.deepEqual(ranges(/alkalinity (\d+) to (\d+) ppm/g), ["80-120"], "alkalinity range must appear exactly once, as 80 to 120 ppm");
 assert.ok(/owner's manual|manual/i.test(all) && /label/i.test(all), "advice must defer to the manual and the product label");
 for (const bad of [/mix(ing)? (bleach|chlorine) (with|and) (acid|ammonia)/i, /\bmuriatic\b/i, /\bammonia\b/i, /drain(ing)? (it )?into the (street|storm)/i, /guarantee/i, /always clears? overnight/i, /\b\d+ ?% (off|discount)/i])
   assert.doesNotMatch(all, bad, `unsafe or unbackable copy: ${bad}`);
-assert.ok(C.steps.find((s) => s.id === "sanitizer")!.bullets.some((b) => /never mix/i.test(b) && /in the tub/i.test(b)), "sanitizer step must warn against mixing chemicals and dosing with people in the tub");
+assert.ok(C.steps.find((s) => s.id === "sanitizer")!.bullets.includes("Never mix different sanitizers or add chemicals while anyone is in the tub"), "sanitizer step must warn against mixing chemicals and dosing with people in the tub");
 assert.deepEqual(violations(all), [], "copy must pass the TS-4996 claim rules");
 assert.ok(C.todoConfirm.length > 0, "owner-confirm items must be recorded");
 
