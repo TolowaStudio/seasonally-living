@@ -3,19 +3,35 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import NoteForm from "@/components/NoteForm";
+import AnswerGuideArticle from "@/components/AnswerGuideArticle";
+import { ANSWER_GUIDES } from "@/content/answer-guides";
+import { firstSentence, publishedAnswerGuides } from "@/lib/answer-guide";
 import { getGuide } from "@/lib/sanity";
+
+// SL-86: an open answer-block guide wins over a lead-magnet guide with the same slug.
+const today = () => new Date().toISOString().slice(0, 10);
+const answerGuide = (slug: string) => publishedAnswerGuides(ANSWER_GUIDES, today()).find((a) => a.slug === slug);
 
 export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const g = await getGuide((await params).slug);
+  const slug = (await params).slug;
+  const a = answerGuide(slug);
+  if (a) {
+    const description = a.seo?.description || firstSentence(a.answer);
+    return { title: a.seo?.title || a.title, description, alternates: { canonical: `/guides/${a.slug}` }, openGraph: { type: "article", title: a.seo?.title || a.title, description, publishedTime: a.publishedAt, modifiedTime: a.updatedAt } };
+  }
+  const g = await getGuide(slug);
   if (!g) return {};
   return { title: g.seo?.title || g.title, description: g.seo?.description || g.summary };
 }
 
 // The landing page shows what the guide covers; the full guide sits behind the email confirmation.
 export default async function GuideLanding({ params }: { params: Promise<{ slug: string }> }) {
-  const g = await getGuide((await params).slug);
+  const slug = (await params).slug;
+  const a = answerGuide(slug);
+  if (a) return <AnswerGuideArticle guide={a} />;
+  const g = await getGuide(slug);
   if (!g) notFound();
   const book = `/visit?interest=${g.interest}&utm_source=site&utm_medium=guide&utm_campaign=${g.slug}#book`;
   return (
