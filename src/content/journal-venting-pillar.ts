@@ -6,12 +6,12 @@
 // post with the same slug (Sanity replaces the code default). No social copy is attached on purpose: the
 // posting automation only reads Sanity, and these drafts have not been through the shop's review.
 //
-// Answer-first on purpose (AEO): each article opens with a one-paragraph direct answer, every H2 is the
-// question a reader or an answer engine would ask, and part names are the official DuraVent names from
+// Answer-first on purpose (AEO): each article opens with a one-paragraph direct answer, every section is the
+// question a reader or an answer engine would ask (the Stovepipe article also has a comparison table and an FAQ), and part names are the official DuraVent names from
 // src/content/venting-parts.ts, used verbatim. Shop claims are limited to what /venting already says.
 // Imports are types only, so plain-node checks can load this file.
 
-import type { JournalPost, PortableBlock, PortableSpan } from "./journal.ts";
+import type { JournalPost, PortableBlock, PortableSpan, PortableTable } from "./journal.ts";
 
 let seq = 0;
 const key = () => `v${(seq++).toString(36)}`;
@@ -19,6 +19,8 @@ const span = (text: string): PortableSpan => ({ _type: "span", _key: key(), text
 const block = (text: string, extra: Partial<PortableBlock> = {}): PortableBlock => ({ _type: "block", _key: key(), style: "normal", children: [span(text)], ...extra });
 const p = (text: string) => block(text);
 const h2 = (text: string) => block(text, { style: "h2" });
+const h3 = (text: string) => block(text, { style: "h3" });
+const table = (t: PortableTable): PortableBlock => ({ _type: "block", _key: key(), style: "normal", children: [], table: t });
 const ul = (items: string[]) => items.map((t) => block(t, { listItem: "bullet", level: 1 }));
 
 const PHONE = "(509) 667-8833";
@@ -29,7 +31,7 @@ export const PILLAR_1_FAILS_SLUG = "four-ways-venting-fails";
 export const PILLAR_1_DRAFTS: JournalPost[] = [
   {
     _id: "post-default-stovepipe-vs-chimney-pipe",
-    title: "Stovepipe vs. chimney pipe: what's the difference?",
+    title: "Stovepipe vs. Chimney Pipe: The Difference That Keeps Houses Safe",
     slug: PILLAR_1_STOVEPIPE_SLUG,
     tags: ["venting", "hearth"],
     season: "year-round",
@@ -44,21 +46,37 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
       p("Connector pipe is listed for open living space only. It is not listed to pass through a wall, a ceiling, a floor or an attic, or to run hidden inside a framed space."),
       h2("What is chimney pipe?"),
       p("Chimney pipe is the DuraTech Chimney Pipe in our system: insulated, double-wall Class A pipe listed to UL 103 HT. That listing covers a chimney system built and tested as a set, not a loose length of pipe. The insulation is what lets it pass through framed ceilings, walls and attic space at the clearances in its listing, and it is built to handle a chimney fire."),
+      h2("Stovepipe vs. chimney pipe at a glance"),
+      table({
+        caption: "Connector pipe (stovepipe) compared with Class A chimney pipe",
+        header: ["", "Stovepipe (connector pipe)", "Chimney pipe (Class A)"],
+        rows: [
+          ["DuraVent name", "DVL / DuraBlack Connector Pipe", "DuraTech Chimney Pipe"],
+          ["Construction", "DVL is double-wall; DuraBlack is single-wall", "Insulated double-wall Class A pipe"],
+          ["Where it goes", "In the room, from the stove to the Ceiling Support Box or the Wall Thimble", "Through the ceiling or wall, the attic and the roof"],
+          ["Through a wall, ceiling or attic?", "No. Listed for living space only", "Yes, at the clearances in its listing"],
+          ["Listing", "Connector pipe, for open living space", "UL 103 HT chimney system, tested as a set"],
+          ["Job", "Take exhaust from the stove's flue collar to the chimney", "Carry exhaust safely through the house and out above the roof"],
+        ],
+      }),
       h2("How do they connect?"),
       p("The handoff happens at the ceiling. Connector pipe rises from the stove to a Ceiling Support Box, which carries the weight of the chimney and makes the transition. Above that, DuraTech Chimney Pipe runs through the framing and the attic. An Attic Insulation Shield keeps insulation off the hot pipe, Roof Flashing and a Storm Collar seal the roof, and a Chimney Cap finishes the top."),
       p("Going out through a wall works the same way in principle: connector pipe stops in the room, and a listed Wall Thimble is the pass-through for insulated chimney pipe. Connector pipe does not go through the thimble."),
-      h2("Can I use stovepipe through a wall or ceiling?"),
-      p("No. Connector pipe is not made for concealed spaces. Run through a ceiling, a wall or an attic, it puts exhaust heat against framing that the pipe was never tested to sit beside. Chimney pipe is the part that is."),
-      h2("Can I mix brands?"),
-      p("No. A chimney system is listed and tested as a matched set of parts from one manufacturer. Mixing brands breaks the listing, even when the diameters happen to match."),
-      h2("What size do I need?"),
-      p("The appliance decides. The stove's manual and listing state the flue size, and the chimney is never smaller than the stove's outlet. Give us the make and model and we size it from that."),
       h2("How do I tell what I have?"),
       ...ul([
         "If it's a plain black pipe you can see in the room, between the stove and the ceiling or wall, it is connector pipe.",
         "If it's silver or stainless, thick, and disappears into the ceiling, a wall or the roof, it is chimney pipe.",
         "If black pipe goes straight into a ceiling or a wall with nothing else between, that is the thing to look at first. Take a photo and call us.",
       ]),
+      h2("Frequently asked questions"),
+      h3("Can I use stovepipe through a wall or ceiling?"),
+      p("No. Connector pipe is not made for concealed spaces. Run through a ceiling, a wall or an attic, it puts exhaust heat against framing that the pipe was never tested to sit beside. Chimney pipe is the part that is."),
+      h3("Can I mix brands?"),
+      p("No. A chimney system is listed and tested as a matched set of parts from one manufacturer. Mixing brands breaks the listing, even when the diameters happen to match."),
+      h3("What size do I need?"),
+      p("The appliance decides. The stove's manual and listing state the flue size, and the chimney is never smaller than the stove's outlet. Give us the make and model and we size it from that."),
+      h3("Is \"stovepipe\" the wrong word?"),
+      p("In everyday talk it is fine. In the trade the pipe in the room is connector pipe, and the word matters because it tells you what the pipe is listed to do and where it must stop."),
       p(`Bring the appliance make and model and a photo of the space to the Venting Counter, or call the shop at ${PHONE}. We will walk the run with you, part by part.`),
     ],
     // TODO-confirm (shop / DuraVent catalog), before this goes live:
@@ -71,7 +89,7 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
   },
   {
     _id: "post-default-four-ways-venting-fails",
-    title: "Four ways venting fails (and what right looks like)",
+    title: "Four Ways Venting Fails in Real Houses",
     slug: PILLAR_1_FAILS_SLUG,
     tags: ["venting", "hearth"],
     season: "year-round",
@@ -88,7 +106,7 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
       h2("2. An undersized flue"),
       p("What it looks like: smoke rolling out the stove door when you open it, a stove that is hard to start, soot at the joints."),
       p("Why it fails: a flue smaller than the appliance calls for cannot carry the exhaust. Smoke spills into the room and creosote forms where the gases slow and cool."),
-      p("What right looks like: the stove's manual sets the flue size. Size from the appliance make and model, keep the diameter from the Appliance Adapter to the cap, and mind the height: the top of the chimney at least 3 feet above where it passes through the roof and at least 2 feet higher than anything within 10 feet."),
+      p("What right looks like: the stove's manual sets the flue size. Size from the appliance make and model, keep the diameter from the Appliance Adapter to the cap, and mind the height. The NFPA 211 3-2-10 rule puts the top of the chimney at least 3 feet above where it passes through the roof and at least 2 feet higher than anything within 10 feet."),
       h2("3. No Attic Insulation Shield"),
       p("What it looks like: blown or batt insulation packed right up against the chimney pipe in the attic."),
       p("Why it fails: insulation touching hot pipe is a fire risk, and it chills the chimney, which weakens the draft."),
@@ -105,12 +123,20 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
         "Check the manual. Flue size, clearances and approved parts are all in it.",
       ]),
       p("A sweep or inspector can confirm what you find. Do not light a stove you are unsure about."),
+      h2("Frequently asked questions"),
+      h3("Can I mix brands to save money?"),
+      p("No. A chimney system is listed and tested as a matched set of parts from one manufacturer. Mixing brands breaks the listing."),
+      h3("What size flue does my stove need?"),
+      p("The stove's manual and listing say. Size from the appliance make and model, and do not step the flue down anywhere along the run."),
+      h3("Is it safe to keep using the stove until it is fixed?"),
+      p("If you suspect any of the four, do not light it until someone qualified has looked. Smoke in the room and heat in the framing are both reasons to stop."),
       p(`Send us a photo and the stove's make and model, or call the shop at ${PHONE}. The Venting Counter is built for exactly this.`),
     ],
     // TODO-confirm (shop / DuraVent Installation Key), before this goes live:
     // - Symptoms listed per failure are reader-friendly shorthand of the failure modes in src/content/venting-parts.ts and /venting; confirm wording with Cam or Susan.
     // - "Venting Counter is built for exactly this" (positioning line; matches /venting).
-    // - 3-2-10 rule is repeated from the journal post "Why we design venting before we sell a stove" (TODO-confirm there too).
+    // - 3-2-10 rule is attributed to NFPA 211 and repeated from the journal post "Why we design venting before we sell a stove" (TODO-confirm there too).
+    // - FAQ answers (flue never stepped down along the run; stop using the stove if you suspect a fault): general guidance, confirm against the stove manuals and DuraVent Installation Key.
     // - Tee, Cap and Tee Support is the exterior cleanout on the horizontal Class A run (venting-parts.ts); confirm that wording for the typical wall route.
     status: "draft",
   },

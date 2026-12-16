@@ -98,6 +98,12 @@ export function bodyHtml(body: PortableBlock[]): string {
     open = null;
   };
   for (const b of body) {
+    if (b.table) {
+      close();
+      const t = b.table;
+      out += `<table><caption>${esc(t.caption)}</caption><thead><tr>${t.header.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((c, n) => (n === 0 ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join("")}</tr>`).join("")}</tbody></table>`;
+      continue;
+    }
     const text = esc(b.children.map((c) => c.text).join(""));
     if (b.listItem) {
       const tag = b.listItem === "number" ? "ol" : "ul";
@@ -118,7 +124,7 @@ export function bodyHtml(body: PortableBlock[]): string {
 
 /** Plain text of a body, for reading time and feeds. */
 export function bodyText(body: PortableBlock[]): string {
-  return body.map((b) => b.children.map((c) => c.text).join("")).join("\n\n");
+  return body.map((b) => (b.table ? [b.table.caption, ...b.table.rows.map((r) => r.join(": "))].join("\n") : b.children.map((c) => c.text).join(""))).join("\n\n");
 }
 
 export const readingMinutes = (body: PortableBlock[]) => Math.max(1, Math.round(bodyText(body).split(/\s+/).filter(Boolean).length / 220));
