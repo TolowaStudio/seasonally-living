@@ -134,7 +134,7 @@ export const PAGE_FAQS: Record<string, PageFaqBlock> = {
     items: [
       { q: "Where is the showroom?", a: "{{address}}, next to Home Depot." },
       { q: "What are your hours?", a: "The showroom hours are {{hours}}." },
-      { q: "Do I need an appointment?", a: "We're closed Sundays and Mondays, but appointments are welcome. If you book a try-out, consult or service visit, we confirm within one business day and have the right models running when you arrive." },
+      { q: "Do I need an appointment?", a: "Our hours are {{hours}}. If you book a try-out, consult or service visit, we confirm within one business day and have the right models running when you arrive." },
       { q: "What can I do on a visit?", a: "Sit in a running Cal Spas hot tub, see a stove burning, browse pre-owned spas, and pick up pool and spa chemicals." },
       { q: "How do I reach you?", a: "Call {{phone}}, or use the form on this page." },
     ],

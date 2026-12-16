@@ -41,12 +41,23 @@ for (const [route, name, tag] of PAGES) {
   if (blocks.length !== 1) fail(`${route}: expected exactly 1 FAQPage block, found ${blocks.length}`);
   const entities = blocks[0].mainEntity;
   if (!entities?.length) fail(`${route}: FAQPage has no questions`);
-  const visible = [...html.matchAll(new RegExp(`<${tag}[^>]*>(.*?)</${tag}>`, "gs"))].map((m) => unescape(m[1].replace(/<[^>]+>/g, "")).trim());
-  for (const e of entities) {
-    if (e["@type"] !== "Question" || !e.name?.trim() || !e.acceptedAnswer?.text?.trim()) fail(`${route}: malformed Question ${JSON.stringify(e).slice(0, 80)}`);
-    if (!visible.includes(e.name.trim())) fail(`${route}: schema question not visible on the page: ${e.name}`);
+  // Visible question/answer pairs: <details><summary>Q</summary><p>A</p></details>, or /venting's <dt>Q</dt><dd>A</dd>.
+  const text = (h) => unescape(h.replace(/<[^>]+>/g, "")).trim();
+  const re = tag === "summary" ? /<summary[^>]*>(.*?)<\/summary>\s*<p[^>]*>(.*?)<\/p>/gs : /<dt[^>]*>(.*?)<\/dt>\s*<dd[^>]*>(.*?)<\/dd>/gs;
+  const visible = [...html.matchAll(re)].map((m) => [text(m[1]), text(m[2])]);
+  const total = (html.match(new RegExp(`<${tag}[ >]`, "g")) ?? []).length;
+  if (visible.length !== total) fail(`${route}: ${total} visible questions but only ${visible.length} have an answer paragraph`);
+  const schema = entities.map((e) => {
+    if (e["@type"] !== "Question" || !e.name?.trim() || e.acceptedAnswer?.["@type"] !== "Answer" || !e.acceptedAnswer?.text?.trim()) fail(`${route}: malformed Question ${JSON.stringify(e).slice(0, 80)}`);
     if (/\{\{|\}\}/.test(e.name + e.acceptedAnswer.text)) fail(`${route}: unfilled token in "${e.name}"`);
-  }
+    return [e.name.trim(), e.acceptedAnswer.text.trim()];
+  });
+  // Same pairs, same count, same order, both directions: schema never says more or less than the page shows.
+  if (schema.length !== visible.length) fail(`${route}: schema has ${schema.length} questions, page shows ${visible.length}`);
+  schema.forEach(([q, a], i) => {
+    if (visible[i][0] !== q) fail(`${route}: question ${i + 1} differs. schema "${q}" vs visible "${visible[i][0]}"`);
+    if (visible[i][1] !== a) fail(`${route}: answer ${i + 1} differs for "${q}"`);
+  });
   if (/\{\{(phone|address|hours)\}\}/.test(html)) fail(`${route}: unfilled FAQ token in page HTML`);
   console.log(`  ${route}: ${entities.length} questions, schema = visible`);
 }
