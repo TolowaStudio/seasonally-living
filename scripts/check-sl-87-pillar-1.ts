@@ -102,6 +102,7 @@ assert.match(tableRow("Listing")[2], /UL 103 HT/);
 const compiled = ts.transpileModule(read("src/components/PortableBody.tsx"), {
   compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText.replace('from "next/link"', 'from "next/link.js"');
+// Inside the repo (not os.tmpdir) so the transpiled module resolves react and next from node_modules.
 const cacheDir = join(root, "node_modules", ".cache", "sl-87");
 mkdirSync(cacheDir, { recursive: true });
 writeFileSync(join(cacheDir, "PortableBody.mjs"), compiled);
@@ -175,6 +176,17 @@ assert.ok(listingProblems("The listing is UL 999 and ASTM E119.").length > 0, "u
 assert.ok(listingProblems("Keep 18 inches clearance.").length > 0, "invented clearance fails");
 for (const post of pillar) assert.deepEqual(listingProblems(bodyText(post.body)), [], `${post.slug}: safety copy matches the reviewed listing sentences`);
 assert.match(failsText, /at least 2 feet higher than any part of the building within 10 feet/);
+// The approved sentence is derived from the committed source excerpt, not from itself: each number and relation in the
+// excerpt must appear in the sentence, and the sentence may carry no other number.
+const src3210 = JSON.parse(read("scripts/fixtures/sl-87-source-excerpts.json")).chimneyTermination as { aboveRoofPenetrationFeet: number; aboveBuildingWithinFeet: number; aboveBuildingByFeet: number; referenceText: string };
+const refNums = [...src3210.referenceText.matchAll(/\b(\d+) feet\b/g)].map((m) => Number(m[1]));
+assert.deepEqual(refNums, [src3210.aboveRoofPenetrationFeet, src3210.aboveBuildingByFeet, src3210.aboveBuildingWithinFeet], "excerpt text agrees with its own fields");
+const approved = APPROVED_MEASUREMENT_SENTENCES[0];
+assert.deepEqual([...approved.matchAll(/\b(\d+) feet\b/g)].map((m) => Number(m[1])), refNums, "approved sentence states exactly the excerpt's numbers, in order");
+assert.match(approved, new RegExp(`at least ${src3210.aboveRoofPenetrationFeet} feet above where it passes through the roof`), "3 feet is measured at the roof penetration, as in the source");
+assert.match(approved, new RegExp(`at least ${src3210.aboveBuildingByFeet} feet higher than any part of the building within ${src3210.aboveBuildingWithinFeet} feet`), "2 feet above any part of the building within 10 feet, as in the source");
+assert.ok(/\bany portion of a building\b/.test(src3210.referenceText) && !/anything/.test(approved), "source says a building portion, never 'anything'");
+
 assert.ok(!/anything within/.test(read("src/content/journal-venting-pillar.ts").replace(/\/\/.*$/gm, "")), "no 'anything within' in the article source");
 // The article claims agree with the single-source part data behind /venting (SL-78), which follows the DuraVent Installation Key.
 const part = (id: string) => {
@@ -251,19 +263,26 @@ for (const post of pillar) {
 // Identification and the wall transition (DuraVent: black-painted DuraTech chimney pipe and stainless DuraBlack
 // connector pipe both exist; DuraTech catalog p. 15: on a wall route the chimney section projects into the room
 // past the interior wall, so connector pipe never runs to the wall face or into the wall). Each rule has negative cases.
-const NEGATED = /\b(not|never|no|n't|neither)\b/i;
+// A negation only counts when it attaches to the thing being negated (no sentence-wide exemption):
+// A color word is never allowed (the article says "do not go by color or finish" without naming one);
+// "black, not stainless" and "runs to the thimble, not the wall" must fail.
+const COLOR = "(?:black|silver|stainless|painted|galvanized|chrome|gr[ae]y|shiny)";
+const COLOR_RE = new RegExp(`\\b${COLOR}\\b`, "i");
+const WALL_RE = /\b(to|reaches|runs? to|up to) the (wall thimble|thimble|wall)\b|into the wall/i;
+// The connector verb itself is negated: "never/does not run to the wall", "stops short of the thimble".
+const WALL_NEGATED = /\b(?:never|does not|do not|doesn't|cannot|can't|must not)\s+(?:run|go|reach|enter|connect|pass)\w*\b[^,;]*$|\bstops?\s+(?:short of|before)\b/i;
 function identificationProblems(text: string, requireMarkings: boolean): string[] {
   const out: string[] = [];
   for (const sentence of sentencesOf(text)) {
-    if (/\b(black|silver|stainless|painted|galvanized|chrome|gr[ae]y|shiny)\b/i.test(sentence) && !NEGATED.test(sentence)) out.push(`identifies pipe by color or finish: "${sentence}"`);
+    if (COLOR_RE.test(sentence)) out.push(`identifies pipe by color or finish: "${sentence}"`);
   }
-  if (requireMarkings && !(/\b(marking|label|stamp)\b/i.test(text) && /\bmanual|listing documents\b/i.test(text))) out.push("identification must point to markings and the listing documents");
+  if (requireMarkings && !(/\b(marking|label|stamp)\b/i.test(text) && /\b(?:manual|listing documents)\b/i.test(text))) out.push("identification must point to markings and the listing documents");
   return out;
 }
 function wallProblems(text: string, connectorWhereItGoes?: string): string[] {
   const out: string[] = [];
   for (const sentence of sentencesOf(text)) {
-    if (/connector pipe|stovepipe/i.test(sentence) && /\b(to|reaches|runs? to|up to) the (wall thimble|thimble|wall)\b|into the wall/i.test(sentence) && !NEGATED.test(sentence)) out.push(`connector pipe described as reaching the wall or thimble: "${sentence}"`);
+    if (/connector pipe|stovepipe/i.test(sentence) && WALL_RE.test(sentence) && !WALL_NEGATED.test(sentence)) out.push(`connector pipe described as reaching the wall or thimble: "${sentence}"`);
   }
   if (connectorWhereItGoes !== undefined && /thimble/i.test(connectorWhereItGoes)) out.push(`table sends connector pipe to the Wall Thimble: "${connectorWhereItGoes}"`);
   return out;
@@ -274,6 +293,9 @@ assert.ok(identificationProblems("If it's silver or stainless, thick, and disapp
 assert.ok(identificationProblems("Black pipe straight into the framing is mistake 1.", false).length > 0, "color shorthand fails");
 assert.ok(identificationProblems("Some text with no way to identify the pipe.", true).length > 0, "missing marking guidance fails");
 assert.ok(wallProblems("Connector pipe runs to the Wall Thimble.").length > 0, "connector pipe to the thimble fails");
+assert.ok(identificationProblems("If the pipe is black, not stainless, it is connector pipe.", false).length > 0, "color with a negation in the sentence still fails");
+assert.ok(wallProblems("Connector pipe runs to the Wall Thimble, not the wall.").length > 0, "thimble route with a negation in the sentence still fails");
+assert.ok(wallProblems("Connector pipe goes to the wall, never to the thimble.").length > 0, "wall route with a trailing negation still fails");
 assert.ok(wallProblems("Connector pipe then goes into the wall.").length > 0, "connector pipe into the wall fails");
 assert.ok(wallProblems("", "In the room, from the stove to the Ceiling Support Box or the Wall Thimble").length > 0, "the old table cell fails");
 assert.deepEqual(wallProblems("Connector pipe stops in the room and joins the projecting chimney section. It never enters the wall.", t.rows.find((r) => r[0] === "Where it goes")![1]), [], "corrected wall wording passes");

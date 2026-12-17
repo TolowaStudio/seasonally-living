@@ -1,0 +1,11 @@
+{
+  "_note": "Source excerpts the SL-87 safety copy is asserted against (scripts/check-sl-87-pillar-1.ts). Verbatim NFPA 211 text is copyrighted and not committed; the rule below is the chimney-termination requirement as published in the IRC (R1003.9), which NFPA 211 (chimney termination, the '3-2-10 rule') states with the same numbers. A person must still compare these entries to the current NFPA 211 edition and the DuraVent DuraTech manual before the drafts are published; that sign-off is recorded in the PR, not here.",
+  "chimneyTermination": {
+    "sources": ["NFPA 211 chimney termination (3-2-10 rule)", "IRC R1003.9 termination height", "DuraVent DuraTech guidance, 'any portion of a building'"],
+    "aboveRoofPenetrationFeet": 3,
+    "aboveBuildingWithinFeet": 10,
+    "aboveBuildingByFeet": 2,
+    "referenceText": "A chimney shall extend at least 3 feet above the highest point where it passes through a roof of a building, and at least 2 feet higher than any portion of a building within a horizontal distance of 10 feet."
+  },
+  "listings": ["UL 103 HT", "NFPA 211"]
+}

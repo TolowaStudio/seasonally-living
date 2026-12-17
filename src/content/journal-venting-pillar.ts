@@ -63,7 +63,7 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
       p("The handoff happens at the ceiling. Connector pipe rises from the stove to a Ceiling Support Box, which carries the weight of the chimney and makes the transition. Above that, DuraTech Chimney Pipe runs through the framing and the attic. An Attic Insulation Shield keeps insulation off the hot pipe, Roof Flashing and a Storm Collar seal the roof, and a Chimney Cap finishes the top."),
       p("Going out through a wall works the same way in principle: a listed Wall Thimble is the pass-through for insulated chimney pipe, and that chimney section projects into the room past the wall. Connector pipe stops in the room and joins the projecting chimney section. It never enters the wall and does not go through the thimble."),
       h2("How do I tell what I have?"),
-      p("Do not go by color or finish. Both kinds of pipe are made in black and in stainless, so how it looks does not tell you which one it is. Go by the marking and the paperwork instead."),
+      p("Do not go by color or finish. Both kinds of pipe come in more than one finish, so how it looks does not tell you which one it is. Go by the marking and the paperwork instead."),
       ...ul([
         "Read the label or stamp on the pipe. Connector pipe is marked as DVL or DuraBlack; chimney pipe carries its system name, DuraTech, and its UL 103 HT listing.",
         "Check the manual or listing documents that came with the stove and the chimney. They name the parts the system was installed with.",
@@ -108,7 +108,7 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
       h2("2. An undersized flue"),
       p("What it looks like: smoke rolling out the stove door when you open it, a stove that is hard to start, soot at the joints."),
       p("Why it fails: a flue smaller than the appliance calls for cannot carry the exhaust. Smoke spills into the room and creosote forms where the gases slow and cool."),
-      p("What right looks like: the stove's manual sets the flue size. Size from the appliance make and model, keep the diameter from the Appliance Adapter to the cap, and mind the height. The NFPA 211 3-2-10 rule puts the top of the chimney at least 3 feet above where it passes through the roof and at least 2 feet higher than any part of the building within 10 feet."),
+      p("What right looks like: the stove's manual sets the flue size. Size from the appliance make and model, use the Appliance Adapter that matches the appliance outlet, keep the same flue diameter all the way to the cap, and mind the height. The NFPA 211 3-2-10 rule puts the top of the chimney at least 3 feet above where it passes through the roof and at least 2 feet higher than any part of the building within 10 feet."),
       h2("3. No Attic Insulation Shield"),
       p("What it looks like: blown or batt insulation packed right up against the chimney pipe in the attic."),
       p("Why it fails: insulation touching hot pipe is a fire risk, and it chills the chimney, which weakens the draft."),
