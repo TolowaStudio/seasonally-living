@@ -96,7 +96,7 @@ export const PILLAR_1_GUIDES: AnswerGuide[] = [
         question: "Is 3-2-10 the only height requirement?",
         answer: "No. The stove's manual and the chimney's listing can ask for more, and your local building department may add its own limits.",
         details:
-          "Many stove manuals state a minimum overall chimney height for good draft, and a listed chimney has its own limit for how tall it may stand above the roof without support or bracing. Both are in the paperwork, and we size a run from the make and model of the stove.",
+          "Many stove manuals state a minimum overall chimney height for good draft, and a listed chimney has its own limit for how tall it may stand above the roof without support or bracing. Both are in the paperwork.",
         bullets: [
           "3 feet above the point where it exits the roof",
           "2 feet higher than any part of the building within 10 feet",
@@ -142,7 +142,7 @@ export const PILLAR_1_GUIDES: AnswerGuide[] = [
         question: "Which route should I choose?",
         answer: "Choose the ceiling route when you can: it is shorter, has fewer turns and drafts better. Choose the wall route when the ceiling path is blocked.",
         details:
-          "A wall route adds a horizontal section and turns, and every turn costs draft, so it needs more height to make up for it. The building's layout decides what is possible, which is why we look at a photo of the room before we recommend a stove.",
+          "A wall route adds a horizontal section and turns, and every turn costs draft, so it needs more height to make up for it. The building's layout decides what is possible.",
         bullets: [
           "Ceiling route: a clear path up through the ceiling, attic and roof",
           "Wall route: an exterior wall and space outside for the chimney to rise",
@@ -164,7 +164,7 @@ export const PILLAR_1_GUIDES: AnswerGuide[] = [
     kicker: "Venting",
     title: "DuraTech, DuraPlus, SuperPro: How Do You Choose a Class A System?",
     answer:
-      "All three are Class A chimney systems tested to UL 103 HT, so choose by what your stove's manual approves and the clearance and parts in that system's own listing, not by brand name.",
+      "Choose by what your stove's manual approves and by the listing of the exact line you are buying, which states its clearance and parts, not by brand name.",
     sections: [
       {
         question: "What makes a chimney Class A?",
@@ -174,15 +174,15 @@ export const PILLAR_1_GUIDES: AnswerGuide[] = [
       },
       {
         question: "How are DuraTech, DuraPlus and SuperPro the same?",
-        answer: "Each is a Class A chimney system, and a Class A system is a matched set of parts tested to UL 103 HT.",
+        answer: "Each is sold as a chimney system, meant to be installed as a matched set of parts from one line.",
         details:
-          "Clearance, wall construction and diameters are set by each line's own listing and manual, so read the figures for the exact line and diameter you buy rather than assuming they match another line. Our /venting page shows the DuraVent DuraTech parts.",
+          "Clearance, wall construction and diameters are set by each line's own listing and manual, so read the figures for the exact line and diameter you buy rather than assuming they match another line.",
       },
       {
         question: "How do they differ?",
         answer: "The lines differ in construction, sizes offered and parts catalog, so the fit to your stove and roof, and the listing for that line, is what separates them.",
         details:
-          "Diameters and available parts differ between lines and between catalog editions, so we match a system to the stove's flue collar and the route rather than to a brand preference. Ask us what is available for your stove; do not assume every line is in stock.",
+          "Diameters and available parts differ between lines and between catalog editions, so match a system to the stove's flue collar and the route rather than to a brand preference, and confirm what is available for your stove.",
       },
       {
         question: "How do I choose?",
@@ -198,12 +198,12 @@ export const PILLAR_1_GUIDES: AnswerGuide[] = [
       },
     ],
     faqs: [
-      { q: "Is DuraPlus safer than DuraTech?", a: "Class A systems are tested to UL 103 HT. The safer choice is the one the stove's manual approves, installed exactly to its listing." },
+      { q: "Is DuraPlus safer than DuraTech?", a: "Check each line's own listing. The safer choice is the one the stove's manual approves, installed exactly to its listing." },
       { q: "Can I mix DuraTech pipe with SuperPro parts?", a: "No. A chimney system is listed as a matched set from one manufacturer, and mixing parts breaks the listing." },
       { q: "Do I need Class A pipe for a wood stove?", a: "Where the chimney passes through a ceiling, wall or attic, a listed Class A system is the standard route. Your stove's manual states what it requires." },
     ],
     publishedAt: PILLAR_1_RELEASE,
     readMinutes: 4,
-    seo: { title: "DuraTech, DuraPlus, SuperPro: Choosing a Class A System", description: "Three Class A chimney system names, tested to UL 103 HT. What separates them and how to choose for your stove." },
+    seo: { title: "DuraTech, DuraPlus, SuperPro: Choosing a Class A System", description: "Three chimney system names. What separates them and how to choose for your stove." },
   },
 ];
