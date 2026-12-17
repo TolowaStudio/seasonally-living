@@ -3,8 +3,8 @@ import Link from "next/link";
 import CtaBand from "@/components/CtaBand";
 import JsonLd from "@/components/JsonLd";
 import { CLOUDY_WATER, CLOUDY_WATER_PATH, cloudyArticleJsonLd } from "@/content/cloudy-water";
-import { absoluteUrl, breadcrumbJsonLd, faqJsonLd, ogImagePath, socialMeta, SITE_TITLE_SUFFIX } from "@/lib/seo";
-import { site } from "@/lib/site";
+import { absoluteUrl, breadcrumbJsonLd, faqJsonLd, howToJsonLd, ogImagePath, socialMeta, SITE_TITLE_SUFFIX } from "@/lib/seo";
+import { getSiteUrl, site } from "@/lib/site";
 
 // SL-88: Pillar 2 flagship guide. Public (not behind the /guides email gate) so it can rank and be quoted.
 // Content lives in src/content/cloudy-water.ts.
@@ -27,6 +27,7 @@ export default function CloudyWaterPage() {
       <JsonLd
         data={[
           cloudyArticleJsonLd({ url, image: absoluteUrl(ogImagePath("spa-care")), publisherName: site.name, publisherId: `${absoluteUrl("/")}/#business` }),
+          howToJsonLd({ name: c.title, description: c.seo.description, path: CLOUDY_WATER_PATH, baseUrl: getSiteUrl(), steps: c.steps.map((x) => ({ name: x.name, text: x.body })) }),
           faqJsonLd(c.faqs),
           breadcrumbJsonLd([{ name: "Pool & spa care", path: "/spa-care" }, { name: "Cloudy hot tub water", path: CLOUDY_WATER_PATH }]),
         ]}

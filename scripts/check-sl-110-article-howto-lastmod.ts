@@ -17,6 +17,8 @@ const { ANSWER_GUIDES } = await import("../src/content/answer-guides.ts");
 const { PAGE_LASTMOD, latestDate, validDate, mergeGuideDates, guidesIndexLastmod } = await import("../src/lib/lastmod.ts");
 const { default: sitemap } = await import("../src/app/sitemap.ts");
 const { default: GuideLanding } = await import("../src/app/guides/[slug]/page.tsx");
+const { CLOUDY_WATER, CLOUDY_WATER_PUBLISHED } = await import("../src/content/cloudy-water.ts");
+const { default: CloudyPage } = await import("../src/app/spa-care/cloudy-water/page.tsx");
 const { default: SellPage } = await import("../src/app/pre-owned/sell/page.tsx");
 
 const BASE = "https://www.seasonally.test";
@@ -35,6 +37,7 @@ assert.equal(validDate("2026-12-11"), "2026-12-11");
 assert.equal(validDate("2026-12-11T10:00:00.123Z"), "2026-12-11T10:00:00.123Z");
 assert.equal(validDate("Dec 11, 2026"), undefined, "non-ISO strings are not dates");
 assert.equal(validDate("2026-13-45"), undefined);
+assert.equal(validDate("2026-02-30"), undefined, "impossible calendar day");
 assert.equal(latestDate("2026-11-01", undefined, "garbage", "2026-12-01"), "2026-12-01");
 assert.equal(latestDate(undefined, "nope"), undefined);
 for (const [p, d] of Object.entries(PAGE_LASTMOD)) assert.ok(p.startsWith("/") && validDate(d) && Date.parse(d) <= Date.now(), `bad PAGE_LASTMOD ${p}`);
@@ -71,6 +74,14 @@ assert.deepEqual(howto[0].step.map((s: { position: number }) => s.position), SEL
 assert.deepEqual(howto[0].step.map((s: { name: string; text: string }) => [s.name, s.text]), SELL_STEPS.map((s) => [s.title, s.body]));
 assert.ok(howto[0].step.every((s: { "@type": string }) => s["@type"] === "HowToStep"));
 
+// ---- Cloudy-water guide: HowTo from all five visible steps, plus its Article
+const cw = ldOf(await render(CloudyPage()));
+const cwHow = cw.filter((o) => o["@type"] === "HowTo");
+assert.equal(cwHow.length, 1, "exactly one HowTo on the cloudy-water guide");
+assert.equal(CLOUDY_WATER.steps.length, 5);
+assert.deepEqual(cwHow[0].step.map((s: { position: number; name: string }) => [s.position, s.name]), CLOUDY_WATER.steps.map((s, i) => [i + 1, s.name]));
+assert.ok(cw.some((o) => o["@type"] === "Article" && o.datePublished === CLOUDY_WATER_PUBLISHED));
+
 // ---- sitemap(): per-URL lastModified from content dates; omitted where unknown
 sanity.state.guides = [studioEdit, { ...GUIDES[1], publishedAt: undefined, updatedAt: undefined }];
 journal.journalState.posts = [
@@ -86,10 +97,27 @@ assert.equal(at("/guides")?.lastModified, "2026-12-16T09:00:00Z", "the guides in
 assert.equal(at("/journal/edited")?.lastModified, "2026-12-14T08:00:00.000Z");
 assert.equal(at("/journal/scheduled")?.lastModified, "2026-12-02");
 assert.ok(at("/journal/no-dates") && !("lastModified" in at("/journal/no-dates")!));
-assert.equal(at("/venting")?.lastModified, PAGE_LASTMOD["/venting"], "code page uses its recorded content date");
+assert.equal(at("/pre-owned/sell")?.lastModified, PAGE_LASTMOD["/pre-owned/sell"], "code page uses its recorded content date");
+assert.ok(at("/venting") && !("lastModified" in at("/venting")!), "Studio-merged /venting has no provable date, so none is emitted");
+assert.equal(at("/spa-care/cloudy-water")?.lastModified, CLOUDY_WATER_PUBLISHED, "cloudy-water guide uses its publication date");
 assert.ok(at("/hot-tubs") && !("lastModified" in at("/hot-tubs")!), "a page with no content date has no lastModified");
-const live = ANSWER_GUIDES.filter((a) => a.publishedAt <= new Date().toISOString().slice(0, 10));
-for (const a of live) assert.equal(at(`/guides/${a.slug}`)?.lastModified, a.updatedAt ?? a.publishedAt, `answer guide ${a.slug} date`);
+// Published answer-guide fixture (the production list is empty today, so push one in): individual + index dates.
+const fx = (slug: string, publishedAt: string, updatedAt?: string) => ({
+  slug, kicker: "Hot tubs", title: `Is ${slug} real?`, answer: "Yes, it is. More detail follows.", publishedAt, updatedAt,
+  sections: [{ question: "Why?", answer: "Because it is. More detail follows." }],
+});
+ANSWER_GUIDES.push(fx("fixture-live", "2026-12-10", "2026-12-10"), fx("fixture-edited", "2026-12-01", "2026-12-12"), fx("fixture-future", "2999-01-01"));
+const withAnswers = await sitemap();
+const atA = (path: string) => withAnswers.find((e) => e.url === `${BASE}${path}`);
+assert.equal(atA("/guides/fixture-live")?.lastModified, "2026-12-10");
+assert.equal(atA("/guides/fixture-edited")?.lastModified, "2026-12-12", "answer guide prefers updatedAt");
+assert.ok(!atA("/guides/fixture-future"), "an unpublished (future-dated) answer guide is not in the sitemap");
+assert.equal(atA("/guides")?.lastModified, "2026-12-16T09:00:00Z", "index follows the newest guide overall");
+ANSWER_GUIDES.splice(0, 1); ANSWER_GUIDES.splice(0, 1);
+sanity.state.guides = [{ ...GUIDES[1], publishedAt: undefined, updatedAt: undefined }];
+ANSWER_GUIDES.push(fx("fixture-edited", "2026-12-01", "2026-12-12"));
+assert.equal((await sitemap()).find((e) => e.url === `${BASE}/guides`)?.lastModified, "2026-12-12", "index date comes from an answer guide alone");
+ANSWER_GUIDES.length = 0;
 const stamp = map.map((e) => e.lastModified).filter(Boolean) as string[];
 assert.ok(stamp.every((d) => validDate(String(d))), "every lastModified is an ISO date");
 assert.ok(new Set(stamp).size > 3, "dates differ per URL, not one blanket stamp");
@@ -97,6 +125,6 @@ assert.ok(new Set(stamp).size > 3, "dates differ per URL, not one blanket stamp"
 sanity.state.guides = [{ ...GUIDES[1], publishedAt: undefined, updatedAt: undefined }];
 const bare = await sitemap();
 const idx = bare.find((e) => e.url === `${BASE}/guides`)!;
-assert.equal(idx.lastModified, guidesIndexLastmod(live), "index date comes only from dated guides");
+assert.equal(idx.lastModified, undefined, "index date comes only from dated guides");
 
 console.log("check-sl-110-article-howto-lastmod: ok");
