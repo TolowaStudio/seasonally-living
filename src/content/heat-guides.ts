@@ -273,7 +273,7 @@ export const HEAT_GUIDES: HeatGuide[] = [
           "Buying, stacking and storing wood, and keeping it dry for at least a season",
           "Loading, tending and cleaning out ash",
           "An annual chimney inspection and sweeping",
-          "Burn bans: a certified stove can burn under Stage 1, but not Stage 2",
+          "Burn bans: a certified stove can burn under Stage 1; Stage 2 is stricter and has exceptions, so check your local rules",
           "No heat when you are away, and no thermostat",
         ],
       },
@@ -315,7 +315,7 @@ export const HEAT_GUIDES: HeatGuide[] = [
       },
       {
         q: "Does a burn ban stop gas and electric fireplaces?",
-        a: "No. Burn bans apply to solid-fuel devices. Gas and electric appliances are not solid-fuel devices. In a Stage 1 ban certified wood and pellet stoves can still be used, and in Stage 2 they cannot.",
+        a: "No. Burn bans apply to solid-fuel devices. Gas and electric appliances are not solid-fuel devices. In a Stage 1 ban certified wood and pellet stoves can still be used. Stage 2 is stricter, and whether you can burn depends on things like whether you have another adequate heat source, so check the current rules for your area before relying on a solid-fuel stove.",
       },
       {
         q: "Is a pellet stove less work than a wood stove?",

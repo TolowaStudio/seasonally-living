@@ -16,9 +16,16 @@ const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 for (const g of HEAT_GUIDES) {
   const file = join(root, ".next/server/app/heat-guides", `${g.slug}.html`);
   const html = readFileSync(file, "utf8");
-  const text = norm(decode(html));
-  assert.ok(text.includes(norm(g.answer)), `${g.slug}: answer block text is not rendered`);
-  assert.ok(html.includes("The short answer"), `${g.slug}: answer block label missing`);
+  // The answer must sit in the visible "The short answer" section inside the article, after the h1: strip scripts,
+  // hidden elements and comments first, then match that one section's own text.
+  const visible = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<!--[\s\S]*?-->/g, "");
+  const h1 = visible.search(/<h1[\s>]/);
+  assert.ok(h1 >= 0, `${g.slug}: no h1`);
+  const section = visible.slice(h1).match(/<section[^>]*aria-label="The short answer"[^>]*>([\s\S]*?)<\/section>/);
+  assert.ok(section, `${g.slug}: short-answer section missing after the h1`);
+  assert.ok(!/hidden|display:\s*none|aria-hidden/.test(section[0].slice(0, section[0].indexOf(">") + 1)), `${g.slug}: short-answer section is hidden`);
+  const lead = section[1].match(/<p class="lead"[^>]*>([\s\S]*?)<\/p>/);
+  assert.ok(lead && norm(decode(lead[1])) === norm(g.answer), `${g.slug}: answer block text is not in the visible short-answer section`);
 
   const blocks = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   const nodes = blocks.flatMap((b) => (Array.isArray(b) ? b : b["@graph"] ?? [b]));
