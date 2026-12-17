@@ -108,7 +108,7 @@ const hero = read("src/components/PageHero.tsx");
 assert.match(hero, /<source media="\(max-width: 760px\)" srcSet=\{phone\.srcSet\}/, "PageHero must serve the 9:16 phone frame through <source>");
 for (const path of [...Object.keys(ROUTES), "/areas/chelan", "/fireplaces/stuv"]) assert.ok(opensOnPhoto(path), `${path}: hero page must start with the clear over-photo header`);
 assert.ok(!opensOnPhoto("/privacy") && !opensOnPhoto("/fireplaces/stuv/extra"), "pages without a hero keep the solid header");
-assert.match(css, /prefers-reduced-motion[^{]*\{\s*\.cine-img\s*\{\s*animation:\s*none/, "the hero zoom must be off under prefers-reduced-motion");
+assert.match(css, /prefers-reduced-motion[^{]*\{\s*\.cine-media\s*\{\s*animation:\s*none/, "the hero zoom must be off under prefers-reduced-motion");
 const heroDir = join(root, "public/hero");
 const heroBytes = readdirSync(heroDir).reduce((n, f) => n + statSync(join(heroDir, f)).size, 0);
 assert.ok(heroBytes <= 18 * 1024 * 1024, `public/hero is ${(heroBytes / 1048576).toFixed(1)} MB; keep hero art under 18 MB`);
