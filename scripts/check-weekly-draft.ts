@@ -88,7 +88,7 @@ const composer = fake("agent", `echo '${draftJson}'`);
 const failing = fake("fail", "echo 'not signed in' >&2; exit 1");
 const call = (e: Record<string, string>, extra: string[] = []) => {
   const out = join(mkdtempSync(join(tmpdir(), "sl-out-")), "wk");
-  const r = spawnSync("node", ["--experimental-strip-types", "--no-warnings", "scripts/content/draft-week.ts", "--week", "2026-12-21", "--only", "Mon", "--out", out, ...extra], {
+  const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/content/draft-week.ts", "--week", "2026-12-21", "--only", "Mon", "--out", out, ...extra], {
     env: { ...process.env, SL_CLAUDE_BIN: limited, SL_NEON_BIN: neon, SL_COMPOSER_BIN: composer, ...e },
     encoding: "utf8",
   });
@@ -105,6 +105,11 @@ const none = call({ SL_NEON_BIN: failing, SL_COMPOSER_BIN: failing });
 assert.notEqual(none.status, 0, "no tier available must exit non-zero");
 assert.match(none.stderr, /No model tier is available/);
 assert.ok(!existsSync(none.out) || readdirSync(none.out).length === 0, "no partial drafts when no tier works");
+// No `neon` alias on PATH (spawn ENOENT) must still reach the `gemini` CLI (Antigravity) before Composer.
+const gemini = fake("gemini", `echo '${draftJson}'`);
+const noAlias = call({ SL_NEON_BIN: "", PATH: bin, SL_GEMINI_BIN: gemini, SL_COMPOSER_BIN: failing });
+assert.equal(noAlias.status, 0, noAlias.stderr);
+assert.match(readFileSync(join(noAlias.out, "2026-12-21", "preview.md"), "utf8"), /Drafted by: neon/, "missing neon must fall back to gemini");
 const nope = join(bin, "nope");
 assert.notEqual(call({ SL_CLAUDE_BIN: nope, SL_NEON_BIN: nope, SL_COMPOSER_BIN: nope }).status, 0, "missing CLIs must exit non-zero");
 

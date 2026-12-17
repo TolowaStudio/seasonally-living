@@ -48,13 +48,14 @@ function run(bin: string, args: string[], input: string): Promise<{ code: number
 
 /** Pull the first balanced JSON object out of a reply (models sometimes wrap it in a fence or prose). */
 export function extractJson(text: string): Record<string, unknown> {
-  const start = text.indexOf("{");
-  for (let end = text.lastIndexOf("}"); start >= 0 && end > start; end = text.lastIndexOf("}", end - 1)) {
-    try {
-      const v = JSON.parse(text.slice(start, end + 1));
-      if (v && typeof v === "object" && !Array.isArray(v)) return v as Record<string, unknown>;
-    } catch {
-      /* try a shorter slice */
+  for (let start = text.indexOf("{"); start >= 0; start = text.indexOf("{", start + 1)) {
+    for (let end = text.lastIndexOf("}"); end > start; end = text.lastIndexOf("}", end - 1)) {
+      try {
+        const v = JSON.parse(text.slice(start, end + 1));
+        if (v && typeof v === "object" && !Array.isArray(v)) return v as Record<string, unknown>;
+      } catch {
+        /* try a shorter slice */
+      }
     }
   }
   throw new Error("reply held no JSON object");
@@ -64,10 +65,17 @@ function claudeAlias(model: string): string {
   return /haiku/i.test(model) ? "haiku" : "sonnet";
 }
 
-function invocation(tier: Tier, model: string): { bin: string; args: string[] } {
-  if (tier === "claude") return { bin: process.env.SL_CLAUDE_BIN ?? "claude", args: ["-p", "--model", claudeAlias(model), "--tools", "", "--output-format", "text"] };
-  if (tier === "neon") return { bin: process.env.SL_NEON_BIN ?? "neon", args: ["-p"] };
-  return { bin: process.env.SL_COMPOSER_BIN ?? "agent", args: ["-p", "--mode", "ask", "--model", process.env.SL_COMPOSER_MODEL ?? "composer-2.5", "--output-format", "text"] };
+/** Executables to try for a tier, in order. Neon is Antigravity: the `neon` alias, else the `gemini` CLI. */
+function invocations(tier: Tier, model: string): { bin: string; args: string[] }[] {
+  if (tier === "claude") return [{ bin: process.env.SL_CLAUDE_BIN ?? "claude", args: ["-p", "--model", claudeAlias(model), "--tools", "", "--output-format", "text"] }];
+  if (tier === "neon") {
+    if (process.env.SL_NEON_BIN) return [{ bin: process.env.SL_NEON_BIN, args: ["-p", ""] }];
+    return [
+      { bin: "neon", args: ["-p", ""] },
+      { bin: process.env.SL_GEMINI_BIN ?? "gemini", args: ["-p", ""] },
+    ];
+  }
+  return [{ bin: process.env.SL_COMPOSER_BIN ?? "agent", args: ["-p", "--mode", "ask", "--model", process.env.SL_COMPOSER_MODEL ?? "composer-2.5", "--output-format", "text"] }];
 }
 
 export function tierOrder(): Tier[] {
@@ -81,21 +89,23 @@ export async function runTiers(model: string, prompt: string): Promise<{ tier: T
   assertAllowedModel(model);
   const why: string[] = [];
   for (const tier of tierOrder()) {
-    const { bin, args } = invocation(tier, model);
-    try {
-      let r = await run(bin, args, prompt);
-      // Antigravity may only ship as the `gemini` CLI on a host without the neon alias.
-      if (r.code !== 0 && tier === "neon" && !process.env.SL_NEON_BIN) r = await run("gemini", ["-p", ""], prompt).catch(() => r);
-      if (r.code !== 0) {
-        why.push(`${tier}: exit ${r.code} (${(r.err || r.out).trim().slice(0, 160).replace(/\s+/g, " ")})`);
-        console.error(`content runner: ${tier} unavailable, trying next tier`);
-        continue;
+    let got: Record<string, unknown> | undefined;
+    for (const { bin, args } of invocations(tier, model)) {
+      try {
+        const r = await run(bin, args, prompt);
+        if (r.code !== 0) {
+          why.push(`${tier} (${bin}): exit ${r.code} (${(r.err || r.out).trim().slice(0, 160).replace(/\s+/g, " ")})`);
+          continue;
+        }
+        got = extractJson(r.out);
+        break;
+      } catch (e) {
+        // A missing CLI (ENOENT) or an unreadable reply moves to the next candidate, then the next tier.
+        why.push(`${tier} (${bin}): ${(e as Error).message}`);
       }
-      return { tier, json: extractJson(r.out) };
-    } catch (e) {
-      why.push(`${tier}: ${(e as Error).message}`);
-      console.error(`content runner: ${tier} unavailable, trying next tier`);
     }
+    if (got) return { tier, json: got };
+    console.error(`content runner: ${tier} unavailable, trying next tier`);
   }
   throw new NoTierAvailable(`No model tier is available (Claude Max, Neon, Composer all failed). Nothing was written.\n  ${why.join("\n  ")}`);
 }
