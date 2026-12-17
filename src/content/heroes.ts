@@ -16,6 +16,11 @@ export type HeroArt = {
   /** object-position for each frame, when the subject is off centre. */
   position?: string;
   phonePosition?: string;
+  /**
+   * Living hero loop (SL-134): base path of a silent loop in public/hero/video/, written by scripts/hero-videos.sh.
+   * It plays over the still (which stays the LCP element and the no-JS fallback); see src/components/HeroVideo.tsx.
+   */
+  video?: string;
 };
 
 const H = "/hero/";
