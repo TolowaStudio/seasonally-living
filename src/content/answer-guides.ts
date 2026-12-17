@@ -6,6 +6,8 @@
 // Copy rules: facts about OUR shop, prices, timing or models only where the owners confirmed them.
 // A guide is live when `publishedAt` is on or before today; leave it out (or set a future date) to hold a draft.
 
+import { PILLAR_1_GUIDES } from "./answer-guides-pillar-1.ts";
+
 export type AnswerSection = {
   /** A real question, ends with "?". Rendered as the H2. */
   question: string;
@@ -34,4 +36,5 @@ export type AnswerGuide = {
   seo?: { title?: string; description?: string };
 };
 
-export const ANSWER_GUIDES: AnswerGuide[] = [];
+// Pillar 1 (venting) guides, SL-114. Held by a future publishedAt until the TODO-confirm list is cleared.
+export const ANSWER_GUIDES: AnswerGuide[] = [...PILLAR_1_GUIDES];
