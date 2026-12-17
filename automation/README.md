@@ -169,3 +169,10 @@ held: it is never posted again until you release it.
    post from posting again at all, set `"set":{"state":"posted"}` instead of unsetting `state`.
 - The Sanity dataset is public (published documents are readable by anyone). Never put anything private
   in a post.
+
+## Model access for drafts (SL-43)
+
+`scripts/content/draft-week.ts` and `draft-from-transcript.ts` use no API key and read no secret. They go
+through `scripts/content/runner.ts`: Claude Max (`claude -p`, Haiku or Sonnet), then Neon (Antigravity),
+then Composer (Cursor agent), falling through on a limit, auth error or missing CLI. If no tier is
+available the run exits non-zero and writes no drafts. Draft only; nothing is posted.
