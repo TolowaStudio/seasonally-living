@@ -6,7 +6,7 @@ import CtaBand from "@/components/CtaBand";
 import Icon from "@/components/Icon";
 import PortableBody from "@/components/PortableBody";
 import { tagLabel } from "@/content/journal";
-import { getPost, getPosts, imageUrl, postUrl, readingMinutes } from "@/lib/journal";
+import { bodyFaqJsonLd, getPost, getPosts, imageUrl, postUrl, readingMinutes } from "@/lib/journal";
 import { getSettings } from "@/lib/sanity";
 import { getSiteUrl } from "@/lib/site";
 
@@ -57,10 +57,13 @@ export default async function JournalPostPage({ params }: Props) {
     publisher: org,
   };
 
+  const faqLd = bodyFaqJsonLd(post.body);
+
   return (
     <main style={{ paddingTop: "var(--nav-h)" }}>
-      {/* JSON-LD: "<" escaped so a post can never close the script tag. */}
+      {/* JSON-LD: "<" escaped so a post can never close the script tag. FAQPage is built from the visible FAQ section. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }} />}
       <article className="section-sm">
         <div className="wrap-narrow">
           <Link href="/journal" className="small body-muted">&larr; All posts</Link>

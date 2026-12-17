@@ -638,6 +638,12 @@ html.js .reveal.in, .reveal.in { opacity: 1; transform: none; }
 .jr-prose strong { color: var(--ink); }
 .jr-prose a { color: var(--clay); text-decoration: underline; text-underline-offset: 3px; }
 .jr-prose ul, .jr-prose ol { padding-left: 1.3em; display: grid; gap: 0.6em; }
+.jr-table-wrap { overflow-x: auto; }
+.jr-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+.jr-table caption { text-align: left; font-weight: 600; color: var(--ink); padding-bottom: 10px; }
+.jr-table th, .jr-table td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); }
+.jr-table thead th { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--ink); }
+.jr-table tbody th { color: var(--ink); font-weight: 600; width: 22%; }
 .jr-prose blockquote { border-left: 3px solid var(--clay); padding-left: 1.1em; color: var(--ink); }
 @media (max-width: 1100px) { .jr-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 700px) { .jr-grid { grid-template-columns: 1fr; } .jr-prose { font-size: 17px; } }
