@@ -3,56 +3,69 @@
 import { useEffect, useRef, useState } from "react";
 import { HERO_PHONE_QUERY, heroVideoSources, shouldLoadHeroVideo, type HeroVideo as HeroVideoPath } from "@/lib/hero-video";
 
-type Conn = { saveData?: boolean };
+type Conn = EventTarget & { saveData?: boolean };
+type Cut = "phone" | "desk";
 
 /**
  * Living hero loop (SL-134). Renders nothing on the server, so no-JS visitors, crawlers and the LCP measurement see
  * only the still <img> under it. In the browser it waits for the page's load event, then adds a muted looping
  * <video> that fades in over the still once it is actually playing, and pauses whenever the hero is off-screen.
- * prefers-reduced-motion and Save-Data never load it.
+ *
+ * Preferences are read again at the moment the loop would be added and on every change, so reduced motion or
+ * Save-Data switched on at any point (even while the page is still loading) means no <video> and no request.
+ * Crossing the phone breakpoint swaps to the matching cut, as the still above it does.
  */
 export default function HeroVideo({ video, position, phonePosition }: { video: HeroVideoPath; position?: string; phonePosition?: string }) {
-  const [sources, setSources] = useState<{ src: string; type: string }[] | null>(null);
-  const [playing, setPlaying] = useState(false);
+  const [cut, setCut] = useState<Cut | null>(null);
+  const [playingCut, setPlayingCut] = useState<Cut | null>(null);
   const ref = useRef<HTMLVideoElement>(null);
 
-  // Decide after load, so the video never competes with the still for bandwidth or the LCP slot.
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const saveData = Boolean((navigator as Navigator & { connection?: Conn }).connection?.saveData);
-    if (!shouldLoadHeroVideo({ reducedMotion: reduce.matches, saveData })) return;
-    const start = () => setSources(heroVideoSources(video, window.matchMedia(HERO_PHONE_QUERY).matches));
+    const phone = window.matchMedia(HERO_PHONE_QUERY);
+    const conn = (navigator as Navigator & { connection?: Conn }).connection;
+    let loaded = document.readyState === "complete";
     let t: ReturnType<typeof setTimeout> | undefined;
-    const onLoad = () => { t = setTimeout(start, 0); };
-    if (document.readyState === "complete") onLoad();
+    // Decide only after load, so the loop never competes with the still for bandwidth or the LCP slot.
+    const pick = () => {
+      const allowed = loaded && shouldLoadHeroVideo({ reducedMotion: reduce.matches, saveData: Boolean(conn?.saveData) });
+      setCut(allowed ? (phone.matches ? "phone" : "desk") : null);
+    };
+    const onLoad = () => { loaded = true; t = setTimeout(pick, 0); };
+    if (loaded) onLoad();
     else window.addEventListener("load", onLoad, { once: true });
-    // Turning reduced motion on mid-visit drops the loop and leaves the still.
-    const onChange = () => { if (reduce.matches) { setSources(null); setPlaying(false); } };
-    reduce.addEventListener("change", onChange);
+    reduce.addEventListener("change", pick);
+    phone.addEventListener("change", pick);
+    conn?.addEventListener?.("change", pick);
     return () => {
       window.removeEventListener("load", onLoad);
       if (t) clearTimeout(t);
-      reduce.removeEventListener("change", onChange);
+      reduce.removeEventListener("change", pick);
+      phone.removeEventListener("change", pick);
+      conn?.removeEventListener?.("change", pick);
     };
   }, [video]);
 
   // Play only while the hero is on screen.
   useEffect(() => {
     const el = ref.current;
-    if (!el || !sources) return;
+    if (!el || !cut) return;
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) el.play().catch(() => {});
+      // A rejected play() leaves the loop transparent, so the still simply stays in view.
+      if (e.isIntersecting) el.play()?.catch?.(() => {});
       else el.pause();
     }, { threshold: 0.05 });
     io.observe(el);
     return () => { io.disconnect(); el.pause(); };
-  }, [sources]);
+  }, [cut]);
 
-  if (!sources) return null;
+  if (!cut) return null;
   return (
     <video
+      // A new cut is a new element, so the browser loads its sources and the fade starts over.
+      key={cut}
       ref={ref}
-      className={`cine-video${playing ? " is-playing" : ""}`}
+      className={`cine-video${playingCut === cut ? " is-playing" : ""}`}
       style={{ objectPosition: position ?? "center", ["--pos-phone" as string]: phonePosition ?? "center" }}
       muted
       loop
@@ -61,9 +74,9 @@ export default function HeroVideo({ video, position, phonePosition }: { video: H
       disablePictureInPicture
       aria-hidden="true"
       tabIndex={-1}
-      onPlaying={() => setPlaying(true)}
+      onPlaying={() => setPlayingCut(cut)}
     >
-      {sources.map((s) => <source key={s.src} src={s.src} type={s.type} />)}
+      {heroVideoSources(video, cut === "phone").map((s) => <source key={s.src} src={s.src} type={s.type} />)}
     </video>
   );
 }

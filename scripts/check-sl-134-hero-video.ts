@@ -2,9 +2,10 @@
 // Run: node --experimental-strip-types scripts/check-sl-134-hero-video.ts
 //  1. Reduced motion and Save-Data never load a loop; everyone else does.
 //  2. Sources: WebM first, MP4 second, phone cut on phones.
-//  3. Every loop named in HERO_ART has all four files on disk, each within its byte budget.
-//  4. The still is always server-rendered; the loop is client-only, added after load, muted, inline,
-//     paused off-screen, and hidden by CSS under reduced motion.
+//  3. Every loop named in HERO_ART has all four files on disk, non-empty and within its byte budget. (No loop is
+//     wired until the masters are transcoded; scripts/verify-sl-134-transcode.mjs proves the encoder in CI.)
+//  4. Wiring: PageHero renders the still before the loop; HeroVideo is a client component; CSS hides the loop under
+//     reduced motion and until it plays. (Runtime behaviour: check-sl-134-hero-video-runtime.ts.)
 //  5. The settle zoom moves the media box (still and loop together), not the still alone.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -41,6 +42,7 @@ for (const [path, art] of Object.entries(HERO_ART)) {
     assert.ok(existsSync(file), `${path}: missing ${art.video}${suffix} (run scripts/hero-videos.sh)`);
     const max = suffix.startsWith("-phone") ? HERO_VIDEO_BUDGET.phone : HERO_VIDEO_BUDGET.desktop;
     const n = statSync(file).size;
+    assert.ok(n > 1024, `${path}: ${art.video}${suffix} is empty or truncated`);
     assert.ok(n <= max, `${path}: ${art.video}${suffix} is ${Math.round(n / 1024)} KB, budget ${Math.round(max / 1024)} KB`);
   }
 }
@@ -52,14 +54,8 @@ assert.match(hero, /art\?\.video && <HeroVideo/, "only art with a video gets a l
 assert.doesNotMatch(hero, /^"use client"/, "PageHero stays a server component so the still is in the HTML");
 const vid = read("src/components/HeroVideo.tsx");
 assert.match(vid, /^"use client";/, "HeroVideo must be a client component");
-assert.match(vid, /if \(!sources\) return null;/, "no <video> in the server HTML: no-JS visitors get exactly the still");
-assert.match(vid, /prefers-reduced-motion: reduce/, "must read prefers-reduced-motion");
-assert.match(vid, /saveData/, "must read Save-Data");
-assert.match(vid, /shouldLoadHeroVideo\(/, "must gate loading on shouldLoadHeroVideo");
-assert.match(vid, /readyState === "complete"[\s\S]*addEventListener\("load"/, "must wait for load so the still stays the LCP element");
-assert.match(vid, /new IntersectionObserver[\s\S]*\.pause\(\)/, "must pause when the hero is off-screen");
-for (const attr of ["muted", "loop", "playsInline", 'aria-hidden="true"']) assert.ok(vid.includes(attr), `<video> must be ${attr}`);
-assert.doesNotMatch(vid, /\bautoPlay\b|\bposter=/, "play is driven by the observer; the still underneath is the poster");
+// Behaviour (server still-only, load gate, reveal on play, visibility pause, reduced motion, Save-Data, the
+// preference race and breakpoint swaps) is exercised on the mounted component in check-sl-134-hero-video-runtime.ts.
 const css = read("src/app/globals.css");
 assert.match(css, /prefers-reduced-motion[^{]*\{\s*\.cine-media \.cine-video\s*\{\s*display:\s*none/, "CSS must hide the loop under reduced motion too");
 assert.match(css, /\.cine-media \.cine-video\s*\{[^}]*opacity:\s*0/, "the loop must stay invisible until it plays");

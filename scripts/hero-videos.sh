@@ -10,7 +10,8 @@ set -euo pipefail
 in=${1:?usage: hero-videos.sh <master.mp4> <slug> [phone-crop-x]}
 slug=${2:?usage: hero-videos.sh <master.mp4> <slug> [phone-crop-x]}
 cx=${3:-0.5}
-out="$(cd "$(dirname "$0")/.." && pwd)/public/hero/video"
+# HERO_VIDEO_OUT redirects output (scripts/verify-sl-134-transcode.mjs writes a fixture to a temp dir).
+out="${HERO_VIDEO_OUT:-$(cd "$(dirname "$0")/.." && pwd)/public/hero/video}"
 mkdir -p "$out"
 DESK_MAX=$((1258291))   # 1.2 MiB
 PHONE_MAX=$((512000))   # 500 KiB
