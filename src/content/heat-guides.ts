@@ -19,7 +19,7 @@ export type HeatGuide = {
   published: string;
   modified: string;
   readMinutes: number;
-  /** The answer block: a direct 40-70 word answer that sits right under the title and is also the first FAQ answer. */
+  /** The answer block: a direct 30-75 word answer that sits right under the title (the FAQ answers are written separately). */
   answer: string;
   /** Three short facts shown beside the answer ("at a glance"). */
   glance: string[];
@@ -222,10 +222,10 @@ export const HEAT_GUIDES: HeatGuide[] = [
     related: ["what-size-wood-stove", "wood-gas-pellet-electric-cost-comparison"],
     closing: {
       title: "Not sure what your fireplace allows?",
-      body: "Send us a few photos or bring them to the showroom. We will tell you what fits before you spend anything.",
+      body: "Bring your fireplace measurements and any questions to the showroom and we will go through what fits before you spend anything.",
       cta: "Book a visit",
     },
-    todoConfirm: ["Whether the shop accepts photo-based pre-checks of an existing fireplace"],
+    todoConfirm: ["Whether the shop could offer photo-based pre-checks of an existing fireplace (not promised on the page until confirmed)"],
   },
   {
     slug: "wood-gas-pellet-electric-cost-comparison",
@@ -297,7 +297,7 @@ export const HEAT_GUIDES: HeatGuide[] = [
         body: "A quick way to think about it:",
         bullets: [
           "You like the work and have a wood supply: wood",
-          "You want a fire without the hauling but still like a stove: pellet, if you are comfortable with the cleaning and power needs",
+          "You want a stove that feeds itself on a thermostat and are fine buying and hauling bags of pellets, regular cleaning, and needing power: pellet. If you want no fuel to haul at all, look at gas or electric",
           "You want push-button heat and a burn-ban-proof fire: gas",
           "You want a look and the easiest install, mostly as a supplement: electric",
           "You want both a main heat and a fallback on ban days: a certified wood stove plus a gas or electric unit",
