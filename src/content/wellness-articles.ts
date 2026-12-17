@@ -21,9 +21,9 @@ export type WellnessArticle = {
 };
 
 export const EVIDENCE_KEY: Record<EvidenceGrade, string> = {
-  Stronger: "Several well-designed studies, or large reviews, point the same way.",
-  Moderate: "A handful of controlled studies, often small or short, point the same way.",
-  Limited: "Few studies, small groups, or mixed results. Worth knowing, not worth betting on.",
+  Stronger: "Many well-designed studies, or large reviews, measured the same thing and agree.",
+  Moderate: "Several studies point the same way, but they are observational, small or short. They show patterns, not cause and effect.",
+  Limited: "Few studies, small groups, self-reported results, or mixed findings. Worth knowing, not worth betting on.",
   Early: "Mostly lab work or very small pilots. Interesting, not established.",
 };
 
@@ -57,14 +57,21 @@ export const WELLNESS_ARTICLES: WellnessArticle[] = [
         ],
       },
       {
+        heading: "Why sellers bundle them",
+        paragraphs: [
+          "Mostly because of marketing and convenience, not because the evidence says they must go together. Both products are sold under the word \"infrared\", so they sit in the same shopping category and the same search results. Both are a seated or standing routine at home, so a retailer can offer one purchase, one install visit and one warranty conversation. And a light panel is an easy add-on to a sauna order, which raises the size of the sale.",
+          "Some bundles are also practical. A panel designed to fit a sauna, like Cal Aura beside a Solara, saves you matching parts and wiring. That is a fit-and-finish reason, and a fair one. It is not a finding that heat and light work better together, and we don't claim it. If a seller blends the two into a single \"infrared therapy\" pitch, ask which product the claim is about, and what study they mean.",
+        ],
+      },
+      {
         heading: "How an infrared sauna works",
         paragraphs: [
-          "Infrared heaters in a sauna cabin radiate energy that warms you directly, so the cabin air can run cooler than in a traditional sauna while you still sweat. Our Cal Spas Solara line is built this way, in an outdoor model and the indoor Solara-3.",
+          "Infrared heaters in a sauna cabin radiate energy that warms you directly, so the cabin air can run cooler than in a traditional sauna. Our Cal Spas Solara line is built this way, in an outdoor model and the indoor Solara-3.",
           "What studies have mostly looked at is sauna bathing in general, meaning time spent in heat. Research that specifically compares infrared cabins with traditional saunas is much thinner.",
         ],
         evidence: [
           { claim: "Heat sessions raise heart rate and skin temperature, and cause sweating.", grade: "Stronger", note: "Well documented physiology, seen in many studies of sauna use." },
-          { claim: "People often report feeling relaxed after a session.", grade: "Moderate", note: "Self-reported in small studies and surveys; results vary person to person." },
+          { claim: "People often report feeling relaxed after a session.", grade: "Limited", note: "Self-reported in small studies and surveys; results vary person to person." },
           { claim: "Infrared cabins do something different from traditional saunas beyond how they deliver heat.", grade: "Limited", note: "Few direct comparisons, small groups." },
         ],
       },
@@ -83,7 +90,7 @@ export const WELLNESS_ARTICLES: WellnessArticle[] = [
       {
         heading: "Side by side",
         paragraphs: [
-          "Infrared sauna: heat, sweat, 20 to 40 minute sessions, a cabin you sit in. Red light: light, no sweat, a few minutes per session, a panel you stand or sit in front of. Heat sessions need hydration and a cool-down. Light sessions need eye protection and a consistent distance from the panel.",
+          "Infrared sauna: heat, a cabin you sit in, a longer session. Red light: light, a panel you stand or sit in front of, a shorter session. Follow each manufacturer's instructions for session length. Heat sessions need hydration and a cool-down. Light sessions need eye protection and a consistent distance from the panel.",
           "Using both is a choice about routine and comfort, not a requirement. Neither replaces advice from your clinician.",
         ],
       },
@@ -97,7 +104,8 @@ export const WELLNESS_ARTICLES: WellnessArticle[] = [
     faqs: [
       { q: "Is an infrared sauna the same as red light therapy?", a: "No. An infrared sauna is a heat session in a cabin. Red light therapy uses low-level LED light on the skin and is not meant to heat you. They are separate products, and some people use both." },
       { q: "Can I use red light after an infrared sauna?", a: "Many people do. Cal Aura DuoTherapy panels are designed to pair with Solara saunas. Follow the manufacturer's instructions for session length and eye protection." },
-      { q: "How strong is the evidence for either?", a: "It differs by claim. That heat sessions raise heart rate and cause sweating is well documented. Most other claims have limited or early evidence, and we grade each one on this page." },
+      { q: "How strong is the evidence for either?", a: "It differs by claim. The basic physiology of a heat session is graded Stronger on this page. Most other claims are graded Limited or Early, and we grade each one on this page." },
+      { q: "Why do sellers bundle infrared saunas and red light panels?", a: "Mostly marketing and convenience: both are sold as \"infrared\", both are a home routine, and a panel is an easy add-on to a sauna order. Some panels are made to fit a particular sauna, which is a practical reason. Bundling is not evidence that the two must be used together." },
       { q: "Is either one a medical device or a health claim?", a: "We make no medical claims, and neither should a retailer. These are wellness products for comfort and routine. If you have a health condition, ask your clinician before starting." },
       { q: "Who should check with a clinician first?", a: "Anyone who is pregnant, takes medication, has heart or blood-pressure concerns, or has any health condition. Check before using heat or light devices." },
     ],
@@ -129,7 +137,7 @@ export const WELLNESS_ARTICLES: WellnessArticle[] = [
         evidence: [
           { claim: "A session raises heart rate and causes sweating, similar to light-to-moderate exercise.", grade: "Stronger", note: "Consistent physiology measurements across many studies." },
           { claim: "Regular sauna users in Finnish population studies differed from non-users on several health measures.", grade: "Moderate", note: "Large observational studies. Association only; lifestyle differences can't be ruled out." },
-          { claim: "People report feeling relaxed and sleeping well after sessions.", grade: "Limited", note: "Mostly self-report in small or short studies." },
+          { claim: "People report feeling relaxed after sessions.", grade: "Limited", note: "Mostly self-report in small or short studies." },
           { claim: "Infrared cabins give the same results as traditional saunas.", grade: "Limited", note: "Few direct comparisons exist." },
           { claim: "Heat exposure triggers specific cellular responses.", grade: "Early", note: "Mostly lab and very small human studies." },
         ],
@@ -154,7 +162,7 @@ export const WELLNESS_ARTICLES: WellnessArticle[] = [
       },
     ],
     faqs: [
-      { q: "Is sauna bathing a health intervention?", a: "We make no health claims. Studies have observed associations in groups of regular sauna users, but observational research can't show cause and effect." },
+      { q: "Is sauna bathing a health intervention?", a: "We make no health claims. Studies (graded Moderate on this page) have observed associations in groups of regular sauna users, but observational research can't show cause and effect." },
       { q: "Is infrared sauna research as strong as traditional sauna research?", a: "No. Most of the large studies are on traditional saunas. Direct research on infrared cabins is smaller and more limited." },
       { q: "How often do people in studies use a sauna?", a: "It varies widely between studies, and the numbers come from groups of mostly healthy adults. We don't recommend a schedule. Ask your clinician." },
       { q: "Who should avoid sauna use?", a: "Check with a clinician first if you are pregnant, take medication, or have any health condition. Stop and cool down if you feel unwell." },
