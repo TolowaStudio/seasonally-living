@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { inspectionChecklistJsonLd } from "../src/lib/inspection-checklist-jsonld.ts";
 import { CHECKLIST_ANSWER, CHECKLIST_DESC, CHECKLIST_FAQ, CHECKLIST_GROUPS, CHECKLIST_REDFLAGS, CHECKLIST_TITLE } from "../src/content/used-tub-inspection-guide.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,12 +29,24 @@ const BANNED: [RegExp, string][] = [
 for (const [re, why] of BANNED) assert.doesNotMatch(text, re, `guide copy must not make a ${why}`);
 
 const page = read("src/app/pre-owned/inspection-checklist/page.tsx");
+// Page-owned copy (hero lead, intro paragraphs, CTA band, alt text) is checked too: scan the whole page source,
+// minus import lines and comments, so inline copy cannot sneak in a claim.
+const pageCopy = page.replace(/^import .*$/gm, "").replace(/\/\/.*$/gm, "").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
+for (const [re, why] of BANNED) assert.doesNotMatch(pageCopy, re, `page copy must not make a ${why}`);
+
+// Structured data: the page must emit the builder's output through <JsonLd>, and the output must carry every required type.
+assert.match(pageCopy, /<JsonLd\s+data=\{inspectionChecklistJsonLd\(/, "page must render <JsonLd> with inspectionChecklistJsonLd(...)");
+const crumbs = { "@type": "BreadcrumbList" };
+const ld = inspectionChecklistJsonLd({ url: "https://example.test/pre-owned/inspection-checklist", title: CHECKLIST_TITLE, description: CHECKLIST_DESC, answer: CHECKLIST_ANSWER, groups: CHECKLIST_GROUPS, faq: CHECKLIST_FAQ, crumbs }) as Record<string, unknown>[];
+assert.deepEqual(ld.map((d) => d["@type"]).sort(), ["Article", "BreadcrumbList", "FAQPage", "HowTo"]);
+const howTo = ld.find((d) => d["@type"] === "HowTo") as { step: unknown[] };
+assert.equal(howTo.step.length, CHECKLIST_GROUPS.length);
+const faqLd = ld.find((d) => d["@type"] === "FAQPage") as { mainEntity: unknown[] };
+assert.equal(faqLd.mainEntity.length, CHECKLIST_FAQ.length);
+for (const [re, why] of BANNED) assert.doesNotMatch(JSON.stringify(ld), re, `JSON-LD must not make a ${why}`);
 assert.match(page, /href="\/pre-owned"/, "page must link to /pre-owned");
 assert.match(page, /href="\/pre-owned\/sell"/, "page must link to /pre-owned/sell");
-assert.match(page, /faqJsonLd\(CHECKLIST_FAQ\)/, "FAQPage schema required");
-assert.match(page, /"@type": "HowTo"/, "HowTo schema required");
-assert.match(page, /"@type": "Article"/, "Article schema required");
-assert.match(page, /breadcrumbJsonLd/, "BreadcrumbList schema required");
+assert.match(page, /breadcrumbJsonLd\(/, "breadcrumbs required");
 assert.match(page, /data-answer-block/, "answer block required");
 assert.match(page, /canonical|socialMeta/, "canonical required");
 assert.match(read("src/app/sitemap.ts"), /"\/pre-owned\/inspection-checklist"/, "sitemap must list the page");

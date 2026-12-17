@@ -15,9 +15,10 @@ import {
   CHECKLIST_REDFLAGS,
   CHECKLIST_TITLE,
 } from "@/content/used-tub-inspection-guide";
-import { SITE_TITLE_SUFFIX, absoluteUrl, breadcrumbJsonLd, faqJsonLd, socialMeta } from "@/lib/seo";
+import { SITE_TITLE_SUFFIX, absoluteUrl, breadcrumbJsonLd, socialMeta } from "@/lib/seo";
+import { inspectionChecklistJsonLd } from "@/lib/inspection-checklist-jsonld";
 
-// SL-116 (GTM Pillar 5): buyer-side inspection checklist. Copy lives in src/content/pre-owned-checklist.ts.
+// SL-116 (GTM Pillar 5): buyer-side inspection checklist. Copy lives in src/content/used-tub-inspection-guide.ts.
 export const revalidate = 3600;
 
 const PATH = "/pre-owned/inspection-checklist";
@@ -29,21 +30,6 @@ export const metadata: Metadata = {
 };
 
 export default function InspectionChecklistPage() {
-  const article = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: CHECKLIST_TITLE,
-    description: CHECKLIST_DESC,
-    mainEntityOfPage: absoluteUrl(PATH),
-    publisher: { "@type": "Organization", name: "Seasonally Living" },
-  };
-  const howTo = {
-    "@context": "https://schema.org",
-    "@type": "HowTo",
-    name: CHECKLIST_TITLE,
-    description: CHECKLIST_ANSWER,
-    step: CHECKLIST_GROUPS.map((g) => ({ "@type": "HowToStep", name: g.title, text: g.items.join(" "), url: `${absoluteUrl(PATH)}#${g.id}` })),
-  };
   const crumbs = breadcrumbJsonLd([
     { name: "Pre-owned spas", path: "/pre-owned" },
     { name: "Used hot tub inspection checklist", path: PATH },
@@ -51,7 +37,9 @@ export default function InspectionChecklistPage() {
 
   return (
     <main>
-      <JsonLd data={[article, howTo, faqJsonLd(CHECKLIST_FAQ), crumbs]} />
+      <JsonLd
+        data={inspectionChecklistJsonLd({ url: absoluteUrl(PATH), title: CHECKLIST_TITLE, description: CHECKLIST_DESC, answer: CHECKLIST_ANSWER, groups: CHECKLIST_GROUPS, faq: CHECKLIST_FAQ, crumbs })}
+      />
       <PageHero
         kicker="Pre-owned guide"
         title={<RichTitle t={{ before: "Buying a used hot tub: ", emphasis: "the inspection checklist.", after: "" }} />}
