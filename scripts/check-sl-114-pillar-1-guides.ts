@@ -6,10 +6,11 @@
 // NFPA 211 / listing figures (no invented specs); the safety figures are stated exactly; part names are the
 // official DuraVent names; connector pipe is never said to pass through a wall, ceiling or thimble.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { ANSWER_GUIDES, type AnswerGuide } from "../src/content/answer-guides.ts";
 import { PILLAR_1_GUIDES, PILLAR_1_RELEASE } from "../src/content/answer-guides-pillar-1.ts";
 import { VENTING_PART_OFFICIAL_NAMES } from "../src/content/venting-parts.ts";
-import { answerGuideArticleJsonLd, answerGuideFaqJsonLd, publishedAnswerGuides, validateAnswerGuide } from "../src/lib/answer-guide.ts";
+import { answerGuideArticleJsonLd, answerGuideByline, answerGuideFooter, answerGuideFaqJsonLd, publishedAnswerGuides, validateAnswerGuide } from "../src/lib/answer-guide.ts";
 import { violations } from "./claims.ts";
 
 const SLUGS = ["clearances-plainly-18-6-2", "the-3-2-10-rule", "through-the-wall-or-through-the-ceiling", "duratech-duraplus-superpro-class-a-system"];
@@ -42,6 +43,17 @@ for (const x of PILLAR_1_GUIDES) {
   const f = answerGuideFaqJsonLd(x)!;
   assert.equal(f["@type"], "FAQPage");
   assert.equal(f.mainEntity.length, x.faqs!.length);
+}
+
+// Production path: the article component must feed the store's own name into the JSON-LD and render byline + footer.
+const component = readFileSync(new URL("../src/components/AnswerGuideArticle.tsx", import.meta.url), "utf8");
+assert.match(component, /answerGuideArticleJsonLd\(g, \{ name: s\.name \}/, "component passes the store name as JSON-LD author");
+assert.match(component, /answerGuideByline\(g, store\)/, "component renders the store byline");
+assert.match(component, /answerGuideFooter\(store\)/, "component renders the store footer");
+const probe = { name: "Seasonally Living", city: "Test City", state: "WA", line1: "1 Main St", phoneDisplay: "(555) 000-0000" };
+for (const x of PILLAR_1_GUIDES) {
+  assert.match(answerGuideByline(x, probe), /Seasonally Living/);
+  assert.match(answerGuideFooter(probe), /Seasonally Living/);
 }
 
 // ---- held until release: nothing publishes today ----
