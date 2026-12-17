@@ -199,13 +199,13 @@ export const AREAS: AreaContent[] = [
       { q: "Do you deliver hot tubs to Leavenworth?", a: "Yes, Leavenworth is part of our service area. Because access and snow vary a lot by lot, we look at the route and the placement with you when you buy." },
       { q: "Can a hot tub work at a second home I'm not at all week?", a: "Often, yes. It takes a plan for water care and freeze protection between visits. Tell us how often you're there and we'll go through what works." },
       { q: "What stove is right for a Leavenworth cabin?", a: "That depends on the size of the space and the existing chimney or wall. We start with the room and the venting, then match the appliance, whether that's a Stûv, Kuma, Morsø or a gas or electric option." },
-      { q: "How do I keep a Leavenworth hot tub from freezing when I'm away?", a: "Options include keeping it running at a low setting, a phone alert if the power or heater fails, or draining it for long absences. The right one depends on how often you visit; tell us and we'll go through it." },
+      { q: "How do I keep a Leavenworth hot tub from freezing when I'm away?", a: "For short gaps, keep it running at a low setting with a phone alert if the power or heater fails. For a long absence, draining the water is not enough on its own: water left in the pumps, jets and plumbing can still freeze and crack them, so a full winterization follows your spa manufacturer's own instructions for clearing the lines and residual water. Tell us how often you visit and we'll go through the right plan for your model." },
     ],
     sections: [
       {
         heading: "Winterizing a hot tub at a vacation home",
         body: [
-          "The risk at a second home is not the cold on its own, it is a tub that sits for days with nobody looking at it. If the power drops or a heater fails while you are away, water can freeze in the plumbing and crack it. We talk through the options with you: keeping the tub running at a low temperature between visits, a monitor that alerts your phone, or draining it down for the long stretches you are gone.",
+          "The risk at a second home is not the cold on its own, it is a tub that sits for days with nobody looking at it. If the power drops or a heater fails while you are away, water can freeze in the plumbing and crack it. We talk through the options with you: keeping the tub running at a low temperature between visits with a monitor that alerts your phone, or a full winterization for the long stretches you are gone. Draining the tub is only the first step of that: water left in the pumps, jets and plumbing can freeze and crack them, so a proper winterization follows your manufacturer's written instructions for blowing out or otherwise clearing the lines and residual water, and for how to bring it back up in spring.",
           "Water care on a weekend schedule is a plan, not a guess. We will set you up with a simple routine for the day you arrive, and for how to shock and check the water before you get in.",
         ],
         link: { href: "/hot-tubs", label: "See hot tubs" },
