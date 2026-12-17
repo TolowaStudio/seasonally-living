@@ -43,7 +43,7 @@ export const PILLAR_1_GUIDES: AnswerGuide[] = [
       },
       {
         question: "Why is Class A chimney pipe only 2 inches?",
-        answer: "Class A chimney pipe is insulated and tested as a complete system to UL 103 HT, and the DuraTech, DuraPlus and SuperPro systems are each listed at 2 inches to combustibles.",
+        answer: "Class A chimney pipe is insulated and tested as a complete system to UL 103 HT, and 2 inches to combustibles is the general figure for a listed Class A system. Your system's own listing states its exact number.",
         details:
           "That 2 inches is the open air space around the pipe. In the attic, the Attic Insulation Shield keeps insulation off the pipe so the gap stays open. This is also why connector pipe cannot take its place: 2 inches only applies to a listed chimney system.",
       },
@@ -54,7 +54,7 @@ export const PILLAR_1_GUIDES: AnswerGuide[] = [
         bullets: [
           "18: single-wall connector pipe (DuraBlack), living space only",
           "6: double-wall connector pipe (DVL) to walls, living space only",
-          "2: Class A chimney pipe (DuraTech, DuraPlus, SuperPro), including through framing",
+          "2: Class A chimney pipe, including through framing",
         ],
       },
     ],
@@ -164,7 +164,7 @@ export const PILLAR_1_GUIDES: AnswerGuide[] = [
     kicker: "Venting",
     title: "DuraTech, DuraPlus, SuperPro: How Do You Choose a Class A System?",
     answer:
-      "All three are insulated Class A chimney systems listed to UL 103 HT with 2 inches of clearance to combustibles, so choose by what your stove's manual approves, the run's size and the building, not by a clearance difference.",
+      "All three are Class A chimney systems tested to UL 103 HT, so choose by what your stove's manual approves and the clearance and parts in that system's own listing, not by brand name.",
     sections: [
       {
         question: "What makes a chimney Class A?",
@@ -174,13 +174,13 @@ export const PILLAR_1_GUIDES: AnswerGuide[] = [
       },
       {
         question: "How are DuraTech, DuraPlus and SuperPro the same?",
-        answer: "Each is a listed UL 103 HT system with a 2-inch clearance to combustibles, and all three are sold by DuraVent.",
+        answer: "Each is a Class A chimney system, and a Class A system is a matched set of parts tested to UL 103 HT.",
         details:
-          "SuperPro is Selkirk's line, now sold by DuraVent. The 2 inches is the general listing figure; confirm the exact line and diameter in the manual that ships with it.",
+          "Clearance, wall construction and diameters are set by each line's own listing and manual, so read the figures for the exact line and diameter you buy rather than assuming they match another line. Our /venting page shows the DuraVent DuraTech parts.",
       },
       {
         question: "How do they differ?",
-        answer: "DuraTech is double-wall, DuraPlus is triple-wall, and the lines differ in sizes offered and in parts catalog, so the fit to your stove and roof is what separates them.",
+        answer: "The lines differ in construction, sizes offered and parts catalog, so the fit to your stove and roof, and the listing for that line, is what separates them.",
         details:
           "Diameters and available parts differ between lines and between catalog editions, so we match a system to the stove's flue collar and the route rather than to a brand preference. Ask us what is available for your stove; do not assume every line is in stock.",
       },
@@ -198,12 +198,12 @@ export const PILLAR_1_GUIDES: AnswerGuide[] = [
       },
     ],
     faqs: [
-      { q: "Is DuraPlus safer than DuraTech?", a: "Both are listed UL 103 HT with a 2-inch clearance. The safer choice is the one the stove's manual approves, installed exactly to its listing." },
+      { q: "Is DuraPlus safer than DuraTech?", a: "Class A systems are tested to UL 103 HT. The safer choice is the one the stove's manual approves, installed exactly to its listing." },
       { q: "Can I mix DuraTech pipe with SuperPro parts?", a: "No. A chimney system is listed as a matched set from one manufacturer, and mixing parts breaks the listing." },
       { q: "Do I need Class A pipe for a wood stove?", a: "Where the chimney passes through a ceiling, wall or attic, a listed Class A system is the standard route. Your stove's manual states what it requires." },
     ],
     publishedAt: PILLAR_1_RELEASE,
     readMinutes: 4,
-    seo: { title: "DuraTech, DuraPlus, SuperPro: Choosing a Class A System", description: "Three insulated Class A chimney systems, all UL 103 HT and 2 inches to combustibles. What separates them and how to choose for your stove." },
+    seo: { title: "DuraTech, DuraPlus, SuperPro: Choosing a Class A System", description: "Three Class A chimney system names, tested to UL 103 HT. What separates them and how to choose for your stove." },
   },
 ];

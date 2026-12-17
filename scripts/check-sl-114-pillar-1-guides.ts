@@ -79,13 +79,14 @@ assert.match(g(SLUGS[0]).answer, /18 for single-wall connector pipe, 6 for doubl
 assert.match(clr, /18 inches from combustibles/);
 assert.match(clr, /6 inches to walls/);
 assert.match(clr, /2 inches to combustibles/);
-assert.match(clr, /DuraTech, DuraPlus and SuperPro systems are each listed at 2 inches/);
+assert.match(clr, /general figure for a listed Class A system/);
+assert.doesNotMatch(text(g(SLUGS[3])) + clr, /triple-wall|Selkirk|sold by DuraVent|each listed at 2 inches/, "no unsourced per-product specs");
 assert.match(clr, /stove's manual[^.]*pipe's listing|stove's manual and the pipe's listing/);
 const h = text(g(SLUGS[1]));
 assert.match(g(SLUGS[1]).answer, /^The top of a chimney must be at least 3 feet above where it passes through the roof and at least 2 feet higher than any part of the building within 10 feet of it\.$/);
 assert.match(h, /NFPA 211/, "attributed to NFPA 211");
 assert.match(text(g(SLUGS[3])), /UL 103 HT/);
-assert.match(g(SLUGS[3]).answer, /2 inches of clearance to combustibles/);
+assert.doesNotMatch(g(SLUGS[3]).answer, /\d inch/, "per-product clearance is not stated");
 
 // ---- part names are the official ones; connector pipe never goes through a wall, ceiling or thimble ----
 const OFFICIAL = new Set(VENTING_PART_OFFICIAL_NAMES);
