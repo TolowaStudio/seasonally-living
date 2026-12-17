@@ -10,7 +10,7 @@ import { AREAS, type AreaContent } from "@/content/areas";
 import { LANDING_PAGES, type LandingContent } from "@/content/landing";
 import { REVIEW_PAGE, type ReviewPageContent } from "@/content/review";
 import { GUIDES, type Guide } from "@/content/guides";
-import { latestDate, validDate } from "./lastmod";
+import { mergeGuideDates } from "./lastmod";
 import type {
   BrandContent,
   FireplacesContent,
@@ -334,8 +334,7 @@ export const getGuides = cache(async (): Promise<Guide[]> => {
         ...mergeContent(base, r),
         slug,
         sections: sections.length ? sections : base.sections,
-        publishedAt: base.publishedAt ?? validDate(raw.publishedAt),
-        updatedAt: latestDate(base.updatedAt, raw.updatedAt),
+        ...mergeGuideDates(base, raw),
       });
     } else {
       const g = r as Partial<Guide>;
@@ -351,8 +350,7 @@ export const getGuides = cache(async (): Promise<Guide[]> => {
           readMinutes: g.readMinutes || 5,
           intro: g.intro || "",
           sections,
-          publishedAt: validDate(g.publishedAt),
-          updatedAt: validDate(g.updatedAt),
+          ...mergeGuideDates(undefined, g),
           closing: { title: g.closing?.title || "Book a visit.", body: g.closing?.body || "", cta: g.closing?.cta || "Book a visit" },
           seo: g.seo,
         });
