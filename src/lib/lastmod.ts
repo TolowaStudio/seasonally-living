@@ -5,10 +5,11 @@
 const ISO = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/;
 export function validDate(d: string | undefined | null): string | undefined {
   if (!d || !ISO.test(d)) return undefined;
-  const t = Date.parse(d);
-  if (Number.isNaN(t)) return undefined;
-  // Reject impossible calendar days (Date.parse rolls Feb 30 over to Mar 2): the date part must round-trip.
-  return new Date(t).toISOString().slice(0, 10) === d.slice(0, 10) || /[+-]\d{2}:\d{2}$/.test(d) ? d : undefined;
+  if (Number.isNaN(Date.parse(d))) return undefined;
+  // Validate the calendar day on its own (Date.parse rolls Feb 30 over to Mar 2, and an offset must not hide it).
+  const [y, m, day] = d.slice(0, 10).split("-").map(Number);
+  const cal = new Date(Date.UTC(y, m - 1, day));
+  return cal.getUTCFullYear() === y && cal.getUTCMonth() === m - 1 && cal.getUTCDate() === day ? d : undefined;
 }
 
 /** The later of the given dates (ignoring blanks and invalid ones). */

@@ -8,7 +8,7 @@ import { getPosts } from "@/lib/journal";
 import { WELLNESS_ARTICLES } from "@/content/wellness-articles";
 import { isDarkPath, sectionsLive } from "@/lib/sections";
 import { CLOUDY_WATER_PATH, CLOUDY_WATER_PUBLISHED } from "@/content/cloudy-water";
-import { PAGE_LASTMOD, guidesIndexLastmod, validDate } from "@/lib/lastmod";
+import { PAGE_LASTMOD, guidesIndexLastmod, latestDate, validDate } from "@/lib/lastmod";
 
 export const revalidate = 3600;
 
@@ -59,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
   const journal: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${base}/journal/${post.slug}`,
-    ...(validDate(post.updatedAt ?? post.publishAt) ? { lastModified: validDate(post.updatedAt ?? post.publishAt) } : {}),
+    ...(latestDate(post.updatedAt, post.publishAt) ? { lastModified: latestDate(post.updatedAt, post.publishAt) } : {}),
     changeFrequency: "yearly",
     priority: 0.6,
   }));

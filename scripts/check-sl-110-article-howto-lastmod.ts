@@ -38,6 +38,8 @@ assert.equal(validDate("2026-12-11T10:00:00.123Z"), "2026-12-11T10:00:00.123Z");
 assert.equal(validDate("Dec 11, 2026"), undefined, "non-ISO strings are not dates");
 assert.equal(validDate("2026-13-45"), undefined);
 assert.equal(validDate("2026-02-30"), undefined, "impossible calendar day");
+assert.equal(validDate("2026-02-30T12:00:00+01:00"), undefined, "impossible day with an offset");
+assert.equal(validDate("2026-02-28T12:00:00+01:00"), "2026-02-28T12:00:00+01:00");
 assert.equal(latestDate("2026-11-01", undefined, "garbage", "2026-12-01"), "2026-12-01");
 assert.equal(latestDate(undefined, "nope"), undefined);
 for (const [p, d] of Object.entries(PAGE_LASTMOD)) assert.ok(p.startsWith("/") && validDate(d) && Date.parse(d) <= Date.now(), `bad PAGE_LASTMOD ${p}`);
@@ -87,6 +89,7 @@ sanity.state.guides = [studioEdit, { ...GUIDES[1], publishedAt: undefined, updat
 journal.journalState.posts = [
   { slug: "edited", updatedAt: "2026-12-14T08:00:00.000Z", publishAt: "2026-12-01" },
   { slug: "scheduled", publishAt: "2026-12-02" },
+  { slug: "edited-then-scheduled", updatedAt: "2026-12-01T08:00:00.000Z", publishAt: "2026-12-10" },
   { slug: "no-dates" },
 ];
 const map = await sitemap();
@@ -96,6 +99,7 @@ assert.ok(at(`/guides/${GUIDES[1].slug}`) && !("lastModified" in at(`/guides/${G
 assert.equal(at("/guides")?.lastModified, "2026-12-16T09:00:00Z", "the guides index follows its newest guide, not a fixed date");
 assert.equal(at("/journal/edited")?.lastModified, "2026-12-14T08:00:00.000Z");
 assert.equal(at("/journal/scheduled")?.lastModified, "2026-12-02");
+assert.equal(at("/journal/edited-then-scheduled")?.lastModified, "2026-12-10", "published after its last edit: publication date wins");
 assert.ok(at("/journal/no-dates") && !("lastModified" in at("/journal/no-dates")!));
 assert.equal(at("/pre-owned/sell")?.lastModified, PAGE_LASTMOD["/pre-owned/sell"], "code page uses its recorded content date");
 assert.ok(at("/venting") && !("lastModified" in at("/venting")!), "Studio-merged /venting has no provable date, so none is emitted");
