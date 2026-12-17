@@ -44,7 +44,19 @@ try {
     const bytes = readFileSync(join(dir, name));
     assert.ok(bytes.indexOf("moov") < bytes.indexOf("mdat"), `${name}: moov must come before mdat (faststart)`);
   }
-  console.log("verify-sl-134-transcode: 4 cuts, codecs, dimensions, no audio, budgets ok");
+  // Force the CRF retry path: a phone budget the first pass cannot meet must still end within it, at a higher CRF.
+  const tight = 30 * KB;
+  const log = execFileSync("bash", [join(root, "scripts/hero-videos.sh"), master, "tight", "0.5"], {
+    env: { ...process.env, HERO_VIDEO_OUT: dir, HERO_VIDEO_PHONE_MAX: String(tight) }, encoding: "utf8",
+  });
+  process.stdout.write(log);
+  for (const [name, firstCrf] of [["tight-phone.webm", 34], ["tight-phone.mp4", 26]]) {
+    const n = statSync(join(dir, name)).size;
+    assert.ok(n > KB && n <= tight, `${name}: ${Math.round(n / KB)} KB, forced budget ${tight / KB} KB`);
+    const crf = Number(log.match(new RegExp(`${name.replace(".", "\\.")}\\s+\\d+ KB \\(crf (\\d+)\\)`))?.[1]);
+    assert.ok(crf > firstCrf, `${name}: expected a retry above crf ${firstCrf}, got ${crf}`);
+  }
+  console.log("verify-sl-134-transcode: 4 cuts, codecs, dimensions, no audio, budgets, CRF retry ok");
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

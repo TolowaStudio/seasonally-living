@@ -30,6 +30,8 @@ export default function HeroVideo({ video, position, phonePosition }: { video: H
     const pick = () => {
       const allowed = loaded && shouldLoadHeroVideo({ reducedMotion: reduce.matches, saveData: Boolean(conn?.saveData) });
       setCut(allowed ? (phone.matches ? "phone" : "desk") : null);
+      // A loop that is removed and later re-added must fade in again, not appear before its first frame.
+      if (!allowed) setPlayingCut(null);
     };
     const onLoad = () => { loaded = true; t = setTimeout(pick, 0); };
     if (loaded) onLoad();

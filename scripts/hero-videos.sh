@@ -13,8 +13,8 @@ cx=${3:-0.5}
 # HERO_VIDEO_OUT redirects output (scripts/verify-sl-134-transcode.mjs writes a fixture to a temp dir).
 out="${HERO_VIDEO_OUT:-$(cd "$(dirname "$0")/.." && pwd)/public/hero/video}"
 mkdir -p "$out"
-DESK_MAX=$((1258291))   # 1.2 MiB
-PHONE_MAX=$((512000))   # 500 KiB
+DESK_MAX=$((${HERO_VIDEO_DESK_MAX:-1258291}))   # 1.2 MiB (override only for the CI fixture)
+PHONE_MAX=$((${HERO_VIDEO_PHONE_MAX:-512000}))  # 500 KiB
 
 desk_vf="scale=1280:720:flags=lanczos,format=yuv420p"
 # 9:16 crop of the full height, then even dimensions.

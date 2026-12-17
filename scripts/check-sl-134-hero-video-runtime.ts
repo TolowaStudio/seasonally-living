@@ -147,6 +147,24 @@ for (const [label, set] of [["reduced motion", () => { mq(REDUCE).matches = true
   await reset(r);
 }
 
+// 6b. Save-Data turned on mid-visit removes the loop too; turning it off again re-adds it, hidden until it plays.
+{
+  const r = await mount();
+  await load();
+  await act(() => { videoEl()!.dispatchEvent(new w.Event("playing")); });
+  assert.match(videoEl()!.className, /is-playing/);
+  conn.saveData = true;
+  await act(() => { conn.dispatchEvent(new w.Event("change")); });
+  await tick();
+  assert.equal(videoEl(), null, "Save-Data mid-visit removes the loop");
+  conn.saveData = false;
+  await act(() => { conn.dispatchEvent(new w.Event("change")); });
+  await tick();
+  assert.ok(videoEl(), "Save-Data off again re-adds the loop");
+  assert.doesNotMatch(videoEl()!.className, /is-playing/, "a re-added loop is hidden until it plays again");
+  await reset(r);
+}
+
 // 7. Breakpoint crossings swap cuts in both directions and restart the fade.
 {
   const r = await mount();
