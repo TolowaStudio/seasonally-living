@@ -5,12 +5,11 @@ import Icon from "@/components/Icon";
 import NoteForm from "@/components/NoteForm";
 import AnswerGuideArticle from "@/components/AnswerGuideArticle";
 import { ANSWER_GUIDES } from "@/content/answer-guides";
-import { firstSentence, publishedAnswerGuides } from "@/lib/answer-guide";
+import { firstSentence, publishedAnswerGuides, todayPacific } from "@/lib/answer-guide";
 import { getGuide } from "@/lib/sanity";
 
 // SL-86: an open answer-block guide wins over a lead-magnet guide with the same slug.
-const today = () => new Date().toISOString().slice(0, 10);
-const answerGuide = (slug: string) => publishedAnswerGuides(ANSWER_GUIDES, today()).find((a) => a.slug === slug);
+const answerGuide = (slug: string) => publishedAnswerGuides(ANSWER_GUIDES, todayPacific()).find((a) => a.slug === slug);
 
 export const revalidate = 60;
 
