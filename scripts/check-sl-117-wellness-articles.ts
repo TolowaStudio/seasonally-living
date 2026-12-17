@@ -25,6 +25,7 @@ for (const bad of [
   "Red light cures acne.",
   "Regular use reduces the risk of disease.",
   "Studies link sauna use to lower mortality.",
+  "We don't treat colds, but this sauna treats asthma.",
 ]) assert.ok(treatmentProblems(bad).length > 0, `treatment checker must flag: ${bad}`);
 for (const good of [
   "We won't tell you either product treats, cures or prevents a disease or condition.",
@@ -32,7 +33,7 @@ for (const good of [
   "It does not say any sauna or light device treats, cures or prevents any condition.",
   "Hydrate before and after.",
 ]) assert.deepEqual(treatmentProblems(good), [], `treatment checker must allow: ${good}`);
-for (const bad of ["Saunas help you sleep better.", "A session can lift your mood.", "Infrared cabins improve circulation.", "Most people sweat within minutes."])
+for (const bad of ["Our commercial-grade sauna improves sleep.", "This graded sauna helps you relax.", "Saunas help you sleep better.", "A session can lift your mood.", "Infrared cabins improve circulation.", "Most people sweat within minutes."])
   assert.ok(ungradedProblems(bad).length > 0, `grading checker must flag: ${bad}`);
 for (const good of ["Heart rate rises in a session (Evidence: Stronger).", "We don't say a sauna will improve sleep.", "Hydrate before and after."])
   assert.deepEqual(ungradedProblems(good), [], `grading checker must allow: ${good}`);
@@ -135,6 +136,10 @@ try {
     assert.ok(art && art.headline === a.title && art.datePublished === a.datePublished, `${slug}: Article JSON-LD emitted`);
     assert.ok(faq && faq.mainEntity.length === a.faqs.length && faq.mainEntity.every((q, i) => q.name === a.faqs[i].q && q.acceptedAnswer.text === a.faqs[i].a), `${slug}: FAQPage JSON-LD emitted and matches the visible FAQ`);
     for (const g of Object.keys(EVIDENCE_KEY)) assert.ok(html.includes(g), `${slug}: grade key shows ${g}`);
+    // Each claim must show ITS grade in its own row (the key above lists every grade, so it cannot prove this).
+    const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+    for (const e of a.sections.flatMap((s) => s.evidence ?? []))
+      assert.ok(new RegExp(`Evidence: (?:<!-- -->)?${e.grade}</span><p[^>]*>${esc(e.claim).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</p>`).test(html), `${slug}: row "${e.claim}" must display Evidence: ${e.grade}`);
 
     // Approved, production: public, no draft banner, indexable.
     a.ownerApproved = true;

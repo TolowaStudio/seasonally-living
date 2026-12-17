@@ -14,37 +14,45 @@ const DENIAL = /\b(won't|will not|don't|do not|doesn't|does not|can't|cannot|nev
 // A wellness benefit or physiological effect named in prose. Allowed only with a visible grade or inside a denial.
 export const BENEFIT =
   /\b(relax\w*|sleep\w*|skin (?:look|appearance|tone|texture|health|feel)\w*|recover\w*|mood|pain|stress|circulation|immun\w*|weight|calorie\w*|longevity|benefit\w*|improv\w*|boost\w*|inflammation|muscle\w*|sore\w*|heart rate|sweat\w*)\b/i;
-const GRADE_LABEL = /\b(graded|grade|Evidence: (Stronger|Moderate|Limited|Early))\b/;
+const GRADE_LABEL = /\bEvidence: (Stronger|Moderate|Limited|Early)\b/;
 
 export const sentences = (t: string) => t.split(/(?<=[.!?])\s+/);
 
 /**
- * True when the match sits inside a denial: the denial comes first and close by, with no clause break or "and"/"but" before the
- * first treatment verb; later verbs count only when they are in the same plain list ("treats, cures or prevents").
+ * True when ONE occurrence (the match `m` of `re`) sits inside a denial: the nearest denial before it comes first and close by,
+ * with no clause break or "and"/"but" before the first treatment verb after that denial; later verbs count only when they are in
+ * the same plain list ("treats, cures or prevents"). Each occurrence is judged on its own, so a denial cannot cover a later claim.
  */
-export function isDenied(sentence: string, re: RegExp): boolean {
-  const d = DENIAL.exec(sentence);
-  const m = re.exec(sentence);
-  if (!d || !m || d.index > m.index) return false;
-  const verbs = [...TREATMENT, re].map((r) => r.exec(sentence)).filter((x): x is RegExpExecArray => !!x && x.index > d.index);
-  const first = Math.min(...verbs.map((x) => x.index));
+export function isDenied(sentence: string, re: RegExp, m: RegExpExecArray = re.exec(sentence)!): boolean {
+  if (!m) return false;
+  const denials = [...sentence.matchAll(new RegExp(DENIAL.source, "gi"))].filter((x) => x.index! < m.index);
+  const d = denials[denials.length - 1];
+  if (!d) return false;
+  const verbs = [...TREATMENT, re]
+    .flatMap((r) => [...sentence.matchAll(new RegExp(r.source, "gi"))])
+    .filter((x) => x.index! > d.index! && x.index! <= m.index)
+    .map((x) => x.index!);
+  const first = Math.min(...verbs);
   const gap = sentence.slice(d.index, first);
   if (gap.length > 60 || /[,;]|\b(and|but)\b/i.test(gap)) return false;
   const list = sentence.slice(first, m.index + m[0].length);
   return !/[;.]/.test(list) && list.split(/[\s,]+/).every((w) => !w || /^(or|and)$/i.test(w) || TREATMENT.some((r) => r.test(w)) || re.test(w));
 }
 
+const occurrences = (sentence: string, re: RegExp) => [...sentence.matchAll(new RegExp(re.source, "gi"))] as RegExpExecArray[];
+
 /** Problems with one sentence of any wellness copy. */
 export function treatmentProblems(sentence: string): string[] {
   const out: string[] = [];
   if (CONDITIONS.test(sentence)) out.push(`named condition: "${sentence}"`);
-  for (const re of TREATMENT) if (re.test(sentence) && !isDenied(sentence, re)) out.push(`treatment claim: "${sentence}"`);
+  for (const re of TREATMENT) if (occurrences(sentence, re).some((m) => !isDenied(sentence, re, m))) out.push(`treatment claim: "${sentence}"`);
   return out;
 }
 
 /** Problems with a sentence OUTSIDE the graded evidence rows: a benefit there must carry a grade or be denied. */
 export function ungradedProblems(sentence: string): string[] {
-  const m = BENEFIT.exec(sentence);
-  if (!m || GRADE_LABEL.test(sentence) || isDenied(sentence, BENEFIT)) return [];
+  if (GRADE_LABEL.test(sentence)) return [];
+  const m = occurrences(sentence, BENEFIT).find((x) => !isDenied(sentence, BENEFIT, x));
+  if (!m) return [];
   return [`ungraded wellness claim ("${m[0]}") outside an evidence row: "${sentence}"`];
 }

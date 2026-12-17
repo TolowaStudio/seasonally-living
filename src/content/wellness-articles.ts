@@ -72,7 +72,7 @@ export const WELLNESS_ARTICLES: WellnessArticle[] = [
         evidence: [
           { claim: "Heat sessions raise heart rate and skin temperature, and cause sweating.", grade: "Stronger", note: "Well documented physiology, seen in many studies of sauna use." },
           { claim: "People often report feeling relaxed after a session.", grade: "Limited", note: "Self-reported in small studies and surveys; results vary person to person." },
-          { claim: "Infrared cabins do something different from traditional saunas beyond how they deliver heat.", grade: "Limited", note: "Few direct comparisons, small groups." },
+          { claim: "Whether infrared cabins match or differ from traditional saunas in outcomes is not established.", grade: "Early", note: "Few direct comparisons in small groups; neither equivalence nor superiority has been shown." },
         ],
       },
       {
@@ -90,7 +90,7 @@ export const WELLNESS_ARTICLES: WellnessArticle[] = [
       {
         heading: "Side by side",
         paragraphs: [
-          "Infrared sauna: heat, a cabin you sit in, a longer session. Red light: light, a panel you stand or sit in front of, a shorter session. Follow each manufacturer's instructions for session length. Heat sessions need hydration and a cool-down. Light sessions need eye protection and a consistent distance from the panel.",
+          "Infrared sauna: heat, in a cabin you sit in. Red light: light, from a panel you stand or sit in front of. Follow each manufacturer's instructions for session length. Heat sessions need hydration and a cool-down. Light sessions need eye protection and a consistent distance from the panel.",
           "Using both is a choice about routine and comfort, not a requirement. Neither replaces advice from your clinician.",
         ],
       },
@@ -138,7 +138,7 @@ export const WELLNESS_ARTICLES: WellnessArticle[] = [
           { claim: "A session raises heart rate and causes sweating, similar to light-to-moderate exercise.", grade: "Stronger", note: "Consistent physiology measurements across many studies." },
           { claim: "Regular sauna users in Finnish population studies differed from non-users on several health measures.", grade: "Moderate", note: "Large observational studies. Association only; lifestyle differences can't be ruled out." },
           { claim: "People report feeling relaxed after sessions.", grade: "Limited", note: "Mostly self-report in small or short studies." },
-          { claim: "Infrared cabins give the same results as traditional saunas.", grade: "Limited", note: "Few direct comparisons exist." },
+          { claim: "Whether infrared cabins match or differ from traditional saunas in outcomes is not established.", grade: "Early", note: "Few direct comparisons in small groups; neither equivalence nor superiority has been shown." },
           { claim: "Heat exposure triggers specific cellular responses.", grade: "Early", note: "Mostly lab and very small human studies." },
         ],
       },
