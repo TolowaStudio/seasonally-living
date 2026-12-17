@@ -274,7 +274,7 @@ export const HEAT_GUIDES: HeatGuide[] = [
           "Loading, tending and cleaning out ash",
           "An annual chimney inspection and sweeping",
           "Burn bans: a certified stove can burn under Stage 1; Stage 2 is stricter and has exceptions, so check your local rules",
-          "No heat when you are away, and no thermostat",
+          "Manual refueling, so no heat when you are away; a few models have thermostatic combustion controls, but you still load the wood",
         ],
       },
       {
