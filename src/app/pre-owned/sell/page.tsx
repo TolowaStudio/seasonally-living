@@ -10,6 +10,8 @@ import { IMG } from "@/content/pages";
 import { SELL_FAQ, SELL_STEPS } from "@/content/pre-owned-sell";
 import { getSettings } from "@/lib/sanity";
 import { getSiteUrl } from "@/lib/site";
+import JsonLd from "@/components/JsonLd";
+import { howToJsonLd } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -47,6 +49,7 @@ export default async function SellPage() {
 
   return (
     <main>
+      <JsonLd data={howToJsonLd({ name: "How to sell or trade in your old hot tub", description: DESC, path: "/pre-owned/sell", baseUrl: getSiteUrl(), steps: SELL_STEPS.map((x) => ({ name: x.title, text: x.body })) })} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <PageHero
         kicker="Sell or trade in"

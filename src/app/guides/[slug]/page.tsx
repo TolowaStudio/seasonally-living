@@ -4,9 +4,12 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import NoteForm from "@/components/NoteForm";
 import AnswerGuideArticle from "@/components/AnswerGuideArticle";
+import JsonLd from "@/components/JsonLd";
 import { ANSWER_GUIDES } from "@/content/answer-guides";
 import { firstSentence, publishedAnswerGuides, todayPacific } from "@/lib/answer-guide";
-import { getGuide } from "@/lib/sanity";
+import { getGuide, getSettings } from "@/lib/sanity";
+import { getSiteUrl } from "@/lib/site";
+import { articleJsonLd } from "@/lib/seo";
 
 // SL-86: an open answer-block guide wins over a lead-magnet guide with the same slug.
 const answerGuide = (slug: string) => publishedAnswerGuides(ANSWER_GUIDES, todayPacific()).find((a) => a.slug === slug);
@@ -30,11 +33,21 @@ export default async function GuideLanding({ params }: { params: Promise<{ slug:
   const slug = (await params).slug;
   const a = answerGuide(slug);
   if (a) return <AnswerGuideArticle guide={a} />;
-  const g = await getGuide(slug);
+  const [g, settings] = await Promise.all([getGuide(slug), getSettings()]);
   if (!g) notFound();
   const book = `/visit?interest=${g.interest}&utm_source=site&utm_medium=guide&utm_campaign=${g.slug}#book`;
   return (
     <main style={{ paddingTop: "var(--nav-h)" }}>
+      <JsonLd
+        data={articleJsonLd({
+          headline: g.title,
+          description: g.seo?.description || g.summary,
+          path: `/guides/${g.slug}`,
+          datePublished: g.publishedAt,
+          dateModified: g.updatedAt ?? g.publishedAt,
+          publisher: { name: settings.name }, baseUrl: getSiteUrl(),
+        })}
+      />
       <section className="section">
         <div className="wrap split" style={{ alignItems: "start" }}>
           <div>

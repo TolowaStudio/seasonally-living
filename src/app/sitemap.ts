@@ -7,6 +7,8 @@ import { answerGuideHref, publishedAnswerGuides, todayPacific } from "@/lib/answ
 import { getPosts } from "@/lib/journal";
 import { WELLNESS_ARTICLES } from "@/content/wellness-articles";
 import { isDarkPath, sectionsLive } from "@/lib/sections";
+import { CLOUDY_WATER_PATH, CLOUDY_WATER_PUBLISHED } from "@/content/cloudy-water";
+import { PAGE_LASTMOD, guidesIndexLastmod, latestDate, validDate } from "@/lib/lastmod";
 
 export const revalidate = 3600;
 
@@ -40,14 +42,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   // TS-5000: journal and guides stay out until the "live" switch is on in Site settings.
   const live = sectionsLive(settings);
+  // SL-110: lastModified only where a real content date exists (guide dates, code-page dates). Never build time.
+  const answers = publishedAnswerGuides(ANSWER_GUIDES, todayPacific());
+  const guideDates = new Map<string, string | undefined>([
+    ...guides.map((g): [string, string | undefined] => [`/guides/${g.slug}`, validDate(g.updatedAt ?? g.publishedAt)]),
+    ...answers.map((a): [string, string | undefined] => [answerGuideHref(a.slug), validDate(a.updatedAt ?? a.publishedAt)]),
+    [CLOUDY_WATER_PATH, CLOUDY_WATER_PUBLISHED],
+    ["/guides", guidesIndexLastmod([...guides, ...answers])],
+  ]);
+  const lastmodOf = (p: string) => guideDates.get(p) ?? PAGE_LASTMOD[p];
   const pages: MetadataRoute.Sitemap = paths.filter((p) => live || !isDarkPath(p)).map((p) => ({
     url: `${base}${p}`,
+    ...(lastmodOf(p) ? { lastModified: lastmodOf(p) } : {}),
     changeFrequency: p.startsWith("/pre-owned/") ? "weekly" : "monthly",
     priority: p === "" ? 1 : p === "/hot-tubs" || p === "/fireplaces" ? 0.9 : p.startsWith("/areas") ? 0.6 : 0.7,
   }));
   const journal: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${base}/journal/${post.slug}`,
-    lastModified: post.updatedAt ?? post.publishAt,
+    ...(latestDate(post.updatedAt, post.publishAt) ? { lastModified: latestDate(post.updatedAt, post.publishAt) } : {}),
     changeFrequency: "yearly",
     priority: 0.6,
   }));
