@@ -4,9 +4,9 @@ import { DEFAULT_POSTS, JOURNAL_TAG_IDS, type JournalPost, type JournalSeason, t
 import { SANITY_DATASET, SANITY_PROJECT_ID, REVALIDATE_SECONDS } from "@/lib/sanity";
 import { getSiteUrl } from "@/lib/site";
 import { isVisible, POSTED_GROQ, POST_STATUSES } from "@/lib/journal-state";
-import { bodyHtml, bodyText, readingMinutes } from "@/lib/journal-body";
+import { bodyFaqJsonLd, bodyHtml, bodyText, readingMinutes } from "@/lib/journal-body";
 
-export { isVisible, bodyHtml, bodyText, readingMinutes };
+export { isVisible, bodyFaqJsonLd, bodyHtml, bodyText, readingMinutes };
 
 // Journal posts: Sanity documents of type "post", merged over the code defaults in src/content/journal.ts.
 // A post is visible when its status is approved, scheduled or published AND its publishAt (if any) has passed.

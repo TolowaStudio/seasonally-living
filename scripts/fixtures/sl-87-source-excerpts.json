@@ -5,7 +5,16 @@
     "aboveRoofPenetrationFeet": 3,
     "aboveBuildingWithinFeet": 10,
     "aboveBuildingByFeet": 2,
+    "penetrationQualifier": "highest point",
+    "distanceQualifier": "horizontal distance",
     "referenceText": "A chimney shall extend at least 3 feet above the highest point where it passes through a roof of a building, and at least 2 feet higher than any portion of a building within a horizontal distance of 10 feet."
   },
-  "listings": ["UL 103 HT", "NFPA 211"]
+  "listings": ["UL 103 HT", "NFPA 211"],
+  "manufacturerClaims": [
+    { "claim": "Connector pipe (DVL / DuraBlack) is for open living space only, never through a wall, ceiling or attic", "source": "src/content/venting-parts.ts connector-pipe (DuraVent Installation Key)", "humanConfirmed": false },
+    { "claim": "DuraTech Chimney Pipe is insulated, double-wall Class A pipe listed UL 103 HT, tested as a system", "source": "src/content/venting-parts.ts chimney-pipe; DuraTech catalog", "humanConfirmed": false },
+    { "claim": "The Wall Thimble is the pass-through for insulated Class A chimney pipe, never connector pipe", "source": "src/content/venting-parts.ts wall-thimble", "humanConfirmed": false },
+    { "claim": "An Attic Insulation Shield keeps insulation off the hot chimney pipe", "source": "src/content/venting-parts.ts attic-insulation-shield", "humanConfirmed": false },
+    { "claim": "Do not mix brands: a chimney system is listed as a matched set from one manufacturer", "source": "DuraVent installation guidance", "humanConfirmed": false }
+  ]
 }

@@ -1,6 +1,7 @@
 // Pure body helpers for the journal (feed HTML, plain text, reading time). No value imports, so plain-node
 // checks can load them (scripts/check-sl-87-pillar-1.ts runs them for real). Re-exported by src/lib/journal.ts.
 import type { PortableBlock } from "../content/journal.ts";
+import { faqJsonLd } from "./faq-jsonld.ts";
 
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -43,3 +44,25 @@ export function bodyText(body: PortableBlock[]): string {
 }
 
 export const readingMinutes = (body: PortableBlock[]) => Math.max(1, Math.round(bodyText(body).split(/\s+/).filter(Boolean).length / 220));
+
+const blockText = (b: PortableBlock) => b.children.map((c) => c.text).join("");
+
+/** The visible FAQ of a body: each h3 question under the "Frequently asked questions" h2, with the one paragraph right after it as its answer. */
+export function bodyFaq(body: PortableBlock[]): { q: string; a: string }[] {
+  const at = body.findIndex((b) => b.style === "h2" && blockText(b) === "Frequently asked questions");
+  if (at < 0) return [];
+  const out: { q: string; a: string }[] = [];
+  for (let i = at + 1; i < body.length; i++) {
+    const b = body[i];
+    if (b.style === "h2") break;
+    const next = body[i + 1];
+    if (b.style === "h3" && next && !next.table && !next.listItem && !next.style?.startsWith("h")) out.push({ q: blockText(b), a: blockText(next) });
+  }
+  return out;
+}
+
+/** FAQPage JSON-LD built from the visible FAQ, or null when the body has none. */
+export function bodyFaqJsonLd(body: PortableBlock[]) {
+  const faq = bodyFaq(body);
+  return faq.length > 0 ? faqJsonLd(faq) : null;
+}

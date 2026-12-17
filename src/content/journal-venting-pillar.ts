@@ -7,7 +7,7 @@
 // posting automation only reads Sanity, and these drafts have not been through the shop's review.
 //
 // Answer-first on purpose (AEO): each article opens with a one-paragraph direct answer, every section is the
-// question a reader or an answer engine would ask (the Stovepipe article also has a comparison table and an FAQ), and part names are the official DuraVent names from
+// question a reader or an answer engine would ask (both articles also have a comparison table and an FAQ), and part names are the official DuraVent names from
 // src/content/venting-parts.ts, used verbatim. Shop claims are limited to what /venting already says.
 // Imports are types only, so plain-node checks can load this file.
 
@@ -101,6 +101,17 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
       "Most venting problems come down to four mistakes: connector pipe where chimney pipe belongs, a flue that is too small, no Attic Insulation Shield, and elbows added without extra height. Here is what each looks like and the fix.",
     body: [
       p("Four mistakes cause most of the venting trouble we see: single-wall or connector pipe run through a ceiling or wall, a flue too small for the stove, no Attic Insulation Shield, and elbows added without extra height. Each one shows up as heat where it shouldn't be, smoke where it shouldn't be, or creosote where nobody can reach it. Each has a plain fix, and the fix is almost always a listed part used the way its listing says."),
+      h2("The four failures at a glance"),
+      table({
+        caption: "The four venting failures, what each looks like and what right looks like",
+        header: ["", "What it looks like", "What right looks like"],
+        rows: [
+          ["1. Connector pipe through a ceiling or wall", "Stovepipe or connector pipe disappearing into a ceiling, a wall or a framed chase", "Connector pipe ends at a Ceiling Support Box; DuraTech Chimney Pipe carries the run through the structure"],
+          ["2. An undersized flue", "Smoke out the stove door, a stove that is hard to start, soot at the joints", "Flue sized from the stove's manual, the matching Appliance Adapter, and the same diameter up to the cap"],
+          ["3. No Attic Insulation Shield", "Insulation packed right up against the chimney pipe in the attic", "An Attic Insulation Shield around the pipe, at the clearance the listing gives"],
+          ["4. Elbows without added height", "Several turns around a joist or a wall with no height gained", "Turns kept to what the route needs, each Elbow supported with an Elbow Strap, and height added with each turn"],
+        ],
+      }),
       h2("1. Connector pipe through a ceiling or wall"),
       p("What it looks like: stovepipe or connector pipe disappearing into a ceiling, a wall or a framed chase."),
       p("Why it fails: DVL and DuraBlack connector pipe are listed for open living space only. Concealed, they put exhaust heat against framing that nothing was tested to protect."),
@@ -108,7 +119,7 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
       h2("2. An undersized flue"),
       p("What it looks like: smoke rolling out the stove door when you open it, a stove that is hard to start, soot at the joints."),
       p("Why it fails: a flue smaller than the appliance calls for cannot carry the exhaust. Smoke spills into the room and creosote forms where the gases slow and cool."),
-      p("What right looks like: the stove's manual sets the flue size. Size from the appliance make and model, use the Appliance Adapter that matches the appliance outlet, keep the same flue diameter all the way to the cap, and mind the height. The NFPA 211 3-2-10 rule puts the top of the chimney at least 3 feet above where it passes through the roof and at least 2 feet higher than any part of the building within 10 feet."),
+      p("What right looks like: the stove's manual sets the flue size. Size from the appliance make and model, use the Appliance Adapter that matches the appliance outlet, keep the same flue diameter all the way to the cap, and mind the height. The NFPA 211 3-2-10 rule puts the top of the chimney at least 3 feet above the highest point where it passes through the roof and at least 2 feet higher than any part of the building within a horizontal distance of 10 feet."),
       h2("3. No Attic Insulation Shield"),
       p("What it looks like: blown or batt insulation packed right up against the chimney pipe in the attic."),
       p("Why it fails: insulation touching hot pipe is a fire risk, and it chills the chimney, which weakens the draft."),
@@ -135,6 +146,8 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
       p(`Send us a photo and the stove's make and model, or call the shop at ${PHONE}. The Venting Counter is built for exactly this.`),
     ],
     // TODO-confirm (shop / DuraVent Installation Key), before this goes live:
+    // - The table repeats the numbered sections below in short form; same claims, same part names.
+    // - 3-2-10: "highest point where it passes through the roof" and "horizontal distance of 10 feet" are the qualifiers in NFPA 211 / IRC R1003.9 and DuraVent's DuraTech guidance (p. 7 figure); confirm against the current editions.
     // - Symptoms listed per failure are reader-friendly shorthand of the failure modes in src/content/venting-parts.ts and /venting; confirm wording with Cam or Susan.
     // - "Venting Counter is built for exactly this" (positioning line; matches /venting).
     // - 3-2-10 wording ("any part of the building", not "anything") follows DuraVent DuraTech guidance p. 7; confirm against the current manual and NFPA 211. The 3-2-10 rule is attributed to NFPA 211 and repeated from the journal post "Why we design venting before we sell a stove" (TODO-confirm there too).
