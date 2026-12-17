@@ -2,10 +2,10 @@
 // otherwise the field is left out. Never a build-time or request-time "now".
 
 /** Valid ISO date/time string -> itself; anything else -> undefined. */
+const ISO = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/;
 export function validDate(d: string | undefined | null): string | undefined {
-  if (!d) return undefined;
-  const t = Date.parse(d);
-  return Number.isNaN(t) ? undefined : d;
+  if (!d || !ISO.test(d)) return undefined;
+  return Number.isNaN(Date.parse(d)) ? undefined : d;
 }
 
 /** The later of the given dates (ignoring blanks and invalid ones). */
@@ -27,5 +27,22 @@ export const PAGE_LASTMOD: Record<string, string> = {
   "/pre-owned/sell": "2026-12-03",
   "/privacy": "2026-11-15",
   "/areas": "2026-12-10",
-  "/guides": "2026-11-13",
 };
+
+/**
+ * Guide dates after a Studio merge: a code default keeps its own publish date, and the modified date is the later
+ * of the code date and the Studio document's _updatedAt. A Studio-only guide uses its own dates.
+ */
+export function mergeGuideDates(base: { publishedAt?: string; updatedAt?: string } | undefined, studio: { publishedAt?: string; updatedAt?: string }) {
+  return base
+    ? { publishedAt: base.publishedAt ?? validDate(studio.publishedAt), updatedAt: latestDate(base.updatedAt, studio.updatedAt) }
+    : { publishedAt: validDate(studio.publishedAt), updatedAt: validDate(studio.updatedAt) };
+}
+
+/**
+ * The /guides index lists every guide's title and summary, so it changed when the newest of them changed.
+ * Undated guides contribute nothing; with no dates at all the index gets no lastmod.
+ */
+export function guidesIndexLastmod(items: { updatedAt?: string; publishedAt?: string }[]): string | undefined {
+  return latestDate(...items.map((g) => g.updatedAt ?? g.publishedAt));
+}

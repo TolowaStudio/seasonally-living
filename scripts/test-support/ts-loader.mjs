@@ -9,7 +9,7 @@ import ts from "typescript";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const stub = (n) => pathToFileURL(join(root, "scripts/test-support/stubs", n)).href;
 const STUBS = {
-  "@/lib/sanity": "sanity.ts", "next/link": "link.tsx", "next/image": "image.tsx", "next/script": "script.tsx", "next/navigation": "navigation.ts",
+  "@/lib/sanity": "sanity.ts", "@/lib/journal": "journal.ts", "next/link": "link.tsx", "next/image": "image.tsx", "next/script": "script.tsx", "next/navigation": "navigation.ts",
   "@/components/NoteForm": "empty.tsx", "@/components/Nav": "nav.tsx", "./NoteForm": "empty.tsx", "./Nav": "nav.tsx",
   "./CookieSettingsLink": "empty.tsx", "@/components/CookieSettingsLink": "empty.tsx",
 };
