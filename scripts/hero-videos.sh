@@ -23,8 +23,9 @@ phone_vf="crop=trunc(ih*9/16/2)*2:ih:(iw-trunc(ih*9/16/2)*2)*${cx}:0,format=yuv4
 size() { stat -c %s "$1" 2>/dev/null || stat -f %z "$1"; }
 
 encode() { # <vf> <max-bytes> <file> <codec: webm|mp4>
-  local vf=$1 max=$2 file=$3 kind=$4 crf
-  if [ "$kind" = webm ]; then crf=34; else crf=26; fi
+  local vf=$1 max=$2 file=$3 kind=$4 crf top
+  # CRF ceilings differ: libvpx-vp9 goes to 63, libx264 to 51.
+  if [ "$kind" = webm ]; then crf=34; top=63; else crf=26; top=51; fi
   while :; do
     if [ "$kind" = webm ]; then
       ffmpeg -loglevel error -y -i "$in" -an -vf "$vf" -c:v libvpx-vp9 -crf "$crf" -b:v 0 -row-mt 1 -deadline good -cpu-used 1 "$file"
@@ -34,7 +35,7 @@ encode() { # <vf> <max-bytes> <file> <codec: webm|mp4>
     local n; n=$(size "$file")
     if [ "$n" -le "$max" ]; then printf '%-40s %7d KB (crf %s)\n' "$(basename "$file")" $((n / 1024)) "$crf"; return; fi
     crf=$((crf + 2))
-    if [ "$crf" -gt 51 ]; then echo "$file: cannot fit $max bytes" >&2; exit 1; fi
+    if [ "$crf" -gt "$top" ]; then echo "$file: cannot fit $max bytes" >&2; exit 1; fi
   done
 }
 

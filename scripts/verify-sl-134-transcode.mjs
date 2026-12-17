@@ -45,7 +45,8 @@ try {
     assert.ok(bytes.indexOf("moov") < bytes.indexOf("mdat"), `${name}: moov must come before mdat (faststart)`);
   }
   // Force the CRF retry path: a phone budget the first pass cannot meet must still end within it, at a higher CRF.
-  const tight = 30 * KB;
+  // Just under the first-pass phone sizes in CI (about 36 KB WebM, 43 KB MP4), so each cut must retry at least once.
+  const tight = 33 * KB;
   const log = execFileSync("bash", [join(root, "scripts/hero-videos.sh"), master, "tight", "0.5"], {
     env: { ...process.env, HERO_VIDEO_OUT: dir, HERO_VIDEO_PHONE_MAX: String(tight) }, encoding: "utf8",
   });
