@@ -32,7 +32,19 @@ for (const [url, label] of [[FB, "Seasonally Living on Facebook"], [IG, "Seasona
   assert.ok(a.includes(`aria-label="${label}"`), `${label} aria-label`);
   assert.ok(a.includes('rel="noopener noreferrer"') && a.includes('target="_blank"'), "safe external link");
 }
-assert.ok(/data-testid="footer-social"[\s\S]*?<svg/.test(html), "icons render as svg");
+for (const url of [FB, IG]) {
+  const li = html.match(new RegExp(`<a[^>]*href="${url}"[^>]*>([\\s\\S]*?)</a>`))?.[1] ?? "";
+  assert.ok(/<svg[^>]*>[\s\S]*<(path|circle|rect|g)\b/.test(li), `${url} has a nonempty svg icon`);
+}
+// Runtime settings: lookalike, unrelated and swapped hosts are rejected.
+for (const [f, i] of [
+  ["https://facebook.com.example.org/seasonallyliving", ""],
+  ["https://example.org/seasonallyliving", ""],
+  [IG, ""],
+  ["", FB],
+  ["", "https://instagram.com.evil.io/x"],
+] as const) assert.deepEqual(Footer.socialLinksOf({ ...SETTINGS, facebookUrl: f, instagramUrl: i }), [], `rejects ${f}${i}`);
+assert.equal(Footer.socialLinksOf({ ...SETTINGS, facebookUrl: "https://facebook.com/x", instagramUrl: "" }).length, 1);
 
 const bad = render({ facebookUrl: "javascript:alert(1)", instagramUrl: "" });
 assert.ok(!bad.includes("footer-social") && !bad.includes("javascript:"), "no social list for unsafe/empty URLs");

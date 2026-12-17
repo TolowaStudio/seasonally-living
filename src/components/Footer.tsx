@@ -7,11 +7,24 @@ import { addressOf, mapsUrlOf } from "@/lib/site";
 import type { AreaContent } from "@/content/areas";
 import type { SiteSettings } from "@/content/types";
 
+const SOCIAL_HOSTS: Record<string, string> = { facebook: "facebook.com", instagram: "instagram.com" };
+
+function onPlatform(name: string, url: string) {
+  try {
+    const u = new URL(url);
+    const h = u.hostname.toLowerCase();
+    const host = SOCIAL_HOSTS[name];
+    return u.protocol === "https:" && (h === host || h === "www." + host);
+  } catch {
+    return false;
+  }
+}
+
 export function socialLinksOf(s: SiteSettings) {
   return [
     { name: "facebook", label: "Seasonally Living on Facebook", url: s.facebookUrl?.trim() },
     { name: "instagram", label: "Seasonally Living on Instagram", url: s.instagramUrl?.trim() },
-  ].filter((l): l is { name: string; label: string; url: string } => !!l.url && /^https:\/\//.test(l.url));
+  ].filter((l): l is { name: string; label: string; url: string } => !!l.url && onPlatform(l.name, l.url));
 }
 
 function SocialLinks({ settings: s }: { settings: SiteSettings }) {
