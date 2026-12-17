@@ -1,4 +1,5 @@
 // Run: node --experimental-strip-types scripts/check-sl-115-heat-guides.ts   (SL-115)
+// Rendering (answer block, parsed JSON-LD) is verified on the built output by scripts/verify-heat-guides-built.ts (CI, after build).
 // Pillar 3 flagships: three guides with an answer block, Article + FAQPage schema, in the sitemap, and no installation
 // cost page or invented price anywhere.
 import assert from "node:assert/strict";
