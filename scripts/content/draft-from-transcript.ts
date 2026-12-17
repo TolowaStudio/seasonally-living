@@ -12,7 +12,7 @@
 //   --article          Also write a journal article (default: social only)
 //   --model <id>       Default claude-haiku-5-5
 //   --out <dir>        Default out/content-drafts/transcripts (gitignored)
-//   --dry-run          Print the prompt and exit. No API call.
+//   --dry-run          Print the prompt and exit. No model call.
 //
 // DRAFT ONLY, like draft-week.ts: writes a JSON file and a preview. Video upload (Google Drive, YouTube,
 // Facebook) is deliberately NOT part of this; the transcript comes from wherever you made it
@@ -73,16 +73,16 @@ if (args.includes("--dry-run")) {
   process.exit(0);
 }
 
-const { draft, usage } = await callWriter({ model, user });
+const { draft, usage, tier } = await callWriter({ model, user });
 const doc = toPostDoc(draft, {
   season,
   article,
   publishAt: `${date}T08:00:00${pacificOffset(date)}`,
   hero: heroFor([line], season),
   notes: ["Drafted from a transcript. Watch the video once and check every name, number and model against it."],
-  meta: { generatedAt: new Date().toISOString(), model, slot: "video-transcript", transcript: file, angle: opt("angle") ?? null, videoHook: draft.video_hook ?? null, usage },
+  meta: { generatedAt: new Date().toISOString(), model, slot: "video-transcript", transcript: file, angle: opt("angle") ?? null, videoHook: draft.video_hook ?? null, usage, tier },
 });
 const out = `${outDir}/${date}-${doc.slug.current}.json`;
 writeJson(out, doc);
 writeFileSync(out.replace(/\.json$/, ".preview.md"), `${previewMarkdown(doc, "Video post")}${draft.video_hook ? `\n**Video hook (first 3 seconds):** ${draft.video_hook}\n` : ""}`);
-console.log(`Draft: "${doc.title}"\n  -> ${out}\n  ${doc.needsConfirm.length} item(s) to check. Tokens: ${usage.input} in, ${usage.output} out. Nothing was sent anywhere.`);
+console.log(`Draft: "${doc.title}"\n  -> ${out}\n  ${doc.needsConfirm.length} item(s) to check. Drafted by: ${tier}. Nothing was sent anywhere.`);

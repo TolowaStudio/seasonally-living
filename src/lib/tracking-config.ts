@@ -46,3 +46,10 @@ export const metaEnabled = !!tracking.metaPixelId;
 export const posthogEnabled = !!tracking.posthogKey;
 /** True when at least one tag is configured. Gates scripts, listeners and the consent banner. */
 export const anyTagEnabled = googleEnabled || metaEnabled || posthogEnabled;
+
+/** Pages whose URL carries private data (SL-74: /review/score?s=<score>&r=<order ref>). No tag loads and no listener attaches there. */
+const NO_ANALYTICS_PATHS = ["/review/score"];
+export function analyticsExcluded(pathname: string | null | undefined): boolean {
+  const p = (pathname ?? "").replace(/\/+$/, "");
+  return NO_ANALYTICS_PATHS.some((x) => p === x || p.startsWith(`${x}/`));
+}

@@ -11,7 +11,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // 1. Audience provider: right choice, and each misconfiguration names its own reason(s).
 const pick = (env: Record<string, string>) => audienceChoice(env);
-assert.deepEqual(pick({}), { kind: "log-only", errors: [] }, "nothing set: log-only, no error");
+assert.deepEqual(
+  pick({}),
+  { kind: "log-only", errors: ["no KIT_API_KEY set, so confirmed newsletter subscribers are only logged and join no list (SL-102)"] },
+  "nothing set: log-only, and it says so (SL-102: this used to be silent)",
+);
 assert.deepEqual(pick({ KIT_API_KEY: "k" }), { kind: "kit", errors: [] }, "default is Kit when its key is set");
 assert.deepEqual(pick({ AUDIENCE_PROVIDER: "brevo", BREVO_API_KEY: "b", BREVO_LIST_ID: "7" }), { kind: "brevo", brevoList: 7, errors: [] });
 assert.deepEqual(pick({ AUDIENCE_PROVIDER: "ghost" }), { kind: "ghost", errors: [] });
