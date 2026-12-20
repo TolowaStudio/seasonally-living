@@ -75,7 +75,7 @@ assert.ok(!/\b(guarantee|guaranteed|always safe|code[- ]compliant|meets code)\b/
 
 // ---- the safety figures, stated exactly ----
 const clr = text(g(SLUGS[0]));
-assert.match(g(SLUGS[0]).answer, /18 for single-wall connector pipe, 6 for double-wall \(DVL\) and 2 for Class A chimney pipe/);
+assert.match(g(SLUGS[0]).answer, /18 for single-wall connector pipe, 6 to walls for double-wall \(DVL\) and 2 for Class A chimney pipe/);
 assert.match(clr, /18 inches from combustibles/);
 assert.match(clr, /6 inches to walls/);
 assert.match(clr, /2 inches to combustibles/);
@@ -83,7 +83,8 @@ assert.match(clr, /general figure for a listed Class A system/);
 assert.doesNotMatch(text(g(SLUGS[3])) + clr, /triple-wall|Selkirk|sold by DuraVent|each listed at 2 inches/, "no unsourced per-product specs");
 assert.match(clr, /stove's manual[^.]*pipe's listing|stove's manual and the pipe's listing/);
 const h = text(g(SLUGS[1]));
-assert.match(g(SLUGS[1]).answer, /^The top of a chimney must be at least 3 feet above where it passes through the roof and at least 2 feet higher than any part of the building within 10 feet of it\.$/);
+assert.match(g(SLUGS[1]).answer, /^The top of a chimney must be at least 3 feet above the highest point where it passes through the roof and at least 2 feet higher than any part of the building within 10 feet of it\.$/);
+assert.match(h, /highest point where (?:the chimney|it) passes through the roof/, "NFPA 211 measures 3 ft from highest roof-penetration point");
 assert.match(h, /NFPA 211/, "attributed to NFPA 211");
 const g4 = g(SLUGS[3]);
 assert.doesNotMatch([g4.answer, g4.seo?.description ?? "", ...g4.sections.slice(1).map((x) => x.answer + (x.details ?? "")), ...(g4.faqs ?? []).map((x) => x.a)].join(" "), /UL 103 HT/, "per-line listing standard is not asserted for DuraPlus or SuperPro");

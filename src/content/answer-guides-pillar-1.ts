@@ -21,7 +21,7 @@ export const PILLAR_1_GUIDES: AnswerGuide[] = [
     kicker: "Venting",
     title: "Clearances, Plainly: What Do the Numbers 18, 6 and 2 Mean?",
     answer:
-      "They are the common distances, in inches, hot pipe must stay from anything that can burn: 18 for single-wall connector pipe, 6 for double-wall (DVL) and 2 for Class A chimney pipe. The stove's manual and the pipe's listing have the final say.",
+      "They are the common distances, in inches, hot pipe must stay from anything that can burn: 18 for single-wall connector pipe, 6 to walls for double-wall (DVL) and 2 for Class A chimney pipe. The stove's manual and the pipe's listing have the final say.",
     sections: [
       {
         question: "What is a clearance to combustibles?",
@@ -65,20 +65,20 @@ export const PILLAR_1_GUIDES: AnswerGuide[] = [
     ],
     publishedAt: PILLAR_1_RELEASE,
     readMinutes: 4,
-    seo: { title: "Clearances, Plainly: 18/6/2 for Stove Pipe and Chimneys", description: "18 inches for single-wall connector pipe, 6 for double-wall, 2 for Class A chimney pipe: what each clearance to combustibles means and who decides yours." },
+    seo: { title: "Clearances, Plainly: 18/6/2 for Stove Pipe and Chimneys", description: "18 inches for single-wall connector pipe, 6 to walls for double-wall (DVL), 2 for Class A chimney pipe: what each clearance to combustibles means and who decides yours." },
   },
   {
     slug: "the-3-2-10-rule",
     kicker: "Venting",
     title: "The 3-2-10 Rule: How Tall Does Your Chimney Really Need to Be?",
     answer:
-      "The top of a chimney must be at least 3 feet above where it passes through the roof and at least 2 feet higher than any part of the building within 10 feet of it.",
+      "The top of a chimney must be at least 3 feet above the highest point where it passes through the roof and at least 2 feet higher than any part of the building within 10 feet of it.",
     sections: [
       {
         question: "What is the 3-2-10 rule?",
-        answer: "It is the NFPA 211 height test for a chimney: 3 feet above the roof, 2 feet higher than anything within 10 feet.",
+        answer: "It is the NFPA 211 height test for a chimney: 3 feet above the highest point where it passes through the roof, 2 feet higher than anything within 10 feet.",
         details:
-          "Both tests apply and the taller result wins. The 3 is measured from the point where the chimney passes through the roof surface to the top of the Chimney Cap. The 2 and 10 are about the nearest roof, wall or other part of the building: if any part of it is within 10 feet of the chimney, the chimney top must clear it by at least 2 feet.",
+          "Both tests apply and the taller result wins. The 3 is measured from the highest point where the chimney passes through the roof surface to the top of the Chimney Cap. The 2 and 10 are about the nearest roof, wall or other part of the building: if any part of it is within 10 feet of the chimney, the chimney top must clear it by at least 2 feet.",
       },
       {
         question: "Why does height matter?",
@@ -88,7 +88,7 @@ export const PILLAR_1_GUIDES: AnswerGuide[] = [
       },
       {
         question: "How do I measure it on a sloped roof?",
-        answer: "Measure straight up from where the chimney passes through the roof to the top of the cap, then check the 10-foot circle around the chimney for higher roof or walls.",
+        answer: "Measure straight up from the highest point where the chimney passes through the roof to the top of the cap, then check the 10-foot circle around the chimney for higher roof or walls.",
         details:
           "On a pitched roof, a higher ridge or a second story wall within 10 feet is the usual reason a chimney needs more height than 3 feet. If the roof rises toward the chimney, measure to the highest point inside the 10 feet, not to the nearest shingle.",
       },
@@ -98,7 +98,7 @@ export const PILLAR_1_GUIDES: AnswerGuide[] = [
         details:
           "Many stove manuals state a minimum overall chimney height for good draft, and a listed chimney has its own limit for how tall it may stand above the roof without support or bracing. Both are in the paperwork.",
         bullets: [
-          "3 feet above the point where it exits the roof",
+          "3 feet above the highest point where it exits the roof",
           "2 feet higher than any part of the building within 10 feet",
           "More if the stove manual or the chimney listing says so",
         ],
