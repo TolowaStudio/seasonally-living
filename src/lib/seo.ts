@@ -3,6 +3,7 @@
 import { BRANDS } from "@/content/brands";
 import type { SiteSettings } from "@/content/types";
 import { getSiteUrl, mapsUrlOf } from "@/lib/site";
+import { faqJsonLd } from "@/lib/faq-jsonld";
 
 const CLOUDINARY = "https://res.cloudinary.com/tolowa-studio/image/upload";
 
@@ -132,13 +133,7 @@ export function breadcrumbJsonLd(trail: Crumb[]) {
   };
 }
 
-export function faqJsonLd(faqs: { q: string; a: string }[]) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-  };
-}
+export { faqJsonLd };
 
 // ---- Open Graph images ----
 

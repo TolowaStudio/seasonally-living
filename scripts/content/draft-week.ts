@@ -13,14 +13,15 @@
 //   --video "text"        What the Saturday video shows. Or --video-file / see draft-from-transcript.ts
 //   --model <id>          Default claude-haiku-5-5 (try claude-sonnet-5-5 for polish)
 //   --out <dir>           Default out/content-drafts (gitignored)
-//   --dry-run             Print the first prompt and exit. No API call, no cost.
+//   --dry-run             Print the first prompt and exit. No model call.
 //
 // DRAFT ONLY. This writes JSON files and a readable preview.md to disk. It never touches Sanity,
 // Facebook, Instagram or Google. A person reviews each file, then import-drafts.ts (opt-in) loads them
 // into Sanity as status "draft".
 //
-// Key: ANTHROPIC_API_KEY, or ANTHROPIC_API_KEY_FILE=<file holding it>. Find the secret with
-// `motion-credential-probe anthropic`. The key is never printed.
+// Model: no API key. scripts/content/runner.ts tries Claude Max (`claude -p`, Haiku/Sonnet), then Neon
+// (Antigravity), then Composer (Cursor agent). Which tier wrote each post is in preview.md and meta.tier.
+// If no tier is available it exits non-zero and writes nothing.
 import { readFileSync, writeFileSync } from "node:fs";
 import { LOCAL_HOOKS, SEASONS, WEEKLY_RHYTHM, heroFor, seasonOf, type Day, type Line, type Slot } from "../../src/content/calendar.ts";
 import { DEFAULT_MODEL, callWriter, pacificOffset, previewMarkdown, toPostDoc, writeJson } from "./lib.ts";
@@ -105,15 +106,14 @@ if (args.includes("--dry-run")) {
 
 console.log(`Drafting ${slots.length} post(s) for the week of ${week} (${season}) with ${model}`);
 let preview = `# Week of ${week}: drafts to proof\n\nNothing here is approved or posted. Each post is a JSON file beside this page.\n\n`;
-let inTok = 0;
-let outTok = 0;
+const tiers = new Set<string>();
 let n = 0;
+const pending: [string, unknown][] = []; // nothing is written until every post is drafted: no partial drafts
 for (const slot of slots) {
   const date = addDays(week, DAY_INDEX[slot.day]);
   const line = rotation[n % rotation.length];
-  const { draft, usage } = await callWriter({ model, user: prompt(slot, date, line) });
-  inTok += usage.input;
-  outTok += usage.output;
+  const { draft, usage, tier } = await callWriter({ model, user: prompt(slot, date, line) });
+  tiers.add(tier);
   const lines = (slot.lines ?? [line]) as Line[];
   const doc = toPostDoc(draft, {
     season,
@@ -121,12 +121,13 @@ for (const slot of slots) {
     publishAt: `${date}T08:00:00${pacificOffset(date)}`,
     hero: heroFor(draft.tags.length ? (draft.tags as Line[]) : lines, season, n),
     notes: slot.input !== "none" && !(slot.input === "arrival" ? arrival : video) ? [`TEMPLATE: no ${slot.input} details were supplied (--${slot.input}), so nothing here is true yet. Fill every [[ADD]] or delete the post.`] : [],
-    meta: { generatedAt: new Date().toISOString(), model, slot: slot.kind, day: slot.day, week, theme: theme ?? null, usage },
+    meta: { generatedAt: new Date().toISOString(), model, slot: slot.kind, day: slot.day, week, theme: theme ?? null, usage, tier },
   });
   const file = `${outDir}/${String(++n).padStart(2, "0")}-${slot.day.toLowerCase()}-${slot.kind}-${doc.slug.current}.json`;
-  writeJson(file, doc);
+  pending.push([file, doc]);
   preview += previewMarkdown(doc, `${slot.day} ${date} (${slot.kind})`);
   console.log(`  ${slot.day} ${slot.kind}: "${doc.title}" -> ${file}${doc.needsConfirm.length ? `  [${doc.needsConfirm.length} to check]` : ""}`);
 }
+for (const [f, d] of pending) writeJson(f, d);
 writeFileSync(`${outDir}/preview.md`, preview);
-console.log(`Preview for proofing: ${outDir}/preview.md\nTokens: ${inTok} in, ${outTok} out (${model}). Nothing was sent anywhere.`);
+console.log(`Preview for proofing: ${outDir}/preview.md\nTiers used: ${[...tiers].join(", ")} (${model}). Nothing was sent anywhere.`);

@@ -6,6 +6,8 @@
 // TODO-confirm markers: every shop-specific claim in these defaults is listed in the PR for
 // Cam & Susan to check. Marked in code with `TODO-confirm` comments, not in the published copy.
 
+import { PILLAR_1_DRAFTS } from "./journal-venting-pillar.ts";
+
 export type JournalStatus = "draft" | "approved" | "scheduled" | "published" | "hidden";
 export type JournalSeason = "winter" | "spring" | "summer" | "fall" | "year-round";
 export type GbpCta = "LEARN_MORE" | "CALL" | "BOOK" | "ORDER" | "SHOP" | "SIGN_UP";
@@ -20,7 +22,11 @@ export type PortableBlock = {
   level?: number;
   children: PortableSpan[];
   markDefs?: { _key: string; _type: "link"; href: string }[];
+  /** SL-87: a side-by-side comparison table. A table block has no children; the renderer, feed and reading time read this. Code defaults only (the Sanity post type does not offer it). */
+  table?: PortableTable;
 };
+
+export type PortableTable = { caption: string; header: string[]; rows: string[][] };
 
 export type SocialVariants = {
   facebook?: string;
@@ -252,4 +258,6 @@ export const DEFAULT_POSTS: JournalPost[] = [
     status: "published",
     publishAt: "2026-11-12T08:00:00-08:00",
   },
+  // SL-87: Pillar 1 flagship articles. Drafts: hidden until a person flips them (src/content/journal-venting-pillar.ts).
+  ...PILLAR_1_DRAFTS,
 ];

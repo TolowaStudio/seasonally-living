@@ -1,7 +1,8 @@
 // Shared helpers for the content scripts (draft-week.ts, draft-from-transcript.ts, import-drafts.ts).
 // Draft-only: nothing in here writes to Sanity or posts anywhere. Run with Node (type stripping):
 //   node --experimental-strip-types scripts/content/draft-week.ts --help
-import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { runTiers, type Tier } from "./runner.ts";
 import { SETTINGS } from "../../src/content/settings.ts";
 import type { GbpCta, JournalSeason } from "../../src/content/journal.ts";
 import { JOURNAL_TAG_IDS } from "../../src/content/journal.ts";
@@ -9,18 +10,6 @@ import { heroFor, type Line } from "../../src/content/calendar.ts";
 
 export const DEFAULT_MODEL = "claude-haiku-5-5";
 export const GBP_CTAS: GbpCta[] = ["LEARN_MORE", "CALL", "BOOK", "ORDER", "SHOP", "SIGN_UP"];
-
-/** The API key comes from the environment only; it is never printed or written anywhere. */
-export function apiKey(): string {
-  const direct = process.env.ANTHROPIC_API_KEY?.trim();
-  if (direct) return direct;
-  const file = process.env.ANTHROPIC_API_KEY_FILE;
-  if (file) return readFileSync(file, "utf8").trim();
-  throw new Error(
-    "No Anthropic key. Set ANTHROPIC_API_KEY, or ANTHROPIC_API_KEY_FILE=<path to a file holding it>.\n" +
-      "Find the secret name with: motion-credential-probe anthropic (GCP Secret Manager, project tolowa-studio).",
-  );
-}
 
 // ---------- The writer's brief (shared by every script) ----------
 
@@ -86,36 +75,12 @@ export const DRAFT_TOOL = {
   },
 } as const;
 
-/** One Messages API call forced through the submit_draft tool. Retries once on 429/5xx. */
-export async function callWriter(opts: { model: string; user: string; maxTokens?: number }): Promise<{ draft: Draft; usage: { input: number; output: number } }> {
-  const body = JSON.stringify({
-    model: opts.model,
-    max_tokens: opts.maxTokens ?? 4000,
-    system: HOUSE_RULES,
-    messages: [{ role: "user", content: opts.user }],
-    tools: [DRAFT_TOOL],
-    tool_choice: { type: "tool", name: DRAFT_TOOL.name },
-  });
-  for (let attempt = 0; ; attempt++) {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": apiKey(), "anthropic-version": "2023-06-01" },
-      body,
-      signal: AbortSignal.timeout(120_000),
-    });
-    if (res.ok) {
-      const j = (await res.json()) as { content: { type: string; input?: unknown }[]; usage?: { input_tokens?: number; output_tokens?: number } };
-      const tool = j.content.find((c) => c.type === "tool_use");
-      if (!tool?.input) throw new Error("The model returned no draft");
-      return { draft: normalise(tool.input as Partial<Draft>), usage: { input: j.usage?.input_tokens ?? 0, output: j.usage?.output_tokens ?? 0 } };
-    }
-    const text = (await res.text()).slice(0, 300); // error bodies never contain the key
-    if (attempt === 0 && (res.status === 429 || res.status >= 500)) {
-      await new Promise((r) => setTimeout(r, 4000));
-      continue;
-    }
-    throw new Error(`Anthropic API ${res.status}: ${text}`);
-  }
+/** One draft through the subscription tiers (see runner.ts). No API key; usage is not metered, so 0. */
+export async function callWriter(opts: { model: string; user: string; maxTokens?: number }): Promise<{ draft: Draft; usage: { input: number; output: number }; tier: Tier }> {
+  const schema = JSON.stringify(DRAFT_TOOL.input_schema);
+  const prompt = `${HOUSE_RULES}\n\n${opts.user}\n\nReply with ONLY one JSON object (no prose, no code fence) that matches this JSON Schema. Do not use any tools.\n${schema}`;
+  const { tier, json } = await runTiers(opts.model, prompt);
+  return { draft: normalise(json as Partial<Draft>), usage: { input: 0, output: 0 }, tier };
 }
 
 function normalise(d: Partial<Draft>): Draft {
@@ -267,5 +232,6 @@ export function writeJson(path: string, value: unknown) {
 
 export function previewMarkdown(doc: PostDoc, header: string): string {
   const needs = doc.needsConfirm.length ? doc.needsConfirm.map((n) => `- ${n}`).join("\n") : "- (none)";
-  return `## ${header}: ${doc.title}\n\n**Check before approving**\n${needs}\n\n**Facebook**\n\n${doc.social.facebook}\n\n**Instagram**\n\n${doc.social.instagram.caption}\n\n${doc.social.instagram.hashtags.join(" ")}\n\n**Google (button: ${doc.social.gbp.cta})**\n\n${doc.social.gbp.text}\n\n---\n`;
+  const tier = (doc._draftMeta as { tier?: string } | undefined)?.tier;
+  return `## ${header}: ${doc.title}\n\n${tier ? `_Drafted by: ${tier}_\n\n` : ""}**Check before approving**\n${needs}\n\n**Facebook**\n\n${doc.social.facebook}\n\n**Instagram**\n\n${doc.social.instagram.caption}\n\n${doc.social.instagram.hashtags.join(" ")}\n\n**Google (button: ${doc.social.gbp.cta})**\n\n${doc.social.gbp.text}\n\n---\n`;
 }
