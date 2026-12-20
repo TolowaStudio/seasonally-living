@@ -8,7 +8,8 @@ import CtaBand from "@/components/CtaBand";
 import RelatedLines from "@/components/RelatedLines";
 import RichTitle from "@/components/RichTitle";
 import Crumbs from "@/components/Crumbs";
-import { getPage } from "@/lib/sanity";
+import FaqSection from "@/components/FaqSection";
+import { getPage, getSettings } from "@/lib/sanity";
 import { SITE_TITLE_SUFFIX, socialMeta } from "@/lib/seo";
 import type { ServiceContent } from "@/content/types";
 
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ServicePage() {
-  const c = await getPage<ServiceContent>("/service");
+  const [c, settings] = await Promise.all([getPage<ServiceContent>("/service"), getSettings()]);
   const book = "/visit?interest=venting#book";
   return (
     <main>
@@ -44,6 +45,7 @@ export default async function ServicePage() {
           </div>
         </div>
       </section>
+      <FaqSection pageId="/service" settings={settings} />
       <RelatedLines current="/service" />
       <CtaBand title={c.closing.title} body={c.closing.body} cta={c.closing.cta} href={book} />
     </main>

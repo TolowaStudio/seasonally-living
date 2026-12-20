@@ -13,7 +13,8 @@ import NoteForm from "@/components/NoteForm";
 import RelatedLines from "@/components/RelatedLines";
 import RichTitle from "@/components/RichTitle";
 import Crumbs from "@/components/Crumbs";
-import { getBrands, getPage } from "@/lib/sanity";
+import FaqSection from "@/components/FaqSection";
+import { getBrands, getPage, getSettings } from "@/lib/sanity";
 import { SITE_TITLE_SUFFIX, socialMeta } from "@/lib/seo";
 import type { BrandContent, FireplacesContent } from "@/content/types";
 
@@ -31,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FireplacesPage() {
-  const [c, brands] = await Promise.all([getPage<FireplacesContent>("/fireplaces"), getBrands()]);
+  const [c, brands, settings] = await Promise.all([getPage<FireplacesContent>("/fireplaces"), getBrands(), getSettings()]);
   const book = "/visit?interest=hearth#book";
   const familyCards = c.collection.families.map((f) => ({
     kicker: f.kicker,
@@ -146,6 +147,7 @@ export default async function FireplacesPage() {
         </div>
       </section>
 
+      <FaqSection pageId="/fireplaces" settings={settings} />
       <RelatedLines current="/fireplaces" />
 
       <CtaBand title={c.closing.title} body={c.closing.body} cta={c.closing.cta} href={book} />

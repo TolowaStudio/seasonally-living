@@ -63,6 +63,9 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends ffmpeg
           node scripts/verify-sl-134-transcode.mjs
 
+      - name: Built pages carry one FAQPage block, schema = visible text (SL-85)
+        run: node scripts/verify-sl-85-built.mjs
+
       - name: Built output carries PostHog key and GSC meta (SL-82)
         env:
           NEXT_PUBLIC_POSTHOG_KEY: phc_ci_dummy_key_not_real
