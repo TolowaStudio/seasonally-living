@@ -3,12 +3,12 @@
 // Run: node --experimental-strip-types scripts/check-weekly-draft.ts
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const sh = "scripts/content/run-weekly-draft.sh";
-const env = { ...process.env, ANTHROPIC_API_KEY: "", ANTHROPIC_API_KEY_FILE: "", DRAFT_OUT_ROOT: `${process.env.TMPDIR ?? "/tmp"}/sl-weekly-check` };
+const env = { ...process.env, DRAFT_OUT_ROOT: `${process.env.TMPDIR ?? "/tmp"}/sl-weekly-check` };
 
 const dry = spawnSync("bash", [sh, "--dry-run"], { env, encoding: "utf8" });
 assert.equal(dry.status, 0, `dry run failed: ${dry.stderr}`);
@@ -61,5 +61,68 @@ const gone = spawnSync("bash", [installer, "--uninstall", "--no-load"], { env: i
 assert.equal(gone.status, 0, gone.stderr);
 assert.ok(!existsSync(dest), "uninstall must remove the plist");
 assert.equal(spawnSync("bash", [installer, "--bogus"], { encoding: "utf8" }).status, 2, "unknown flag must be refused");
+
+// ---- SL-43: subscription-first runner, no paid key ----
+// 1. No secret read, no paid-key variable and no direct Anthropic API call anywhere in scripts/ or automation/
+//    (this check is the one file allowed to name them).
+const banned = /motion-anthropic-api-key|ANTHROPIC_API_KEY|api\.anthropic\.com|gcloud\s+secrets/;
+const walk = (d: string): string[] =>
+  readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
+for (const f of [...walk("scripts"), ...walk("automation")]) {
+  if (f.endsWith("check-weekly-draft.ts")) continue;
+  assert.ok(!banned.test(readFileSync(f, "utf8")), `${f} still reads a paid key or calls the Anthropic API`);
+}
+
+// 2. Fake CLIs: Claude hits a limit, Neon works; then Neon fails and Composer works; then everything fails.
+const bin = mkdtempSync(join(tmpdir(), "sl-fakebin-"));
+const fake = (name: string, body: string) => {
+  const p = join(bin, name);
+  writeFileSync(p, `#!/bin/bash\n${body}\n`);
+  chmodSync(p, 0o755);
+  return p;
+};
+const draftJson = JSON.stringify({ title: "T", excerpt: "E", tags: ["hearth"], body_markdown: "", facebook: "f", instagram_caption: "i", instagram_hashtags: ["#a"], gbp_text: "g", gbp_cta: "LEARN_MORE", needs_confirm: [] });
+const limited = fake("claude", `echo "$@" >> "${bin}/claude.log"; echo "usage limit reached" >&2; exit 1`);
+const neon = fake("neon", `echo '${draftJson}'`);
+const composer = fake("agent", `echo '${draftJson}'`);
+const failing = fake("fail", "echo 'not signed in' >&2; exit 1");
+const call = (e: Record<string, string>, extra: string[] = []) => {
+  const out = join(mkdtempSync(join(tmpdir(), "sl-out-")), "wk");
+  const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/content/draft-week.ts", "--week", "2026-12-21", "--only", "Mon", "--out", out, ...extra], {
+    env: { ...process.env, SL_CLAUDE_BIN: limited, SL_NEON_BIN: neon, SL_COMPOSER_BIN: composer, ...e },
+    encoding: "utf8",
+  });
+  return { ...r, out };
+};
+const viaNeon = call({});
+assert.equal(viaNeon.status, 0, viaNeon.stderr);
+assert.match(readFileSync(join(viaNeon.out, "2026-12-21", "preview.md"), "utf8"), /Drafted by: neon/, "preview.md must name the tier");
+assert.match(readFileSync(join(bin, "claude.log"), "utf8"), /--model haiku/, "Claude tier must run Haiku by default");
+const viaComposer = call({ SL_NEON_BIN: failing });
+assert.equal(viaComposer.status, 0, viaComposer.stderr);
+assert.match(readFileSync(join(viaComposer.out, "2026-12-21", "preview.md"), "utf8"), /Drafted by: composer/);
+const none = call({ SL_NEON_BIN: failing, SL_COMPOSER_BIN: failing });
+assert.notEqual(none.status, 0, "no tier available must exit non-zero");
+assert.match(none.stderr, /No model tier is available/);
+assert.ok(!existsSync(none.out) || readdirSync(none.out).length === 0, "no partial drafts when no tier works");
+// No `neon` alias on PATH (spawn ENOENT) must still reach the `gemini` CLI (Antigravity) before Composer.
+const gemini = fake("gemini", `echo '${draftJson}'`);
+const noAlias = call({ SL_NEON_BIN: "", PATH: bin, SL_GEMINI_BIN: gemini, SL_COMPOSER_BIN: failing });
+assert.equal(noAlias.status, 0, noAlias.stderr);
+assert.match(readFileSync(join(noAlias.out, "2026-12-21", "preview.md"), "utf8"), /Drafted by: neon/, "missing neon must fall back to gemini");
+const nope = join(bin, "nope");
+assert.notEqual(call({ SL_CLAUDE_BIN: nope, SL_NEON_BIN: nope, SL_COMPOSER_BIN: nope }).status, 0, "missing CLIs must exit non-zero");
+
+// 3. A dry run makes no model call; Opus and Fable are refused by the wrapper and by the runner.
+const spy = fake("spy", `echo called >> "${bin}/spy.log"; exit 1`);
+const dryRun = call({ SL_CLAUDE_BIN: spy, SL_NEON_BIN: spy, SL_COMPOSER_BIN: spy }, ["--dry-run"]);
+assert.equal(dryRun.status, 0, dryRun.stderr);
+assert.ok(!existsSync(join(bin, "spy.log")), "--dry-run must not call any model CLI");
+for (const m of ["claude-opus-5-5", "claude-fable-5-2"]) {
+  assert.equal(spawnSync("bash", [sh, "--dry-run"], { env: { ...env, DRAFT_MODEL: m }, encoding: "utf8" }).status, 2, `${m} refused by the wrapper`);
+  const r = call({}, ["--model", m]);
+  assert.notEqual(r.status, 0, `${m} refused by the runner`);
+  assert.match(r.stderr, /refusing/);
+}
 
 console.log("weekly-draft checks passed");

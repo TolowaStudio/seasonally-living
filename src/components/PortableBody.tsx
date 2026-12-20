@@ -39,6 +39,20 @@ export default function PortableBody({ blocks }: { blocks: PortableBlock[] }) {
       continue;
     }
     const key = b._key ?? `b${i}`;
+    if (b.table) {
+      const t = b.table;
+      out.push(
+        <div key={key} className="jr-table-wrap" role="region" aria-label={t.caption} tabIndex={0}>
+          <table className="jr-table">
+            <caption>{t.caption}</caption>
+            <thead><tr>{t.header.map((h, n) => <th key={n} scope="col">{h}</th>)}</tr></thead>
+            <tbody>{t.rows.map((r, m) => <tr key={m}>{r.map((c, n) => (n === 0 ? <th key={n} scope="row">{c}</th> : <td key={n}>{c}</td>))}</tr>)}</tbody>
+          </table>
+        </div>,
+      );
+      i++;
+      continue;
+    }
     if (b.style === "h2") out.push(<h2 key={key} className="h-md"><Inline block={b} /></h2>);
     else if (b.style === "h3") out.push(<h3 key={key}><Inline block={b} /></h3>);
     else if (b.style === "blockquote") out.push(<blockquote key={key}><Inline block={b} /></blockquote>);

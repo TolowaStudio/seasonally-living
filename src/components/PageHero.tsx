@@ -2,6 +2,7 @@ import { getImageProps } from "next/image";
 import type { HeroArt } from "@/content/heroes";
 import { CLOUDINARY_BASE } from "@/lib/cloudinary";
 import { heroSrc, isLocalHero, pickHero } from "@/lib/hero-src";
+import HeroVideo from "./HeroVideo";
 
 // Same URLs as src/lib/cloudinary-loader.ts, which is a client module and so can't run inside getImageProps here.
 const loader = ({ src, width, quality }: { src: string; width: number; quality?: number }) =>
@@ -13,6 +14,8 @@ const loader = ({ src, width, quality }: { src: string; width: number; quality?:
  * subject survives the narrow screen instead of being cut out of a 16:9 frame.
  *
  * `art` (src/content/heroes.ts) wins over the page's own image; pages without art fall back to `image`.
+ * Art with a `video` (SL-134) also gets a silent loop laid over the still in the browser; the still is always
+ * rendered first and stays what no-JS, reduced-motion and Save-Data visitors see.
  */
 export default function PageHero({
   kicker,
@@ -62,6 +65,7 @@ export default function PageHero({
             />
           </picture>
         )}
+        {desk && art?.video && <HeroVideo video={art.video} position={objectPosition} phonePosition={art.phonePosition} />}
       </div>
       <div className="cine-scrim" aria-hidden="true" />
       <div className="cine-body wrap">

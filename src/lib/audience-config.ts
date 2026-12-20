@@ -28,5 +28,6 @@ export function audienceChoice(env: Env): AudienceChoice {
   if (env.KIT_API_KEY?.trim()) return { kind: "kit", errors };
   if (provider === "kit") errors.push("AUDIENCE_PROVIDER=kit but KIT_API_KEY is unset");
   else if (provider) errors.push("no KIT_API_KEY to fall back to, so newsletter signups are only logged");
+  else errors.push("no KIT_API_KEY set, so confirmed newsletter subscribers are only logged and join no list (SL-102)");
   return { kind: "log-only", errors };
 }

@@ -70,7 +70,7 @@ assert.match(read("src/components/LinePage.tsx"), /<FaqSection pageId=\{pageId\}
 for (const id of ["/hot-tubs", "/swim-spas", "/saunas", "/pre-owned", "/pools", "/spa-care"]) {
   const slug = id.slice(1);
   const page = read(`src/app/${slug}/page.tsx`);
-  assert.match(page, new RegExp(`LinePage pageId="${id}"`), `${id} must render through LinePage`);
+  assert.match(page, new RegExp(`<LinePage\\s+pageId="${id}"`), `${id} must render through LinePage`);
 }
 
 // 4. Schema and visible block come from one list.
