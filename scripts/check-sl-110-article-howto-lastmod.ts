@@ -117,7 +117,9 @@ assert.equal(atA("/guides/fixture-live")?.lastModified, "2026-12-10");
 assert.equal(atA("/guides/fixture-edited")?.lastModified, "2026-12-12", "answer guide prefers updatedAt");
 assert.ok(!atA("/guides/fixture-future"), "an unpublished (future-dated) answer guide is not in the sitemap");
 assert.equal(atA("/guides")?.lastModified, "2026-12-16T09:00:00Z", "index follows the newest guide overall");
-ANSWER_GUIDES.splice(0, 1); ANSWER_GUIDES.splice(0, 1);
+// Remove the fixtures by slug: ANSWER_GUIDES also holds the real (future-dated) Pillar 1 guides, so positions are not stable.
+const dropFixture = (slug: string) => { const i = ANSWER_GUIDES.findIndex((g) => g.slug === slug); if (i >= 0) ANSWER_GUIDES.splice(i, 1); };
+dropFixture("fixture-live"); dropFixture("fixture-edited");
 sanity.state.guides = [{ ...GUIDES[1], publishedAt: undefined, updatedAt: undefined }];
 ANSWER_GUIDES.push(fx("fixture-edited", "2026-12-01", "2026-12-12"));
 assert.equal((await sitemap()).find((e) => e.url === `${BASE}/guides`)?.lastModified, "2026-12-12", "index date comes from an answer guide alone");
