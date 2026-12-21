@@ -22,7 +22,10 @@ export function setConsent(value: "granted" | "denied") {
   } catch {
     /* private mode: the choice lasts until reload */
   }
-  const w = window as unknown as { gtag?: (...a: unknown[]) => void };
+  const w = window as unknown as {
+    gtag?: (...a: unknown[]) => void;
+    posthog?: { opt_in_capturing?: () => void; opt_out_capturing?: () => void };
+  };
   if (typeof w.gtag === "function") {
     w.gtag("consent", "update", {
       ad_storage: value,
@@ -30,6 +33,11 @@ export function setConsent(value: "granted" | "denied") {
       ad_personalization: value,
       analytics_storage: value,
     });
+  }
+  if (value === "denied") {
+    w.posthog?.opt_out_capturing?.();
+  } else {
+    w.posthog?.opt_in_capturing?.();
   }
   window.dispatchEvent(new Event(EVENT));
 }
