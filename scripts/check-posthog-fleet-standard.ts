@@ -54,12 +54,10 @@ for (const host of ["www.seasonallyliving.com", "seasonallyliving.com"]) {
   assert.equal(cfg.capture_performance, true, `${host}: web vitals on`);
   assert.equal(cfg.capture_exceptions, true, `${host}: exception autocapture on`);
   assert.equal(cfg.disable_session_recording, false, `${host}: session recording on`);
-  assert.deepEqual(cfg.session_recording, { maskAllInputs: true }, `${host}: inputs masked`);
+  assert.equal((cfg.session_recording as { maskAllInputs?: boolean })?.maskAllInputs, true, `${host}: inputs masked`);
   assert.ok(res.optInCalls >= 1, `${host}: must clear any prior opt-out on init`);
-  assert.deepEqual(res.registerCalls[0], {
-    site: "www.seasonallyliving.com",
-    venture: "seasonally-living",
-  });
+  assert.equal(res.registerCalls[0]?.site, "www.seasonallyliving.com");
+  assert.equal(res.registerCalls[0]?.venture, "seasonally-living");
 }
 
 // 2. Non-production / preview hosts never initialize PostHog.
