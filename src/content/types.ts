@@ -142,6 +142,8 @@ export type SiteSettings = {
   googleReviewUrl?: string;
   /** The business Facebook page, e.g. https://www.facebook.com/<page>. Empty until confirmed. */
   facebookUrl?: string;
+  /** The business Instagram profile, e.g. https://www.instagram.com/<handle>. Empty until confirmed. */
+  instagramUrl?: string;
   /** Where Facebook recommendations are written (usually <facebookUrl>/reviews). */
   facebookReviewUrl?: string;
   /** Other listings (BBB, Yelp, the Google profile) for the LocalBusiness sameAs list. */

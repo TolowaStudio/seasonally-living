@@ -33,6 +33,8 @@ export const SETTINGS: SiteSettings = {
   googleReviewUrl: "",
   // TODO-confirm: the business Facebook page (not Susan's personal profile).
   facebookUrl: "",
+  // TODO-confirm (SL-131): the business Instagram profile; the footer icon appears once set.
+  instagramUrl: "",
   facebookReviewUrl: "",
   sameAs: [],
   // Geocoded from 1407 Maiden Ln, Wenatchee (OpenStreetMap, 2026-11-12). TODO-confirm against the Google pin.

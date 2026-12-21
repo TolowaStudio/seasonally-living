@@ -7,6 +7,42 @@ import { addressOf, mapsUrlOf } from "@/lib/site";
 import type { AreaContent } from "@/content/areas";
 import type { SiteSettings } from "@/content/types";
 
+const SOCIAL_HOSTS: Record<string, string> = { facebook: "facebook.com", instagram: "instagram.com" };
+
+function onPlatform(name: string, url: string) {
+  try {
+    const u = new URL(url);
+    const h = u.hostname.toLowerCase();
+    const host = SOCIAL_HOSTS[name];
+    return u.protocol === "https:" && (h === host || h === "www." + host);
+  } catch {
+    return false;
+  }
+}
+
+export function socialLinksOf(s: SiteSettings) {
+  return [
+    { name: "facebook", label: "Seasonally Living on Facebook", url: s.facebookUrl?.trim() },
+    { name: "instagram", label: "Seasonally Living on Instagram", url: s.instagramUrl?.trim() },
+  ].filter((l): l is { name: string; label: string; url: string } => !!l.url && onPlatform(l.name, l.url));
+}
+
+function SocialLinks({ settings: s }: { settings: SiteSettings }) {
+  const links = socialLinksOf(s);
+  if (!links.length) return null;
+  return (
+    <ul aria-label="Social media" data-testid="footer-social" style={{ listStyle: "none", display: "flex", gap: 14, marginTop: 14 }}>
+      {links.map((l) => (
+        <li key={l.name}>
+          <a href={l.url} target="_blank" rel="noopener noreferrer" aria-label={l.label} title={l.label} className="ul-link">
+            <Icon name={l.name} size={22} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function Footer({ settings: s, areas }: { settings: SiteSettings; areas: AreaContent[] }) {
   return (
     <footer style={{ background: "var(--band)", color: "var(--ink)", paddingTop: 88, paddingBottom: 40 }} data-theme="showroom-dark">
@@ -74,6 +110,7 @@ export default function Footer({ settings: s, areas }: { settings: SiteSettings;
               <Icon name="mail" size={15} /> {s.email}
             </a>
             <br />
+            <SocialLinks settings={s} />
             <Link className="small ul-link" href="/visit#book" style={{ display: "inline-flex", gap: 8, alignItems: "center", marginTop: 8, color: "var(--clay)" }}>
               Book a visit <Icon name="arrow" size={15} />
             </Link>
