@@ -65,8 +65,6 @@ export default async function PreOwnedGallery() {
             <p className="body-muted" style={{ marginTop: 22, maxWidth: "46ch" }}>
               Got an old tub of your own?{" "}
               <Link href="/pre-owned/sell" style={{ color: "var(--clay)", fontWeight: 600 }}>Sell or trade it in</Link>.
-              Shopping for a used tub? Read the{" "}
-              <Link href="/pre-owned/inspection-checklist" style={{ color: "var(--clay)", fontWeight: 600 }}>inspection checklist</Link>.
             </p>
           </div>
           <div className="card" style={{ padding: "clamp(24px, 4vw, 40px)" }}>

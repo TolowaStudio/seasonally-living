@@ -72,20 +72,6 @@ export default async function AreaPage({ params }: Props) {
         </div>
       </section>
 
-      {a.sections.map((sec, i) => (
-        <section key={sec.heading} className={i % 2 === 0 ? "section-sm" : "section-sm bg-paper2"}>
-          <div className="wrap-narrow">
-            <h2 className="h-md" style={{ fontSize: 26 }}>{sec.heading}</h2>
-            <div style={{ display: "grid", gap: 16, marginTop: 16 }}>
-              {sec.body.map((p) => (
-                <p key={p} className="body-muted" style={{ fontSize: 17, lineHeight: 1.65 }}>{p}</p>
-              ))}
-            </div>
-            <Link href={sec.link.href} className="po-cta" style={{ marginTop: 16, display: "inline-block" }}>{sec.link.label} <Icon name="arrow" size={16} /></Link>
-          </div>
-        </section>
-      ))}
-
       <section className="section-sm bg-paper2">
         <div className="wrap">
           <SectionHead kicker="What people in this area ask us about" title={`Where to start in ${a.name}.`} />

@@ -8,14 +8,6 @@ import { FOUNDED } from "./settings";
 // already says elsewhere on the site. Delivery and service radius is TODO-confirm with Cam (see PR).
 
 export type AreaFaq = { q: string; a: string };
-export type AreaSection = {
-  heading: string;
-  body: string[];
-  /** Contextual link into a pillar page (hot tubs, fireplaces, pools). */
-  link: { href: string; label: string };
-};
-/** The three pillar hubs every area page must link into (SL-118; checked by scripts/check-sl-118-areas.ts). */
-export const PILLAR_HREFS = ["/hot-tubs", "/fireplaces", "/pools"] as const;
 export type AreaContent = {
   _type?: "serviceAreaPage";
   slug: string;
@@ -33,8 +25,6 @@ export type AreaContent = {
   /** What this town tends to ask us about, linked to the lines */
   lines: { href: string; title: string; body: string }[];
   faqs: AreaFaq[];
-  /** SL-118: town-specific deep sections. Code-only (not in the Sanity query), so Studio edits never wipe them. */
-  sections: AreaSection[];
   interest: string;
   /** Names that count as this area in settings.serviceArea */
   serves: string[];
@@ -72,31 +62,6 @@ export const AREAS: AreaContent[] = [
       { q: "Where is the Seasonally Living showroom in Wenatchee?", a: "1407 Maiden Ln, Wenatchee, WA 98801, next to Home Depot. We're open Tuesday to Saturday, 10am to 4pm, and appointments are welcome on Sunday and Monday." },
       { q: "Can I try a hot tub before I buy it?", a: "Yes. We keep Cal Spas models filled and running in the showroom, so you can sit in one. Booking a try-out ahead lets us have the right models ready." },
       { q: "I want a fireplace but I'm worried about burn bans. What are my options?", a: "A gas or electric insert gives you a fire on days when wood burning is restricted, and many people pair one with a wood stove. Current burn-ban status comes from the county and state, so check there before lighting wood on a restricted day." },
-      { q: "Does wildfire smoke affect owning a hot tub in Wenatchee?", a: "It can make a smoky week less pleasant, but it does not rule a tub out. A tight cover and a filter kept clean help, and we'll go through the water-care routine with you when you buy." },
-    ],
-    sections: [
-      {
-        heading: "Smoke, inversions and burn bans on the valley floor",
-        body: [
-          "Wenatchee sits in a basin, and in winter cold air can settle over it for days. That is when burn bans tend to come, and it is why we ask every Wenatchee stove buyer the same question: what do you do on the days wood is off the table? A gas or electric insert in the main room, with a wood stove as the second heat source, is a common answer here.",
-          "Summer wildfire smoke is the other local fact. It is a good reason to pick a hot tub with a tight-fitting cover and a filter you can keep ahead of, and to ask us how we would set up the water care for a smoky week.",
-        ],
-        link: { href: "/fireplaces", label: "See fireplaces, stoves and inserts" },
-      },
-      {
-        heading: "City lots, patios and decks",
-        body: [
-          "Many Wenatchee homes sit on city-sized lots with a patio or a small deck rather than an acre. A hot tub is the natural fit: it needs a level pad or a reinforced deck, a power run and a place to step in and out, and not much else. Bring a photo and a tape measurement of the spot, and we will tell you if a tub fits, what the electrician will need, and how it gets in. If you have the room, an in-ground pool is a bigger project that we plan over the winter.",
-        ],
-        link: { href: "/hot-tubs", label: "See hot tubs" },
-      },
-      {
-        heading: "Service you can walk in for",
-        body: [
-          "Because the showroom is in town, a chemical test, a filter swap or a question about a venting part is a quick trip rather than a phone tree. For pools, that same counter is where you pick up opening and closing supplies as the seasons turn.",
-        ],
-        link: { href: "/pools", label: "See swimming pools" },
-      },
     ],
     interest: "hearth",
     serves: ["Wenatchee"],
@@ -132,38 +97,6 @@ export const AREAS: AreaContent[] = [
       { q: "Do you deliver hot tubs and swim spas to East Wenatchee?", a: "Yes, East Wenatchee is part of our regular service area. Delivery and setup are scheduled when you buy; call us at {{phone}} for timing." },
       { q: "Who issues permits in East Wenatchee for a stove, pool or gas line?", a: "East Wenatchee is in Douglas County, so the office can differ from Wenatchee's. We'll point you to the right one for your address before work starts." },
       { q: "My East Wenatchee house has no chimney. Can I still have a fireplace?", a: "Usually, yes. Gas and electric fireplaces and many stoves can be vented through a wall or roof. We design the venting around your room and your appliance." },
-      { q: "Does the wind on the East Wenatchee plateau matter for a hot tub or stove?", a: "It can. Wind pulls heat from an uncovered tub and can affect how a vent draws, so we choose the placement and the vent termination around your lot before we choose the appliance." },
-    ],
-    sections: [
-      {
-        heading: "Open plateau, open wind",
-        body: [
-          "East Wenatchee homes climb onto the Douglas County plateau, where the land is open and the wind has room to run. Wind matters to the things we sell: it pulls heat off an uncovered hot tub, it can make a poorly sited stove or gas vent draw badly, and it drives dust and debris into a pool.",
-          "On a windy lot we choose the placement first: where a tub sits against the house, where the vent terminates and whether a windbreak or a covered area is worth the cost. It is a conversation about your lot, not a catalog number.",
-        ],
-        link: { href: "/hot-tubs", label: "See hot tubs" },
-      },
-      {
-        heading: "Newer builds with no chimney",
-        body: [
-          "A great room with a tall wall and no chimney is the classic East Wenatchee project. We plan the vent route through the wall or roof before the appliance is picked, then match a linear gas fireplace, a gas insert or a stove to it. The venting is the part that decides the cost, so we start there.",
-        ],
-        link: { href: "/fireplaces", label: "See fireplaces and stoves" },
-      },
-      {
-        heading: "Yards that suit a pool",
-        body: [
-          "Larger, more open yards are the reason East Wenatchee is where we see the most pool questions. We install in-ground pools with our own crew; the first step is a site visit to see the slope, access for equipment and the utilities, ahead of a spring start. You can also compare a pool with a swim spa if the yard is smaller than you thought.",
-        ],
-        link: { href: "/pools", label: "See swimming pools" },
-      },
-      {
-        heading: "Which county is this?",
-        body: [
-          "The permit office for East Wenatchee is a Douglas County and city matter, not a Chelan County one, and gas lines, chimneys and pools all go through it. Ask us before you buy and we will point you to the right desk for your address.",
-        ],
-        link: { href: "/service", label: "See venting and service" },
-      },
     ],
     interest: "hearth",
     serves: ["East Wenatchee"],
@@ -199,40 +132,6 @@ export const AREAS: AreaContent[] = [
       { q: "Do you deliver hot tubs to Leavenworth?", a: "Yes, Leavenworth is part of our service area. Because access and snow vary a lot by lot, we look at the route and the placement with you when you buy." },
       { q: "Can a hot tub work at a second home I'm not at all week?", a: "Often, yes. It takes a plan for water care and freeze protection between visits. Tell us how often you're there and we'll go through what works." },
       { q: "What stove is right for a Leavenworth cabin?", a: "That depends on the size of the space and the existing chimney or wall. We start with the room and the venting, then match the appliance, whether that's a Stûv, Kuma, Morsø or a gas or electric option." },
-      { q: "How do I keep a Leavenworth hot tub from freezing when I'm away?", a: "For short gaps, keep it running at a low setting with a phone alert if the power or heater fails. For a long absence, draining the water is not enough on its own: water left in the pumps, jets and plumbing can still freeze and crack them, so a full winterization follows your spa manufacturer's own instructions for clearing the lines and residual water. Tell us how often you visit and we'll go through the right plan for your model." },
-    ],
-    sections: [
-      {
-        heading: "Winterizing a hot tub at a vacation home",
-        body: [
-          "The risk at a second home is not the cold on its own, it is a tub that sits for days with nobody looking at it. If the power drops or a heater fails while you are away, water can freeze in the plumbing and crack it. We talk through the options with you: keeping the tub running at a low temperature between visits with a monitor that alerts your phone, or a full winterization for the long stretches you are gone. Draining the tub is only the first step of that: water left in the pumps, jets and plumbing can freeze and crack them, so a proper winterization follows your manufacturer's written instructions for blowing out or otherwise clearing the lines and residual water, and for how to bring it back up in spring.",
-          "Water care on a weekend schedule is a plan, not a guess. We will set you up with a simple routine for the day you arrive, and for how to shock and check the water before you get in.",
-        ],
-        link: { href: "/hot-tubs", label: "See hot tubs" },
-      },
-      {
-        heading: "Snow on the deck and snow on the route",
-        body: [
-          "Snow adds weight to a deck and makes a delivery harder. A filled hot tub is heavy, and on a deck we want to be sure the structure carries it, with snow around it. Steep driveways, narrow lanes and tight corners affect whether a tub comes in by a truck, a forklift or a crane, and we would rather work that out with you in November than on the day.",
-          "A cover lifter and a cleared path from the door to the tub are small things that make winter use something you actually do.",
-        ],
-        link: { href: "/hot-tubs", label: "Hot tub delivery and setup" },
-      },
-      {
-        heading: "Cabin heat that is ready when you arrive",
-        body: [
-          "A wood stove is the classic cabin fire, but a cold house with a cold flue is slow to draw. If you arrive on a Friday night to a 30-degree room, a gas insert or a thermostat-controlled stove changes the evening. We design the venting for the house, including how it behaves when the home has been empty and the chimney is cold.",
-          "Because many Leavenworth homes sit unheated, we also check the clearances and the chimney cap for animals and ice before the first fire of the season.",
-        ],
-        link: { href: "/fireplaces", label: "See fireplaces, stoves and inserts" },
-      },
-      {
-        heading: "A pool is a stretch here, a swim spa is not",
-        body: [
-          "In-ground pools are possible but shaded, sloped and short-season lots make them a harder sell. Many Leavenworth owners who ask about a pool end up with a hot tub or a swim spa instead. If you do want an in-ground pool, we will tell you straight what your lot allows.",
-        ],
-        link: { href: "/pools", label: "See swimming pools" },
-      },
     ],
     interest: "hot-tub",
     serves: ["Leavenworth"],
@@ -267,33 +166,6 @@ export const AREAS: AreaContent[] = [
       { q: "Do you serve Chelan and Manson?", a: "Yes. Chelan and Manson are in our service area. Call {{phone}} and we'll go through delivery and scheduling for your address." },
       { q: "I only use my lake house part of the year. What should I buy?", a: "We'd start with how often you're there and what you want from it. A swim spa or hot tub can work with the right water-care and winter plan, and a stove or insert can make arrival easy." },
       { q: "Can your crew build a pool near Chelan?", a: "We install swimming pools with our own crew in North Central Washington. A site visit is the way to know what your lot allows; start with a consult over the winter." },
-      { q: "Can a hot tub or swim spa go on a hillside lot in Chelan or Manson?", a: "Often, yes, with the right pad: a retaining wall, a reinforced deck or piers. Delivery on a steep lot may mean a crane. We'd like to see the site before we quote it." },
-    ],
-    sections: [
-      {
-        heading: "Hillside and view-lot installs",
-        body: [
-          "Lake Chelan and Manson homes are often built into a slope to catch the view, and that is the first thing we look at. A hot tub or swim spa needs a level, load-bearing pad, which on a hillside can mean a retaining wall, a cut into the slope, a reinforced deck or a pad poured on piers. The cost is in the pad, not the tub, so we want to see the site before we give you a number.",
-          "Access is the other question. A steep drive or a stairway down to the lot can mean a crane lift in place of a roll-in delivery. We look at the route, the overhead lines and the slope with you in advance.",
-        ],
-        link: { href: "/hot-tubs", label: "See hot tubs" },
-      },
-      {
-        heading: "Pools near the water",
-        body: [
-          "A lot near the shoreline brings its own rules, such as setbacks and shoreline permits, and a slope brings its own engineering. Before design work starts we help you find the right office for your parcel, in the City of Chelan or in Chelan County. A site visit over the winter lets a spring pool project get on the calendar.",
-          "If the lot makes an in-ground pool hard, a swim spa gives you swimming and soaking in a much smaller footprint.",
-        ],
-        link: { href: "/pools", label: "See swimming pools" },
-      },
-      {
-        heading: "A lake house that sits in January",
-        body: [
-          "Many Chelan homes are quiet from fall to spring. We recommend the same precautions as a vacation home elsewhere: a water-care and freeze plan for a tub or swim spa, and a way to know if the power fails while you are away.",
-          "For heat, a stove or insert that makes the house warm on arrival is worth more here than raw output. We design the venting around a house that might be at 35 degrees when you get there.",
-        ],
-        link: { href: "/fireplaces", label: "See fireplaces, stoves and inserts" },
-      },
     ],
     interest: "swim-spa",
     serves: ["Chelan", "Manson"],
@@ -328,39 +200,6 @@ export const AREAS: AreaContent[] = [
       { q: "Can I put an insert in my old Cashmere fireplace?", a: "Often you can. We start by looking at the fireplace and the venting that's already there, then recommend an insert that fits the opening and the flue." },
       { q: "Do you do venting inspections in Cashmere?", a: "Yes. A venting inspection gives you a clear look at the system before you buy, sell, add an insert or light the first fire. Call {{phone}} to set one up." },
       { q: "How far is the showroom from Cashmere?", a: "About 10 miles down the valley, in Wenatchee at 1407 Maiden Ln next to Home Depot." },
-      { q: "I'm on well water near Cashmere. Is that a problem for a hot tub?", a: "Not by itself, but well water can be hard or carry iron, which affects scale and water clarity. Bring a sample to the showroom or test the well, and we'll set up a fill and water-care plan around the results." },
-    ],
-    sections: [
-      {
-        heading: "If you are on well water",
-        body: [
-          "Many homes around Cashmere and out through the orchards are on private wells or small systems rather than city water. Well water can carry dissolved minerals such as calcium and magnesium (hardness), and sometimes iron, and they matter to a hot tub or a pool. Hard water leaves scale on the heater and the surfaces, and iron can stain and cloud the water when chlorine hits it.",
-          "We will not guess at your water. Bring a sample to the counter and we will test it, and a lab test of the well tells you more. The results decide the plan: a pre-filter on the fill hose, a different start-up routine or a sequestrant to hold minerals in solution. Test your fill water before you buy so the first fill goes right.",
-        ],
-        link: { href: "/hot-tubs", label: "See hot tubs" },
-      },
-      {
-        heading: "Old masonry fireplaces",
-        body: [
-          "Cashmere has a lot of older houses, and older chimneys. Before an insert goes in, the flue has to be checked for cracks, the liner and the damper. An older flue can be too big for a modern insert, which leads to poor draft and creosote. A liner sized for the insert fixes that, and the inspection tells us what yours needs.",
-        ],
-        link: { href: "/fireplaces", label: "See fireplaces, stoves and inserts" },
-      },
-      {
-        heading: "Orchard lots and plans for a pool",
-        body: [
-          "Larger lots and orchard land make a pool possible, and well water makes the fill and the water chemistry part of the plan from the start. A pool is a big volume of water, so a fill from a well means thinking about flow, hardness and iron before the excavator comes.",
-        ],
-        link: { href: "/pools", label: "See swimming pools" },
-      },
-      {
-        heading: "Before the first fire of the season",
-        body: [
-          "In an older Cashmere house, the chimney may not have been looked at in years. Before the first fire each fall, have the flue swept and the cap, crown and mortar checked, and ask for a written look at what is up there if you are buying or selling. Fall is also when appointments fill, so booking in late summer gets you a date before the cold weather arrives.",
-          "If the inspection shows the old fireplace is not worth saving, the options are usually a lined insert in the same opening or a freestanding stove on a hearth pad. We will show you both against your room.",
-        ],
-        link: { href: "/fireplaces", label: "See inserts and stoves" },
-      },
     ],
     interest: "venting",
     serves: ["Cashmere"],

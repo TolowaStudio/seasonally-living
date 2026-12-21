@@ -5,11 +5,7 @@
 const ISO = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/;
 export function validDate(d: string | undefined | null): string | undefined {
   if (!d || !ISO.test(d)) return undefined;
-  if (Number.isNaN(Date.parse(d))) return undefined;
-  // Validate the calendar day on its own (Date.parse rolls Feb 30 over to Mar 2, and an offset must not hide it).
-  const [y, m, day] = d.slice(0, 10).split("-").map(Number);
-  const cal = new Date(Date.UTC(y, m - 1, day));
-  return cal.getUTCFullYear() === y && cal.getUTCMonth() === m - 1 && cal.getUTCDate() === day ? d : undefined;
+  return Number.isNaN(Date.parse(d)) ? undefined : d;
 }
 
 /** The later of the given dates (ignoring blanks and invalid ones). */
@@ -24,10 +20,10 @@ export function latestDate(...dates: (string | undefined | null)[]): string | un
 
 /**
  * Last real content change of pages whose copy lives in code (date of the last commit that changed the page's
- * copy) and that Studio cannot override. /venting is deliberately absent: Studio content merges into it, so its true
- * modified date is unknowable here and it gets no lastmod. Update the date in the same PR that changes the copy.
+ * copy). Update the date in the same PR that changes the copy. Pages not listed here get no lastmod.
  */
 export const PAGE_LASTMOD: Record<string, string> = {
+  "/venting": "2026-12-12",
   "/pre-owned/sell": "2026-12-03",
   "/privacy": "2026-11-15",
   "/areas": "2026-12-10",

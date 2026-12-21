@@ -44,7 +44,6 @@ export const HERO_ART: Record<string, HeroArt> = {
   "/hot-tubs": art("hot-tubs", "A hot tub steaming on a snowy cedar deck above orchards and the Columbia River at winter twilight"),
   "/swim-spas": art("swim-spas", "A swim spa set into a stone terrace above a lake and golden hills on a summer evening"),
   "/pre-owned": art("pre-owned", "A hot tub on a backyard patio under an apple tree, the valley hills glowing gold behind"),
-  "/pre-owned/inspection-checklist": art("pre-owned", "A hot tub on a backyard patio under an apple tree, the valley hills glowing gold behind"),
   "/pre-owned/sell": art("pre-owned", "A hot tub on a backyard patio under an apple tree, the valley hills glowing gold behind"),
   "/pools": art("pools", "A pool glowing at blue hour beside a modern home, the valley and sagebrush hills behind"),
   "/spa-care": art("spa-care", "Clear hot tub water rippling in warm evening light, steam rising"),

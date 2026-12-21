@@ -5,10 +5,8 @@ import { getBrands, getGuides, getPreOwnedSpas, getSettings } from "@/lib/sanity
 import { ANSWER_GUIDES } from "@/content/answer-guides";
 import { answerGuideHref, publishedAnswerGuides, todayPacific } from "@/lib/answer-guide";
 import { getPosts } from "@/lib/journal";
-import { WELLNESS_ARTICLES } from "@/content/wellness-articles";
 import { isDarkPath, sectionsLive } from "@/lib/sections";
-import { CLOUDY_WATER_PATH, CLOUDY_WATER_PUBLISHED } from "@/content/cloudy-water";
-import { PAGE_LASTMOD, guidesIndexLastmod, latestDate, validDate } from "@/lib/lastmod";
+import { PAGE_LASTMOD, guidesIndexLastmod, validDate } from "@/lib/lastmod";
 
 export const revalidate = 3600;
 
@@ -25,7 +23,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...allPagesOf(settings).map((p) => p.href),
       ...brands.map((b) => `/fireplaces/${b.slug}`),
       "/pre-owned/sell",
-      "/pre-owned/inspection-checklist",
       ...spas.map((s) => `/pre-owned/${s.slug}`),
       "/guides",
       ...guides.map((g) => `/guides/${g.slug}`),
@@ -36,8 +33,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/spa-care/cloudy-water",
       "/journal",
       "/privacy",
-      // SL-117: wellness articles are listed only after the owner approves the copy.
-      ...WELLNESS_ARTICLES.filter((a) => a.ownerApproved).map((a) => a.path),
     ]),
   ];
   // TS-5000: journal and guides stay out until the "live" switch is on in Site settings.
@@ -47,7 +42,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const guideDates = new Map<string, string | undefined>([
     ...guides.map((g): [string, string | undefined] => [`/guides/${g.slug}`, validDate(g.updatedAt ?? g.publishedAt)]),
     ...answers.map((a): [string, string | undefined] => [answerGuideHref(a.slug), validDate(a.updatedAt ?? a.publishedAt)]),
-    [CLOUDY_WATER_PATH, CLOUDY_WATER_PUBLISHED],
     ["/guides", guidesIndexLastmod([...guides, ...answers])],
   ]);
   const lastmodOf = (p: string) => guideDates.get(p) ?? PAGE_LASTMOD[p];
@@ -59,7 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
   const journal: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${base}/journal/${post.slug}`,
-    ...(latestDate(post.updatedAt, post.publishAt) ? { lastModified: latestDate(post.updatedAt, post.publishAt) } : {}),
+    ...(validDate(post.updatedAt ?? post.publishAt) ? { lastModified: validDate(post.updatedAt ?? post.publishAt) } : {}),
     changeFrequency: "yearly",
     priority: 0.6,
   }));

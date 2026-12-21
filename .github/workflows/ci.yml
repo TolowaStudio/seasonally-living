@@ -62,6 +62,3 @@ jobs:
           NEXT_PUBLIC_POSTHOG_KEY: phc_ci_dummy_key_not_real
           NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ci-dummy-verification-token
         run: node scripts/verify-sl-82-built.mjs
-
-      - name: Built /areas pages render pillar links and FAQPage JSON-LD (SL-118)
-        run: node scripts/verify-sl-118-built-areas.mjs
