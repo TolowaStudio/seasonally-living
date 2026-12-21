@@ -10,6 +10,7 @@ import { AREAS, type AreaContent } from "@/content/areas";
 import { LANDING_PAGES, type LandingContent } from "@/content/landing";
 import { REVIEW_PAGE, type ReviewPageContent } from "@/content/review";
 import { GUIDES, type Guide } from "@/content/guides";
+import { mergeGuideDates } from "./lastmod";
 import type {
   BrandContent,
   FireplacesContent,
@@ -302,7 +303,7 @@ export async function getLanding(slug: string): Promise<LandingContent | null> {
 // Code defaults in src/content/guides.ts. A Sanity "guide" document with the same slug overrides the
 // matching default field by field; a guide with a new slug is added if it has a title and sections.
 const GUIDE_FIELDS = `"slug": slug.current, title, interest, kicker, summary, gives, readMinutes, intro,
-  sections[]{heading, body, bullets}, closing{title, body, cta}, seo{title, description}`;
+  sections[]{heading, body, bullets}, closing{title, body, cta}, seo{title, description}, "publishedAt": _createdAt, "updatedAt": _updatedAt`;
 
 // Studio-authored sections can have blank fields; never let one reach the page as null.
 function cleanSections(raw: unknown): Guide["sections"] {
@@ -327,7 +328,14 @@ export const getGuides = cache(async (): Promise<Guide[]> => {
     if (base) {
       const sections = cleanSections((r as { sections?: unknown }).sections);
       // Sections replace the default list as a whole (merging by index would show another section's text under a new heading).
-      out.set(slug, { ...mergeContent(base, r), slug, sections: sections.length ? sections : base.sections });
+      const raw = r as { publishedAt?: string; updatedAt?: string };
+      // SL-110: a code default keeps its own publish date; the modified date is the later of code and Studio.
+      out.set(slug, {
+        ...mergeContent(base, r),
+        slug,
+        sections: sections.length ? sections : base.sections,
+        ...mergeGuideDates(base, raw),
+      });
     } else {
       const g = r as Partial<Guide>;
       const sections = cleanSections(g.sections);
@@ -342,6 +350,7 @@ export const getGuides = cache(async (): Promise<Guide[]> => {
           readMinutes: g.readMinutes || 5,
           intro: g.intro || "",
           sections,
+          ...mergeGuideDates(undefined, g),
           closing: { title: g.closing?.title || "Book a visit.", body: g.closing?.body || "", cta: g.closing?.cta || "Book a visit" },
           seo: g.seo,
         });
