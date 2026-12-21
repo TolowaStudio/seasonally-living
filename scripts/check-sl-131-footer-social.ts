@@ -1,6 +1,7 @@
 // Run: node --experimental-strip-types scripts/check-sl-131-footer-social.ts   (SL-131)
 // Executes the real Footer (socialLinksOf, SocialLinks, Icon) and checks the rendered markup.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { register } from "node:module";
 
 register("./test-support/ts-loader.mjs", import.meta.url);
@@ -16,6 +17,16 @@ const { SETTINGS } = await import("../src/content/settings.ts");
 const FB = "https://www.facebook.com/seasonallyliving";
 const IG = "https://www.instagram.com/seasonallyliving";
 
+// CI must run this file on every pull request, before the build, and stop on a failure.
+const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+assert.match(ci, /^on:\n  pull_request:/m, "CI runs on pull requests");
+const step = ci.match(/- name: Content checks\n[\s\S]*?(?=\n      - name: )/)?.[0] ?? "";
+assert.match(step, /set -euo pipefail/, "a failing check stops CI");
+assert.match(step, /for f in scripts\/check-\*\.ts; do[\s\S]*node --experimental-strip-types "\$f"/, "CI runs every scripts/check-*.ts");
+assert.ok(ci.indexOf("- name: Content checks") < ci.indexOf("- name: Build"), "checks run before the build");
+
+const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 // socialLinksOf: https only, trimmed, empty -> none
 assert.deepEqual(Footer.socialLinksOf({ ...SETTINGS, facebookUrl: "", instagramUrl: undefined }), []);
 assert.deepEqual(Footer.socialLinksOf({ ...SETTINGS, facebookUrl: "http://facebook.com/x", instagramUrl: "javascript:alert(1)" }), []);
@@ -27,13 +38,13 @@ const render = (over: Record<string, unknown>) =>
 
 const html = render({ facebookUrl: FB, instagramUrl: IG });
 for (const [url, label] of [[FB, "Seasonally Living on Facebook"], [IG, "Seasonally Living on Instagram"]]) {
-  const a = html.match(new RegExp(`<a[^>]*href="${url}"[^>]*>`))?.[0];
+  const a = html.match(new RegExp(`<a[^>]*href="${escapeRe(url)}"[^>]*>`))?.[0];
   assert.ok(a, `link to ${url} rendered`);
   assert.ok(a.includes(`aria-label="${label}"`), `${label} aria-label`);
   assert.ok(a.includes('rel="noopener noreferrer"') && a.includes('target="_blank"'), "safe external link");
 }
 for (const url of [FB, IG]) {
-  const li = html.match(new RegExp(`<a[^>]*href="${url}"[^>]*>([\\s\\S]*?)</a>`))?.[1] ?? "";
+  const li = html.match(new RegExp(`<a[^>]*href="${escapeRe(url)}"[^>]*>([\\s\\S]*?)</a>`))?.[1] ?? "";
   assert.ok(/<svg[^>]*>[\s\S]*<(path|circle|rect|g)\b/.test(li), `${url} has a nonempty svg icon`);
 }
 // Runtime settings: lookalike, unrelated and swapped hosts are rejected.
