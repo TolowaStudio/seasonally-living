@@ -3,9 +3,8 @@
 // at build time (NEXT_PUBLIC_POSTHOG_KEY, NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION) from Cloud Build substitutions
 // (see cloudbuild.yaml), so rotating either is a trigger change, not a code change.
 //
-// PostHog: a dedicated seasonally-living-web project is preferred, but the org is at its project limit
-// (Dec 2025). Events go to the shared tolowastudio-web project with site/venture super properties until a
-// separate project exists.
+// PostHog: dedicated seasonallyliving-web project (835010, Seasonally Living org). Token is supplied via
+// build arg NEXT_PUBLIC_POSTHOG_KEY (Phase shop-pilot/Production: POSTHOG_TOKEN_SEASONALLYLIVING_WEB).
 
 export const BAKED_POSTHOG_HOST = "https://us.i.posthog.com";
 

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { AREAS } from "@/content/areas";
+import { HEAT_GUIDES, HEAT_GUIDES_PATH } from "@/content/heat-guides";
 import { allPagesOf, getSiteUrl } from "@/lib/site";
 import { getBrands, getGuides, getPreOwnedSpas, getSettings } from "@/lib/sanity";
 import { ANSWER_GUIDES } from "@/content/answer-guides";
@@ -32,6 +33,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...AREAS.map((a) => `/areas/${a.slug}`),
       "/venting",
       "/spa-care/cloudy-water",
+      HEAT_GUIDES_PATH,
+      ...HEAT_GUIDES.map((g) => `${HEAT_GUIDES_PATH}/${g.slug}`),
       "/journal",
       "/privacy",
       // SL-117: wellness articles are listed only after the owner approves the copy.
