@@ -92,6 +92,9 @@ journal.journalState.posts = [
   { slug: "edited-then-scheduled", updatedAt: "2026-12-01T08:00:00.000Z", publishAt: "2026-12-10" },
   { slug: "no-dates" },
 ];
+// ANSWER_GUIDES holds the real Pillar 1 guides, which go live on their scheduled dates. Empty it first, or these
+// assertions would start failing on the day one is published.
+ANSWER_GUIDES.length = 0;
 const map = await sitemap();
 const at = (path: string) => map.find((e) => e.url === `${BASE}${path}`);
 assert.equal(at(`/guides/${g0.slug}`)?.lastModified, "2026-12-16T09:00:00Z", "Studio-edited guide uses its edit date");
@@ -105,7 +108,7 @@ assert.equal(at("/pre-owned/sell")?.lastModified, PAGE_LASTMOD["/pre-owned/sell"
 assert.ok(at("/venting") && !("lastModified" in at("/venting")!), "Studio-merged /venting has no provable date, so none is emitted");
 assert.equal(at("/spa-care/cloudy-water")?.lastModified, CLOUDY_WATER_PUBLISHED, "cloudy-water guide uses its publication date");
 assert.ok(at("/hot-tubs") && !("lastModified" in at("/hot-tubs")!), "a page with no content date has no lastModified");
-// Published answer-guide fixture (the production list is empty today, so push one in): individual + index dates.
+// Published answer-guide fixtures (the real list was emptied above): individual + index dates.
 const fx = (slug: string, publishedAt: string, updatedAt?: string) => ({
   slug, kicker: "Hot tubs", title: `Is ${slug} real?`, answer: "Yes, it is. More detail follows.", publishedAt, updatedAt,
   sections: [{ question: "Why?", answer: "Because it is. More detail follows." }],
@@ -117,9 +120,7 @@ assert.equal(atA("/guides/fixture-live")?.lastModified, "2026-12-10");
 assert.equal(atA("/guides/fixture-edited")?.lastModified, "2026-12-12", "answer guide prefers updatedAt");
 assert.ok(!atA("/guides/fixture-future"), "an unpublished (future-dated) answer guide is not in the sitemap");
 assert.equal(atA("/guides")?.lastModified, "2026-12-16T09:00:00Z", "index follows the newest guide overall");
-// Remove the fixtures by slug: ANSWER_GUIDES also holds the real (future-dated) Pillar 1 guides, so positions are not stable.
-const dropFixture = (slug: string) => { const i = ANSWER_GUIDES.findIndex((g) => g.slug === slug); if (i >= 0) ANSWER_GUIDES.splice(i, 1); };
-dropFixture("fixture-live"); dropFixture("fixture-edited");
+ANSWER_GUIDES.length = 0;
 sanity.state.guides = [{ ...GUIDES[1], publishedAt: undefined, updatedAt: undefined }];
 ANSWER_GUIDES.push(fx("fixture-edited", "2026-12-01", "2026-12-12"));
 assert.equal((await sitemap()).find((e) => e.url === `${BASE}/guides`)?.lastModified, "2026-12-12", "index date comes from an answer guide alone");

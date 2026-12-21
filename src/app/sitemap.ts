@@ -9,7 +9,7 @@ import { getPosts } from "@/lib/journal";
 import { WELLNESS_ARTICLES } from "@/content/wellness-articles";
 import { isDarkPath, sectionsLive } from "@/lib/sections";
 import { CLOUDY_WATER_PATH, CLOUDY_WATER_PUBLISHED } from "@/content/cloudy-water";
-import { PAGE_LASTMOD, guidesIndexLastmod, latestDate, validDate } from "@/lib/lastmod";
+import { PAGE_LASTMOD, guidesIndexLastmod, latestDate } from "@/lib/lastmod";
 
 export const revalidate = 3600;
 
@@ -48,8 +48,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // SL-110: lastModified only where a real content date exists (guide dates, code-page dates). Never build time.
   const answers = publishedAnswerGuides(ANSWER_GUIDES, todayPacific());
   const guideDates = new Map<string, string | undefined>([
-    ...guides.map((g): [string, string | undefined] => [`/guides/${g.slug}`, validDate(g.updatedAt ?? g.publishedAt)]),
-    ...answers.map((a): [string, string | undefined] => [answerGuideHref(a.slug), validDate(a.updatedAt ?? a.publishedAt)]),
+    ...guides.map((g): [string, string | undefined] => [`/guides/${g.slug}`, latestDate(g.updatedAt, g.publishedAt)]),
+    ...answers.map((a): [string, string | undefined] => [answerGuideHref(a.slug), latestDate(a.updatedAt, a.publishedAt)]),
     [CLOUDY_WATER_PATH, CLOUDY_WATER_PUBLISHED],
     ["/guides", guidesIndexLastmod([...guides, ...answers])],
   ]);

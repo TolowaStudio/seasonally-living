@@ -48,5 +48,5 @@ export function mergeGuideDates(base: { publishedAt?: string; updatedAt?: string
  * Undated guides contribute nothing; with no dates at all the index gets no lastmod.
  */
 export function guidesIndexLastmod(items: { updatedAt?: string; publishedAt?: string }[]): string | undefined {
-  return latestDate(...items.map((g) => g.updatedAt ?? g.publishedAt));
+  return latestDate(...items.flatMap((g) => [g.updatedAt, g.publishedAt]));
 }
