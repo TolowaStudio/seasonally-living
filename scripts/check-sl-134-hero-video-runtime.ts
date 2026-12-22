@@ -10,6 +10,10 @@ register("./test-support/ts-loader.mjs", import.meta.url);
 
 const dom = new JSDOM("<!doctype html><html><body><div id=root></div></body></html>", { url: "https://www.seasonallyliving.com/", pretendToBeVisual: true });
 const w = dom.window as unknown as Window & typeof globalThis;
+// Drain jsdom's initial document load event before mocking readyState so it never leaks into mount() on faster Node runtimes.
+if (w.document.readyState !== "complete") {
+  await new Promise<void>((r) => w.addEventListener("load", () => r(), { once: true }));
+}
 const g = globalThis as Record<string, unknown>;
 for (const k of ["window", "document", "navigator", "HTMLElement", "Event", "Node"]) {
   Object.defineProperty(g, k, { value: (w as unknown as Record<string, unknown>)[k], configurable: true, writable: true });
@@ -76,7 +80,8 @@ async function reset(r: { root: { unmount(): void }; host: HTMLElement }) {
 // 1. Server HTML: the still only. HeroVideo renders nothing; PageHero with a video still ships its <img> and no <video>.
 assert.equal(renderToStaticMarkup(React.createElement(HeroVideo, { video: VIDEO })), "", "HeroVideo must render nothing on the server");
 const ssr = renderToStaticMarkup(React.createElement(PageHero, { kicker: "k", title: "t", art: { image: "seasonally-living/hero/home", phone: "seasonally-living/hero/home-phone", alt: "Still alt", video: VIDEO } }));
-assert.match(ssr, /<img[^>]*class="cine-img"/, "server HTML must carry the still");
+assert.match(ssr, /<source[^>]*media="\(max-width: 760px\)"[^>]*srcSet="https:\/\/res\.cloudinary\.com\/tolowa-studio\/image\/upload\/f_auto,q_82,c_limit,w_1290\/seasonally-living\/hero\/home-phone\b/i, "server HTML must carry Cloudinary phone <source>");
+assert.match(ssr, /<img[^>]*src="https:\/\/res\.cloudinary\.com\/tolowa-studio\/image\/upload\/f_auto,q_82,c_limit,w_1290\/seasonally-living\/hero\/home"[^>]*class="cine-img"/, "server HTML must carry the Cloudinary desktop still");
 assert.match(ssr, /alt="Still alt"/);
 assert.doesNotMatch(ssr, /<video|<source[^>]*\.(webm|mp4)/, "server HTML must not carry the loop");
 const ssrNoVideo = renderToStaticMarkup(React.createElement(PageHero, { kicker: "k", title: "t", art: { image: "seasonally-living/hero/home", phone: "seasonally-living/hero/home-phone", alt: "Still alt" } }));

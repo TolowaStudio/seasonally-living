@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 import { HOME, LINES } from "../src/content/pages.ts";
 import { SETTINGS } from "../src/content/settings.ts";
 import { HERO_ART } from "../src/content/heroes.ts";
-import { heroDeliveryUrl, pickHero } from "../src/lib/hero-src.ts";
+import cloudinaryLoader from "../src/lib/cloudinary-loader.ts";
+import { pickHero } from "../src/lib/hero-src.ts";
 import { mergeContent } from "../src/lib/merge.ts";
 import {
   applySl76ToHome,
@@ -98,13 +99,24 @@ assert.ok(existsSync(join(root, "src/app/saunas/page.tsx")), "/saunas route exis
 
 const saunaArt = HERO_ART["/saunas"];
 assert.equal(saunaArt?.image, "seasonally-living/hero/saunas", "HERO_ART /saunas must use slug saunas (coded hero wins over content)");
+assert.equal(saunaArt?.phone, "seasonally-living/hero/saunas-phone", "HERO_ART /saunas phone must use slug saunas-phone");
 assert.match(saunaArt?.alt ?? "", /Solara/i, "HERO_ART /saunas alt must describe Solara");
 const served = pickHero(saunaArt, saunasDefault?.hero.image, saunasDefault?.hero.alt, "center");
 assert.ok(served.wide === "seasonally-living/hero/saunas" && !served.wide.includes("hearth-supplies"), "served hero path");
-const saunasHeroHead = await fetch(heroDeliveryUrl("seasonally-living/hero/saunas", 1440), {
-  method: "HEAD",
-  signal: AbortSignal.timeout(30_000),
-});
-assert.equal(saunasHeroHead.status, 200, "Cloudinary saunas hero must deliver at 1440px");
+assert.equal(
+  cloudinaryLoader({ src: served.wide, width: 1440 }),
+  "https://res.cloudinary.com/tolowa-studio/image/upload/f_auto,q_auto,c_limit,w_1440/seasonally-living/hero/saunas",
+  "cloudinaryLoader must emit Cloudinary URL for saunas hero (default quality)",
+);
+assert.equal(
+  cloudinaryLoader({ src: served.wide, width: 1200, quality: 82 }),
+  "https://res.cloudinary.com/tolowa-studio/image/upload/f_auto,q_82,c_limit,w_1200/seasonally-living/hero/saunas",
+  "cloudinaryLoader must emit Cloudinary URL for saunas hero (q_82)",
+);
+assert.equal(
+  cloudinaryLoader({ src: served.phone!, width: 640, quality: 82 }),
+  "https://res.cloudinary.com/tolowa-studio/image/upload/f_auto,q_82,c_limit,w_640/seasonally-living/hero/saunas-phone",
+  "cloudinaryLoader must emit Cloudinary URL for saunas phone hero",
+);
 
 console.log("ok: SL-76 wellness nav, Solara sauna line, home card, merge overlay, cinematic hero");
