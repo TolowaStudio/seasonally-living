@@ -1,61 +1,53 @@
 /*
- * Stitch design system: Cascadia Refined (Seasonally Living)
- * Project: projects/13771544954940531085
- * Asset id (apply_design_system): 6269b0f19bc94dc5960be1285e8f62af
+ * Stitch design system: Dark Ember (Seasonally Living)
+ * Project: projects/11816626322014286395
+ * Theme: Cinematic high-end retail — deep charcoal + burnt orange
  *
  * Raw named colors from Stitch theme (reference). App surfaces use --sl-* in globals.css.
  */
 :root {
-  --st-color-primary: #172c24;
-  --st-color-on-primary: #ffffff;
-  --st-color-primary-container: #2d4239;
-  --st-color-on-primary-container: #ffffff;
-  --st-color-secondary: #3c4a42;
-  --st-color-on-secondary: #ffffff;
-  --st-color-secondary-container: #d6e7dd;
-  --st-color-on-secondary-container: #27342c;
-  --st-color-tertiary: #3c4a42;
-  --st-color-on-tertiary: #ffffff;
-  --st-color-tertiary-container: #d6e7dd;
-  --st-color-on-tertiary-container: #27342c;
-  --st-color-error: #ba1a1a;
-  --st-color-on-error: #ffffff;
-  --st-color-error-container: #ffdad6;
-  --st-color-on-error-container: #410002;
-  --st-color-surface: #f9f9f8;
-  --st-color-on-surface: #191c1c;
-  --st-color-surface-variant: #dee4df;
-  --st-color-on-surface-variant: #424845;
-  --st-color-outline: #727873;
-  --st-color-outline-variant: #c2c8c3;
+  --st-color-primary: #ffb59e;
+  --st-color-on-primary: #5e1700;
+  --st-color-primary-container: #ff571a;
+  --st-color-on-primary-container: #521300;
+  --st-color-secondary: #d6c3b3;
+  --st-color-on-secondary: #3a2e23;
+  --st-color-secondary-container: #54473a;
+  --st-color-on-secondary-container: #c7b5a5;
+  --st-color-tertiary: #c8c6c5;
+  --st-color-on-tertiary: #313030;
+  --st-color-tertiary-container: #929090;
+  --st-color-on-tertiary-container: #2a2a29;
+  --st-color-error: #ffb4ab;
+  --st-color-on-error: #690005;
+  --st-color-error-container: #93000a;
+  --st-color-on-error-container: #ffdad6;
+  --st-color-surface: #131313;
+  --st-color-on-surface: #e5e2e1;
+  --st-color-surface-variant: #353535;
+  --st-color-on-surface-variant: #e6beb2;
+  --st-color-outline: #ad897e;
+  --st-color-outline-variant: #5c4037;
   --st-color-shadow: #000000;
   --st-color-scrim: #000000;
-  --st-color-inverse-surface: #2e3131;
-  --st-color-inverse-on-surface: #f0f1f0;
-  --st-color-inverse-primary: #b1ccc0;
-  --st-color-surface-dim: #d9d9d8;
-  --st-color-surface-bright: #f9f9f8;
-  --st-color-surface-container-lowest: #ffffff;
-  --st-color-surface-container-low: #f3f4f3;
-  --st-color-surface-container: #edeeed;
-  --st-color-surface-container-high: #e7e9e7;
-  --st-color-surface-container-highest: #e2e3e2;
-  --st-color-primary-fixed: #d6e7dd;
-  --st-color-on-primary-fixed: #0d1f16;
-  --st-color-primary-fixed-dim: #b1ccc0;
-  --st-color-on-primary-fixed-variant: #27342c;
-  --st-color-secondary-fixed: #d6e7dd;
-  --st-color-on-secondary-fixed: #0d1f16;
-  --st-color-secondary-fixed-dim: #b1ccc0;
-  --st-color-on-secondary-fixed-variant: #27342c;
-  --st-color-tertiary-fixed: #d6e7dd;
-  --st-color-on-tertiary-fixed: #0d1f16;
-  --st-color-tertiary-fixed-dim: #b1ccc0;
-  --st-color-on-tertiary-fixed-variant: #27342c;
+  --st-color-inverse-surface: #e5e2e1;
+  --st-color-inverse-on-surface: #313030;
+  --st-color-inverse-primary: #ae3200;
+  --st-color-surface-dim: #131313;
+  --st-color-surface-bright: #393939;
+  --st-color-surface-container-lowest: #0e0e0e;
+  --st-color-surface-container-low: #1c1b1b;
+  --st-color-surface-container: #20201f;
+  --st-color-surface-container-high: #2a2a2a;
+  --st-color-surface-container-highest: #353535;
+  --st-color-primary-fixed: #ffdbd0;
+  --st-color-primary-fixed-dim: #ffb59e;
+  --st-color-on-primary-fixed: #3a0b00;
+  --st-color-on-primary-fixed-variant: #852400;
 
-  /* Elevation + radii (Cascadia Refined — app utilities reference these) */
-  --st-radius-lg: 1.25rem;
-  --st-radius-xl: 1.75rem;
-  --st-shadow-ambient: 0 22px 60px -28px color-mix(in srgb, var(--st-color-primary) 16%, transparent);
-  --st-shadow-lift: 0 1px 0 color-mix(in srgb, var(--st-color-on-surface) 5%, transparent);
+  /* Elevation + radii (Dark Ember) */
+  --st-radius-lg: 0.5rem;
+  --st-radius-xl: 0.75rem;
+  --st-shadow-ambient: 0 22px 60px -28px rgba(255, 87, 26, 0.18);
+  --st-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.04);
 }

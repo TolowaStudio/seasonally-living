@@ -2,44 +2,39 @@
 @import "../styles/stitch-tokens.css";
 
 :root {
-  /* Semantic map → Stitch Cascadia Refined */
-  --sl-primary: #172c24;
-  --sl-primary-container: #2d4239;
+  /* Semantic map → Stitch Dark Ember */
+  --sl-primary: #ff571a;
+  --sl-primary-container: #852400;
   --sl-on-primary: #ffffff;
-  --sl-bg: #f9f9f8;
-  --sl-surface: #ffffff;
-  --sl-surface-warm: #f3f4f3;
-  --sl-surface-tonal: #edeeed;
-  --sl-ink: #191c1c;
-  --sl-muted: #424845;
-  --sl-accent: var(--sl-primary);
-  --sl-accent-hover: var(--sl-primary-container);
-  --sl-border: color-mix(in srgb, #c2c8c3 22%, transparent);
-  --sl-border-strong: color-mix(in srgb, #727873 35%, transparent);
-  --sl-shadow-card: var(--st-shadow-lift), var(--st-shadow-ambient);
-  --sl-shadow-card-hover: 0 1px 0 color-mix(in srgb, var(--sl-ink) 6%, transparent),
-    0 28px 70px -32px color-mix(in srgb, var(--sl-primary) 22%, transparent);
-  --sl-hero-wash: linear-gradient(
-    165deg,
-    #edeeed 0%,
-    #f9f9f8 48%,
-    #f3f4f3 100%
-  );
+  --sl-bg: #131313;
+  --sl-surface: #1c1b1b;
+  --sl-surface-warm: #20201f;
+  --sl-surface-tonal: #2a2a2a;
+  --sl-ink: #e5e2e1;
+  --sl-muted: #a8a29e;
+  --sl-accent: #ff571a;
+  --sl-accent-hover: #ff6b35;
+  --sl-border: color-mix(in srgb, #ffffff 7%, transparent);
+  --sl-border-strong: color-mix(in srgb, #ad897e 40%, transparent);
+  --sl-shadow-card: var(--st-shadow-lift), 0 4px 24px -8px rgba(0, 0, 0, 0.6);
+  --sl-shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 28px 70px -24px rgba(255, 87, 26, 0.22);
+  --sl-hero-wash: linear-gradient(165deg, #131313 0%, #1c1b1b 48%, #131313 100%);
   --sl-hero-sheen: linear-gradient(
     125deg,
-    color-mix(in srgb, #172c24 6%, transparent) 0%,
+    rgba(255, 87, 26, 0.06) 0%,
     transparent 42%,
-    color-mix(in srgb, #2d4239 5%, transparent) 100%
+    rgba(255, 181, 158, 0.04) 100%
   );
   --sl-hero-panel: radial-gradient(
       120% 80% at 100% 0%,
-      color-mix(in srgb, #2d4239 12%, transparent) 0%,
+      rgba(255, 87, 26, 0.1) 0%,
       transparent 55%
     ),
     linear-gradient(
       145deg,
-      color-mix(in srgb, #d6e7dd 55%, transparent) 0%,
-      color-mix(in srgb, #f9f9f8 90%, transparent) 100%
+      rgba(19, 19, 19, 0.95) 0%,
+      rgba(28, 27, 27, 0.9) 100%
     );
 }
 
@@ -63,7 +58,6 @@ body {
 
 /**
  * Break out of a centered column to true viewport width (for photography bands).
- * Parent layout must allow overflow-x hidden on the document (see layout body).
  */
 .sl-fullbleed {
   position: relative;
@@ -86,10 +80,9 @@ body {
   font-family: var(--font-display), ui-serif, serif;
 }
 
-/* Home hero: atmospheric wash + subtle primary sheen (Stitch designMd) */
+/* Home hero: dark atmospheric surface */
 .sl-hero-surface {
-  background-image: var(--sl-hero-sheen), var(--sl-hero-wash);
-  background-blend-mode: normal, normal;
+  background: var(--sl-bg);
 }
 
 .sl-hero-panel {
@@ -98,53 +91,65 @@ body {
   box-shadow: var(--sl-shadow-card);
 }
 
+/* Glassmorphism card — dark */
+.sl-glass-card {
+  background: rgba(19, 19, 19, 0.4);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(214, 195, 179, 0.12);
+}
+
 .sl-btn-primary {
-  border-radius: 0.65rem;
-  background: var(--sl-accent);
+  border-radius: 0.25rem;
+  background: var(--sl-primary);
   color: var(--sl-on-primary);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--sl-ink) 12%, transparent);
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 0 15px rgba(255, 87, 26, 0.2);
+  transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease,
+    transform 0.2s ease;
 }
 .sl-btn-primary:hover {
-  background: var(--sl-accent-hover);
+  background: #ffffff;
+  color: var(--sl-primary);
+  box-shadow: 0 0 20px rgba(255, 87, 26, 0.4);
 }
 .sl-btn-primary:active {
   transform: translateY(1px);
 }
 
 .sl-btn-secondary {
-  border-radius: 0.65rem;
-  border: 1px solid var(--sl-border);
-  background: var(--sl-surface);
+  border-radius: 0.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(19, 19, 19, 0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   color: var(--sl-ink);
-  transition: border-color 0.2s ease, background-color 0.2s ease,
-    transform 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 .sl-btn-secondary:hover {
-  border-color: var(--sl-border-strong);
-  background: color-mix(in srgb, var(--sl-surface-warm) 80%, var(--sl-surface));
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.08);
 }
 .sl-btn-secondary:active {
   transform: translateY(1px);
 }
 
 .sl-input {
-  border-radius: 0.65rem;
-  border: 1px solid var(--sl-border);
-  background: var(--sl-surface);
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--sl-border-strong);
+  background: transparent;
   color: var(--sl-ink);
-  padding: 0.65rem 0.85rem;
+  padding: 0.75rem 0;
   font-size: 0.9375rem;
   line-height: 1.5;
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 .sl-input::placeholder {
   color: color-mix(in srgb, var(--sl-muted) 55%, transparent);
 }
 .sl-input:focus {
-  border-color: color-mix(in srgb, var(--sl-primary) 35%, var(--sl-border));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-primary) 12%, transparent);
+  border-color: var(--sl-primary);
 }
 
 @keyframes sl-fade-up {
@@ -161,24 +166,12 @@ body {
 .sl-animate-hero > * {
   animation: sl-fade-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.sl-animate-hero > *:nth-child(1) {
-  animation-delay: 0.04s;
-}
-.sl-animate-hero > *:nth-child(2) {
-  animation-delay: 0.1s;
-}
-.sl-animate-hero > *:nth-child(3) {
-  animation-delay: 0.16s;
-}
-.sl-animate-hero > *:nth-child(4) {
-  animation-delay: 0.22s;
-}
-.sl-animate-hero > *:nth-child(5) {
-  animation-delay: 0.28s;
-}
-.sl-animate-hero > *:nth-child(6) {
-  animation-delay: 0.34s;
-}
+.sl-animate-hero > *:nth-child(1) { animation-delay: 0.04s; }
+.sl-animate-hero > *:nth-child(2) { animation-delay: 0.1s; }
+.sl-animate-hero > *:nth-child(3) { animation-delay: 0.16s; }
+.sl-animate-hero > *:nth-child(4) { animation-delay: 0.22s; }
+.sl-animate-hero > *:nth-child(5) { animation-delay: 0.28s; }
+.sl-animate-hero > *:nth-child(6) { animation-delay: 0.34s; }
 
 @media (prefers-reduced-motion: reduce) {
   .sl-animate-hero > * {

@@ -29,15 +29,15 @@ function exploreSpanClass(i: number) {
   if (i === 1) return "lg:col-span-5";
   if (i === 2) return "lg:col-span-5";
   if (i === 3) return "lg:col-span-7";
-  return "lg:col-span-12 lg:max-w-xl";
+  return "lg:col-span-12 lg:max-w-full";
 }
 
 export default function Home() {
   return (
     <>
-      <section className="sl-hero-surface shadow-[0_1px_0_color-mix(in_srgb,var(--sl-ink)_6%,transparent)]">
-        {/* Mobile: full-bleed hero image first — reads as a proper cover */}
-        <div className="relative sl-fullbleed h-[min(52vh,520px)] overflow-hidden lg:hidden">
+      {/* Cinematic hero — full viewport */}
+      <section className="relative flex h-[min(100svh,900px)] w-full items-end overflow-hidden pb-20 sm:pb-28">
+        <div className="absolute inset-0">
           <Image
             src={homeHeroSide.src}
             alt={homeHeroSide.alt}
@@ -47,216 +47,151 @@ export default function Home() {
             sizes="100vw"
           />
           <div
-            className="absolute inset-0 bg-gradient-to-t from-[var(--sl-bg)] via-[color-mix(in_srgb,var(--sl-bg)_45%,transparent)] to-[color-mix(in_srgb,var(--sl-bg)_8%,transparent)]"
+            className="absolute inset-0 bg-gradient-to-t from-[#131313] via-[#131313]/55 to-[#131313]/10"
             aria-hidden="true"
           />
-          <div className="absolute inset-x-0 bottom-0 z-10 p-6 pb-8">
-            <p className="font-display text-base font-medium leading-snug text-[var(--sl-primary)]">
-              Wenatchee showroom — next to Home Depot.
-            </p>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--sl-muted)]">
-              Walk the floor, talk through install, leave with a clear next step.
-            </p>
-          </div>
         </div>
 
-        <div className="mx-auto max-w-6xl px-6 py-12 sm:py-16 lg:py-28">
-          <div className="hidden items-center gap-12 lg:grid lg:grid-cols-12 lg:gap-16">
-            <div className="sl-animate-hero lg:col-span-7">
-              <p className="text-sm font-medium uppercase tracking-[0.2em] text-[var(--sl-muted)]">
-                {site.region}
-              </p>
-              <h1 className="font-display mt-4 max-w-[14ch] text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-[1.08] tracking-tight text-[var(--sl-ink)]">
-                Outdoor living, done with intention.
-              </h1>
-              <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-[var(--sl-muted)] sm:text-xl">
-                {site.description} Start with a showroom visit — we&apos;ll help
-                you plan a backyard you&apos;ll actually use.
-              </p>
-              <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link
-                  href="/book"
-                  className="sl-btn-primary inline-flex h-12 min-h-12 items-center justify-center px-8 text-sm font-semibold"
-                >
-                  Plan a visit
-                </Link>
-                <a
-                  href={LEGACY_SITE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="sl-btn-secondary inline-flex h-12 min-h-12 items-center justify-center px-8 text-sm font-medium"
-                >
-                  Current catalog
-                </a>
-              </div>
-              <p className="mt-8 max-w-[52ch] text-sm leading-relaxed text-[var(--sl-muted)]">
-                This site is on a new stack while we migrate pages from
-                seasonallyliving.com — the link above stays the reference for
-                full product detail until DNS cuts over.
-              </p>
-            </div>
-            <div className="sl-animate-hero relative hidden overflow-hidden rounded-[1.75rem] border border-[var(--sl-border)] shadow-[var(--sl-shadow-card)] lg:col-span-5 lg:block lg:h-[min(58vh,560px)] lg:min-h-[380px]">
-              <Image
-                src={homeHeroSide.src}
-                alt={homeHeroSide.alt}
-                fill
-                priority
-                className="object-cover object-center"
-                sizes="(max-width: 1280px) 42vw, 520px"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--sl-bg)] via-[color-mix(in_srgb,var(--sl-bg)_48%,transparent)] to-[color-mix(in_srgb,var(--sl-bg)_12%,transparent)]" />
-              <div className="relative z-10 flex h-full min-h-[inherit] flex-col justify-end p-8">
-                <p className="font-display text-lg font-medium leading-snug text-[var(--sl-primary)]">
-                  Wenatchee showroom — next to Home Depot.
-                </p>
-                <p className="mt-2 max-w-xs text-sm leading-relaxed text-[var(--sl-muted)]">
-                  Walk the floor, talk through install realities, and leave with
-                  a clear next step.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Mobile / tablet: headline block below the full-bleed image */}
-          <div className="lg:hidden">
-            <p className="text-sm font-medium uppercase tracking-[0.2em] text-[var(--sl-muted)]">
-              {site.region}
-            </p>
-            <h1 className="font-display mt-4 text-[clamp(2.1rem,6vw,3rem)] font-semibold leading-[1.08] tracking-tight text-[var(--sl-ink)]">
-              Outdoor living, done with intention.
-            </h1>
-            <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-[var(--sl-muted)]">
-              {site.description} Start with a showroom visit — we&apos;ll help
-              you plan a backyard you&apos;ll actually use.
-            </p>
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link
-                href="/book"
-                className="sl-btn-primary inline-flex h-12 min-h-12 items-center justify-center px-8 text-sm font-semibold"
-              >
-                Plan a visit
-              </Link>
-              <a
-                href={LEGACY_SITE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="sl-btn-secondary inline-flex h-12 min-h-12 items-center justify-center px-8 text-sm font-medium"
-              >
-                Current catalog
-              </a>
-            </div>
-            <p className="mt-8 text-sm leading-relaxed text-[var(--sl-muted)]">
-              This site is on a new stack while we migrate pages from
-              seasonallyliving.com — the link above stays the reference for full
-              product detail until DNS cuts over.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-2xl font-semibold text-[var(--sl-ink)] sm:text-3xl">
-            Explore
-          </h2>
-          <p className="mt-3 text-[var(--sl-muted)]">
-            Core pages on the new experience — deeper catalog content still links
-            to the live site for now.
+        <div className="relative z-10 w-full px-[5vw] sl-animate-hero">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-orange-500">
+            {site.region}
           </p>
-        </div>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-12">
-          {primaryNav.map((item, i) => {
-            const shot = exploreCardByHref[item.href];
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`group flex flex-col overflow-hidden rounded-2xl border border-[var(--sl-border)] bg-[var(--sl-surface)] shadow-[var(--sl-shadow-card)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--sl-muted)_28%,var(--sl-border))] hover:shadow-[var(--sl-shadow-card-hover)] motion-reduce:transform-none motion-reduce:transition-colors ${exploreSpanClass(i)}`}
-              >
-                {shot ? (
-                  <div className="relative w-full overflow-hidden">
-                    <MarketingImage
-                      src={shot.src}
-                      alt={shot.alt}
-                      aspect="cardFeature"
-                      className="[&_img]:transition [&_img]:duration-500 motion-reduce:[&_img]:transition-none group-hover:[&_img]:scale-[1.03] motion-reduce:group-hover:[&_img]:scale-100"
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 700px"
-                      imageClassName="object-cover object-center"
-                    />
-                  </div>
-                ) : null}
-                <div className="flex flex-1 flex-col p-6 pt-5">
-                  <span className="font-display text-lg font-semibold tracking-tight text-[var(--sl-ink)] group-hover:text-[var(--sl-primary)]">
-                    {item.label}
-                  </span>
-                  <span className="mt-3 block text-sm text-[var(--sl-muted)]">
-                    View page
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
+          <h1 className="font-['Noto_Serif'] max-w-[14ch] text-[clamp(2.75rem,7vw,6.5rem)] font-normal leading-[1.06] tracking-[-0.02em] text-white">
+            The Art of the Evening.
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone-400">
+            Precision craftsmanship meets the Pacific Northwest. {site.description}
+          </p>
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <Link
+              href="/book"
+              className="sl-btn-primary inline-flex h-12 items-center justify-center px-8 text-sm font-semibold uppercase tracking-wider"
+            >
+              Visit Our Showroom
+            </Link>
+            <a
+              href={LEGACY_SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sl-btn-secondary inline-flex h-12 items-center justify-center px-8 text-sm font-medium"
+            >
+              Explore the Collection
+            </a>
+          </div>
         </div>
       </section>
 
-      <section className="border-y border-[var(--sl-border)] bg-[var(--sl-surface-warm)]/40 py-0">
+      {/* Collection grid */}
+      <section className="py-24 px-[5vw]">
+        <div className="mx-auto max-w-screen-xl">
+          <div className="mb-14">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-orange-500">
+              The Collection
+            </p>
+            <h2 className="font-['Noto_Serif'] text-[clamp(2rem,5vw,3.5rem)] font-normal leading-tight text-[var(--sl-ink)]">
+              Curated for the Elements.
+            </h2>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-12">
+            {primaryNav.map((item, i) => {
+              const shot = exploreCardByHref[item.href];
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`group relative flex flex-col overflow-hidden border border-white/5 bg-[#1c1b1b] transition-all duration-500 hover:-translate-y-0.5 hover:border-orange-600/30 hover:shadow-[0_20px_60px_-20px_rgba(255,87,26,0.2)] motion-reduce:transform-none motion-reduce:transition-colors ${exploreSpanClass(i)}`}
+                >
+                  {shot ? (
+                    <div className="relative overflow-hidden">
+                      <MarketingImage
+                        src={shot.src}
+                        alt={shot.alt}
+                        aspect="cardFeature"
+                        className="[&_img]:transition-[transform,filter] [&_img]:duration-700 motion-reduce:[&_img]:transition-none group-hover:[&_img]:scale-[1.04] group-hover:[&_img]:brightness-90 motion-reduce:group-hover:[&_img]:scale-100"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 700px"
+                        imageClassName="object-cover object-center brightness-75"
+                      />
+                    </div>
+                  ) : null}
+                  <div className="flex flex-1 flex-col p-6 pt-5">
+                    <span className="font-['Noto_Serif'] text-lg font-normal tracking-tight text-[var(--sl-ink)] transition-colors group-hover:text-orange-400">
+                      {item.label}
+                    </span>
+                    <span className="mt-2 text-xs uppercase tracking-widest text-stone-600 transition-colors group-hover:text-orange-600">
+                      Explore →
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Atmosphere band */}
+      <section className="border-y border-white/5">
         <div className="sl-fullbleed">
-          <div className="relative overflow-hidden shadow-[inset_0_1px_0_color-mix(in_srgb,var(--sl-ink)_5%,transparent)]">
+          <div className="relative">
             <MarketingImage
               src={homeAtmosphere.src}
               alt={homeAtmosphere.alt}
               aspect="coverBand"
               sizes="100vw"
-              imageClassName="object-cover object-[center_30%] sm:object-center"
+              imageClassName="object-cover object-[center_30%] brightness-40"
             />
             <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--sl-bg)]/80 via-transparent to-[var(--sl-bg)]/25 sm:from-[var(--sl-bg)]/65"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#131313]/85 via-transparent to-[#131313]/30"
               aria-hidden="true"
             />
           </div>
         </div>
-        <div className="mx-auto max-w-6xl px-6 py-10 sm:py-12">
-          <p className="max-w-2xl text-base leading-relaxed text-[var(--sl-muted)] sm:text-lg">
+        <div className="px-[5vw] py-10 sm:py-14">
+          <p className="max-w-2xl font-['Noto_Serif'] text-lg italic leading-relaxed text-stone-400 sm:text-xl">
             Built for long summers and real winters — we help you choose outdoor
             pieces that feel right for North Central Washington.
           </p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-20">
-        <h2 className="font-display text-2xl font-semibold text-[var(--sl-ink)] sm:text-3xl">
-          Why visit us first
-        </h2>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {highlights.map((item) => (
-            <div
-              key={item.title}
-              className="rounded-2xl border border-[var(--sl-border)] bg-[var(--sl-surface)] p-6 shadow-[var(--sl-shadow-card)]"
-            >
-              <h3 className="font-display text-lg font-semibold text-[var(--sl-ink)]">
-                {item.title}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--sl-muted)]">
-                {item.body}
-              </p>
-            </div>
-          ))}
+      {/* Why us */}
+      <section className="px-[5vw] py-24">
+        <div className="mx-auto max-w-screen-xl">
+          <h2 className="font-['Noto_Serif'] mb-12 text-[clamp(1.75rem,4vw,2.75rem)] font-normal text-[var(--sl-ink)]">
+            Why visit us first
+          </h2>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {highlights.map((item) => (
+              <div
+                key={item.title}
+                className="border border-white/5 bg-[#1c1b1b] p-8"
+              >
+                <h3 className="font-['Noto_Serif'] text-xl font-normal text-[var(--sl-ink)]">
+                  {item.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-stone-400">
+                  {item.body}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="border-t border-[var(--sl-border)] bg-[var(--sl-surface-tonal)]/50">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-6 py-16 md:flex-row md:items-center">
+      {/* CTA bar */}
+      <section className="border-t border-orange-600/20 bg-stone-950">
+        <div className="mx-auto flex max-w-screen-xl flex-col items-start justify-between gap-8 px-[5vw] py-16 md:flex-row md:items-center">
           <div>
-            <h2 className="font-display text-2xl font-semibold text-[var(--sl-ink)]">
+            <h2 className="font-['Noto_Serif'] text-2xl font-normal text-white sm:text-3xl">
               Ready to pick a time?
             </h2>
-            <p className="mt-2 max-w-xl text-[var(--sl-muted)]">
-              Call or email the shop for now — online scheduling is on the way.
+            <p className="mt-2 max-w-xl text-stone-400">
+              Call or email the shop — online scheduling is on the way.
             </p>
           </div>
           <Link
             href="/book"
-            className="sl-btn-primary inline-flex h-12 min-h-12 shrink-0 items-center justify-center px-8 text-sm font-semibold"
+            className="sl-btn-primary inline-flex h-12 shrink-0 items-center justify-center px-8 text-sm font-semibold uppercase tracking-wider"
           >
             Contact &amp; visit
           </Link>
