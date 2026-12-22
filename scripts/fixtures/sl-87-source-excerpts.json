@@ -11,10 +11,59 @@
   },
   "listings": ["UL 103 HT", "NFPA 211"],
   "manufacturerClaims": [
-    { "claim": "Connector pipe (DVL / DuraBlack) is for open living space only, never through a wall, ceiling or attic", "source": "src/content/venting-parts.ts connector-pipe (DuraVent Installation Key)", "humanConfirmed": false },
-    { "claim": "DuraTech Chimney Pipe is insulated, double-wall Class A pipe listed UL 103 HT, tested as a system", "source": "src/content/venting-parts.ts chimney-pipe; DuraTech catalog", "humanConfirmed": false },
-    { "claim": "The Wall Thimble is the pass-through for insulated Class A chimney pipe, never connector pipe", "source": "src/content/venting-parts.ts wall-thimble", "humanConfirmed": false },
-    { "claim": "An Attic Insulation Shield keeps insulation off the hot chimney pipe", "source": "src/content/venting-parts.ts attic-insulation-shield", "humanConfirmed": false },
-    { "claim": "Do not mix brands: a chimney system is listed as a matched set from one manufacturer", "source": "DuraVent installation guidance", "humanConfirmed": false }
+    {
+      "id": "connector-living-space-only",
+      "articles": ["stovepipe-vs-chimney-pipe", "four-ways-venting-fails"],
+      "claim": "Connector pipe (DVL / DuraBlack) is for open living space only, never through a wall, ceiling or attic",
+      "source": "src/content/venting-parts.ts connector-pipe (DuraVent Installation Key)",
+      "mustMatch": ["listed for open living space only"],
+      "mustNotMatch": ["connector pipe (?:is )?(?:listed|rated|approved|allowed) (?:for|to pass through) (?:a |the )?(?:wall|ceiling|floor|attic|concealed)"],
+      "humanConfirmed": false
+    },
+    {
+      "id": "chimney-pipe-ul-103-ht",
+      "articles": ["stovepipe-vs-chimney-pipe"],
+      "claim": "DuraTech Chimney Pipe is insulated, double-wall Class A pipe listed UL 103 HT, tested as a system",
+      "source": "src/content/venting-parts.ts chimney-pipe; DuraTech catalog",
+      "mustMatch": ["DuraTech Chimney Pipe", "insulated, double-wall Class A pipe listed to UL 103 HT", "tested as a set"],
+      "mustNotMatch": ["single-wall Class A"],
+      "humanConfirmed": false
+    },
+    {
+      "id": "wall-thimble-chimney-only",
+      "articles": ["stovepipe-vs-chimney-pipe", "four-ways-venting-fails"],
+      "claim": "The Wall Thimble is the pass-through for insulated Class A chimney pipe, never connector pipe",
+      "source": "src/content/venting-parts.ts wall-thimble; DuraVent DuraTech 5-8 inch catalog p. 15",
+      "mustMatch": ["listed Wall Thimble is the pass-through", "chimney pipe"],
+      "mustNotMatch": ["Wall Thimble(?:\\s+is\\s+the\\s+pass-through\\s+for|\\s+carries)\\s+(?:connector pipe|stovepipe)"],
+      "humanConfirmed": false
+    },
+    {
+      "id": "attic-insulation-shield",
+      "articles": ["stovepipe-vs-chimney-pipe", "four-ways-venting-fails"],
+      "claim": "An Attic Insulation Shield keeps insulation off the hot chimney pipe",
+      "source": "src/content/venting-parts.ts attic-insulation-shield",
+      "mustMatch": ["Attic Insulation Shield", "insulation(?:\\s+off|\\s+touching|\\s+stays)"],
+      "mustNotMatch": ["Attic Insulation Shield is optional", "without an Attic Insulation Shield is fine"],
+      "humanConfirmed": false
+    },
+    {
+      "id": "no-mixing-brands",
+      "articles": ["stovepipe-vs-chimney-pipe", "four-ways-venting-fails"],
+      "claim": "Do not mix brands: a chimney system is listed as a matched set from one manufacturer",
+      "source": "DuraVent installation guidance",
+      "mustMatch": ["matched set of parts from one manufacturer", "Mixing brands breaks the listing"],
+      "mustNotMatch": ["mix brands (?:safely|is fine|when the diameters match)"],
+      "humanConfirmed": false
+    },
+    {
+      "id": "elbow-strap-per-offset",
+      "articles": ["four-ways-venting-fails"],
+      "claim": "An offset requires at least one Elbow Strap per offset (not a strap on every individual elbow)",
+      "source": "DuraVent DuraTech 5-8 inch catalog p. 6 (at least one Elbow Strap per offset); src/content/venting-parts.ts elbow-strap",
+      "mustMatch": ["at least one Elbow Strap supporting each offset", "Elbow and Elbow Strap"],
+      "mustNotMatch": ["each Elbow supported with an Elbow Strap", "support each Elbow", "strap (?:on )?each [Ee]lbow", "Elbow Strap on every elbow"],
+      "humanConfirmed": false
+    }
   ]
 }

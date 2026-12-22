@@ -109,7 +109,7 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
           ["1. Connector pipe through a ceiling or wall", "Stovepipe or connector pipe disappearing into a ceiling, a wall or a framed chase", "Connector pipe ends at a Ceiling Support Box; DuraTech Chimney Pipe carries the run through the structure"],
           ["2. An undersized flue", "Smoke out the stove door, a stove that is hard to start, soot at the joints", "Flue sized from the stove's manual, the matching Appliance Adapter, and the same diameter up to the cap"],
           ["3. No Attic Insulation Shield", "Insulation packed right up against the chimney pipe in the attic", "An Attic Insulation Shield around the pipe, at the clearance the listing gives"],
-          ["4. Elbows without added height", "Several turns around a joist or a wall with no height gained", "Turns kept to what the route needs, each Elbow supported with an Elbow Strap, and height added with each turn"],
+          ["4. Elbows without added height", "Several turns around a joist or a wall with no height gained", "Turns kept to what the route needs, at least one Elbow Strap supporting each offset, and height added with each turn"],
         ],
       }),
       h2("1. Connector pipe through a ceiling or wall"),
@@ -127,7 +127,7 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
       h2("4. Elbows without added height"),
       p("What it looks like: a run that takes several turns to get around a joist or a wall and has not gained any height to pay for them."),
       p("Why it fails: every turn slows the exhaust. Too many turns with too little rise gives a sluggish draft and smoke spilling at the stove."),
-      p("What right looks like: keep turns to what the route needs, support each Elbow and Elbow Strap as the Installation Key says, and add height when you add a turn. On a through-the-wall run, the Tee, Cap and Tee Support is how the horizontal section gets cleaned."),
+      p("What right looks like: keep turns to what the route needs, use the listed Elbow and Elbow Strap hardware with at least one Elbow Strap supporting each offset as the Installation Key says, and add height when you add a turn. On a through-the-wall run, the Tee, Cap and Tee Support is how the horizontal section gets cleaned."),
       h2("Can I check my own venting?"),
       ...ul([
         "Look at where pipe meets a ceiling or wall. Connector pipe going straight into the framing is mistake 1. If you are not sure which pipe it is, read its marking; color will not tell you.",
@@ -153,6 +153,7 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
     // - 3-2-10 wording ("any part of the building", not "anything") follows DuraVent DuraTech guidance p. 7; confirm against the current manual and NFPA 211. The 3-2-10 rule is attributed to NFPA 211 and repeated from the journal post "Why we design venting before we sell a stove" (TODO-confirm there too).
     // - FAQ answers (flue never stepped down along the run; stop using the stove if you suspect a fault): general guidance, confirm against the stove manuals and DuraVent Installation Key.
     // - Tee, Cap and Tee Support is the exterior cleanout on the horizontal Class A run (venting-parts.ts); confirm that wording for the typical wall route.
+    // - Elbow Strap per offset: DuraVent DuraTech 5-8" catalog (p. 6) specifies at least one Elbow Strap per offset (not a strap on every individual elbow); confirm against the current DuraTech manual before go-live.
     status: "draft",
   },
 ];

@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_POSTS, type JournalPost } from "../src/content/journal.ts";
+import { DEFAULT_POSTS, type JournalPost, type PortableTable } from "../src/content/journal.ts";
 import { PILLAR_1_FAILS_SLUG, PILLAR_1_STOVEPIPE_SLUG } from "../src/content/journal-venting-pillar.ts";
 import { VENTING_PARTS } from "../src/content/venting-parts.ts";
 import { isVisible } from "../src/lib/journal-state.ts";
@@ -146,7 +146,8 @@ assert.match(ft.rows[0][2], /Ceiling Support Box/);
 assert.match(ft.rows[0][2], /DuraTech Chimney Pipe/);
 assert.match(ft.rows[1][2], /Appliance Adapter/);
 assert.match(ft.rows[2][2], /Attic Insulation Shield/);
-assert.match(ft.rows[3][2], /Elbow Strap/);
+assert.match(ft.rows[3][2], /at least one Elbow Strap supporting each offset/i, "four-ways table row 4 follows DuraVent DuraTech catalog p. 6 (at least one Elbow Strap per offset)");
+assert.doesNotMatch(ft.rows[3][2], /each Elbow supported with an Elbow Strap|support each Elbow/i, "four-ways table row 4 does not require strapping every individual elbow");
 const failsHtml = render(fails.body);
 assert.equal((failsHtml.match(/<table/g) ?? []).length, 1, "four-ways article renders exactly one table");
 assert.match(failsHtml, /<table class="jr-table"><caption>The four venting failures, what each looks like and what right looks like<\/caption>/);
@@ -228,7 +229,26 @@ for (const post of pillar) assert.deepEqual(listingProblems(bodyText(post.body))
 assert.ok(failsText.includes(APPROVED_MEASUREMENT_SENTENCES[0]), "four-ways article states the reviewed 3-2-10 sentence verbatim");
 // The approved sentence is derived from the committed source excerpt, not from itself: each number and relation in the
 // excerpt must appear in the sentence, and the sentence may carry no other number.
-const excerpts = JSON.parse(read("scripts/fixtures/sl-87-source-excerpts.json")) as { chimneyTermination: { aboveRoofPenetrationFeet: number; aboveBuildingWithinFeet: number; aboveBuildingByFeet: number; penetrationQualifier: string; distanceQualifier: string; referenceText: string }; manufacturerClaims: { claim: string; source: string; humanConfirmed: boolean }[] };
+type ManufacturerClaim = {
+  id: string;
+  articles: string[];
+  claim: string;
+  source: string;
+  mustMatch: string[];
+  mustNotMatch?: string[];
+  humanConfirmed: boolean;
+};
+const excerpts = JSON.parse(read("scripts/fixtures/sl-87-source-excerpts.json")) as {
+  chimneyTermination: {
+    aboveRoofPenetrationFeet: number;
+    aboveBuildingWithinFeet: number;
+    aboveBuildingByFeet: number;
+    penetrationQualifier: string;
+    distanceQualifier: string;
+    referenceText: string;
+  };
+  manufacturerClaims: ManufacturerClaim[];
+};
 const src3210 = excerpts.chimneyTermination;
 const refNums = [...src3210.referenceText.matchAll(/\b(\d+) feet\b/g)].map((m) => Number(m[1]));
 assert.deepEqual(refNums, [src3210.aboveRoofPenetrationFeet, src3210.aboveBuildingByFeet, src3210.aboveBuildingWithinFeet], "excerpt text agrees with its own fields");
@@ -243,9 +263,65 @@ for (const q of [`${src3210.penetrationQualifier} `, `a ${src3210.distanceQualif
   assert.notEqual(weakened, approved, `mutation removed "${q.trim()}"`);
   assert.ok(listingProblems(weakened).length > 0, `sentence without "${q.trim()}" is rejected`);
 }
-// Manufacturer claims: each carries a source, and the drafts stay hidden while any is unconfirmed by a person.
-assert.ok(excerpts.manufacturerClaims.length >= 5, "manufacturer claims are listed with sources");
-for (const c of excerpts.manufacturerClaims) assert.ok(c.claim && c.source, `claim has a source: ${c.claim}`);
+// Manufacturer claims: each carries a source, is asserted against the real article copy (positive + forbidden
+// patterns), and the drafts stay hidden while any is unconfirmed by a person.
+assert.ok(excerpts.manufacturerClaims.length >= 6, "manufacturer claims include DuraVent DuraTech offset/Elbow Strap guidance");
+const textsBySlug: Record<string, string> = {
+  [PILLAR_1_STOVEPIPE_SLUG]: stoveText,
+  [PILLAR_1_FAILS_SLUG]: failsText,
+};
+function manufacturerClaimProblems(claims: ManufacturerClaim[], bySlugText: Record<string, string>): string[] {
+  const out: string[] = [];
+  for (const c of claims) {
+    if (!c.id || !c.claim || !c.source) out.push(`incomplete manufacturer claim metadata: ${JSON.stringify(c)}`);
+    if (!Array.isArray(c.articles) || c.articles.length === 0) out.push(`claim ${c.id} has no target articles`);
+    if (!Array.isArray(c.mustMatch) || c.mustMatch.length === 0) out.push(`claim ${c.id} has no mustMatch assertions`);
+    for (const slug of c.articles ?? []) {
+      const text = bySlugText[slug];
+      if (text === undefined) {
+        out.push(`claim ${c.id} references unknown article "${slug}"`);
+        continue;
+      }
+      for (const pat of c.mustMatch ?? []) {
+        if (!new RegExp(pat, "i").test(text)) out.push(`claim ${c.id} (${slug}) missing expected pattern /${pat}/i`);
+      }
+      for (const pat of c.mustNotMatch ?? []) {
+        if (new RegExp(pat, "i").test(text)) out.push(`claim ${c.id} (${slug}) matched forbidden pattern /${pat}/i`);
+      }
+    }
+  }
+  return out;
+}
+assert.deepEqual(manufacturerClaimProblems(excerpts.manufacturerClaims, textsBySlug), [], "every manufacturer claim is verified against the actual article copy");
+// Negative / mutation tests: reverting the Elbow Strap guidance or dropping a manufacturer requirement must fail.
+assert.ok(
+  manufacturerClaimProblems(excerpts.manufacturerClaims, {
+    ...textsBySlug,
+    [PILLAR_1_FAILS_SLUG]: failsText.replace(/at least one Elbow Strap supporting each offset/gi, "each Elbow supported with an Elbow Strap"),
+  }).length > 0,
+  "reverting Elbow Strap copy to 'each Elbow supported with an Elbow Strap' fails manufacturer claim check",
+);
+assert.ok(
+  manufacturerClaimProblems(excerpts.manufacturerClaims, {
+    ...textsBySlug,
+    [PILLAR_1_FAILS_SLUG]: `${failsText}\nsupport each Elbow and Elbow Strap as the Installation Key says.`,
+  }).length > 0,
+  "'support each Elbow' fails manufacturer claim check",
+);
+assert.ok(
+  manufacturerClaimProblems(excerpts.manufacturerClaims, {
+    ...textsBySlug,
+    [PILLAR_1_STOVEPIPE_SLUG]: stoveText.replace(/UL 103 HT/g, "generic pipe"),
+  }).length > 0,
+  "dropping UL 103 HT fails manufacturer claim check",
+);
+assert.ok(
+  manufacturerClaimProblems(excerpts.manufacturerClaims, {
+    ...textsBySlug,
+    [PILLAR_1_STOVEPIPE_SLUG]: stoveText.replace(/Mixing brands breaks the listing/g, "You can mix brands safely"),
+  }).length > 0,
+  "contradicting no-mixing-brands fails manufacturer claim check",
+);
 if (excerpts.manufacturerClaims.some((c) => !c.humanConfirmed)) for (const post of pillar) assert.equal(post.status, "draft", `${post.slug} stays a draft until a person confirms every manufacturer claim`);
 assert.ok(/\bany portion of a building\b/.test(src3210.referenceText) && !/anything/.test(approved), "source says a building portion, never 'anything'");
 
@@ -289,7 +365,7 @@ const TOPICS: { n: number; hub: string; heading: RegExp; hubTerms: RegExp[]; why
   { n: 1, hub: "Single-wall through a ceiling", heading: /connector pipe through a ceiling or wall/i, hubTerms: [/Connector pipe/, /framed ceiling/, /Class A/], why: [/living space only/i, /framing/i], right: [/Ceiling Support Box/, /DuraTech Chimney Pipe/, /Wall Thimble/] },
   { n: 2, hub: "Undersized flue", heading: /undersized flue/i, hubTerms: [/Smoke/, /creosote/i, /flue/], why: [/flue smaller than the appliance/i, /creosote/i, /smoke/i], right: [/manual sets the flue size/i, /make and model/i, /Appliance Adapter/] },
   { n: 3, hub: "No attic insulation shield", heading: /no attic insulation shield/i, hubTerms: [/insulation/i, /hot pipe/, /fire risk/, /draft/], why: [/insulation touching hot pipe/i, /fire risk/i, /draft/i], right: [/Attic Insulation Shield around the pipe/] },
-  { n: 4, hub: "Elbows without added height", heading: /elbows without added height/i, hubTerms: [/Extra turns/, /height/, /draft/, /spillage/], why: [/every turn slows the exhaust/i, /sluggish draft/i, /smoke spilling/i], right: [/add height when you add a turn/i, /Elbow Strap/] },
+  { n: 4, hub: "Elbows without added height", heading: /elbows without added height/i, hubTerms: [/Extra turns/, /height/, /draft/, /spillage/], why: [/every turn slows the exhaust/i, /sluggish draft/i, /smoke spilling/i], right: [/add height when you add a turn/i, /at least one Elbow Strap supporting each offset/i, /Elbow and Elbow Strap/] },
 ];
 const sectionBlocks = (n: number) => {
   const start = fails.body.findIndex((b) => b.style === "h2" && b.children[0].text.startsWith(`${n}. `));
@@ -313,22 +389,26 @@ for (const t of TOPICS) {
 
 // ---------- safety: connector pipe never passes through structure ----------
 // General check: a sentence naming connector pipe and a pass-through must carry a qualifier IN THE SAME CLAUSE as the
-// pass-through. Clauses split only at contrast words, so "X is the pass-through, and it carries chimney pipe, not
-// connector pipe" stays one clause, while "never goes through the ceiling but runs to the Wall Thimble" is two.
-const STRUCTURE_RE = /thimble|through (a|the) (wall|ceiling|floor|attic)|into a (ceiling|wall)/i;
-const QUALIFIER_RE = /\b(not|never|stops?|ends?|no)\b|rather than|instead of|without|what it looks like|concealed/i;
+// pass-through. Clauses split on contrast words, semicolons AND "and", so an unrelated negation before "and"
+// ("never goes through the ceiling and runs through the wall") never excuses an affirmative pass-through clause.
+const STRUCTURE_RE = /thimble|through (?:a|the) (?:(?:wall|ceiling|floor|attic)\s+or\s+)?(?:wall|ceiling|floor|attic)|into (?:a|the) (?:ceiling|wall|floor|attic)/i;
+const QUALIFIER_RE = /\b(not|never|stops?|ends?|no)\b|rather than|instead of|without|what it looks like|concealed|four mistakes\b/i;
+const STRUCTURE_CLAUSE_SPLIT = /\b(?:but|yet|however|then|while|although|and)\b|;/i;
+const CONNECTOR_RE = /connector pipe|stovepipe|DVL|DuraBlack/i;
+const EXCLUDES_CONNECTOR_RE = /\b(?:not|never)\s+(?:connector pipe|stovepipe)\b/i;
 function structureProblems(sentence: string): string[] {
-  if (!/connector pipe|stovepipe|DVL|DuraBlack/i.test(sentence)) return [];
-  return sentence.split(/\b(?:but|yet|however|then|while|although)\b/i).filter((c) => STRUCTURE_RE.test(c) && !QUALIFIER_RE.test(c)).map((c) => `unqualified pass-through clause: "${c.trim()}"`);
-}
-for (const post of pillar) {
-  const text = bodyText(post.body);
-  // Headings name the mistake ("1. Connector pipe through a ceiling or wall"); only body sentences are checked.
-  const cells = post.body.flatMap((b) => (b.table ? b.table.rows.map((r) => r[r.length - 1]) : []));
-  for (const sentence of [...post.body.filter((b) => b.style !== "h2" && b.style !== "h3" && !b.table).flatMap((b) => b.children.map((c) => c.text).join("").split(/(?<=[.!?])\s+/)), ...cells]) {
-    assert.deepEqual(structureProblems(sentence), [], `${post.slug}: sentence could read as connector pipe through structure`);
+  if (!CONNECTOR_RE.test(sentence)) return [];
+  const clauses = sentence.split(STRUCTURE_CLAUSE_SPLIT);
+  const out: string[] = [];
+  for (let i = 0; i < clauses.length; i++) {
+    const c = clauses[i];
+    if (!STRUCTURE_RE.test(c) || QUALIFIER_RE.test(c)) continue;
+    // Safe only when this clause describes a chimney-only part without naming connector pipe and a later clause
+    // explicitly excludes connector pipe ("a listed Wall Thimble is the pass-through, and it carries chimney pipe, not connector pipe").
+    const excludedLater = !CONNECTOR_RE.test(c) && clauses.slice(i + 1).some((next) => EXCLUDES_CONNECTOR_RE.test(next));
+    if (!excludedLater) out.push(`unqualified pass-through clause: "${c.trim()}"`);
   }
-  assert.ok(!/single-wall[^.]*\b(only|is fine|is allowed|is okay)\b[^.]*(wall|ceiling)/i.test(text), `${post.slug}: no permission for single-wall through structure`);
+  return out;
 }
 // Identification and the wall transition (DuraVent: black-painted DuraTech chimney pipe and stainless DuraBlack
 // connector pipe both exist; DuraTech catalog p. 15: on a wall route the chimney section projects into the room
@@ -338,13 +418,14 @@ for (const post of pillar) {
 // "black, not stainless" and "runs to the thimble, not the wall" must fail.
 const COLOR = "(?:black|silver|stainless|painted|galvanized|chrome|gr[ae]y|shiny)";
 const COLOR_RE = new RegExp(`\\b${COLOR}\\b`, "i");
-const WALL_RE = /\b(to|reaches|runs? to|up to) the (wall thimble|thimble|wall)\b|into the wall/i;
+const WALL_RE = /\b(?:to|reaches|runs? to|up to|into|through)\s+(?:a|the)\s+(?:(?:ceiling|floor)\s+or\s+)?(?:wall thimble|thimble|wall)\b/i;
 // A negation only exempts the clause it sits in, and only when it governs the verb that leads to the target:
-// "never runs to the wall" passes; "never goes through the ceiling but runs to the Wall Thimble" fails because
-// the clause that reaches the thimble ("runs to the Wall Thimble") carries no negation of its own.
+// "never runs to the wall" passes; "never goes through the ceiling and runs through the wall" fails because
+// the clause that reaches the wall ("runs through the wall") carries no negation of its own.
 const CLAUSE_SPLIT = /\b(?:but|yet|instead|however|then|and|while|although)\b|[,;:]/i;
 const WALL_NEGATED_BEFORE = /\b(?:never|does not|do not|doesn't|cannot|can't|must not)\s+(?:run|go|reach|enter|connect|pass)\w*\b[^,;]*$/i;
-/** True when this clause reaches the wall or thimble without a negation governing that verb. */
+const FAILURE_LABEL_RE = /^\s*(?:what it looks like:|four mistakes\b[^:]*:)/i;
+/** True when this clause reaches or penetrates the wall or thimble without a negation governing that verb. */
 function clauseReachesWall(clause: string): boolean {
   const m = WALL_RE.exec(clause);
   return m !== null && !WALL_NEGATED_BEFORE.test(clause.slice(0, m.index + m[0].length));
@@ -360,10 +441,49 @@ function identificationProblems(text: string, requireMarkings: boolean): string[
 function wallProblems(text: string, connectorWhereItGoes?: string): string[] {
   const out: string[] = [];
   for (const sentence of sentencesOf(text)) {
-    if (/connector pipe|stovepipe/i.test(sentence) && sentence.split(CLAUSE_SPLIT).some(clauseReachesWall)) out.push(`connector pipe described as reaching the wall or thimble: "${sentence}"`);
+    if (!CONNECTOR_RE.test(sentence)) continue;
+    // Failure-description leads ("What it looks like: ...", "Four mistakes ...: ...") name the mistake itself,
+    // unless a clause gives an affirmative instruction with an active verb ("runs/goes/passes through the wall").
+    const isFailureLead = FAILURE_LABEL_RE.test(sentence);
+    const badClause = sentence.split(CLAUSE_SPLIT).some((clause) => {
+      if (!clauseReachesWall(clause)) return false;
+      if (isFailureLead && !/\b(?:runs|goes|passes|enters|reaches|connects)\b/i.test(clause)) return false;
+      return true;
+    });
+    if (badClause) out.push(`connector pipe described as reaching or penetrating the wall or thimble: "${sentence}"`);
   }
   if (connectorWhereItGoes !== undefined && /thimble/i.test(connectorWhereItGoes)) out.push(`table sends connector pipe to the Wall Thimble: "${connectorWhereItGoes}"`);
   return out;
+}
+/** Validate EVERY data column of a table (not only the last column), binding each cell to its column header. */
+function tableSafetyProblems(table: PortableTable): string[] {
+  const out: string[] = [];
+  for (const row of table.rows) {
+    for (let col = 1; col < row.length; col++) {
+      const header = table.header[col] ?? "";
+      const labeled = header ? `${header}: ${row[col]}` : row[col];
+      for (const err of structureProblems(labeled)) out.push(`table[${row[0]}][${header}]: ${err}`);
+      for (const err of wallProblems(labeled)) out.push(`table[${row[0]}][${header}]: ${err}`);
+    }
+  }
+  return out;
+}
+const proseTextOf = (post: JournalPost) =>
+  post.body
+    .filter((b) => b.style !== "h2" && b.style !== "h3" && !b.table)
+    .map((b) => b.children.map((c) => c.text).join(""))
+    .join("\n\n");
+for (const post of pillar) {
+  const text = bodyText(post.body);
+  // Headings name the mistake ("1. Connector pipe through a ceiling or wall") or ask the FAQ question
+  // ("Can I use stovepipe through a wall or ceiling?"); every body prose sentence and EVERY table data column is checked.
+  for (const sentence of post.body.filter((b) => b.style !== "h2" && b.style !== "h3" && !b.table).flatMap((b) => b.children.map((c) => c.text).join("").split(/(?<=[.!?])\s+/))) {
+    assert.deepEqual(structureProblems(sentence), [], `${post.slug}: sentence could read as connector pipe through structure`);
+  }
+  for (const b of post.body) {
+    if (b.table) assert.deepEqual(tableSafetyProblems(b.table), [], `${post.slug}: table data column could read as connector pipe through structure`);
+  }
+  assert.ok(!/single-wall[^.]*\b(only|is fine|is allowed|is okay)\b[^.]*(wall|ceiling)/i.test(text), `${post.slug}: no permission for single-wall through structure`);
 }
 // Negative cases: the statements review round 3 found wrong must fail; the corrected ones must pass.
 assert.ok(identificationProblems("If it's a plain black pipe you can see in the room, it is connector pipe.", false).length > 0, "color-based connector test fails");
@@ -375,28 +495,70 @@ assert.ok(identificationProblems("If the pipe is black, not stainless, it is con
 assert.ok(wallProblems("Connector pipe runs to the Wall Thimble, not the wall.").length > 0, "thimble route with a negation in the sentence still fails");
 assert.ok(wallProblems("Connector pipe goes to the wall, never to the thimble.").length > 0, "wall route with a trailing negation still fails");
 assert.ok(wallProblems("Connector pipe then goes into the wall.").length > 0, "connector pipe into the wall fails");
-// Review B3 (Haiku, GPT-6.3): an unrelated negated verb must not exempt the affirmative instruction that follows it.
+// Review B1/B3 (Haiku, GPT-6.3): an unrelated negated verb must not exempt an affirmative instruction joined by "and", "but", etc.
 for (const bad of [
   "Connector pipe never goes through the ceiling but runs to the Wall Thimble.",
   "Connector pipe never goes through the ceiling and runs to the Wall Thimble.",
+  "Connector pipe never goes through the ceiling and runs through the wall.",
+  "Connector pipe never goes through the ceiling and passes through a wall.",
+  "Connector pipe never goes through the ceiling and runs through the Wall Thimble.",
   "Connector pipe never goes through the ceiling, then runs to the wall.",
   "Connector pipe does not get hot; it runs to the thimble.",
   "Stovepipe does not touch framing while it runs into the wall.",
 ]) {
-  assert.ok(wallProblems(bad).length > 0, `negation of another verb does not excuse: "${bad}"`);
+  assert.ok(wallProblems(bad).length > 0, `wallProblems rejects unrelated negation before affirmative wall/thimble clause: "${bad}"`);
 }
-for (const bad of ["Connector pipe never goes through the ceiling but runs to the Wall Thimble.", "Connector pipe never goes through the ceiling, then runs through the wall."]) {
-  assert.ok(structureProblems(bad).length > 0, `general connector check also rejects: "${bad}"`);
+for (const bad of [
+  "Connector pipe never goes through the ceiling but runs to the Wall Thimble.",
+  "Connector pipe never goes through the ceiling and runs through the wall.",
+  "Connector pipe never goes through the ceiling and runs to the Wall Thimble.",
+  "Connector pipe never goes through the ceiling, then runs through the wall.",
+  "Connector pipe never goes through the ceiling; it passes through the attic.",
+]) {
+  assert.ok(structureProblems(bad).length > 0, `structureProblems rejects unrelated negation before affirmative pass-through clause: "${bad}"`);
 }
-for (const good of ["Connector pipe never runs to the Wall Thimble.", "Connector pipe does not go into the wall.", "Connector pipe stops in the room and joins the projecting chimney section."]) {
-  assert.deepEqual(wallProblems(good), [], `still passes: "${good}"`);
+// Table non-last column negative tests: mutations in column 1 (Stovepipe) and column 2 (What right looks like) must fail.
+assert.ok(
+  tableSafetyProblems({
+    ...t,
+    rows: t.rows.map((r) => (r[0] === "Job" ? [r[0], "Runs through the wall to carry exhaust", r[2]] : r)),
+  }).length > 0,
+  "table safety check catches non-last column (Stovepipe) pass-through mutation",
+);
+assert.ok(
+  tableSafetyProblems({
+    ...t,
+    rows: t.rows.map((r) => (r[0] === "Where it goes" ? [r[0], "Never goes through the ceiling and runs through the wall", r[2]] : r)),
+  }).length > 0,
+  "table safety check catches non-last column unrelated-negation bypass",
+);
+assert.ok(
+  tableSafetyProblems({
+    ...ft,
+    rows: ft.rows.map((r, idx) => (idx === 0 ? [r[0], r[1], "Connector pipe runs through the wall to the thimble"] : r)),
+  }).length > 0,
+  "table safety check catches last column pass-through mutation",
+);
+for (const good of [
+  "Connector pipe never runs to the Wall Thimble.",
+  "Connector pipe does not go into the wall.",
+  "Connector pipe never goes through the ceiling and does not run through the wall.",
+  "Connector pipe stops in the room and joins the projecting chimney section.",
+]) {
+  assert.deepEqual(wallProblems(good), [], `wallProblems still passes: "${good}"`);
+  assert.deepEqual(structureProblems(good), [], `structureProblems still passes: "${good}"`);
 }
+assert.deepEqual(
+  structureProblems("On a wall route, a listed Wall Thimble is the pass-through, and it carries chimney pipe, not connector pipe."),
+  [],
+  "structureProblems still passes chimney-only Wall Thimble sentence",
+);
 assert.ok(wallProblems("", "In the room, from the stove to the Ceiling Support Box or the Wall Thimble").length > 0, "the old table cell fails");
 assert.deepEqual(wallProblems("Connector pipe stops in the room and joins the projecting chimney section. It never enters the wall.", t.rows.find((r) => r[0] === "Where it goes")![1]), [], "corrected wall wording passes");
 assert.deepEqual(identificationProblems(stoveText, true), [], "stovepipe article identifies pipe by markings and paperwork, never by color");
 assert.deepEqual(identificationProblems(failsText, false), [], "four-ways article never identifies pipe by color");
-assert.deepEqual(wallProblems(stoveText, t.rows.find((r) => r[0] === "Where it goes")![1]), [], "stovepipe article keeps connector pipe out of the wall and thimble");
-assert.deepEqual(wallProblems(failsText), [], "four-ways article keeps connector pipe out of the wall and thimble");
+assert.deepEqual(wallProblems(proseTextOf(stove), t.rows.find((r) => r[0] === "Where it goes")![1]), [], "stovepipe article keeps connector pipe out of the wall and thimble");
+assert.deepEqual(wallProblems(proseTextOf(fails)), [], "four-ways article keeps connector pipe out of the wall and thimble");
 assert.match(stoveText, /chimney section projects into the room past the wall\. Connector pipe stops in the room and joins the projecting chimney section\. It never enters the wall and does not go through the thimble\./, "the wall route says what projects and what joins it");
 assert.match(stoveText, /Do not go by color or finish/, "the article says not to identify pipe by color");
 assert.match(stoveText, /No\. Connector pipe is not made for concealed spaces\./);
