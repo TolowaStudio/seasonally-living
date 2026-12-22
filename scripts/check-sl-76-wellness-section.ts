@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { HOME, LINES } from "../src/content/pages.ts";
 import { SETTINGS } from "../src/content/settings.ts";
 import { HERO_ART } from "../src/content/heroes.ts";
-import { heroSrc, pickHero } from "../src/lib/hero-src.ts";
+import { heroDeliveryUrl, pickHero } from "../src/lib/hero-src.ts";
 import { mergeContent } from "../src/lib/merge.ts";
 import {
   applySl76ToHome,
@@ -97,10 +97,14 @@ assert.ok(!/aurora/i.test(patchedHomeSaunas?.body ?? ""), "merged home saunas bo
 assert.ok(existsSync(join(root, "src/app/saunas/page.tsx")), "/saunas route exists");
 
 const saunaArt = HERO_ART["/saunas"];
-assert.equal(saunaArt?.image, "/hero/saunas", "HERO_ART /saunas must use slug saunas (coded hero wins over content)");
+assert.equal(saunaArt?.image, "seasonally-living/hero/saunas", "HERO_ART /saunas must use slug saunas (coded hero wins over content)");
 assert.match(saunaArt?.alt ?? "", /Solara/i, "HERO_ART /saunas alt must describe Solara");
 const served = pickHero(saunaArt, saunasDefault?.hero.image, saunasDefault?.hero.alt, "center");
-assert.ok(served.wide === "/hero/saunas" && !served.wide.includes("hearth-supplies"), "served hero path");
-assert.ok(existsSync(join(root, "public", heroSrc("/hero/saunas", 1290).slice(1))), "public/hero/saunas-1290.webp must exist");
+assert.ok(served.wide === "seasonally-living/hero/saunas" && !served.wide.includes("hearth-supplies"), "served hero path");
+const saunasHeroHead = await fetch(heroDeliveryUrl("seasonally-living/hero/saunas", 1440), {
+  method: "HEAD",
+  signal: AbortSignal.timeout(30_000),
+});
+assert.equal(saunasHeroHead.status, 200, "Cloudinary saunas hero must deliver at 1440px");
 
 console.log("ok: SL-76 wellness nav, Solara sauna line, home card, merge overlay, cinematic hero");

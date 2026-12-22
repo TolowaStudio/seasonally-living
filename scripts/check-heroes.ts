@@ -1,23 +1,29 @@
-// Acceptance checks for the cinematic heroes (TS-5055).
+// Acceptance checks for the cinematic heroes (TS-5055, SL-59).
 // Run: node --experimental-strip-types scripts/check-heroes.ts
 //  1. Every main route opens on coded hero art, with a desktop and a phone frame.
-//  2. Every width the loader can ask for exists in public/hero/ (no broken hero on any screen size).
+//  2. Every hero frame resolves on Cloudinary (no broken hero at 390px or 1440px).
 //  3. Coded art wins over the page's own (Sanity) image.
 //  4. No desert / red-rock / Southwest wording in alt text or prompts, and the prompts forbid it.
 //  5. Every shipped frame has a prompt in scripts/generate-heroes.mjs, so the art is reproducible.
 //  6. The coded homepage copy follows the claims rules (scripts/claims.ts).
 //  7. Fade-in (.reveal) content ends up visible.
-//  8. Hero behaviour the PR promises: phone crop served, header clear over every hero, zoom off under reduced motion, art within budget.
+//  8. Hero behaviour the PR promises: phone crop served, header clear over every hero, zoom off under reduced motion, no local WebP bulk in public/hero/.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AREA_ART, HERO_ART, HOME_DOORS, HOME_HERO, opensOnPhoto } from "../src/content/heroes.ts";
-import { HERO_WIDTHS, PHONE_MAX, heroSrc, pickHero } from "../src/lib/hero-src.ts";
+import { heroDeliveryUrl, pickHero } from "../src/lib/hero-src.ts";
 import { violations } from "./claims.ts";
 
+const HERO_PREFIX = "seasonally-living/hero/";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
+
+async function headOk(url: string) {
+  const res = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(30_000) });
+  assert.equal(res.status, 200, `HEAD ${url} -> ${res.status}`);
+}
 
 // 1. Routes Jake named, and the file that renders each one's hero.
 const ROUTES: Record<string, string> = {
@@ -49,20 +55,21 @@ for (const [path, file] of Object.entries(ROUTES)) {
 }
 assert.match(read("src/app/areas/[town]/page.tsx"), /art=\{AREA_ART\}/, "area pages must use AREA_ART");
 
-// 2. Files on disk for every width the loader can request.
+// 2. Cloudinary delivery for representative widths (acceptance: 390 and 1440 viewports).
 const frames = new Set<string>();
 for (const a of [...Object.values(HERO_ART), AREA_ART]) {
   assert.ok(a.image && a.phone, `${a.image}: needs a desktop and a phone frame`);
+  assert.match(a.image, /^seasonally-living\/hero\//, `${a.image}: hero still image must be a Cloudinary ID`);
+  assert.match(a.phone, /^seasonally-living\/hero\//, `${a.phone}: hero phone frame must be a Cloudinary ID`);
   frames.add(a.image).add(a.phone);
 }
 for (const f of frames) {
-  for (const w of [1, ...HERO_WIDTHS, 4000]) {
-    const out = heroSrc(f, w);
-    assert.ok(existsSync(join(root, "public", out)), `missing ${out} (asked for ${w}px)`);
+  const widths = f.endsWith("-phone") ? [390, 640] : [960, 1440];
+  for (const w of widths) {
+    await headOk(heroDeliveryUrl(f, w));
   }
 }
-assert.equal(heroSrc("/hero/x-phone", 3000), `/hero/x-phone-${PHONE_MAX}.webp`, "phone frames cap at their source width");
-assert.equal(heroSrc("/hero/x", 1000), "/hero/x-1290.webp", "smallest width that covers the request");
+assert.equal(heroDeliveryUrl("seasonally-living/hero/x-phone", 3000).includes("w_3000"), true, "Cloudinary scales phone frames on demand");
 
 // 3. Coded art wins over the page image; pages without art keep theirs.
 const art = HERO_ART["/hot-tubs"];
@@ -85,18 +92,17 @@ for (const s of scenes) assert.doesNotMatch(s.replace(/not red, orange or pink|n
 const OFFICIAL_MANUFACTURER_HERO_SLUGS = new Set(["saunas"]);
 const slugs = new Set([...gen.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]));
 for (const f of frames) {
-  const slug = f.replace(/^\/hero\//, "").replace(/-phone$/, "");
+  const slug = f.replace(new RegExp(`^${HERO_PREFIX}`), "").replace(/-phone$/, "");
   if (OFFICIAL_MANUFACTURER_HERO_SLUGS.has(slug)) continue;
   assert.ok(slugs.has(slug), `${f}: no prompt for "${slug}" in generate-heroes.mjs`);
 }
-assert.equal(HERO_ART["/saunas"].image, "/hero/saunas", "/saunas must use its own hero slug, not hearth-supplies");
+assert.equal(HERO_ART["/saunas"].image, `${HERO_PREFIX}saunas`, "/saunas must use its own hero slug, not hearth-supplies");
 assert.match(HERO_ART["/saunas"].alt, /Solara/i, "/saunas hero alt must describe the Solara sauna");
 
 // 6. Coded homepage copy follows the claims rules.
 const copy = [HOME_HERO.kicker, HOME_HERO.title.before, HOME_HERO.title.emphasis, HOME_HERO.lead, ...HOME_DOORS.flatMap((d) => [d.title, d.body])];
 for (const line of copy) assert.deepEqual(violations(line), [], `claims: ${line}`);
 assert.doesNotMatch(HOME_HERO.lead, /servic/i, "hot tub service is referred out; the hero mustn't claim servicing");
-
 
 // 7. Fade-in content becomes visible: the "in" rule must beat the html.js hiding rule (blank /fireplaces grids, 2026-12-02).
 const css = read("src/app/globals.css");
@@ -110,7 +116,9 @@ for (const path of [...Object.keys(ROUTES), "/areas/chelan", "/fireplaces/stuv"]
 assert.ok(!opensOnPhoto("/privacy") && !opensOnPhoto("/fireplaces/stuv/extra"), "pages without a hero keep the solid header");
 assert.match(css, /prefers-reduced-motion[^{]*\{\s*\.cine-media\s*\{\s*animation:\s*none/, "the hero zoom must be off under prefers-reduced-motion");
 const heroDir = join(root, "public/hero");
-const heroBytes = readdirSync(heroDir).reduce((n, f) => n + statSync(join(heroDir, f)).size, 0);
-assert.ok(heroBytes <= 18 * 1024 * 1024, `public/hero is ${(heroBytes / 1048576).toFixed(1)} MB; keep hero art under 18 MB`);
+assert.ok(existsSync(heroDir), "public/hero/video must remain for SL-134 living loops");
+const localWebps = readdirSync(heroDir).filter((f) => f.endsWith(".webp"));
+assert.deepEqual(localWebps, [], `public/hero must not ship WebP stills after SL-59; found: ${localWebps.slice(0, 5).join(", ")}`);
+assert.match(read("src/content/heroes.ts"), /const H = "seasonally-living\/hero\/"/, "heroes.ts must point stills at Cloudinary, not /hero/");
 
-console.log(`check-heroes: ${Object.keys(ROUTES).length} routes, ${frames.size} frames, all widths present, fade-ins visible, ${(heroBytes / 1048576).toFixed(1)} MB; ok`);
+console.log(`check-heroes: ${Object.keys(ROUTES).length} routes, ${frames.size} Cloudinary frames, 390/1440 delivery ok, video dir kept; ok`);

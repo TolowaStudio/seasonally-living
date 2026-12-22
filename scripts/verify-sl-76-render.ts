@@ -1,14 +1,13 @@
 // Quick render verification: content payloads + the cinematic hero the /saunas page actually serves (HERO_ART wins).
 // Run: node --experimental-strip-types scripts/verify-sl-76-render.ts
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { HOME, LINES } from "../src/content/pages.ts";
 import { SETTINGS } from "../src/content/settings.ts";
 import { HERO_ART } from "../src/content/heroes.ts";
 import { mergeContent } from "../src/lib/merge.ts";
-import { HERO_WIDTHS, PHONE_MAX, heroSrc, pickHero } from "../src/lib/hero-src.ts";
+import { heroDeliveryUrl, pickHero } from "../src/lib/hero-src.ts";
 import {
   applySl76ToHome,
   applySl76ToSaunasPage,
@@ -37,30 +36,30 @@ assert.ok(!pageMentionsAurora(saunas));
 // Coded cinematic hero (what PageHero serves via pickHero — wins over content image).
 const art = HERO_ART["/saunas"];
 assert.ok(art, "/saunas must have HERO_ART");
-const slug = art.image.replace(/^\/hero\//, "");
+const slug = art.image.replace(/^seasonally-living\/hero\//, "");
 assert.equal(slug, "saunas", "HERO_ART slug must be saunas, not hearth-supplies");
 assert.match(art.alt, /Solara/i, "served hero alt must name the Solara sauna");
 
 const picked = pickHero(art, saunas.hero.image, saunas.hero.alt, saunas.hero.position ?? "center");
-assert.equal(picked.wide, "/hero/saunas", "pickHero wide path must be local saunas art");
-assert.equal(picked.phone, "/hero/saunas-phone", "pickHero phone path must be local saunas-phone art");
+assert.equal(picked.wide, "seasonally-living/hero/saunas", "pickHero wide path must be Cloudinary saunas art");
+assert.equal(picked.phone, "seasonally-living/hero/saunas-phone", "pickHero phone path must be Cloudinary saunas-phone art");
 assert.equal(picked.label, art.alt);
 assert.ok(!picked.wide!.includes("hearth-supplies"), "served wide hero must not be hearth-supplies");
 
 for (const base of [art.image, art.phone]) {
-  const widths = base.endsWith("-phone") ? HERO_WIDTHS.filter((w) => w <= PHONE_MAX) : HERO_WIDTHS;
-  for (const w of widths) {
-    const rel = heroSrc(base, w).replace(/^\//, "");
-    assert.ok(existsSync(join(root, "public", rel)), `missing hero file public/${rel}`);
+  for (const w of base.endsWith("-phone") ? [390, 640] : [1440]) {
+    const url = heroDeliveryUrl(base, w);
+    const res = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(30_000) });
+    assert.equal(res.status, 200, `missing Cloudinary hero ${base} at ${w}px (${res.status})`);
   }
 }
 
-// Simulated hero markup paths (same heroSrc URLs PageHero / next/image loader emits).
+// Simulated hero markup paths (same delivery URLs PageHero / next/image loader emits).
 const simulatedHtml = [
-  `<source media="(max-width: 760px)" srcset="${heroSrc(picked.phone!, 640)} 640w" />`,
-  `<img src="${heroSrc(picked.wide!, 1290)}" alt="${picked.label}" />`,
+  `<source media="(max-width: 760px)" srcset="${heroDeliveryUrl(picked.phone!, 640)} 640w" />`,
+  `<img src="${heroDeliveryUrl(picked.wide!, 1290)}" alt="${picked.label}" />`,
 ].join("\n");
-assert.match(simulatedHtml, /\/hero\/saunas-/, "rendered hero HTML must reference /hero/saunas-");
+assert.match(simulatedHtml, /seasonally-living\/hero\/saunas/, "rendered hero HTML must reference seasonally-living/hero/saunas");
 assert.ok(!/\/hero\/hearth-supplies/.test(simulatedHtml), "rendered /saunas hero must not reference hearth-supplies");
 
 console.log("ok: SL-76 render verify (content + HERO_ART /saunas, simulated HTML below)");

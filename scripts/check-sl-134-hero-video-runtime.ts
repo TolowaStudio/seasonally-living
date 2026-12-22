@@ -75,11 +75,11 @@ async function reset(r: { root: { unmount(): void }; host: HTMLElement }) {
 
 // 1. Server HTML: the still only. HeroVideo renders nothing; PageHero with a video still ships its <img> and no <video>.
 assert.equal(renderToStaticMarkup(React.createElement(HeroVideo, { video: VIDEO })), "", "HeroVideo must render nothing on the server");
-const ssr = renderToStaticMarkup(React.createElement(PageHero, { kicker: "k", title: "t", art: { image: "/hero/home", phone: "/hero/home-phone", alt: "Still alt", video: VIDEO } }));
+const ssr = renderToStaticMarkup(React.createElement(PageHero, { kicker: "k", title: "t", art: { image: "seasonally-living/hero/home", phone: "seasonally-living/hero/home-phone", alt: "Still alt", video: VIDEO } }));
 assert.match(ssr, /<img[^>]*class="cine-img"/, "server HTML must carry the still");
 assert.match(ssr, /alt="Still alt"/);
 assert.doesNotMatch(ssr, /<video|<source[^>]*\.(webm|mp4)/, "server HTML must not carry the loop");
-const ssrNoVideo = renderToStaticMarkup(React.createElement(PageHero, { kicker: "k", title: "t", art: { image: "/hero/home", phone: "/hero/home-phone", alt: "Still alt" } }));
+const ssrNoVideo = renderToStaticMarkup(React.createElement(PageHero, { kicker: "k", title: "t", art: { image: "seasonally-living/hero/home", phone: "seasonally-living/hero/home-phone", alt: "Still alt" } }));
 assert.equal(ssr, ssrNoVideo, "a video must not change the server HTML at all");
 
 // 2. Waits for load, then loads the desktop cut, reveals only once playing, plays and pauses with visibility.

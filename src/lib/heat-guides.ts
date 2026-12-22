@@ -1,6 +1,6 @@
 // JSON-LD for the Pillar 3 heat guides (SL-115): Article + FAQPage, built from src/content/heat-guides.ts. Pure, no I/O.
 import { HEAT_GUIDES_PATH, type HeatGuide } from "@/content/heat-guides";
-import { absoluteUrl, faqJsonLd } from "@/lib/seo";
+import { absoluteUrl, cloudinaryUrl, faqJsonLd } from "@/lib/seo";
 
 export const heatGuidePath = (slug: string) => `${HEAT_GUIDES_PATH}/${slug}`;
 
@@ -14,7 +14,7 @@ export function heatGuideArticleJsonLd(g: HeatGuide, publisher: { name: string; 
     datePublished: g.published,
     dateModified: g.modified,
     mainEntityOfPage: absoluteUrl(heatGuidePath(g.slug)),
-    image: [absoluteUrl("/hero/fireplaces-1600.webp")],
+    image: [cloudinaryUrl("seasonally-living/hero/fireplaces", "f_auto,q_auto,w_1600")],
     author: org,
     publisher: org,
   };
