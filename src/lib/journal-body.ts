@@ -1,5 +1,5 @@
-// Pure body helpers for the journal (feed HTML, plain text, reading time). No value imports, so plain-node
-// checks can load them (scripts/check-sl-87-pillar-1.ts runs them for real). Re-exported by src/lib/journal.ts.
+// Pure body helpers for the journal (feed HTML, plain text, reading time). Imports only types and the pure ./faq-jsonld.ts helper (explicit .ts
+// extensions), so plain-node checks can load them (scripts/check-sl-87-pillar-1.ts runs them for real). Re-exported by src/lib/journal.ts.
 import type { PortableBlock } from "../content/journal.ts";
 import { faqJsonLd } from "./faq-jsonld.ts";
 
