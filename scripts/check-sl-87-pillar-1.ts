@@ -208,7 +208,7 @@ const sentencesOf = (text: string) => text.split(/\n+/).flatMap((line) => line.s
 function listingProblems(text: string): string[] {
   const out: string[] = [];
   for (const sentence of sentencesOf(text)) {
-    const clean = sentence.replace(/^What right looks like: .*?\bheight\. /, "").trim();
+    const clean = sentence.trim();
     if (UNIT.test(sentence) && !APPROVED_MEASUREMENT_SENTENCES.includes(clean)) out.push(`measurement outside its reviewed sentence: "${sentence}"`);
   }
   if (/\banything within\b/i.test(text)) out.push('3-2-10 must say "any part of the building", not "anything"');
@@ -234,7 +234,8 @@ type ManufacturerClaim = {
   articles: string[];
   claim: string;
   source: string;
-  mustMatch: string[];
+  mustMatch?: string[];
+  mustMatchByArticle?: Record<string, string[]>;
   mustNotMatch?: string[];
   humanConfirmed: boolean;
 };
@@ -275,14 +276,14 @@ function manufacturerClaimProblems(claims: ManufacturerClaim[], bySlugText: Reco
   for (const c of claims) {
     if (!c.id || !c.claim || !c.source) out.push(`incomplete manufacturer claim metadata: ${JSON.stringify(c)}`);
     if (!Array.isArray(c.articles) || c.articles.length === 0) out.push(`claim ${c.id} has no target articles`);
-    if (!Array.isArray(c.mustMatch) || c.mustMatch.length === 0) out.push(`claim ${c.id} has no mustMatch assertions`);
+    if (!(c.mustMatch?.length || Object.values(c.mustMatchByArticle ?? {}).some((a) => a.length))) out.push(`claim ${c.id} has no mustMatch assertions`);
     for (const slug of c.articles ?? []) {
       const text = bySlugText[slug];
       if (text === undefined) {
         out.push(`claim ${c.id} references unknown article "${slug}"`);
         continue;
       }
-      for (const pat of c.mustMatch ?? []) {
+      for (const pat of [...(c.mustMatch ?? []), ...(c.mustMatchByArticle?.[slug] ?? [])]) {
         if (!new RegExp(pat, "i").test(text)) out.push(`claim ${c.id} (${slug}) missing expected pattern /${pat}/i`);
       }
       for (const pat of c.mustNotMatch ?? []) {
@@ -322,6 +323,24 @@ assert.ok(
   }).length > 0,
   "contradicting no-mixing-brands fails manufacturer claim check",
 );
+// One mutation per claim in each target article: the claim sentence is removed or contradicted and the check must fail.
+const claimMutations: Array<[claimId: string, slug: string, from: RegExp, to: string]> = [
+  ["connector-living-space-only", PILLAR_1_STOVEPIPE_SLUG, /listed for open living space only/gi, "listed for walls and ceilings"],
+  ["connector-living-space-only", PILLAR_1_FAILS_SLUG, /listed for open living space only/gi, "listed for walls and ceilings"],
+  ["wall-thimble-chimney-only", PILLAR_1_STOVEPIPE_SLUG, /pass-through for insulated chimney pipe/gi, "pass-through for connector pipe"],
+  ["wall-thimble-chimney-only", PILLAR_1_STOVEPIPE_SLUG, /never enters the wall and does not go through the thimble/gi, "enters the wall through the thimble"],
+  ["wall-thimble-chimney-only", PILLAR_1_FAILS_SLUG, /it carries chimney pipe, not connector pipe/gi, "it carries connector pipe"],
+  ["wall-thimble-chimney-only", PILLAR_1_FAILS_SLUG, /is the pass-through, and it carries chimney pipe, not connector pipe/gi, "is the pass-through, and it carries connector pipe"],
+  ["attic-insulation-shield", PILLAR_1_STOVEPIPE_SLUG, /An Attic Insulation Shield keeps insulation off the hot pipe/gi, "Insulation can rest on the hot pipe"],
+  ["attic-insulation-shield", PILLAR_1_FAILS_SLUG, /an Attic Insulation Shield around the pipe so the insulation stays on the house/gi, "nothing around the pipe"],
+];
+for (const [id, slug, from, to] of claimMutations) {
+  const orig = textsBySlug[slug];
+  const mutated = orig.replace(from, to);
+  assert.notEqual(mutated, orig, `mutation for ${id} in ${slug} changed the copy`);
+  const problems = manufacturerClaimProblems(excerpts.manufacturerClaims, { ...textsBySlug, [slug]: mutated });
+  assert.ok(problems.some((p) => p.includes(`claim ${id} (${slug})`)), `${id} fails in ${slug} when its claim sentence is removed or contradicted`);
+}
 if (excerpts.manufacturerClaims.some((c) => !c.humanConfirmed)) for (const post of pillar) assert.equal(post.status, "draft", `${post.slug} stays a draft until a person confirms every manufacturer claim`);
 assert.ok(/\bany portion of a building\b/.test(src3210.referenceText) && !/anything/.test(approved), "source says a building portion, never 'anything'");
 
