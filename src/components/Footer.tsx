@@ -6,19 +6,7 @@ import CookieSettingsLink from "./CookieSettingsLink";
 import { addressOf, mapsUrlOf } from "@/lib/site";
 import type { AreaContent } from "@/content/areas";
 import type { SiteSettings } from "@/content/types";
-
-const SOCIAL_HOSTS: Record<string, string> = { facebook: "facebook.com", instagram: "instagram.com" };
-
-function onPlatform(name: string, url: string) {
-  try {
-    const u = new URL(url);
-    const h = u.hostname.toLowerCase();
-    const host = SOCIAL_HOSTS[name];
-    return u.protocol === "https:" && (h === host || h === "www." + host);
-  } catch {
-    return false;
-  }
-}
+import { onPlatform } from "@/lib/social";
 
 export function socialLinksOf(s: SiteSettings) {
   return [

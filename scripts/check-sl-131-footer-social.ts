@@ -68,4 +68,19 @@ for (const [k, host] of [["facebookUrl", "facebook.com"], ["instagramUrl", "inst
     assert.ok(h === host || h.endsWith("." + host), `${k} is on ${host}`);
   }
 }
+// Studio schema parity: editors can set both URLs.
+const schema = readFileSync(new URL("../studio/schemas.ts", import.meta.url), "utf8");
+assert.match(schema, /str\("facebookUrl"/, "studio has facebookUrl");
+assert.match(schema, /str\("instagramUrl"/, "studio has instagramUrl");
+
+// Strict rule shared with the footer: https + apex/www only.
+for (const bad of ["http://www.instagram.com/x", "https://m.instagram.com/x", "https://evil.instagram.com/x"])
+  assert.deepEqual(Footer.socialLinksOf({ ...SETTINGS, facebookUrl: "", instagramUrl: bad }), [], `rejects ${bad}`);
+
+// JSON-LD sameAs includes both, deduplicated, and drops invalid hosts.
+const { localBusinessJsonLd } = await import("../src/lib/seo.ts");
+const ld = localBusinessJsonLd({ ...SETTINGS, facebookUrl: FB, instagramUrl: IG, sameAs: [FB, "https://yelp.com/biz/x"] } as never) as { sameAs?: string[] };
+assert.deepEqual(ld.sameAs, [FB, "https://yelp.com/biz/x", IG], "sameAs has fb+ig once each");
+const ld2 = localBusinessJsonLd({ ...SETTINGS, facebookUrl: "", instagramUrl: "http://instagram.com/x", sameAs: [] } as never) as { sameAs?: string[] };
+assert.equal(ld2.sameAs, undefined, "invalid instagram excluded from sameAs");
 console.log("check-sl-131-footer-social: ok");
