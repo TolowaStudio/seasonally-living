@@ -2,8 +2,8 @@
 //
 // Set in code on purpose: Sanity page documents carry older hero images (some of them stock shot far from
 // central Washington), and this art must win over them until a Studio field takes it over.
-// Most frames were generated with scripts/generate-heroes.mjs (prompts in that file) and ship in public/hero/,
-// sized by scripts/hero-sizes.mjs. The /saunas frames use official Cal Saunas manufacturer photos (same pipeline,
+// Most frames were generated with scripts/generate-heroes.mjs (prompts in that file) and are hosted on Cloudinary
+// as seasonally-living/hero/<slug>. The /saunas frames use official Cal Saunas manufacturer photos (same pipeline,
 // no AI). They show the kind of home and evening we want to invite people into; alt text never presents generated
 // art as a real customer's home or a real install.
 
@@ -23,7 +23,7 @@ export type HeroArt = {
   video?: string;
 };
 
-const H = "/hero/";
+const H = "seasonally-living/hero/";
 const V = "/hero/video/"; // living loops (SL-134), written by scripts/hero-videos.sh
 const art = (slug: string, alt: string, position?: string, phonePosition?: string, video?: string): HeroArt => ({
   image: H + slug,
