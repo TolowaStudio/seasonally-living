@@ -94,7 +94,7 @@ export function localBusinessJsonLd(s: SiteSettings, image?: string) {
     onPlatform("facebook", s.facebookUrl?.trim() ?? "") ? s.facebookUrl!.trim() : "",
     onPlatform("instagram", s.instagramUrl?.trim() ?? "") ? s.instagramUrl!.trim() : "",
   ];
-  const sameAs = [...new Set([...(s.sameAs ?? []), ...social].filter((u): u is string => !!u && /^https?:\/\//.test(u)))];
+  const sameAs = [...new Set([...(s.sameAs ?? []).filter((u): u is string => !!u && /^https?:\/\//i.test(u)), ...social.filter(Boolean)])];
   return {
     "@context": "https://schema.org",
     "@type": ["HomeAndConstructionBusiness", "Store"],
