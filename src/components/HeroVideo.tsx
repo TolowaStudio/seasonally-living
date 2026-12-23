@@ -28,7 +28,6 @@ export default function HeroVideo({ video, position, phonePosition }: { video: H
   const [host, setHost] = useState<Element | null>(null);
   const ref = useRef<HTMLVideoElement>(null);
   const pausedRef = useRef(false);
-  const visibleRef = useRef(false);
 
   useEffect(() => {
     // The visitor's earlier choice is known before any loop can start playing.
@@ -67,30 +66,30 @@ export default function HeroVideo({ video, position, phonePosition }: { video: H
     if (!el || !cut) return;
     setHost(el.closest(".cine-hero"));
     const io = new IntersectionObserver(([e]) => {
-      visibleRef.current = e.isIntersecting;
       // A rejected play() leaves the loop transparent, so the still simply stays in view.
-      if (e.isIntersecting && !pausedRef.current) el.play()?.catch?.(() => {});
-      else el.pause();
+      if (e.isIntersecting && !pausedRef.current) {
+        el.play()?.catch?.(() => { setPlayingCut(null); });
+      } else el.pause();
     }, { threshold: 0.05 });
     io.observe(el);
     return () => { io.disconnect(); el.pause(); };
   }, [cut]);
 
   const toggle = () => {
-    const next = !pausedRef.current;
-    pausedRef.current = next;
-    setPaused(next);
     const el = ref.current;
     if (!el) return;
-    if (next) {
-      writePaused(true);
-      el.pause();
-    } else {
+    if (pausedRef.current) {
+      // Keep the mounted control and Play label until the playing event (focus must not jump).
       el.play()?.then(() => writePaused(false))?.catch?.(() => {
         pausedRef.current = true;
         writePaused(true);
         setPaused(true);
       });
+    } else {
+      pausedRef.current = true;
+      writePaused(true);
+      setPaused(true);
+      el.pause();
     }
   };
 
@@ -126,7 +125,11 @@ export default function HeroVideo({ video, position, phonePosition }: { video: H
       disablePictureInPicture
       aria-hidden="true"
       tabIndex={-1}
-      onPlaying={() => setPlayingCut(cut)}
+      onPlaying={() => {
+        setPlayingCut(cut);
+        pausedRef.current = false;
+        setPaused(false);
+      }}
     >
       {heroVideoSources(video, cut === "phone").map((s) => <source key={s.src} src={s.src} type={s.type} />)}
     </video>

@@ -234,11 +234,18 @@ const startPlaying = async () => { await act(() => ioCb!([{ isIntersecting: true
   assert.deepEqual(srcs(), [`${VIDEO}-phone.webm`, `${VIDEO}-phone.mp4`]);
   await act(() => ioCb!([{ isIntersecting: true }]));
   assert.equal(plays, p1, "breakpoint swap does not resume a paused loop");
-  assert.equal(btn()!.getAttribute("aria-label"), "Play background video", "paused button survives the cut swap");
+  const bAfterSwap = btn()!;
+  assert.equal(bAfterSwap.getAttribute("aria-label"), "Play background video", "paused button survives the cut swap");
+  bAfterSwap.focus();
+  assert.equal(w.document.activeElement, bAfterSwap, "focus kept on button after paused breakpoint swap");
   // Play again.
-  await act(() => { btn()!.click(); });
+  await act(() => { bAfterSwap.click(); });
+  assert.equal(btn(), bAfterSwap, "same button through successful Play attempt");
+  assert.equal(w.document.activeElement, bAfterSwap, "focus stays on button during Play attempt");
   assert.equal(plays, p1 + 1, "Play resumes");
   await act(() => { videoEl()!.dispatchEvent(new w.Event("playing")); });
+  assert.equal(btn(), bAfterSwap, "same button after playback starts");
+  assert.equal(w.document.activeElement, bAfterSwap, "focus stays on button after playback starts");
   assert.equal(btn()!.getAttribute("aria-label"), "Pause background video");
   assert.equal(w.sessionStorage.getItem("sl-hero-video-paused"), null);
   await reset(r);
@@ -251,8 +258,17 @@ const startPlaying = async () => { await act(() => ioCb!([{ isIntersecting: true
   const p0 = plays;
   await act(() => ioCb!([{ isIntersecting: true }]));
   assert.equal(plays, p0, "remounted loop stays paused");
-  assert.equal(btn()?.getAttribute("aria-label"), "Play background video");
-  assert.equal(btn()?.getAttribute("aria-pressed"), "true");
+  const bRemount = btn()!;
+  assert.equal(bRemount.getAttribute("aria-label"), "Play background video");
+  assert.equal(bRemount.getAttribute("aria-pressed"), "true");
+  bRemount.focus();
+  await act(() => { bRemount.click(); });
+  assert.equal(plays, p0 + 1, "stored pause: Play calls play()");
+  assert.equal(btn(), bRemount, "same button through stored-pause Play attempt");
+  assert.equal(w.document.activeElement, bRemount, "focus stays on button through stored-pause Play attempt");
+  await act(() => { videoEl()!.dispatchEvent(new w.Event("playing")); });
+  assert.equal(btn(), bRemount, "same button after stored-pause resume plays");
+  assert.equal(w.document.activeElement, bRemount, "focus stays on button after stored-pause resume");
   await reset(r);
 }
 for (const [label, set] of [["reduced motion", () => { mq(REDUCE).matches = true; }], ["Save-Data", () => { conn.saveData = true; }]] as const) {
@@ -282,12 +298,34 @@ for (const [label, set] of [["reduced motion", () => { mq(REDUCE).matches = true
   w.sessionStorage.setItem("sl-hero-video-paused", "1");
   const r = await mount();
   await load();
+  const bReject = btn()!;
+  bReject.focus();
   rejectPlay = true;
-  await act(() => { btn()!.click(); });
+  await act(() => { bReject.click(); });
   await tick();
+  assert.equal(btn(), bReject, "same button after rejected Play click");
+  assert.equal(w.document.activeElement, bReject, "focus stays on button after rejected Play click");
   assert.equal(btn()!.getAttribute("aria-label"), "Play background video", "rejected play() keeps the Play label");
   assert.equal(btn()!.getAttribute("aria-pressed"), "true");
   assert.equal(w.sessionStorage.getItem("sl-hero-video-paused"), "1", "rejected play() keeps session pause");
+  rejectPlay = false;
+  await reset(r);
+}
+{
+  // After the loop was playing, scroll back with play() rejected: never a Pause label on a stopped video.
+  const r = await mount();
+  await load();
+  await startPlaying();
+  assert.equal(btn()!.getAttribute("aria-label"), "Pause background video");
+  await act(() => ioCb!([{ isIntersecting: false }]));
+  rejectPlay = true;
+  await act(async () => {
+    ioCb!([{ isIntersecting: true }]);
+    await new Promise((r) => setTimeout(r, 5));
+  });
+  const bIo = btn();
+  assert.ok(!bIo || bIo.getAttribute("aria-label") === "Play background video", "observer reject: no Pause label on stopped video");
+  assert.doesNotMatch(videoEl()!.className, /is-playing/, "observer reject: loop not shown as playing");
   rejectPlay = false;
   await reset(r);
 }
