@@ -287,6 +287,7 @@ for (const [label, set] of [["reduced motion", () => { mq(REDUCE).matches = true
   await tick();
   assert.equal(btn()!.getAttribute("aria-label"), "Play background video", "rejected play() keeps the Play label");
   assert.equal(btn()!.getAttribute("aria-pressed"), "true");
+  assert.equal(w.sessionStorage.getItem("sl-hero-video-paused"), "1", "rejected play() keeps session pause");
   rejectPlay = false;
   await reset(r);
 }

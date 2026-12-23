@@ -79,12 +79,19 @@ export default function HeroVideo({ video, position, phonePosition }: { video: H
   const toggle = () => {
     const next = !pausedRef.current;
     pausedRef.current = next;
-    writePaused(next);
     setPaused(next);
     const el = ref.current;
     if (!el) return;
-    if (next) el.pause();
-    else el.play()?.catch?.(() => { pausedRef.current = true; setPaused(true); });
+    if (next) {
+      writePaused(true);
+      el.pause();
+    } else {
+      el.play()?.then(() => writePaused(false))?.catch?.(() => {
+        pausedRef.current = true;
+        writePaused(true);
+        setPaused(true);
+      });
+    }
   };
 
   if (!cut) return null;
