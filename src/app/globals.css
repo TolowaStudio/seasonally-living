@@ -877,6 +877,14 @@ html.js .reveal.in, .reveal.in { opacity: 1; transform: none; }
 .cine-media .cine-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
 .cine-media .cine-video.is-playing { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .cine-media .cine-video { display: none; } }
+/* Pause/play for the loop (SL-133, WCAG 2.2.2): fixed 44px box under the header, top right, clear of the CTAs below. */
+.cine-pause {
+  position: absolute; z-index: 2; top: calc(var(--nav-h) + 12px); right: max(16px, env(safe-area-inset-right));
+  width: 44px; height: 44px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  color: #fff; background: rgba(8,11,14,.55); border: 1px solid rgba(255,255,255,.55); border-radius: 50%;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.cine-pause:hover { background: rgba(8,11,14,.78); }
 .cine-scrim {
   z-index: -1; pointer-events: none;
   background:

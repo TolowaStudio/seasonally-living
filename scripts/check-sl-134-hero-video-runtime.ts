@@ -45,8 +45,8 @@ Object.defineProperty(w.document, "readyState", { get: () => readyState, configu
 let ioCb: ((e: { isIntersecting: boolean }[]) => void) | null = null;
 w.IntersectionObserver = class { constructor(cb: typeof ioCb) { ioCb = cb; } observe() {} disconnect() { ioCb = null; } } as unknown as typeof IntersectionObserver;
 g.IntersectionObserver = w.IntersectionObserver;
-let plays = 0, pauses = 0;
-w.HTMLMediaElement.prototype.play = function () { plays++; return Promise.resolve(); };
+let plays = 0, pauses = 0, rejectPlay = false;
+w.HTMLMediaElement.prototype.play = function () { plays++; return rejectPlay ? Promise.reject(new Error("NotAllowedError")) : Promise.resolve(); };
 w.HTMLMediaElement.prototype.pause = function () { pauses++; };
 
 const React = (await import("react")).default;
@@ -65,6 +65,7 @@ const srcs = () => [...w.document.querySelectorAll("source")].map((s) => s.getAt
 async function mount(opts: { loaded?: boolean } = {}) {
   readyState = opts.loaded ? "complete" : "loading";
   const host = w.document.createElement("div");
+  host.className = "cine-hero"; // the real PageHero section: the pause button is portalled into it
   w.document.body.append(host);
   const root = createRoot(host);
   await act(() => root.render(React.createElement(HeroVideo, { video: VIDEO, phonePosition: "center 40%" })));
@@ -75,6 +76,7 @@ async function load() { readyState = "complete"; await act(() => { w.dispatchEve
 async function reset(r: { root: { unmount(): void }; host: HTMLElement }) {
   await act(() => r.root.unmount()); r.host.remove();
   mq(REDUCE).matches = false; mq(PHONE).matches = false; conn.saveData = false;
+  w.sessionStorage.clear();
 }
 
 // 1. Server HTML: the still only. HeroVideo renders nothing; PageHero with a video still ships its <img> and no <video>.
@@ -194,5 +196,139 @@ for (const [label, set] of [["reduced motion", () => { mq(REDUCE).matches = true
   await reset(r);
 }
 
-process.stdout.write("check-sl-134-hero-video-runtime: server still-only, load gate, reveal, visibility, reduced motion, Save-Data, race and breakpoint ok\n");
+// 9. Pause/play control (SL-133, WCAG 2.2.2).
+const btn = () => w.document.querySelector<HTMLButtonElement>("button.cine-pause");
+const startPlaying = async () => { await act(() => ioCb!([{ isIntersecting: true }])); await act(() => { videoEl()!.dispatchEvent(new w.Event("playing")); }); };
+{
+  // Only after mount, and only once the loop is really playing.
+  assert.equal(renderToStaticMarkup(React.createElement(HeroVideo, { video: VIDEO })), "", "no button on the server");
+  assert.doesNotMatch(ssr, /<button/, "server hero HTML has no pause button");
+  const r = await mount();
+  assert.equal(btn(), null, "no button before the load event");
+  await load();
+  assert.ok(videoEl());
+  assert.equal(btn(), null, "no button before the loop is playing");
+  await startPlaying();
+  const b = btn()!;
+  assert.ok(b, "button once the loop plays");
+  assert.equal(b.type, "button");
+  assert.equal(b.getAttribute("aria-label"), "Pause background video");
+  assert.equal(b.getAttribute("aria-pressed"), "false");
+  assert.ok(b.closest(".cine-hero") && !b.closest("video"), "button sits in the hero, outside the media layer");
+  b.focus();
+  const q0 = pauses;
+  await act(() => { b.click(); });
+  assert.ok(pauses > q0, "click pauses the video");
+  assert.equal(btn(), b, "same button element, so focus is kept");
+  assert.equal(w.document.activeElement, b, "focus stays on the button");
+  assert.equal(b.getAttribute("aria-label"), "Play background video");
+  assert.equal(b.getAttribute("aria-pressed"), "true");
+  assert.equal(w.sessionStorage.getItem("sl-hero-video-paused"), "1", "choice kept for the session");
+  // Scrolling away and back must not resume a visitor-paused loop.
+  const p1 = plays;
+  await act(() => ioCb!([{ isIntersecting: false }]));
+  await act(() => ioCb!([{ isIntersecting: true }]));
+  assert.equal(plays, p1, "scroll back does not resume a paused loop");
+  // Breakpoint swap keeps the paused state: new cut, still no play, button reads Play.
+  await fire(PHONE, true);
+  assert.deepEqual(srcs(), [`${VIDEO}-phone.webm`, `${VIDEO}-phone.mp4`]);
+  await act(() => ioCb!([{ isIntersecting: true }]));
+  assert.equal(plays, p1, "breakpoint swap does not resume a paused loop");
+  const bAfterSwap = btn()!;
+  assert.equal(bAfterSwap.getAttribute("aria-label"), "Play background video", "paused button survives the cut swap");
+  bAfterSwap.focus();
+  assert.equal(w.document.activeElement, bAfterSwap, "focus kept on button after paused breakpoint swap");
+  // Play again.
+  await act(() => { bAfterSwap.click(); });
+  assert.equal(btn(), bAfterSwap, "same button through successful Play attempt");
+  assert.equal(w.document.activeElement, bAfterSwap, "focus stays on button during Play attempt");
+  assert.equal(plays, p1 + 1, "Play resumes");
+  await act(() => { videoEl()!.dispatchEvent(new w.Event("playing")); });
+  assert.equal(btn(), bAfterSwap, "same button after playback starts");
+  assert.equal(w.document.activeElement, bAfterSwap, "focus stays on button after playback starts");
+  assert.equal(btn()!.getAttribute("aria-label"), "Pause background video");
+  assert.equal(w.sessionStorage.getItem("sl-hero-video-paused"), null);
+  await reset(r);
+}
+{
+  // Paused state survives a remount in the same session (next page): the loop never plays, the button reads Play.
+  w.sessionStorage.setItem("sl-hero-video-paused", "1");
+  const r = await mount();
+  await load();
+  const p0 = plays;
+  await act(() => ioCb!([{ isIntersecting: true }]));
+  assert.equal(plays, p0, "remounted loop stays paused");
+  const bRemount = btn()!;
+  assert.equal(bRemount.getAttribute("aria-label"), "Play background video");
+  assert.equal(bRemount.getAttribute("aria-pressed"), "true");
+  bRemount.focus();
+  await act(() => { bRemount.click(); });
+  assert.equal(plays, p0 + 1, "stored pause: Play calls play()");
+  assert.equal(btn(), bRemount, "same button through stored-pause Play attempt");
+  assert.equal(w.document.activeElement, bRemount, "focus stays on button through stored-pause Play attempt");
+  await act(() => { videoEl()!.dispatchEvent(new w.Event("playing")); });
+  assert.equal(btn(), bRemount, "same button after stored-pause resume plays");
+  assert.equal(w.document.activeElement, bRemount, "focus stays on button after stored-pause resume");
+  await reset(r);
+}
+for (const [label, set] of [["reduced motion", () => { mq(REDUCE).matches = true; }], ["Save-Data", () => { conn.saveData = true; }]] as const) {
+  // Even with a stored pause, those visitors get neither video nor button.
+  w.sessionStorage.setItem("sl-hero-video-paused", "1");
+  set();
+  const r = await mount();
+  await load();
+  assert.equal(videoEl(), null, `${label}: no video`);
+  assert.equal(btn(), null, `${label}: no pause button`);
+  await reset(r);
+}
+{
+  // play() rejected: the still stays, and there is never a Pause label on a stopped video.
+  rejectPlay = true;
+  const r = await mount();
+  await load();
+  await act(() => ioCb!([{ isIntersecting: true }]));
+  await tick();
+  assert.equal(btn(), null, "play() rejection: no button, still only");
+  assert.doesNotMatch(videoEl()!.className, /is-playing/);
+  rejectPlay = false;
+  await reset(r);
+}
+{
+  // A Play click that the browser rejects flips the control back to Play, never a Pause label on a stopped video.
+  w.sessionStorage.setItem("sl-hero-video-paused", "1");
+  const r = await mount();
+  await load();
+  const bReject = btn()!;
+  bReject.focus();
+  rejectPlay = true;
+  await act(() => { bReject.click(); });
+  await tick();
+  assert.equal(btn(), bReject, "same button after rejected Play click");
+  assert.equal(w.document.activeElement, bReject, "focus stays on button after rejected Play click");
+  assert.equal(btn()!.getAttribute("aria-label"), "Play background video", "rejected play() keeps the Play label");
+  assert.equal(btn()!.getAttribute("aria-pressed"), "true");
+  assert.equal(w.sessionStorage.getItem("sl-hero-video-paused"), "1", "rejected play() keeps session pause");
+  rejectPlay = false;
+  await reset(r);
+}
+{
+  // After the loop was playing, scroll back with play() rejected: never a Pause label on a stopped video.
+  const r = await mount();
+  await load();
+  await startPlaying();
+  assert.equal(btn()!.getAttribute("aria-label"), "Pause background video");
+  await act(() => ioCb!([{ isIntersecting: false }]));
+  rejectPlay = true;
+  await act(async () => {
+    ioCb!([{ isIntersecting: true }]);
+    await new Promise((r) => setTimeout(r, 5));
+  });
+  const bIo = btn();
+  assert.ok(!bIo || bIo.getAttribute("aria-label") === "Play background video", "observer reject: no Pause label on stopped video");
+  assert.doesNotMatch(videoEl()!.className, /is-playing/, "observer reject: loop not shown as playing");
+  rejectPlay = false;
+  await reset(r);
+}
+
+process.stdout.write("check-sl-134-hero-video-runtime: server still-only, load gate, reveal, visibility, reduced motion, Save-Data, race, breakpoint and SL-133 pause control ok\n");
 process.exit(0);
