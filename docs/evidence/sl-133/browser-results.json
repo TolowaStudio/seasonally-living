@@ -1,0 +1,248 @@
+[
+ {
+  "route": "/",
+  "vp": "390",
+  "playing": true,
+  "lcp": {
+   "tag": "H1",
+   "cls": "",
+   "t": 1108
+  },
+  "cls": 0,
+  "btn": {
+   "label": "Pause background video",
+   "pressed": "false",
+   "x": 330,
+   "y": 82,
+   "w": 44,
+   "h": 44
+  },
+  "overlapsCTAorHeader": false,
+  "fit": {
+   "pos": "50% 50%",
+   "fit": "cover",
+   "w": 398.74468994140625,
+   "vw": 404,
+   "vh": 720
+  },
+  "kb": {
+   "afterEnter": {
+    "label": "Play background video",
+    "focused": "cine-pause",
+    "paused": true,
+    "ss": "1"
+   },
+   "pausedAfterScrollBack": true,
+   "afterReload": {
+    "label": "Play background video",
+    "paused": true
+   }
+  }
+ },
+ {
+  "route": "/",
+  "vp": "1440",
+  "playing": true,
+  "lcp": {
+   "tag": "H1",
+   "cls": "",
+   "t": 388
+  },
+  "cls": 0,
+  "btn": {
+   "label": "Pause background video",
+   "pressed": "false",
+   "x": 1380,
+   "y": 98,
+   "w": 44,
+   "h": 44
+  },
+  "overlapsCTAorHeader": false,
+  "fit": {
+   "pos": "50% 50%",
+   "fit": "cover",
+   "w": 1470.369873046875,
+   "vw": 1280,
+   "vh": 720
+  },
+  "kb": {
+   "afterEnter": {
+    "label": "Play background video",
+    "focused": "cine-pause",
+    "paused": true,
+    "ss": "1"
+   },
+   "pausedAfterScrollBack": true,
+   "afterReload": {
+    "label": "Play background video",
+    "paused": true
+   }
+  }
+ },
+ {
+  "route": "/fireplaces",
+  "vp": "390",
+  "playing": true,
+  "lcp": {
+   "tag": "H1",
+   "cls": "",
+   "t": 320
+  },
+  "cls": 0,
+  "btn": {
+   "label": "Pause background video",
+   "pressed": "false",
+   "x": 330,
+   "y": 82,
+   "w": 44,
+   "h": 44
+  },
+  "overlapsCTAorHeader": false,
+  "fit": {
+   "pos": "50% 50%",
+   "fit": "cover",
+   "w": 400.08074951171875,
+   "vw": 404,
+   "vh": 720
+  },
+  "kb": {
+   "afterEnter": {
+    "label": "Play background video",
+    "focused": "cine-pause",
+    "paused": true,
+    "ss": "1"
+   },
+   "pausedAfterScrollBack": true,
+   "afterReload": {
+    "label": "Play background video",
+    "paused": true
+   }
+  }
+ },
+ {
+  "route": "/fireplaces",
+  "vp": "1440",
+  "playing": true,
+  "lcp": {
+   "tag": "H1",
+   "cls": "",
+   "t": 272
+  },
+  "cls": 0,
+  "btn": {
+   "label": "Pause background video",
+   "pressed": "false",
+   "x": 1380,
+   "y": 98,
+   "w": 44,
+   "h": 44
+  },
+  "overlapsCTAorHeader": false,
+  "fit": {
+   "pos": "50% 50%",
+   "fit": "cover",
+   "w": 1474.765380859375,
+   "vw": 1280,
+   "vh": 720
+  },
+  "kb": {
+   "afterEnter": {
+    "label": "Play background video",
+    "focused": "cine-pause",
+    "paused": true,
+    "ss": "1"
+   },
+   "pausedAfterScrollBack": true,
+   "afterReload": {
+    "label": "Play background video",
+    "paused": true
+   }
+  }
+ },
+ {
+  "route": "/pools",
+  "vp": "390",
+  "playing": true,
+  "lcp": {
+   "tag": "P",
+   "cls": "cine-lead",
+   "t": 376
+  },
+  "cls": 0,
+  "btn": {
+   "label": "Pause background video",
+   "pressed": "false",
+   "x": 330,
+   "y": 82,
+   "w": 44,
+   "h": 44
+  },
+  "overlapsCTAorHeader": false,
+  "fit": {
+   "pos": "50% 50%",
+   "fit": "cover",
+   "w": 399.833251953125,
+   "vw": 404,
+   "vh": 720
+  },
+  "kb": {
+   "afterEnter": {
+    "label": "Play background video",
+    "focused": "cine-pause",
+    "paused": true,
+    "ss": "1"
+   },
+   "pausedAfterScrollBack": true,
+   "afterReload": {
+    "label": "Play background video",
+    "paused": true
+   }
+  }
+ },
+ {
+  "route": "/pools",
+  "vp": "1440",
+  "playing": true,
+  "lcp": {
+   "tag": "H1",
+   "cls": "",
+   "t": 248
+  },
+  "cls": 0,
+  "btn": {
+   "label": "Pause background video",
+   "pressed": "false",
+   "x": 1380,
+   "y": 98,
+   "w": 44,
+   "h": 44
+  },
+  "overlapsCTAorHeader": false,
+  "fit": {
+   "pos": "50% 50%",
+   "fit": "cover",
+   "w": 1474.76611328125,
+   "vw": 1280,
+   "vh": 720
+  },
+  "kb": {
+   "afterEnter": {
+    "label": "Play background video",
+    "focused": "cine-pause",
+    "paused": true,
+    "ss": "1"
+   },
+   "pausedAfterScrollBack": true,
+   "afterReload": {
+    "label": "Play background video",
+    "paused": true
+   }
+  }
+ },
+ {
+  "reducedMotion": {
+   "video": false,
+   "button": false
+  }
+ }
+]
