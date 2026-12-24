@@ -72,7 +72,10 @@ assert.ok(onPlatform("instagram", "HTTPS://www.instagram.com/x"), "uppercase sch
 
 // Studio parity: both fields live in the siteSettings definition.
 const schemas = readFileSync(new URL("../studio/schemas.ts", import.meta.url), "utf8");
-const ss = schemas.slice(schemas.indexOf('name: "siteSettings"'), schemas.indexOf('name: "homePageV2"'));
+const start = schemas.indexOf('name: "siteSettings"');
+const end = schemas.indexOf("defineType(", start); // the next document starts here
+assert.ok(start >= 0 && end > start, "siteSettings definition found");
+const ss = schemas.slice(start, end);
 assert.ok(ss.includes('str("facebookUrl"') && ss.includes('str("instagramUrl"'), "siteSettings has facebookUrl and instagramUrl");
 
 // JSON-LD sameAs
