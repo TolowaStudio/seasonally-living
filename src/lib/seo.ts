@@ -2,6 +2,7 @@
 // the review links, and the OG image URL convention. Pure functions, no I/O.
 import { BRANDS } from "@/content/brands";
 import type { SiteSettings } from "@/content/types";
+import { onPlatform } from "@/lib/social";
 import { getSiteUrl, mapsUrlOf } from "@/lib/site";
 import { faqJsonLd } from "@/lib/faq-jsonld";
 export { articleJsonLd, howToJsonLd } from "./schema-ld";
@@ -89,7 +90,11 @@ export function openingHoursOf(hours: SiteSettings["hours"]) {
 
 /** Site-wide business entity. Rendered once in the root layout; pages reference it by @id. */
 export function localBusinessJsonLd(s: SiteSettings, image?: string) {
-  const sameAs = [...(s.sameAs ?? []), s.facebookUrl].filter((u): u is string => !!u && /^https?:\/\//.test(u));
+  const social = [
+    onPlatform("facebook", s.facebookUrl?.trim() ?? "") ? s.facebookUrl!.trim() : "",
+    onPlatform("instagram", s.instagramUrl?.trim() ?? "") ? s.instagramUrl!.trim() : "",
+  ];
+  const sameAs = [...new Set([...(s.sameAs ?? []).filter((u): u is string => !!u && /^https?:\/\//i.test(u)), ...social.filter(Boolean)])];
   return {
     "@context": "https://schema.org",
     "@type": ["HomeAndConstructionBusiness", "Store"],

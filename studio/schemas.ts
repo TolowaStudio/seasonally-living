@@ -92,6 +92,7 @@ export const schemaTypes = [
       img("logo", "Logo"),
       str("googleReviewUrl", "Google review link (Business Profile \"write a review\" URL; powers /review)"),
       str("facebookUrl", "Facebook business page URL"),
+      str("instagramUrl", "Instagram business profile URL"),
       str("facebookReviewUrl", "Facebook recommendations URL (usually the page URL + /reviews)"),
       strings("sameAs", "Other listings (Google profile, BBB, Yelp) for search engines"),
       obj("geo", "Showroom coordinates", [defineField({ name: "lat", type: "number" }), defineField({ name: "lng", type: "number" })]),

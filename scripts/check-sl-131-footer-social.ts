@@ -60,12 +60,36 @@ assert.equal(Footer.socialLinksOf({ ...SETTINGS, facebookUrl: "https://facebook.
 const bad = render({ facebookUrl: "javascript:alert(1)", instagramUrl: "" });
 assert.ok(!bad.includes("footer-social") && !bad.includes("javascript:"), "no social list for unsafe/empty URLs");
 
-// Configured defaults must be the real profiles, never a lookalike host.
-for (const [k, host] of [["facebookUrl", "facebook.com"], ["instagramUrl", "instagram.com"]] as const) {
+// Configured defaults must pass the same strict https + apex/www rule as the footer.
+const { onPlatform } = await import("../src/lib/social.ts");
+for (const [k, name] of [["facebookUrl", "facebook"], ["instagramUrl", "instagram"]] as const) {
   const u = (SETTINGS as Record<string, unknown>)[k];
-  if (typeof u === "string" && u) {
-    const h = new URL(u).hostname;
-    assert.ok(h === host || h.endsWith("." + host), `${k} is on ${host}`);
-  }
+  if (typeof u === "string" && u) assert.ok(onPlatform(name, u), `${k} is https apex/www ${name}`);
 }
+assert.ok(!onPlatform("facebook", "http://facebook.com/x"), "http rejected");
+assert.ok(!onPlatform("instagram", "https://evil.instagram.com/x"), "subdomain rejected");
+assert.ok(onPlatform("instagram", "HTTPS://www.instagram.com/x"), "uppercase scheme accepted");
+
+// Studio parity: both fields live in the siteSettings definition.
+const schemas = readFileSync(new URL("../studio/schemas.ts", import.meta.url), "utf8");
+const start = schemas.indexOf('name: "siteSettings"');
+const end = schemas.indexOf("defineType(", start); // the next document starts here
+assert.ok(start >= 0 && end > start, "siteSettings definition found");
+const ss = schemas.slice(start, end);
+assert.ok(ss.includes('str("facebookUrl"') && ss.includes('str("instagramUrl"'), "siteSettings has facebookUrl and instagramUrl");
+
+// JSON-LD sameAs
+const { localBusinessJsonLd } = await import("../src/lib/seo.ts");
+const sa = (o: Record<string, unknown>) => (localBusinessJsonLd({ ...SETTINGS, sameAs: [], facebookUrl: "", instagramUrl: "", ...o } as never) as { sameAs?: string[] }).sameAs;
+assert.deepEqual(sa({ facebookUrl: FB }), [FB], "facebook alone");
+assert.deepEqual(sa({ instagramUrl: IG }), [IG], "instagram alone");
+assert.deepEqual(sa({ facebookUrl: FB, instagramUrl: IG }), [FB, IG]);
+assert.deepEqual(sa({ sameAs: [FB, IG], facebookUrl: FB, instagramUrl: IG }), [FB, IG], "no duplicates");
+const upper = "HTTPS://www.instagram.com/x";
+assert.deepEqual(sa({ instagramUrl: upper }), [upper], "uppercase https kept");
+for (const [f, i] of [
+  ["http://facebook.com/x", "http://instagram.com/x"],
+  ["https://evil.facebook.com/x", "https://evil.instagram.com/x"],
+  [IG, FB],
+] as const) assert.equal(sa({ facebookUrl: f, instagramUrl: i }), undefined, `rejects ${f} ${i}`);
 console.log("check-sl-131-footer-social: ok");
