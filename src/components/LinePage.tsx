@@ -1,3 +1,4 @@
+import { visitHref } from "@/lib/visit-copy";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -30,7 +31,7 @@ export async function lineMetadata(pageId: string): Promise<Metadata> {
 /** Renders a product-line page from its Sanity document (falls back to src/content/pages.ts). */
 export default async function LinePage({ pageId, afterHero }: { pageId: string; afterHero?: React.ReactNode }) {
   const [{ interest, hero, points, models, feature, magnet, closing, quickLinks }, settings] = await Promise.all([getPage<LineContent>(pageId), getSettings()]);
-  const book = `/visit?interest=${interest}#book`;
+  const book = visitHref(hero.cta, `interest=${interest}`);
   return (
     <main>
       <Crumbs path={pageId} />
@@ -135,7 +136,7 @@ export default async function LinePage({ pageId, afterHero }: { pageId: string; 
 
       <RelatedLines current={pageId} />
 
-      <CtaBand title={closing.title} body={closing.body} cta={closing.cta} href={book} />
+      <CtaBand title={closing.title} body={closing.body} cta={closing.cta} href={visitHref(closing.cta, `interest=${interest}`)} />
     </main>
   );
 }

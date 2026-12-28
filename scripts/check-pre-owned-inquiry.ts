@@ -1,11 +1,11 @@
-// SL-66: pre-owned "I'm Interested" flow — UI labels, staff mail unit block, buyer booking auto-reply.
+// SL-66: pre-owned "I'm Interested" flow — UI labels, staff mail unit block, buyer visit auto-reply.
 // Run: node --experimental-strip-types scripts/check-pre-owned-inquiry.ts
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  preOwnedBookingUrl,
+  preOwnedVisitUrl,
   preOwnedInquiryAckEmail,
   preOwnedPhotoUrl,
   staffPreOwnedTextLines,
@@ -23,16 +23,11 @@ const unit = {
 };
 
 assert.match(preOwnedPhotoUrl("seasonally-living/pre-owned/x/1"), /res\.cloudinary\.com\/tolowa-studio/);
-assert.equal(
-  preOwnedBookingUrl("https://www.seasonallyliving.com"),
-  "https://www.seasonallyliving.com/visit?interest=pre-owned#book",
-);
+assert.equal(preOwnedVisitUrl("https://www.seasonallyliving.com/"), "https://www.seasonallyliving.com/visit?interest=pre-owned");
+// SL-136: a configured calendar never turns this reply back into a booking request.
 const prev = process.env.NEXT_PUBLIC_BOOKING_URL;
 process.env.NEXT_PUBLIC_BOOKING_URL = "https://book.example.test/kimberly";
-assert.equal(preOwnedBookingUrl("https://www.seasonallyliving.com"), "https://book.example.test/kimberly");
-delete process.env.NEXT_PUBLIC_BOOKING_URL;
-process.env.NEXT_PUBLIC_BOOKING_URL = "/book?interest=pre-owned";
-assert.equal(preOwnedBookingUrl("https://www.seasonallyliving.com/"), "https://www.seasonallyliving.com/book?interest=pre-owned");
+assert.equal(preOwnedVisitUrl("https://www.seasonallyliving.com"), "https://www.seasonallyliving.com/visit?interest=pre-owned");
 if (prev === undefined) delete process.env.NEXT_PUBLIC_BOOKING_URL;
 else process.env.NEXT_PUBLIC_BOOKING_URL = prev;
 
@@ -47,11 +42,15 @@ assert.match(html, /pat@example\.com/);
 const ack = preOwnedInquiryAckEmail({
   name: "Pat",
   unitTitle: unit.title,
-  bookingUrl: "https://www.seasonallyliving.com/visit?interest=pre-owned#book",
+  visitUrl: "https://www.seasonallyliving.com/visit?interest=pre-owned",
 });
 assert.match(ack.subject, /2019 Cal Spas Escape/);
-assert.match(ack.text, /15-minute/);
-assert.match(ack.html, /Book a 15-minute visit/);
+for (const body of [ack.text, ack.html]) {
+  assert.match(body, /Tuesday to Saturday, 10 to 4, no appointment needed/);
+  assert.match(body, /call \(509\) 667-8833 first/);
+}
+assert.match(ack.html, /Hours and directions/);
+assert.doesNotMatch(ack.text, /\bbook\b|15-minute/i);
 assert.match(ack.html, /interest=pre-owned/);
 
 const browser = readFileSync(join(root, "src/components/PreOwnedBrowser.tsx"), "utf8");

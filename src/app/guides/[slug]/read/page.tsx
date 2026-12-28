@@ -1,3 +1,4 @@
+import { visitHref } from "@/lib/visit-copy";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -35,7 +36,7 @@ export default async function GuideRead({ params, searchParams }: { params: Prom
       </main>
     );
   }
-  const book = `/visit?interest=${g.interest}&utm_source=site&utm_medium=guide&utm_campaign=${g.slug}#book`;
+  const book = visitHref(g.closing.cta, `interest=${g.interest}&utm_source=site&utm_medium=guide&utm_campaign=${g.slug}`);
   return (
     <main style={{ paddingTop: "var(--nav-h)" }}>
       <article className="section-sm">

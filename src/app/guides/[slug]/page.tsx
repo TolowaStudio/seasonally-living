@@ -35,7 +35,7 @@ export default async function GuideLanding({ params }: { params: Promise<{ slug:
   if (a) return <AnswerGuideArticle guide={a} />;
   const [g, settings] = await Promise.all([getGuide(slug), getSettings()]);
   if (!g) notFound();
-  const book = `/visit?interest=${g.interest}&utm_source=site&utm_medium=guide&utm_campaign=${g.slug}#book`;
+  const book = `/visit?interest=${g.interest}&utm_source=site&utm_medium=guide&utm_campaign=${g.slug}`;
   return (
     <main style={{ paddingTop: "var(--nav-h)" }}>
       <JsonLd
@@ -68,7 +68,7 @@ export default async function GuideLanding({ params }: { params: Promise<{ slug:
             </div>
             <p className="body-muted" style={{ marginTop: 22 }}>
               Rather talk to a person?{" "}
-              <Link href={book} className="ul-link" style={{ color: "var(--clay)" }}>Book a visit</Link> or call (509) 667-8833.
+              <Link href={book} className="ul-link" style={{ color: "var(--clay)" }}>Visit the showroom</Link> or call (509) 667-8833.
             </p>
           </div>
         </div>

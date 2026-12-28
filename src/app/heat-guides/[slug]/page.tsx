@@ -1,3 +1,4 @@
+import { visitHref } from "@/lib/visit-copy";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -96,7 +97,7 @@ export default async function HeatGuidePage({ params }: Props) {
           )}
         </div>
       </article>
-      <CtaBand title={g.closing.title} body={g.closing.body} cta={g.closing.cta} href="/visit?interest=hearth#book" />
+      <CtaBand title={g.closing.title} body={g.closing.body} cta={g.closing.cta} href={visitHref(g.closing.cta, "interest=hearth")} />
     </main>
   );
 }

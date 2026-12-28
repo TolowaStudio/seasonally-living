@@ -69,8 +69,8 @@ export const AREAS: AreaContent[] = [
       { href: "/spa-care", title: "Pool & spa care", body: "Chemicals, filters and answers for cloudy water, at the counter on Maiden Lane." },
     ],
     faqs: [
-      { q: "Where is the Seasonally Living showroom in Wenatchee?", a: "1407 Maiden Ln, Wenatchee, WA 98801, next to Home Depot. We're open Tuesday to Saturday, 10am to 4pm, and appointments are welcome on Sunday and Monday." },
-      { q: "Can I try a hot tub before I buy it?", a: "Yes. We keep Cal Spas models filled and running in the showroom, so you can sit in one. Booking a try-out ahead lets us have the right models ready." },
+      { q: "Where is the Seasonally Living showroom in Wenatchee?", a: "1407 Maiden Ln, Wenatchee, WA 98801, next to Home Depot. Walk in Tuesday to Saturday, 10am to 4pm, no appointment needed. For a Sunday or Monday, call us to arrange a visit." },
+      { q: "Can I try a hot tub before I buy it?", a: "Yes. We keep Cal Spas models filled and running in the showroom, so you can sit in one. No appointment needed. If you want to try a certain model, call ahead and we'll have it ready." },
       { q: "I want a fireplace but I'm worried about burn bans. What are my options?", a: "A gas or electric insert gives you a fire on days when wood burning is restricted, and many people pair one with a wood stove. Current burn-ban status comes from the county and state, so check there before lighting wood on a restricted day." },
       { q: "Does wildfire smoke affect owning a hot tub in Wenatchee?", a: "It can make a smoky week less pleasant, but it does not rule a tub out. A tight cover and a filter kept clean help, and we'll go through the water-care routine with you when you buy." },
     ],

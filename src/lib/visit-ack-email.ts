@@ -8,11 +8,12 @@ export function visitAckEmail(o: { name?: string; bookingUrl?: string }) {
   const { line1, city, state, zip, note } = SETTINGS.address;
   const address = `${line1}, ${city}, ${state} ${zip}${note ? ` (${note})` : ""}`;
   const { html, text } = renderEmail({
-    preheader: "We received your visit request. Our team will follow up shortly.",
-    heading: "We got your visit request",
+    preheader: "We got your message. Our team will follow up shortly.",
+    heading: "We got your message",
     paragraphs: [
       `${o.name ? `Hi ${o.name}, thank` : "Thank"} you for reaching out to Seasonally Living.`,
-      "We received your request and a member of our team will call or email within one business day to confirm a time.",
+      "A member of our team will call or email within one business day.",
+      "No need to wait for us to visit: walk in Tuesday to Saturday, 10 to 4. No appointment needed.",
       `Showroom: ${address}`,
       `Phone: ${SETTINGS.phoneDisplay}`,
       ...(o.bookingUrl
@@ -22,5 +23,5 @@ export function visitAckEmail(o: { name?: string; bookingUrl?: string }) {
     cta: o.bookingUrl ? { label: BOOKING_CALENDAR_CTA, href: o.bookingUrl } : undefined,
     footerNote: "This is an automated confirmation. Reply to this email if you need to add details.",
   });
-  return { subject: "We received your visit request — Seasonally Living", html, text };
+  return { subject: "We got your message — Seasonally Living", html, text };
 }

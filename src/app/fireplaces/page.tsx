@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function FireplacesPage() {
   const [c, brands, settings] = await Promise.all([getPage<FireplacesContent>("/fireplaces"), getBrands(), getSettings()]);
-  const book = "/visit?interest=hearth#book";
+  const book = "/visit?interest=hearth";
   const familyCards = c.collection.families.map((f) => ({
     kicker: f.kicker,
     title: f.title,

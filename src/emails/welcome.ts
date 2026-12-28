@@ -1,10 +1,10 @@
 // Welcome sequence: 3 emails per interest, sent on days 0, 4 and 10 after confirming. Each ends in one
-// booking CTA tagged with utm_source=newsletter so a booked visit can be traced to the email.
+// visit CTA tagged with utm_source=newsletter so a visit can be traced to the email.
 //
 // NOT WIRED TO ANY SCHEDULE. Nothing in the app calls sendWelcomeEmail; n8n (or the audience provider)
 // triggers it after Jeramey says go. Shop-specific claims are kept out; see `todoConfirm` at the bottom.
 
-import { bookingUrl, renderEmail } from "./render";
+import { visitUrl, renderEmail } from "./render";
 import { sendMail, type MailResult } from "@/lib/mail";
 import { oneClickUnsubscribeUrl } from "@/lib/note-links";
 import { FOUNDED } from "@/content/settings";
@@ -20,7 +20,7 @@ export const WELCOME: Record<string, [Step, Step, Step]> = {
       preheader: "The short version: keep it running, keep it covered, keep the water balanced.",
       heading: "Welcome. Start with the cold-weather basics",
       paragraphs: ["Thanks for joining the Seasonally Living note. Your winter hot tub care guide is below. If you read nothing else, remember this: a tub that is kept running, covered and at the right water level handles a Wenatchee winter just fine.", "Planning a new tub? The fastest way to choose is to sit in a few."],
-      cta: "Book a try-out",
+      cta: "Come try a hot tub",
       guide: "winter-hot-tub-care",
     },
     {
@@ -36,7 +36,7 @@ export const WELCOME: Record<string, [Step, Step, Step]> = {
       preheader: "Seats, jets, where it goes and what it plugs into.",
       heading: "Choosing a tub for the way you'll use it",
       paragraphs: ["Start with who will be in it: two people, a family, someone who wants targeted jets for a sore back. Then think about where it will sit and how you will get there. Most full-size tubs need a dedicated 240-volt circuit, so the electrical plan matters as much as the tub.", "A tub is a ten-year decision. It is worth an hour in the showroom."],
-      cta: "Book a try-out",
+      cta: "Come try a hot tub",
     },
   ],
   hearth: [
@@ -45,7 +45,7 @@ export const WELCOME: Record<string, [Step, Step, Step]> = {
       preheader: "Stage 1, Stage 2 and what keeps working on a ban day.",
       heading: "Welcome. Know the rules before the first ban",
       paragraphs: ["Thanks for joining the Seasonally Living note. Your guide to Washington's Stage 1 and Stage 2 burn bans is below. The short version: check the stage before you light, every time."],
-      cta: "Book a fireplace consult",
+      cta: "See fireplaces in person",
       guide: "burn-ban-fireplace-guide",
     },
     {
@@ -53,7 +53,7 @@ export const WELCOME: Record<string, [Step, Step, Step]> = {
       preheader: "Gas and electric are not solid-fuel devices.",
       heading: "A fire that works on a ban day",
       paragraphs: ["A Stage 2 burn ban shuts down wood burning in any stove, certified or not. Gas and electric fireplaces and inserts are not solid-fuel devices, so they keep working. Many people keep a wood stove for most of the winter and a gas or electric option for the days it is off limits.", "Come see both kinds burning and decide which mix fits your room."],
-      cta: "Book a fireplace consult",
+      cta: "See fireplaces in person",
     },
     {
       subject: "Book your venting inspection before the cold snap",
@@ -125,14 +125,14 @@ export const WELCOME: Record<string, [Step, Step, Step]> = {
       preheader: "It's worth trying before you decide.",
       heading: "Try the water, not just the brochure",
       paragraphs: ["Specs do not tell you how a swim spa feels. Come ask about trying the Cal Spas swim spas, and bring your questions about distance, depth and how you will use it in different seasons."],
-      cta: "Book a swim spa visit",
+      cta: "Ask about swim spas",
     },
     {
       subject: "Where will a swim spa go?",
       preheader: "Size, delivery path and electrical.",
       heading: "Plan the spot before you fall for the model",
       paragraphs: ["A swim spa is bigger than a hot tub, so the spot, the path to it and the base it sits on all need thought. Electrical needs are significant too. Bring a photo or measurements and we will talk through placement."],
-      cta: "Book a swim spa visit",
+      cta: "Ask about swim spas",
     },
   ],
   pool: [
@@ -196,7 +196,7 @@ export function welcomeEmail(o: { interest: string; step: 0 | 1 | 2; base: strin
     heading: s.heading,
     paragraphs: s.guide && o.guideUrl ? [...paragraphs, `Read it here: ${o.guideUrl}`] : paragraphs,
     bullets,
-    cta: { label: s.cta, href: bookingUrl(o.base, o.interest, `welcome-${o.interest}`, `e${o.step + 1}`) },
+    cta: { label: s.cta, href: visitUrl(s.cta, o.base, o.interest, `welcome-${o.interest}`, `e${o.step + 1}`) },
     unsubscribeUrl: o.unsubscribeUrl,
   });
   return { subject: s.subject, html, text };

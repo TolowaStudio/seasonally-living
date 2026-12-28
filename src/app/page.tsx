@@ -47,7 +47,7 @@ export default async function Home() {
           </ul>
         }
       >
-        <Link href="/visit#book" className="btn btn-primary btn-lg">{c.hero.cta} <Icon name="arrow" size={18} /></Link>
+        <Link href="/visit" data-visit-cta className="btn btn-primary btn-lg">{c.hero.cta} <Icon name="arrow" size={18} /></Link>
         <Link href="#ways-in" className="btn btn-lg btn-glass">Explore fire &amp; water</Link>
       </PageHero>
 
@@ -199,7 +199,7 @@ export default async function Home() {
               ))}
               <li><Icon name="phone" size={16} /> {s.phoneDisplay}</li>
             </ul>
-            <Link href="/visit#book" className="btn btn-primary btn-lg" style={{ marginTop: 30 }}>{c.showroom.cta}</Link>
+            <Link href="/visit" data-visit-cta className="btn btn-primary btn-lg" style={{ marginTop: 30 }}>{c.showroom.cta}</Link>
           </div>
           <div className="photo" style={{ aspectRatio: "5 / 4" }}>
             <Image src={c.showroom.image} alt={c.showroom.alt} fill sizes="(max-width: 940px) 100vw, 50vw" />

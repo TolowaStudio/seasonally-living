@@ -64,7 +64,7 @@ function expandDays(label: string): string[] {
   return [];
 }
 
-/** "10am – 4pm" -> ["10:00", "16:00"]; anything else (e.g. "Closed (appointments welcome)") -> null. */
+/** "10am – 4pm" -> ["10:00", "16:00"]; anything else (e.g. "Closed (call us to arrange a visit)") -> null. */
 function parseTimes(label: string): [string, string] | null {
   const m = label.match(/^\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)\s*[–—-]\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)\s*$/i);
   if (!m) return null;

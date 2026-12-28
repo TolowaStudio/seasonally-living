@@ -181,8 +181,11 @@ export default function Nav({ settings }: { settings: SiteSettings }) {
           </nav>
 
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <Link href="/visit#book" className="btn btn-primary nav-book" style={{ padding: "12px 20px", fontSize: 14 }}>
-              Book a visit
+            <a href={`tel:${settings.phoneTel}`} className="ul-link nav-phone" style={{ fontSize: 14.5, fontWeight: 600, color: linkColor, whiteSpace: "nowrap" }}>
+              {settings.phoneDisplay}
+            </a>
+            <Link href="/visit" data-visit-cta className="btn btn-primary nav-book" style={{ padding: "12px 20px", fontSize: 14, whiteSpace: "nowrap" }}>
+              Visit the showroom
             </Link>
             <button
               className="nav-burger"
@@ -239,11 +242,11 @@ export default function Nav({ settings }: { settings: SiteSettings }) {
             </Link>
           ))}
         </div>
-        <Link href="/visit#book" onClick={() => setOpen(false)} className="btn btn-primary btn-lg" style={{ marginTop: 22, justifyContent: "center", width: "100%" }}>
-          Book a visit
+        <Link href="/visit" data-visit-cta onClick={() => setOpen(false)} className="btn btn-primary btn-lg" style={{ marginTop: 22, justifyContent: "center", width: "100%" }}>
+          Visit the showroom
         </Link>
         <a href={`tel:${settings.phoneTel}`} className="btn btn-outline btn-lg" style={{ marginTop: 10, justifyContent: "center", width: "100%" }}>
-          <Icon name="phone" size={18} /> {settings.phoneDisplay}
+          <Icon name="phone" size={18} /> Call the showroom
         </a>
       </div>
     </>

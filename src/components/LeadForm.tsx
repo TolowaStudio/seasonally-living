@@ -91,11 +91,11 @@ export default function LeadForm({
     return (
       <div className="form-status" role="status">
         <p className="h-md">
-          {successTitle ?? (unit ? "Thanks, we\u2019ll be in touch about this spa." : "Thanks, you\u2019re on the calendar list.")}
+          {successTitle ?? (unit ? "Thanks, we\u2019ll be in touch about this spa." : "Thanks, we got your message.")}
         </p>
         <p className="body-muted" style={{ marginTop: 8 }}>
           {successBody ??
-            `${unit ? "We\u2019ll call or email within one business day with the price and details." : "We\u2019ll call or email within one business day to confirm a time."} Need us sooner? Call (509) 667-8833.`}
+            `${unit ? "We\u2019ll call or email within one business day with the price and details." : "We\u2019ll call or email within one business day. You\u2019re welcome to stop in any time we\u2019re open."} Need us sooner? Call (509) 667-8833.`}
         </p>
         {confirmSent && <p className="body-muted small" style={{ marginTop: 8 }}>Check your email for a link to confirm the note signup.</p>}
         {!unit && bookingUrl && (
@@ -110,7 +110,7 @@ export default function LeadForm({
   }
 
   return (
-    <form onSubmit={onSubmit} style={{ display: "grid", gap: 18 }} aria-label="Book a visit">
+    <form onSubmit={onSubmit} style={{ display: "grid", gap: 18 }} aria-label="Contact us" data-lead-form>
       {showVisitDisclaimer && !unit && (
         <p className="small body-muted" style={{ margin: 0 }}>{VISIT_SMALL_BUSINESS_DISCLAIMER}</p>
       )}
@@ -151,8 +151,8 @@ export default function LeadForm({
           <input id="lf-email" name="email" className="input" type="email" required autoComplete="email" />
         </div>
         <div className="field">
-          <label htmlFor="lf-when">Best time to visit</label>
-          <input id="lf-when" name="when" className="input" placeholder="e.g. Saturday morning" />
+          <label htmlFor="lf-when">Best time to reach you</label>
+          <input id="lf-when" name="when" className="input" placeholder="e.g. Weekday mornings" />
         </div>
       </div>
       <div className="field">
@@ -166,7 +166,7 @@ export default function LeadForm({
       </label>
       {status === "error" && <p className="err-msg" style={{ color: "#d4573f" }}>{error}. Please call (509) 667-8833.</p>}
       <button className="btn btn-primary btn-lg" type="submit" disabled={status === "sending"} style={{ justifySelf: "start" }}>
-        {status === "sending" ? "Sending..." : ctaLabel ?? (unit ? "Ask about this spa" : "Request my visit")}{" "}
+        {status === "sending" ? "Sending..." : ctaLabel ?? (unit ? "Ask about this spa" : "Send message")}{" "}
         <Icon name="arrow" size={18} />
       </button>
     </form>

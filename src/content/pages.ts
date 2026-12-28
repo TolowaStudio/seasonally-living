@@ -69,7 +69,7 @@ export const HOME: HomeContent = {
     alt: "A Cal Spas hot tub on a stone patio with mountains behind",
     position: "center 40%",
     caption: "Cal Spas · Freestanding on patio",
-    cta: "Book a showroom visit",
+    cta: "Visit the showroom",
     secondaryCta: "See Cal Spas hot tubs",
     secondaryHref: "/hot-tubs",
     // TS-4999: the proof line ships by default. Set "line" to "lifestyle" in the Studio to use title + lead above.
@@ -127,7 +127,7 @@ export const HOME: HomeContent = {
     kicker: "Venting",
     title: "A stove is only as good as its venting.",
     body: `The region's Venting Counter: come up and design with us. We started as Chim Chimney in ${FOUNDED}, and venting is still the heart of the trade—Comfort, Safety, and Leisure, with safety first. We stock DuraVent, Selkirk, AmeriVent and Excel (HeatFab by special order), design and install venting for every stove and insert we sell, and inspect what you already have.`,
-    cta: "Book a venting consult",
+    cta: "Ask about venting",
     cards: [
       { icon: "shield", title: "Sized and installed to code", body: "Venting and clearances matched to the appliance." },
       { icon: "clock", title: "Before the first cold night", body: "Fall venting inspections so your stove is ready for burn season." },
@@ -168,7 +168,7 @@ export const HOME: HomeContent = {
     body: "Tubs filled, stoves burning, no pressure. Bring a photo of the backyard or the room and we'll give you a straight answer on what fits.",
     image: IMG.csMountain,
     alt: "A Cal Spas hot tub on a stone patio with mountains behind",
-    cta: "Book a visit",
+    cta: "Visit the showroom",
   },
 };
 
@@ -179,7 +179,7 @@ export const LINES: LineContent[] = [
     pageId: "/hot-tubs",
     seo: { title: "Cal Spas Hot Tubs", description: "Try a Cal Spas hot tub in our Wenatchee showroom. Official Cal Spas dealer: delivery, setup, orientation and service from Seasonally Living." },
     interest: "hot-tub",
-    hero: { kicker: "Hot tubs & therapy spas · Official Cal Spas dealer", title: { before: "The winter soak, ", emphasis: "every night." }, lead: "January in the valley is made for this. Sit in a running Cal Spas hot tub or therapy spa at the showroom before you decide, then let us deliver, set up and show you how to care for it.", image: IMG.csPlatinum, alt: "A Cal Spas Platinum hot tub on a garden patio", cta: "Book a try-out" },
+    hero: { kicker: "Hot tubs & therapy spas · Official Cal Spas dealer", title: { before: "The winter soak, ", emphasis: "every night." }, lead: "January in the valley is made for this. Sit in a running Cal Spas hot tub or therapy spa at the showroom before you decide, then let us deliver, set up and show you how to care for it.", image: IMG.csPlatinum, alt: "A Cal Spas Platinum hot tub on a garden patio", cta: "Come try a hot tub" },
     points: { kicker: "Why buy here", title: "The tub is half of it. The rest is us.", lead: "A hot tub is a ten-year decision. Buy it from people who'll still pick up the phone in year eight.", items: [
       { title: "Try before you buy", body: "Models filled and running in the showroom. Bring a swimsuit if you like." },
       { title: "Delivered and set up", body: "Our crew handles pads and access planning, delivery, placement and start-up. Spa electrical hook-up or disconnect is an add-on only when the right circuit is already in place—we do not run new electrical wiring." },
@@ -192,7 +192,7 @@ export const LINES: LineContent[] = [
     ] },
     feature: { kicker: "Pre-owned", title: "Pre-owned, inspected and ready.", body: "Trade-ins come back through our shop, get inspected and repaired, and go up in the pre-owned gallery. Browse what's on the floor now.", bullets: ["Inspected and repaired by our techs", "Cleaned and sanitized", "Delivered like a new tub"], image: IMG.csEscape, alt: "A Cal Spas Escape hot tub on a patio" },
     magnet: { title: "Get the winter hot tub care guide.", body: "Freeze protection, water care in the cold, and when to call us. Pick pre-owned too and you'll see arrivals first." },
-    closing: { title: "Come sit in one.", body: "The fastest way to choose a tub is to try a few. Book a time and we'll have them warm.", cta: "Book a try-out" },
+    closing: { title: "Come sit in one.", body: "The fastest way to choose a tub is to try a few. Walk in Tuesday to Saturday, 10 to 4, no appointment needed.", cta: "Come try a hot tub" },
     quickLinks: [
       { label: "Therapy spas", href: "/hot-tubs#therapy" },
       { label: "See pre-owned spas", href: "/pre-owned" },
@@ -205,7 +205,7 @@ export const LINES: LineContent[] = [
     seo: {
       title: "Saunas & Red Light Therapy",
       description:
-        "Cal Spas Solara outdoor and Solara-3 indoor infrared saunas and Cal Aura red-light therapy at Seasonally Living in Wenatchee. Book a showroom consult.",
+        "Cal Spas Solara outdoor and Solara-3 indoor infrared saunas and Cal Aura red-light therapy at Seasonally Living in Wenatchee. Stop in or call.",
     },
     interest: "sauna",
     hero: {
@@ -214,7 +214,7 @@ export const LINES: LineContent[] = [
       lead: "Infrared sauna heat for calm, sore-muscle recovery and better sleep rhythms — plus Cal Aura red light for the minutes after. We'll match Solara outdoor on the patio, Solara-3 indoors, or both to how you actually unwind.",
       image: IMG.csSaunaSolaraOutdoorHero,
       alt: "A Canadian Hemlock outdoor sauna in a garden beside greenery",
-      cta: "Book a sauna consult",
+      cta: "Ask about saunas",
     },
     points: {
       kicker: "Why sauna here",
@@ -284,7 +284,7 @@ export const LINES: LineContent[] = [
     closing: {
       title: "Plan your ritual.",
       body: "Bring a photo of the room or patio. We'll walk Solara outdoor, Solara-3 indoor and Cal Aura options on the floor.",
-      cta: "Book a sauna consult",
+      cta: "Ask about saunas",
     },
     quickLinks: [
       { label: "Cal Spas hot tubs", href: "/hot-tubs" },
@@ -296,7 +296,7 @@ export const LINES: LineContent[] = [
     pageId: "/swim-spas",
     seo: { title: "Swim Spas: Cal Spas Swim Pro & Swim Pro X", description: "Cal Spas Swim Pro and Swim Pro X swim spas in Wenatchee: year-round swimming, exercise and hydrotherapy. Dry consults now, wet tests in spring." },
     interest: "swim-spa",
-    hero: { kicker: "Swim spas · Cal Spas Swim Pro", title: { before: "Swim all year. ", emphasis: "In the backyard." }, lead: "A swim spa gives you a current to swim against, a place to train and a place to soak, at a fraction of a pool's cost and footprint.", image: IMG.csSwimCommander, alt: "A Cal Spas Commander swim spa on a backyard patio", cta: "Book a swim spa consult" },
+    hero: { kicker: "Swim spas · Cal Spas Swim Pro", title: { before: "Swim all year. ", emphasis: "In the backyard." }, lead: "A swim spa gives you a current to swim against, a place to train and a place to soak, at a fraction of a pool's cost and footprint.", image: IMG.csSwimCommander, alt: "A Cal Spas Commander swim spa on a backyard patio", cta: "Ask about swim spas" },
     points: { kicker: "Is it right for you?", title: "Pool fitness, hot tub warmth.", lead: "We'll help you size it, place it and plan the install before spring.", items: [
       { title: "Train in any weather", body: "Adjustable current for swimming, water walking and low-impact workouts." },
       { title: "Therapy built in", body: "Jets and warm water for recovery after Mission Ridge or a long day." },
@@ -308,7 +308,7 @@ export const LINES: LineContent[] = [
     ] },
     feature: { kicker: "How we sell swim spas", title: "Dry consult now. Wet test in spring.", body: "Over the winter we do dry consults: sizing, placement, delivery and what your site needs for power. Our crew delivers and places the spa; we do not run new electrical wiring—hook-up or disconnect is an add-on only when the right circuit is already in place. Wet tests run April through September, and the waitlist opens in February.", bullets: ["Site and access check", "Base and electrical planning with your electrician", "Spring wet-test waitlist"], image: IMG.csSwimCommander, alt: "A Cal Spas Commander swim spa on a backyard patio" },
     magnet: { title: "Swim spa vs. pool: the honest comparison.", body: "Cost, space, upkeep and what each is actually good for. No sales pitch." },
-    closing: { title: "Plan it this winter, swim this spring.", body: "Book a dry consult and you'll be first on the wet-test list.", cta: "Book a swim spa consult" },
+    closing: { title: "Plan it this winter, swim this spring.", body: "Tell us about your yard now and you'll be first on the wet-test list.", cta: "Ask about swim spas" },
   }),
   line({
     pageId: "/pre-owned",
@@ -365,7 +365,7 @@ export const LINES: LineContent[] = [
     pageId: "/fireplaces/gas",
     seo: { title: "Gas Fireplaces & Inserts", description: "Gas fireplace inserts and built-in gas fireplaces in Wenatchee: instant heat, no ash, and warmth on burn-ban days. Installed and vented by Seasonally Living." },
     interest: "hearth",
-    hero: { kicker: "Fire · Gas fireplaces & inserts", title: { before: "Flame at the ", emphasis: "touch of a button." }, lead: "A gas insert turns an old, drafty wood fireplace into clean, instant heat. No ash, no wood to haul, and no worry when the valley calls a burn ban.", image: IMG.gasLinear, alt: "A modern linear gas fireplace in a bright room with big windows", cta: "Book a fireplace consult" },
+    hero: { kicker: "Fire · Gas fireplaces & inserts", title: { before: "Flame at the ", emphasis: "touch of a button." }, lead: "A gas insert turns an old, drafty wood fireplace into clean, instant heat. No ash, no wood to haul, and no worry when the valley calls a burn ban.", image: IMG.gasLinear, alt: "A modern linear gas fireplace in a bright room with big windows", cta: "See fireplaces in person" },
     points: { kicker: "Why gas", title: "Warmth without the work.", lead: "The look of a real hearth, with heat that's ready the moment you want it.", items: [
       { title: "Instant heat", body: "Realistic flames and glowing embers at the touch of a button, with settings you control." },
       { title: "Clean and simple", body: "No ash, no wood to haul and stack. Zone heating where you actually spend your evenings." },
@@ -378,14 +378,14 @@ export const LINES: LineContent[] = [
     ] },
     feature: { kicker: "Installed by our crew", title: "Venting done right.", body: `A gas fireplace needs proper venting and a clean install. Venting has been our trade since ${FOUNDED}.`, bullets: ["Venting designed for the appliance", "Inserts fitted to existing masonry", "Mantels and surrounds from our hearth shop"], image: IMG.electricMantel, alt: "A gas fireplace insert set in a white mantel" },
     magnet: { title: "Get the burn-ban-ready fireplace guide.", body: "Wood, gas or electric: what works on which days, and what it costs to run." },
-    closing: { title: "See them burning.", body: "Compare gas, electric and Stûv wood side by side in the showroom.", cta: "Book a fireplace consult" },
+    closing: { title: "See them burning.", body: "Compare gas, electric and Stûv wood side by side in the showroom.", cta: "See fireplaces in person" },
     quickLinks: [{ label: "Electric fireplaces", href: "/fireplaces/electric" }],
   }),
   line({
     pageId: "/fireplaces/electric",
     seo: { title: "Electric Fireplaces & Inserts", description: "Electric fireplace inserts and built-in electric fireplaces in Wenatchee: realistic flame, zone heat, no venting. Amantii and Napoleon lines on the showroom floor." },
     interest: "hearth",
-    hero: { kicker: "Fire · Electric fireplaces", title: { before: "Heat and flame, ", emphasis: "no venting." }, lead: "An electric insert slips into an existing fireplace opening, or a built-in unit finishes a wall with no chimney run at all. Realistic flame, zone heat on demand, and no ash.", image: IMG.electricMantel, alt: "An electric fireplace insert in a white mantel with a realistic flame", cta: "Book a fireplace consult" },
+    hero: { kicker: "Fire · Electric fireplaces", title: { before: "Heat and flame, ", emphasis: "no venting." }, lead: "An electric insert slips into an existing fireplace opening, or a built-in unit finishes a wall with no chimney run at all. Realistic flame, zone heat on demand, and no ash.", image: IMG.electricMantel, alt: "An electric fireplace insert in a white mantel with a realistic flame", cta: "See fireplaces in person" },
     points: { kicker: "Why electric", title: "Simple install, flexible heat.", lead: "Electric fireplaces work where venting is impossible, expensive or already spoken for.", items: [
       { title: "No venting", body: "Plug-in and hardwired units that do not need a flue, so condos, additions and interior walls stay simpler." },
       { title: "Instant ambiance", body: "Flame effects and ember glow at the switch, with heat you can run with or without the flame display." },
@@ -397,7 +397,7 @@ export const LINES: LineContent[] = [
     ] },
     feature: { kicker: "See them on the floor", title: "Amantii and Napoleon, side by side.", body: "Linear flames, traditional logs and media-wall sizes: compare electric lines burning in the showroom before you pick a size or finish.", bullets: ["Napoleon electric fireplaces and inserts", "Amantii linear and built-in electric units", "Mantels and surrounds from our hearth shop"], image: IMG.gasLinear, alt: "A linear electric fireplace in a modern living room" },
     magnet: { title: "Get the burn-ban-ready fireplace guide.", body: "Wood, gas or electric: what works on which days, and what it costs to run." },
-    closing: { title: "See them burning.", body: "Compare electric, gas and Stûv wood side by side in the showroom.", cta: "Book a fireplace consult" },
+    closing: { title: "See them burning.", body: "Compare electric, gas and Stûv wood side by side in the showroom.", cta: "See fireplaces in person" },
     quickLinks: [{ label: "Gas fireplaces & inserts", href: "/fireplaces/gas" }],
   }),
   line({
@@ -433,7 +433,7 @@ export const FIREPLACES: FireplacesContent = {
   _type: "fireplacesPage",
   pageId: "/fireplaces",
   seo: { title: "Wood Stoves, Fireplaces & Inserts: Stûv, Kuma, Morsø, Napoleon", description: "Stûv, Kuma and Morsø wood stoves and Napoleon gas and electric fireplaces at our Wenatchee showroom, with venting designed and installed by our crew." },
-  hero: { kicker: "Fireplaces & stoves · Stûv · Kuma · Morsø · Napoleon", title: { before: "The essential fire, ", emphasis: "done right." }, lead: "Wood stoves and inserts from Stûv, Kuma and Morsø. Gas and electric from Napoleon. We fit the right fire to your room, then design and install the venting ourselves.", image: IMG.stoveMinimal, alt: "A modern wood stove with a glass door and log store, burning in a bright living room", position: "center 72%", cta: "Book a fireplace consult", secondaryCta: "Shop by kind of fire" },
+  hero: { kicker: "Fireplaces & stoves · Stûv · Kuma · Morsø · Napoleon", title: { before: "The essential fire, ", emphasis: "done right." }, lead: "Wood stoves and inserts from Stûv, Kuma and Morsø. Gas and electric from Napoleon. We fit the right fire to your room, then design and install the venting ourselves.", image: IMG.stoveMinimal, alt: "A modern wood stove with a glass door and log store, burning in a bright living room", position: "center 72%", cta: "See fireplaces in person", secondaryCta: "Shop by kind of fire" },
   collection: {
     kicker: "Shop by kind of fire",
     title: "Every kind of fire, under one roof.",
@@ -456,7 +456,7 @@ export const FIREPLACES: FireplacesContent = {
     { title: "Every fall", body: "A venting inspection before burn season, so it keeps burning clean." },
   ] },
   magnet: { title: "Get the burn-ban-ready fireplace guide.", body: "What to look for in a wood stove, how venting works, and how to stay warm on burn-ban days. Plus the monthly note." },
-  closing: { title: "Come see a Stûv burning.", body: "Book a fireplace consult and we'll have one lit when you arrive. Bring a photo of the room.", cta: "Book a fireplace consult" },
+  closing: { title: "Come see a Stûv burning.", body: "Walk in Tuesday to Saturday, 10 to 4, no appointment needed. Want to see a certain model lit? Call ahead and we'll have it ready. Bring a photo of the room.", cta: "See fireplaces in person" },
 };
 
 export const SERVICE: ServiceContent = {
@@ -505,16 +505,16 @@ export const ABOUT: AboutContent = {
     { year: "Today", title: "Seasonally Living", body: "Doing business as Seasonally Living by Chim Chimney, next door to Home Depot." },
   ] },
   values: { kicker: "What we believe", title: "Comfort, Safety, and Leisure.", body: "Safety first—in venting design especially. We're a turn-key business: we help you choose, we install it, and we're still here to service it. That's how a family business lasts more than forty years in one valley.", bullets: ["Stoves, fireplaces, inserts and venting", "Cal Spas hot tubs, swim spas and pre-owned spas", "Swimming pools installed by our own crew"], image: IMG.stoveLiving, alt: "A wood stove warming a living room" },
-  closing: { title: "Come meet us next door to Home Depot.", body: "The showroom is open Tuesday to Saturday, 10 to 4. Sundays and Mondays by appointment." },
+  closing: { title: "Come meet us next door to Home Depot.", body: "Tuesday to Saturday, 10 to 4, just walk in. For a Sunday or Monday, give us a call." },
 };
 
 export const VISIT: SimpleContent = {
   _type: "simplePage",
   pageId: "/visit",
-  seo: { title: "Visit the Showroom", description: "Visit Seasonally Living at 1407 Maiden Ln, Wenatchee (next to Home Depot). Book a hot tub try-out, fireplace consult or service visit." },
+  seo: { title: "Visit the Showroom", description: "Visit Seasonally Living at 1407 Maiden Ln, Wenatchee, next to Home Depot. Walk in Tuesday to Saturday, 10 to 4. No appointment needed." },
   kicker: "Visit the showroom",
-  title: "Book a visit or consult.",
-  lead: "Tell us what you're thinking about and when works. We'll confirm within one business day and have the right models running when you arrive.",
+  title: "Come see us. No appointment needed.",
+  lead: "Walk in Tuesday to Saturday, 10 to 4, next to Home Depot. Have a question first? Call the showroom or send us a message.",
   image: IMG.csMountain,
   alt: "A Cal Spas hot tub on a stone patio with mountains behind",
 };

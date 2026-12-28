@@ -3,3 +3,4 @@ export const usePathname = () => (globalThis as { __testPathname?: string }).__t
 export function notFound(): never {
   throw Object.assign(new Error("NEXT_HTTP_ERROR_FALLBACK;404"), { digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
 }
+export const useSearchParams = () => new URLSearchParams();

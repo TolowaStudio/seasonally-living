@@ -10,6 +10,7 @@ import { AREAS, type AreaContent } from "@/content/areas";
 import { LANDING_PAGES, type LandingContent } from "@/content/landing";
 import { REVIEW_PAGE, type ReviewPageContent } from "@/content/review";
 import { GUIDES, type Guide } from "@/content/guides";
+import { withCurrentCopy } from "@/content/retired-copy";
 import { mergeGuideDates } from "./lastmod";
 import type {
   BrandContent,
@@ -63,10 +64,12 @@ export function pageDocId(pageId: string) {
 // One fetch per document per render (generateMetadata, layout and page share it), aborted after 4s.
 const fetchDoc = cache(async (id: string): Promise<unknown> => {
   try {
-    return await client.fetch(
-      `*[_id == $id][0]`,
-      { id },
-      { signal: AbortSignal.timeout(4000), next: { revalidate: REVALIDATE_SECONDS, tags: [id] } },
+    return withCurrentCopy(
+      await client.fetch(
+        `*[_id == $id][0]`,
+        { id },
+        { signal: AbortSignal.timeout(4000), next: { revalidate: REVALIDATE_SECONDS, tags: [id] } },
+      ),
     );
   } catch (err) {
     console.error("sanity: fetch failed for", id, err instanceof Error ? err.message : err);
@@ -172,10 +175,12 @@ export function toPublicSpa(r: RawSpa): PreOwnedSpa | null {
 // per-render dedupe only happens in callers that are cached themselves, like getBrands.)
 const fetchQuery = cache(async <T>(tag: string, query: string, params: Record<string, unknown>): Promise<T | null> => {
   try {
-    return await client.fetch<T>(query, params, {
-      signal: AbortSignal.timeout(4000),
-      next: { revalidate: REVALIDATE_SECONDS, tags: [tag] },
-    });
+    return withCurrentCopy(
+      await client.fetch<T>(query, params, {
+        signal: AbortSignal.timeout(4000),
+        next: { revalidate: REVALIDATE_SECONDS, tags: [tag] },
+      }),
+    );
   } catch (err) {
     console.error(`sanity: ${tag} fetch failed`, err instanceof Error ? err.message : err);
     return null;
@@ -351,7 +356,7 @@ export const getGuides = cache(async (): Promise<Guide[]> => {
           intro: g.intro || "",
           sections,
           ...mergeGuideDates(undefined, g),
-          closing: { title: g.closing?.title || "Book a visit.", body: g.closing?.body || "", cta: g.closing?.cta || "Book a visit" },
+          closing: { title: g.closing?.title || "Come see us.", body: g.closing?.body || "", cta: g.closing?.cta || "Visit the showroom" },
           seo: g.seo,
         });
       }

@@ -529,7 +529,7 @@ html.js .reveal.in, .reveal.in { opacity: 1; transform: none; }
   .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 620px) {
-  .nav-book { display: none !important; }
+  .nav-book, .nav-phone { display: none !important; }
   .footer-cols { grid-template-columns: 1fr !important; }
   .footer-cols a { overflow-wrap: anywhere; }
   .grid-3, .grid-4 { grid-template-columns: 1fr; }
