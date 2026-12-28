@@ -8,7 +8,8 @@ import CtaBand from "./CtaBand";
 import Reveal from "./RevealWrapper";
 import type { BrandContent, BrandModel } from "@/content/types";
 
-const book = "/visit?interest=hearth";
+const visit = "/visit?interest=hearth";
+const ask = `${visit}#book`;
 
 function ModelCard({ m, brand }: { m: BrandModel; brand: string }) {
   return (
@@ -31,7 +32,7 @@ function ModelCard({ m, brand }: { m: BrandModel; brand: string }) {
           </ul>
         )}
         <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: "auto", paddingTop: 10 }}>
-          <Link href={book} className="small ul-link" style={{ color: "var(--clay)", fontWeight: 600 }}>
+          <Link href={ask} className="small ul-link" style={{ color: "var(--clay)", fontWeight: 600 }}>
             Ask about the {m.name} <Icon name="arrow" size={14} />
           </Link>
           {m.url && (
@@ -49,7 +50,7 @@ export default function BrandPage({ b, others }: { b: BrandContent; others: Bran
   return (
     <main>
       <PageHero kicker={`Fireplaces & stoves · ${b.name} · ${b.origin}`} title={<RichTitle t={b.tagline} />} lead={b.summary} image={b.heroImage} alt={b.heroAlt} position={b.heroPosition}>
-        <Link href={book} className="btn btn-primary btn-lg">See {b.name} in the showroom <Icon name="arrow" size={18} /></Link>
+        <Link href={visit} className="btn btn-primary btn-lg">See {b.name} in the showroom <Icon name="arrow" size={18} /></Link>
         <Link href="#range" className="btn btn-lg btn-glass">The {b.name} range</Link>
       </PageHero>
 
@@ -94,7 +95,7 @@ export default function BrandPage({ b, others }: { b: BrandContent; others: Bran
         </div>
       </section>
 
-      <CtaBand title={`Come see ${b.name} in person.`} body="Walk in Tuesday to Saturday, 10 to 4, no appointment needed. Want to see a certain model? Call ahead and we'll have it ready. Bring a photo of the room and we'll talk heat, venting and fit." cta="See fireplaces in person" href={book} />
+      <CtaBand title={`Come see ${b.name} in person.`} body="Walk in Tuesday to Saturday, 10 to 4, no appointment needed. Want to see a certain model? Call ahead and we'll have it ready. Bring a photo of the room and we'll talk heat, venting and fit." cta="See fireplaces in person" href={visit} />
     </main>
   );
 }

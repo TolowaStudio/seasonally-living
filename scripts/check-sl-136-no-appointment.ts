@@ -1,4 +1,4 @@
-// SL-136: the site says walk in or call. Showroom pages must not read as if a visit needs booking.
+// SL-136: the site says walk in or call. Rendered pages, links and events: check-sl-136-runtime.ts. Showroom pages must not read as if a visit needs booking.
 // Run: node --experimental-strip-types scripts/check-sl-136-no-appointment.ts
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";

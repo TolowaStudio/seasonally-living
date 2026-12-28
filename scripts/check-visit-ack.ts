@@ -17,6 +17,10 @@ assert.match(plain.text, /Hi Alex/);
 assert.match(plain.text, /1407 Maiden Ln/);
 assert.match(plain.text, /\(509\) 667-8833/);
 assert.ok(!plain.text.includes(BOOKING_CALENDAR_CTA), "no calendar CTA without booking URL");
+// SL-136: both formats say walk in, with or without a calendar link.
+for (const m of [plain, visitAckEmail({ bookingUrl: "https://calendar.example/slots" })]) {
+  for (const body of [m.text, m.html]) assert.match(body, /walk in Tuesday to Saturday, 10 to 4\. No appointment needed\./);
+}
 
 const booked = visitAckEmail({ name: "Alex", bookingUrl: "https://calendar.example/slots" });
 assert.ok(booked.text.includes(BOOKING_CALENDAR_CTA));

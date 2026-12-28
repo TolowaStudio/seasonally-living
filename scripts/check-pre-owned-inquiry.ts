@@ -24,6 +24,12 @@ const unit = {
 
 assert.match(preOwnedPhotoUrl("seasonally-living/pre-owned/x/1"), /res\.cloudinary\.com\/tolowa-studio/);
 assert.equal(preOwnedVisitUrl("https://www.seasonallyliving.com/"), "https://www.seasonallyliving.com/visit?interest=pre-owned");
+// SL-136: a configured calendar never turns this reply back into a booking request.
+const prev = process.env.NEXT_PUBLIC_BOOKING_URL;
+process.env.NEXT_PUBLIC_BOOKING_URL = "https://book.example.test/kimberly";
+assert.equal(preOwnedVisitUrl("https://www.seasonallyliving.com"), "https://www.seasonallyliving.com/visit?interest=pre-owned");
+if (prev === undefined) delete process.env.NEXT_PUBLIC_BOOKING_URL;
+else process.env.NEXT_PUBLIC_BOOKING_URL = prev;
 
 const lines = staffPreOwnedTextLines(unit);
 assert.ok(lines.some((l) => l.includes(unit.pageUrl)), "staff text must include listing URL");
@@ -39,7 +45,10 @@ const ack = preOwnedInquiryAckEmail({
   visitUrl: "https://www.seasonallyliving.com/visit?interest=pre-owned",
 });
 assert.match(ack.subject, /2019 Cal Spas Escape/);
-assert.match(ack.text, /no appointment needed/i);
+for (const body of [ack.text, ack.html]) {
+  assert.match(body, /Tuesday to Saturday, 10 to 4, no appointment needed/);
+  assert.match(body, /call \(509\) 667-8833 first/);
+}
 assert.match(ack.html, /Hours and directions/);
 assert.doesNotMatch(ack.text, /\bbook\b|15-minute/i);
 assert.match(ack.html, /interest=pre-owned/);
