@@ -12,7 +12,8 @@ Everything is off until an env var is set. With none set: no tag script, no thir
 
 ## Loading and consent
 - Google (GA4, Ads): `gtag.js` loads `afterInteractive` in Consent Mode v2, default **denied** (override with `NEXT_PUBLIC_CONSENT_DEFAULT=granted`), `ads_data_redaction` and `url_passthrough` on. Choosing Accept sends `consent update`.
-- Meta Pixel and PostHog have no consent mode, so they load only after Accept.
+- Meta Pixel has no consent mode, so it loads only after Accept.
+- PostHog is on by default: it loads before any choice and stays on after Accept. Only No thanks turns it off (SL-137). The banner and privacy page must say so.
 - The banner (`src/components/Tracking.tsx`) shows only when a tag is enabled and no choice is stored (`localStorage["sl-consent"]`).
 
 ## Events (`src/lib/track.ts` → `trackConversion(name, props)`)

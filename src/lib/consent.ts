@@ -44,8 +44,8 @@ export function setConsent(value: "granted" | "denied") {
 
 /**
  * Forget the stored choice so the banner shows again ("Cookie settings" in the footer).
- * Google tags drop back to denied right away. Meta Pixel and PostHog have no consent mode and cannot be
- * unloaded from a running page, so when they were loaded (the visitor had accepted) the page reloads without them.
+ * Google tags drop back to denied right away. Meta Pixel cannot be unloaded from a running page, so when the
+ * visitor had accepted, the page reloads without it. PostHog is on by default and loads again.
  */
 export function clearConsent() {
   const wasGranted = read() === "granted";
@@ -79,7 +79,7 @@ export function useConsent(): Consent {
   return useSyncExternalStore(subscribe, read, () => "unset" as Consent);
 }
 
-/** Meta Pixel and PostHog only load after an explicit Accept, whatever the Google default. Google tags load earlier, in Consent Mode. */
+/** Meta Pixel only loads after an explicit Accept. PostHog loads unless the choice is "denied"; Google tags load earlier, in Consent Mode. */
 export function isGranted(c: Consent): boolean {
   return c === "granted";
 }
