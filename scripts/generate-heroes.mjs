@@ -219,11 +219,20 @@ async function liveFrame(id) {
   return { mimeType: "image/jpeg", data: Buffer.from(await res.arrayBuffer()).toString("base64") };
 }
 
+/** --frames, checked: an unknown name must not quietly become a desktop frame. */
+function wantedFrames() {
+  const frames = opt("frames", "desktop,phone").split(",");
+  const bad = frames.filter((f) => f !== "desktop" && f !== "phone");
+  if (bad.length) throw new Error(`unknown --frames ${bad.join(",")} (use desktop, phone)`);
+  return frames;
+}
+
 async function edit() {
+  if (!key) throw new Error("Set GEMINI_API_KEY");
   const refs = (opt("refs", "") || "").split(",").filter(Boolean).map(readImage);
   if (!refs.length) throw new Error("edit needs --refs photo.png[,photo2.png] (manufacturer photos of the product)");
   const only = opt("only")?.split(",");
-  const frames = opt("frames", "desktop,phone").split(",");
+  const frames = wantedFrames();
   const jobs = [];
   for (const e of EDITS.filter((x) => !only || only.includes(x.slug))) {
     for (const f of frames) {
@@ -237,7 +246,7 @@ async function edit() {
 
 async function generate() {
   const only = opt("only")?.split(",");
-  const frames = opt("frames", "desktop,phone").split(",");
+  const frames = wantedFrames();
   await runJobs(HEROES.filter((h) => !only || only.includes(h.slug)).flatMap((h) =>
     frames.map((f) => ({
       name: h.slug + (f === "phone" ? "-phone" : ""),
@@ -255,7 +264,9 @@ async function runJobs(specs) {
   mkdirSync(out, { recursive: true });
   let model = opt("model");
   if (!model) {
-    const have = await listImageModels();
+    // Imagen can't take reference images, so an edit only considers models that can.
+    const have = (await listImageModels()).filter((m) => !specs.some((s) => s.images?.length) || !m.startsWith("imagen"));
+    if (!have.length) throw new Error("this key has no image model that can do the job");
     model = PREFERRED.find((m) => have.includes(m)) ?? have[0];
     console.log(`image models on this key: ${have.join(", ")}`);
   }
