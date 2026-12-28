@@ -20,7 +20,7 @@ Tickets: TS-4974 (mail), TS-4975 (www), TS-4979 (domain and TLS), TS-4980 (analy
 | `NEXT_PUBLIC_NOINDEX` | `0` | `1` makes robots.txt disallow everything. Previews are noindexed by `src/proxy.ts` anyway. |
 | `NEXT_PUBLIC_SHOW_COMPS` | `0` | Design-comp switcher. `/comps` is a 404 on www regardless. |
 | `NEXT_PUBLIC_GA4_ID` | `G-...` | TS-4980. Loads in Consent Mode v2 (denied until accepted). |
-| `NEXT_PUBLIC_POSTHOG_KEY` / `_HOST` | `phc_...` / `https://us.i.posthog.com` | TS-4980. Loads only after consent. |
+| `NEXT_PUBLIC_POSTHOG_KEY` / `_HOST` | `phc_...` / `https://us.i.posthog.com` | TS-4980. On by default; off after No thanks (SL-137). |
 | `NEXT_PUBLIC_GOOGLE_ADS_ID`, `..._LABEL_*`, `NEXT_PUBLIC_META_PIXEL_ID` | empty at launch | Set when ads start (SL-17). |
 | `NEXT_PUBLIC_CONSENT_DEFAULT` | empty (= denied) | |
 
@@ -198,7 +198,7 @@ T-2 days: export the bunny.net zone and save it with the ticket; drop apex and w
 
 ## 7. Analytics and Search Console (TS-4980)
 
-The code is done (TOL-3346): GA4 and PostHog load only when their build args are set, behind the consent banner. Launch needs:
+The code is done (TOL-3346): GA4 and PostHog load only when their build args are set. PostHog is on unless the visitor picks No thanks; GA4 cookies wait for Accept. Launch needs:
 
 1. **IDs.** Create a GA4 property for www.seasonallyliving.com and/or a PostHog project (the PostHog org currently has only `tolowastudio-web`; a separate `seasonally-living` project keeps the data apart). Pass the IDs as build args (section 2).
 2. **Key events.** In GA4 mark `lead_submitted`, `preowned_inquiry`, `call_click` as key events (and `booking_started`, `directions_click`, `newsletter_signup` as secondary).

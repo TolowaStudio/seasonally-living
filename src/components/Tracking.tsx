@@ -94,6 +94,17 @@ function useConversionListeners(excluded: boolean) {
   }, [excluded]);
 }
 
+/** Banner copy must match what loads (SL-137): PostHog runs before any choice, ad cookies wait for Accept. */
+function bannerText() {
+  const optInAds = (googleEnabled && tracking.consentDefault === "denied") || metaEnabled;
+  if (posthogEnabled) {
+    return `Analytics are on by default: we record page visits, clicks and a replay of your session (what you type in forms is hidden). Choose No thanks to turn this off.${optInAds ? " Accept also allows ad measurement." : ""}`;
+  }
+  return tracking.consentDefault === "denied"
+    ? "We use cookies to see which pages and ads bring people in. Ad cookies stay off unless you accept."
+    : "We use cookies to see which pages and ads bring people in. Choose No thanks to opt out.";
+}
+
 function ConsentBanner() {
   return (
     <div
@@ -107,9 +118,7 @@ function ConsentBanner() {
       }}
     >
       <p style={{ color: "var(--ink-soft)" }}>
-        {tracking.consentDefault === "denied"
-          ? "We use cookies to see which pages and ads bring people in. Nothing is shared until you say yes."
-          : "We use cookies to see which pages and ads bring people in. Choose No thanks to opt out."}{" "}
+        {bannerText()}{" "}
         <Link href="/privacy" style={{ textDecoration: "underline" }}>Privacy policy</Link>
       </p>
       <div style={{ display: "flex", gap: 8, marginTop: 10 }}>

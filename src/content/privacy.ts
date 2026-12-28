@@ -1,7 +1,7 @@
 // Draft privacy policy text (TOL-3359). Client-facing wording: Jeramey approves it before this goes live.
 // Every statement describes what the code does today. If a tag, form or vendor changes, change this file too.
 
-export const PRIVACY_UPDATED = "December 21, 2026";
+export const PRIVACY_UPDATED = "December 28, 2026";
 
 export type PrivacySection = { title: string; body: string[] };
 
@@ -27,14 +27,15 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
     body: [
       "Choosing Accept or No thanks on the cookie banner is saved in your browser, not on our servers. You can change your mind at any time with Cookie settings in the footer.",
       "One small cookie, sl_attr, remembers which page or ad first brought you here, for 90 days. It holds the source and campaign names from the link you came in on and nothing else about you. It lets us tell which of our efforts bring people in.",
-      "Analytics and advertising tools load only if we have switched them on. When they are on, PostHog first-party analytics measures page visits, clicks, site errors, and session replay (with form inputs masked) unless you choose No thanks. Google Analytics and Google Ads start with cookies off and stay that way until you press Accept, and Meta (Facebook) ad measurement does not load until you press Accept. If you press No thanks, none of them track your visit.",
+      "Analytics and advertising tools run only if we have switched them on. PostHog analytics is on by default, from your first page and before you choose anything: it records page visits, clicks, site errors and a session replay (with form inputs masked). Press No thanks to turn it off.",
+      "Google Analytics and Google Ads, when on, load right away with cookies off and use cookies only if you press Accept, though Google still receives limited cookieless signals about your visit. Meta (Facebook) ad measurement does not load unless you press Accept. Pressing No thanks stops PostHog, does not load the Meta pixel, and keeps Google cookies off.",
       "If you press Accept, Google and Meta may receive information about your visit, such as pages viewed and whether you booked or signed up, to measure our ads. If you submit a form after accepting, Meta may also receive a scrambled (hashed) version of your email or phone number to match the ad you saw.",
     ],
   },
   {
     title: "Who handles the data for us",
     body: [
-      "Our website host (Google Cloud), email services (Brevo and Kit), content system (Sanity) and image host (Cloudinary) process data on our behalf to run the site. Google, Meta and PostHog act as described above, and only if you accept.",
+      "Our website host (Google Cloud), email services (Brevo and Kit), content system (Sanity) and image host (Cloudinary) process data on our behalf to run the site. PostHog, Google and Meta act as described under Cookies and similar tools: PostHog runs unless you press No thanks.",
     ],
   },
   {
