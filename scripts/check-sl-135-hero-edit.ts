@@ -1,9 +1,10 @@
 // Acceptance checks for generate-heroes.mjs `edit` (SL-135): same hero scene, new product from reference photos.
 // Run: node --experimental-strip-types scripts/check-sl-135-hero-edit.ts
 // Runs the real script with the network stubbed (test-support/stub-hero-apis.mjs).
-//  1. --refs, their file type, --frames and --only are validated before any request.
+//  1. --refs, their file type, --frames, --only, --variants and --model are validated before any request.
 //  2. Desktop edits the live desktop hero at 16:9, phone edits the live phone hero at 9:16.
-//  3. Each request sends the base frame first, then the references in order, then the prompt.
+//  3. Each request sends the base frame first, then the references in order, then a prompt that swaps the tub and
+//     keeps the scene.
 //  4. The stable Gemini image model is preferred, and an edit never uses Imagen.
 //  5. A run whose images fail after every retry exits nonzero.
 import assert from "node:assert/strict";
@@ -56,7 +57,9 @@ try {
     ["wrong file type", run(["--refs", gif]), /use a png, jpg or webp/],
     ["unknown frame", run([...refs, "--frames", "tablet"]), /unknown --frames tablet/],
     ["Imagen chosen by hand", run([...refs, "--model", "imagen-4.0-ultra-generate-001", "--frames", "desktop"]), /can't edit from reference images/],
-    ["unknown slug", run([...refs, "--only", "nope"]), /no edit matches/],
+    ["unknown slug", run([...refs, "--only", "nope"]), /no edit matches --only nope/],
+    ["known and unknown slug", run([...refs, "--only", "hot-tubs-calspas,nope"]), /no edit matches --only nope/],
+    ...["0", "-1", "1.5", "abc"].map((n): [string, ReturnType<typeof run>, RegExp] => [`--variants ${n}`, run([...refs, "--variants", n]), /--variants must be a whole number/]),
   ];
   for (const [label, r, message] of bad) {
     assert.equal(r.status, 1, `${label}: must fail`);
@@ -85,7 +88,15 @@ try {
       ],
       `${aspect}: base frame, then references in order`,
     );
-    assert.match(parts.at(-1)?.text ?? "", /Cal Spas Platinum LaJolla PL-894L/, `${aspect}: prompt comes last`);
+    // The prompt comes last, names the product, and keeps the scene around it.
+    const prompt = parts.at(-1)?.text ?? "";
+    assert.match(prompt, /Replace the hot tub in the first image with that exact model/, `${aspect}: replaces the tub`);
+    assert.match(prompt, /Cal Spas Platinum LaJolla PL-894L/, `${aspect}: names the model`);
+    assert.match(prompt, /same spot, footprint, perspective and scale on the deck/, `${aspect}: keeps the tub's place`);
+    const kept = prompt.match(/Keep everything else in the first image unchanged: ([^.]+)\./)?.[1] ?? "";
+    for (const part of ["deck", "snow", "railing", "house", "orchard", "river", "hills", "sky", "camera position", "light", "colour grade"]) {
+      assert.ok(kept.includes(part), `${aspect}: the prompt must keep the ${part}`);
+    }
     assert.equal(call.model, "gemini-3-pro-image", "the stable model is preferred");
   }
 

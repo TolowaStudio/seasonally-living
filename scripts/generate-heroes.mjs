@@ -221,6 +221,21 @@ async function liveFrame(id) {
   return { mimeType: "image/jpeg", data: Buffer.from(await res.arrayBuffer()).toString("base64") };
 }
 
+/** The items --only names, checked: one unknown slug stops the run instead of being skipped. */
+function wantedItems(items, what) {
+  const only = opt("only")?.split(",");
+  const bad = (only ?? []).filter((slug) => !items.some((x) => x.slug === slug));
+  if (bad.length) throw new Error(`no ${what} matches --only ${bad.join(",")}`);
+  return only ? items.filter((x) => only.includes(x.slug)) : items;
+}
+
+/** --variants, checked: 0 or a typo must not finish "successfully" with no images. */
+function wantedVariants() {
+  const n = Number(opt("variants", "1"));
+  if (!Number.isInteger(n) || n < 1) throw new Error(`--variants must be a whole number of 1 or more, not ${opt("variants")}`);
+  return n;
+}
+
 /** --frames, checked: an unknown name must not quietly become a desktop frame. */
 function wantedFrames() {
   const frames = opt("frames", "desktop,phone").split(",");
@@ -234,23 +249,22 @@ async function edit() {
   if (opt("model")?.startsWith("imagen")) throw new Error(`${opt("model")} can't edit from reference images; use a Gemini image model`);
   const refs = (opt("refs", "") || "").split(",").filter(Boolean).map(readImage);
   if (!refs.length) throw new Error("edit needs --refs photo.png[,photo2.png] (manufacturer photos of the product)");
-  const only = opt("only")?.split(",");
   const frames = wantedFrames();
+  wantedVariants();
   const jobs = [];
-  for (const e of EDITS.filter((x) => !only || only.includes(x.slug))) {
+  for (const e of wantedItems(EDITS, "edit")) {
     for (const f of frames) {
       const suffix = f === "phone" ? "-phone" : "";
       jobs.push({ name: e.slug + suffix, aspect: f === "phone" ? "9:16" : "16:9", prompt: e.prompt, images: [await liveFrame(e.base + suffix), ...refs] });
     }
   }
-  if (!jobs.length) throw new Error(`no edit matches --only ${only}`);
   await runJobs(jobs);
 }
 
 async function generate() {
-  const only = opt("only")?.split(",");
   const frames = wantedFrames();
-  await runJobs(HEROES.filter((h) => !only || only.includes(h.slug)).flatMap((h) =>
+  wantedVariants();
+  await runJobs(wantedItems(HEROES, "hero").flatMap((h) =>
     frames.map((f) => ({
       name: h.slug + (f === "phone" ? "-phone" : ""),
       aspect: f === "phone" ? "9:16" : "16:9",
@@ -263,7 +277,7 @@ async function generate() {
 async function runJobs(specs) {
   if (!key) throw new Error("Set GEMINI_API_KEY");
   const out = opt("out", "hero-out");
-  const variants = Number(opt("variants", "1"));
+  const variants = wantedVariants();
   mkdirSync(out, { recursive: true });
   let model = opt("model");
   // Imagen can't take reference images, so an edit only considers models that can.
