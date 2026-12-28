@@ -12,10 +12,12 @@ globalThis.fetch = async (input, init) => {
     return new Response(`base:${url.split("/").pop()}`);
   }
   if (url.includes("/models?")) {
+    log({ kind: "models", url });
     return Response.json({ models: process.env.STUB_MODELS.split(",").map((m) => ({ name: `models/${m}` })) });
   }
   if (url.endsWith(":generateContent")) {
     log({ kind: "generate", model: url.split("/").pop().replace(":generateContent", ""), body: JSON.parse(init.body) });
+    if (process.env.STUB_FAIL) return new Response("stubbed failure", { status: 500 });
     return Response.json({ candidates: [{ content: { parts: [{ inlineData: { data: PNG } }] } }] });
   }
   throw new Error(`unexpected request: ${url}`);

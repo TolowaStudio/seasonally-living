@@ -4,9 +4,11 @@
 //  1. --refs, their file type, --frames and --only are validated before any request.
 //  2. Desktop edits the live desktop hero at 16:9, phone edits the live phone hero at 9:16.
 //  3. Each request sends the base frame first, then the references in order, then the prompt.
-//  4. The stable Gemini image model is preferred, and an edit never falls back to Imagen.
+//  4. The stable Gemini image model is preferred, and an edit never uses Imagen.
+//  5. A run whose images fail after every retry exits nonzero.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -14,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 type Part = { text?: string; inlineData?: { mimeType: string; data: string } };
 type Entry = {
-  kind: "base" | "generate";
+  kind: "base" | "models" | "generate";
   url?: string;
   model?: string;
   body?: { contents: { parts: Part[] }[]; generationConfig: { imageConfig: { aspectRatio: string } } };
@@ -24,14 +26,15 @@ const here = dirname(fileURLToPath(import.meta.url));
 const stub = pathToFileURL(join(here, "test-support/stub-hero-apis.mjs")).href;
 const tmp = mkdtempSync(join(tmpdir(), "sl-135-"));
 const b64 = (s: string) => Buffer.from(s).toString("base64");
+const ephemeralKey = randomUUID(); // never a real key: the network is stubbed
 let runs = 0;
 
-function run(args: string[], models = "gemini-3-pro-image", key = "stub-key") {
+function run(args: string[], models = "gemini-3-pro-image", key = ephemeralKey, extra: Record<string, string> = {}) {
   const dir = join(tmp, String(++runs));
   const log = `${dir}.log`;
   const p = spawnSync(process.execPath, ["--import", stub, join(here, "generate-heroes.mjs"), "edit", "--out", dir, ...args], {
     encoding: "utf8",
-    env: { ...process.env, GEMINI_API_KEY: key, GOOGLE_API_KEY: "", STUB_LOG: log, STUB_MODELS: models },
+    env: { ...process.env, GEMINI_API_KEY: key, GOOGLE_API_KEY: "", STUB_LOG: log, STUB_MODELS: models, HERO_RETRY_MS: "0", ...extra },
   });
   const calls: Entry[] = existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
   return { status: p.status, stderr: p.stderr, calls, files: existsSync(dir) ? readdirSync(dir).sort() : [] };
@@ -52,6 +55,7 @@ try {
     ["no refs", run([]), /needs --refs/],
     ["wrong file type", run(["--refs", gif]), /use a png, jpg or webp/],
     ["unknown frame", run([...refs, "--frames", "tablet"]), /unknown --frames tablet/],
+    ["Imagen chosen by hand", run([...refs, "--model", "imagen-4.0-ultra-generate-001", "--frames", "desktop"]), /can't edit from reference images/],
     ["unknown slug", run([...refs, "--only", "nope"]), /no edit matches/],
   ];
   for (const [label, r, message] of bad) {
@@ -93,7 +97,14 @@ try {
   assert.equal(none.status, 1, "an Imagen-only key must fail");
   assert.match(none.stderr, /no image model that can do the job/);
 
-  console.log("check-sl-135-hero-edit: validation, live base frames, request payload and model choice; ok");
+  // 5. A run that stays short of its images fails loudly.
+  const failed = run([...refs, "--frames", "desktop"], "gemini-3-pro-image", ephemeralKey, { STUB_FAIL: "1" });
+  assert.equal(failed.status, 1, "failed generation must exit nonzero");
+  assert.match(failed.stderr, /1 of 1 images failed/);
+  assert.equal(failed.calls.filter((c) => c.kind === "generate").length, 3, "three attempts");
+  assert.deepEqual(failed.files, []);
+
+  console.log("check-sl-135-hero-edit: validation, live base frames, request payload, model choice and failures; ok");
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

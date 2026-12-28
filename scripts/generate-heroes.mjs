@@ -165,6 +165,9 @@ const opt = (name, dflt) => {
   return i >= 0 ? args[i + 1] : dflt;
 };
 
+// Wait before retry n is n times this; the check script sets it to 0.
+const RETRY_MS = Number(process.env.HERO_RETRY_MS ?? 4000);
+
 const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 
 async function listImageModels() {
@@ -175,7 +178,6 @@ async function listImageModels() {
 }
 
 async function generateOne(model, prompt, aspectRatio, images = []) {
-  if (images.length && model.startsWith("imagen")) throw new Error(`${model} can't edit from reference images; use a Gemini image model`);
   if (model.startsWith("imagen")) {
     const parameters = { sampleCount: 1, aspectRatio, personGeneration: "allow_adult" };
     if (!model.includes("fast")) parameters.imageSize = "2K";
@@ -229,6 +231,7 @@ function wantedFrames() {
 
 async function edit() {
   if (!key) throw new Error("Set GEMINI_API_KEY");
+  if (opt("model")?.startsWith("imagen")) throw new Error(`${opt("model")} can't edit from reference images; use a Gemini image model`);
   const refs = (opt("refs", "") || "").split(",").filter(Boolean).map(readImage);
   if (!refs.length) throw new Error("edit needs --refs photo.png[,photo2.png] (manufacturer photos of the product)");
   const only = opt("only")?.split(",");
@@ -263,9 +266,10 @@ async function runJobs(specs) {
   const variants = Number(opt("variants", "1"));
   mkdirSync(out, { recursive: true });
   let model = opt("model");
+  // Imagen can't take reference images, so an edit only considers models that can.
+  const canRender = (m) => !m.startsWith("imagen") || !specs.some((s) => s.images?.length);
   if (!model) {
-    // Imagen can't take reference images, so an edit only considers models that can.
-    const have = (await listImageModels()).filter((m) => !specs.some((s) => s.images?.length) || !m.startsWith("imagen"));
+    const have = (await listImageModels()).filter(canRender);
     if (!have.length) throw new Error("this key has no image model that can do the job");
     model = PREFERRED.find((m) => have.includes(m)) ?? have[0];
     console.log(`image models on this key: ${have.join(", ")}`);
@@ -286,13 +290,14 @@ async function runJobs(specs) {
             return;
           } catch (e) {
             console.log(`fail ${j.file} (try ${attempt}): ${e.message}`);
-            await new Promise((r) => setTimeout(r, 4000 * attempt));
+            await new Promise((r) => setTimeout(r, RETRY_MS * attempt));
           }
         }
       }),
     );
   }
   console.log(`${ok}/${jobs.length} images in ${out}`);
+  if (ok < jobs.length) throw new Error(`${jobs.length - ok} of ${jobs.length} images failed`);
 }
 
 async function upload() {
