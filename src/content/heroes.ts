@@ -48,7 +48,7 @@ export const HERO_ART: Record<string, HeroArt> = {
   "/service": art("service", "A stone chimney with a steel cap and a thin wisp of wood smoke over a snowy roof at dusk", undefined, undefined, "chimney-smoke"),
   "/venting": art("service", "Evening light over a snowy roofline and a clean chimney stack — atmosphere only, not a parts diagram", undefined, undefined, "chimney-smoke"),
   "/hearth-supplies": art("hearth-supplies", "A fire in a cast-iron stove beside a stack of split wood and a pair of leather gloves"),
-  "/hot-tubs": art("hot-tubs", "A hot tub steaming on a snowy cedar deck above orchards and the Columbia River at winter twilight", undefined, undefined, "hot-tub-steam"),
+  "/hot-tubs": art("hot-tubs-calspas", "A new hot tub with a marbled silver shell and a lit waterfall, steaming on a snowy cedar deck above orchards and the Columbia River at winter twilight", undefined, undefined, "hot-tub-steam"),
   "/swim-spas": art("swim-spas", "A swim spa set into a stone terrace above a lake and golden hills on a summer evening"),
   "/pre-owned": art("pre-owned", "A hot tub on a backyard patio under an apple tree, the valley hills glowing gold behind"),
   "/pre-owned/inspection-checklist": art("pre-owned", "A hot tub on a backyard patio under an apple tree, the valley hills glowing gold behind"),
