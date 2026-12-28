@@ -25,7 +25,7 @@ export const SETTINGS: SiteSettings = {
   address: { line1: "1407 Maiden Ln", city: "Wenatchee", state: "WA", zip: "98801", note: "Next to Home Depot" },
   hours: [
     { days: "Tuesday – Saturday", time: "10am – 4pm" },
-    { days: "Sunday & Monday", time: "Closed (appointments welcome)" },
+    { days: "Sunday & Monday", time: "Closed (call us to arrange a visit)" },
   ],
   serviceArea: ["Wenatchee", "East Wenatchee", "Leavenworth", "Chelan", "Cashmere", "Manson"],
   logo: "seasonally-living/brand/logo/seasonally-living-script-blue",

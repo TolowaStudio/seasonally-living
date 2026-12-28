@@ -2,6 +2,7 @@
 // look alike and always carry a footer with the shop's address and an unsubscribe link.
 
 import { escapeHtml } from "../lib/text.ts";
+import { visitHref } from "../lib/visit-copy.ts";
 import { SETTINGS } from "../content/settings.ts";
 
 export type EmailBlocks = {
@@ -52,8 +53,8 @@ ${b.footerNote ? e(b.footerNote) + "<br>" : ""}${b.unsubscribeUrl ? `<a href="${
   return { html, text };
 }
 
-/** Booking link used as the single CTA in sequence emails, tagged so the visit is attributable. */
-export function bookingUrl(base: string, interest: string, campaign: string, content: string): string {
+/** Visit link used as the single CTA in sequence emails, tagged so the visit is attributable. */
+export function visitUrl(cta: string, base: string, interest: string, campaign: string, content: string): string {
   const q = new URLSearchParams({ interest, utm_source: "newsletter", utm_medium: "email", utm_campaign: campaign, utm_content: content });
-  return `${base}/visit?${q.toString()}#book`;
+  return `${base}${visitHref(cta, q.toString())}`;
 }

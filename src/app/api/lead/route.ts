@@ -11,7 +11,7 @@ import { signingAvailable } from "@/lib/tokens";
 import { confirmLink, linkBase } from "@/lib/note-links";
 import { confirmRequestEmail } from "@/emails/note-emails";
 import {
-  preOwnedBookingUrl,
+  preOwnedVisitUrl,
   preOwnedInquiryAckEmail,
   preOwnedPhotoUrl,
   staffPreOwnedTextLines,
@@ -175,7 +175,7 @@ export async function POST(req: NextRequest) {
   const text = [
     feedback
       ? "Private feedback for Cam from the /review page. This person was also invited to post a public Google review; this form is a direct line, not a filter."
-      : kind === "visit" ? "New visit / consult request from seasonallyliving.com" : "New Seasonally Living note signup (waiting on email confirmation)",
+      : kind === "visit" ? "New contact form message from seasonallyliving.com" : "New Seasonally Living note signup (waiting on email confirmation)",
     "",
     `Name: ${name || "-"}`,
     `Email: ${email || "-"}`,
@@ -244,7 +244,7 @@ export async function POST(req: NextRequest) {
   if (kind === "visit") {
     await sendConfirmation();
     if (preOwnedMail && email) {
-      const ack = preOwnedInquiryAckEmail({ name, unitTitle: preOwnedMail.title, bookingUrl: preOwnedBookingUrl(base) });
+      const ack = preOwnedInquiryAckEmail({ name, unitTitle: preOwnedMail.title, visitUrl: preOwnedVisitUrl(base) });
       const ackMail = await sendMail({ to: email, subject: ack.subject, text: ack.text, html: ack.html });
       const ackSkip = !!ackMail.skipped && !isProd;
       if (!ackMail.ok && !ackSkip) {

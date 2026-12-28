@@ -8,7 +8,7 @@ import CtaBand from "./CtaBand";
 import Reveal from "./RevealWrapper";
 import type { BrandContent, BrandModel } from "@/content/types";
 
-const book = "/visit?interest=hearth#book";
+const book = "/visit?interest=hearth";
 
 function ModelCard({ m, brand }: { m: BrandModel; brand: string }) {
   return (
@@ -94,7 +94,7 @@ export default function BrandPage({ b, others }: { b: BrandContent; others: Bran
         </div>
       </section>
 
-      <CtaBand title={`Come see ${b.name} in person.`} body="Book a fireplace consult and we'll have the right models ready. Bring a photo of the room and we'll talk heat, venting and fit." cta="Book a fireplace consult" href={book} />
+      <CtaBand title={`Come see ${b.name} in person.`} body="Walk in Tuesday to Saturday, 10 to 4, no appointment needed. Want to see a certain model? Call ahead and we'll have it ready. Bring a photo of the room and we'll talk heat, venting and fit." cta="See fireplaces in person" href={book} />
     </main>
   );
 }

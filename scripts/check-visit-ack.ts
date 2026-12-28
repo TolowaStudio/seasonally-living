@@ -12,7 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 
 const plain = visitAckEmail({ name: "Alex" });
-assert.match(plain.subject, /visit request/i);
+assert.match(plain.subject, /got your message/i);
 assert.match(plain.text, /Hi Alex/);
 assert.match(plain.text, /1407 Maiden Ln/);
 assert.match(plain.text, /\(509\) 667-8833/);
@@ -32,8 +32,8 @@ delete process.env.NEXT_PUBLIC_BOOKING_URL;
 
 assert.match(
   VISIT_SMALL_BUSINESS_DISCLAIMER,
-  /set aside dedicated time/i,
-  "disclaimer must mention dedicated time for the visitor",
+  /walk-ins are always welcome/i,
+  "disclaimer must welcome walk-ins",
 );
 assert.ok(VISIT_SMALL_BUSINESS_DISCLAIMER.includes("family showroom"), "disclaimer names small family showroom");
 
@@ -62,7 +62,7 @@ await maybeSendVisitAck({
 });
 assert.equal(visitorMails.length, 1, "non-feedback visit must send visitor auto-ack");
 assert.equal(visitorMails[0].to, "visitor@example.com");
-assert.match(visitorMails[0].subject, /visit request/i);
+assert.match(visitorMails[0].subject, /got your message/i);
 assert.match(visitorMails[0].text, /Hi Pat/);
 
 visitorMails = [];

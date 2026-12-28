@@ -78,8 +78,8 @@ export const GUIDES: Guide[] = [
     ],
     closing: {
       title: "Want to see a tub running before it snows?",
-      body: "Book a visit and we will have a few models warm when you arrive. Already own a tub? Ask us about winter service.",
-      cta: "Book a try-out",
+      body: "Walk in Tuesday to Saturday, 10 to 4, no appointment needed. Already own a tub? Ask us about winter service.",
+      cta: "Come try a hot tub",
     },
     todoConfirm: [
       "Shop's own recommended sanitizer targets and fill/drain interval",
@@ -134,8 +134,8 @@ export const GUIDES: Guide[] = [
     ],
     closing: {
       title: "Want to see a stove or insert burning?",
-      body: "Book a fireplace consult and bring a photo of the room. We will walk you through the options, including what keeps working on a burn-ban day.",
-      cta: "Book a fireplace consult",
+      body: "Walk in Tuesday to Saturday, 10 to 4, no appointment needed. Bring a photo of the room. We will walk you through the options, including what keeps working on a burn-ban day.",
+      cta: "See fireplaces in person",
     },
     todoConfirm: [
       "Which agency calls the burn ban for Chelan County and Wenatchee, and the best link for it",
@@ -183,7 +183,7 @@ export const GUIDES: Guide[] = [
     ],
     closing: {
       title: "Come see what is on the floor.",
-      body: "Book a visit and tell us what you are after. We will tell you what is in the shop and what is coming.",
+      body: "Walk in Tuesday to Saturday, 10 to 4, no appointment needed. Tell us what you are after. We will tell you what is in the shop and what is coming.",
       cta: "Ask about a spa",
     },
     todoConfirm: [

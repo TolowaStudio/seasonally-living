@@ -12,7 +12,7 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
   {
     title: "What you give us",
     body: [
-      "When you book a visit, ask about a pre-owned spa, sell or trade in a tub, send private feedback, or sign up for our monthly note or a guide, we receive what you type: your name, email, phone number if you give one, the product you are interested in, and your message.",
+      "When you send us a message, ask about a pre-owned spa, sell or trade in a tub, send private feedback, or sign up for our monthly note or a guide, we receive what you type: your name, email, phone number if you give one, the product you are interested in, and your message.",
       "We use it to answer you. Visit and inquiry details go to our staff by email. We do not sell your details and we do not share them with other businesses for their own marketing.",
     ],
   },

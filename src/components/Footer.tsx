@@ -99,8 +99,8 @@ export default function Footer({ settings: s, areas }: { settings: SiteSettings;
             </a>
             <br />
             <SocialLinks settings={s} />
-            <Link className="small ul-link" href="/visit#book" style={{ display: "inline-flex", gap: 8, alignItems: "center", marginTop: 8, color: "var(--clay)" }}>
-              Book a visit <Icon name="arrow" size={15} />
+            <Link className="small ul-link" href="/visit" data-visit-cta style={{ display: "inline-flex", gap: 8, alignItems: "center", marginTop: 8, color: "var(--clay)" }}>
+              No appointment needed. Come on in. <Icon name="arrow" size={15} />
             </Link>
             <br />
             {/* SL-74: on-site review CTA for everyone; /review leads with the Google button. */}

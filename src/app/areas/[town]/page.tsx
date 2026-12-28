@@ -38,14 +38,14 @@ export default async function AreaPage({ params }: Props) {
   const [s, areas] = await Promise.all([getSettings(), getAreas()]);
   const others = areas.filter((x) => x.slug !== a.slug);
   const faqs = areaFaqsForDisplay(a.faqs, s.phoneDisplay);
-  const book = `/visit?interest=${a.interest}#book`;
+  const book = `/visit?interest=${a.interest}`;
 
   return (
     <main>
       <JsonLd data={[breadcrumbJsonLd([{ name: "Areas we serve", path: "/areas" }, { name: a.label, path: `/areas/${a.slug}` }]), faqJsonLd(faqs)]} />
 
       <PageHero kicker={a.hero.kicker} title={<RichTitle t={a.hero.title} />} lead={a.hero.lead} image={a.hero.image} alt={a.hero.alt} position={a.hero.position} art={AREA_ART}>
-        <Link href={book} className="btn btn-primary btn-lg">Book a visit <Icon name="arrow" size={18} /></Link>
+        <Link href={book} className="btn btn-primary btn-lg">Visit the showroom <Icon name="arrow" size={18} /></Link>
       </PageHero>
 
       <section className="section">
@@ -127,8 +127,6 @@ export default async function AreaPage({ params }: Props) {
 
       <CtaBand
         title={`Come see us from ${a.name}.`}
-        body={`The showroom is the fastest way to decide. Book a visit and we'll have the right models running when you arrive.`}
-        cta="Book a visit"
         href={book}
       />
     </main>

@@ -27,8 +27,8 @@ export default async function VisitPage({ searchParams }: { searchParams: Promis
     <main>
       <Crumbs path="/visit" />
       <PageHero kicker={c.kicker} title={c.title} lead={c.lead} art={HERO_ART["/visit"]} size="tall">
-        <a href="#book" className="btn btn-primary btn-lg">Book a visit <Icon name="arrow" size={18} /></a>
-        <a href={`tel:${s.phoneTel}`} className="btn btn-lg btn-glass"><Icon name="phone" size={18} /> {s.phoneDisplay}</a>
+        <a href={`tel:${s.phoneTel}`} className="btn btn-primary btn-lg"><Icon name="phone" size={18} /> Call the showroom</a>
+        <a href={directionsUrlOf(s)} target="_blank" rel="noopener noreferrer" className="btn btn-lg btn-glass">Get directions <Icon name="arrow" size={18} /></a>
       </PageHero>
       <section className="section-sm">
         <div className="wrap contact-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1.25fr", gap: 64, alignItems: "start" }}>
@@ -70,6 +70,10 @@ export default async function VisitPage({ searchParams }: { searchParams: Promis
             <p className="small body-muted" style={{ marginTop: 28 }}>{VISIT_SMALL_BUSINESS_DISCLAIMER}</p>
           </aside>
           <div id="book" className="card" style={{ padding: "clamp(24px, 4vw, 44px)", scrollMarginTop: "calc(var(--nav-h) + 20px)" }}>
+            <h2 className="h-lg">Contact us</h2>
+            <p className="body-muted" style={{ margin: "12px 0 26px" }}>
+              You don&apos;t need this form to visit. Use it to ask a question, and we&apos;ll call or email within one business day.
+            </p>
             {bookingUrl && (
               <p style={{ margin: "0 0 22px" }}>
                 <a className="btn btn-lg" href={bookingUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>

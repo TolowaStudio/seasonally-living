@@ -188,7 +188,7 @@ export default async function PreOwnedSpaPage({ params }: Props) {
             <>
               <span className="kicker">Interested?</span>
               <h2 className="h-lg" style={{ marginTop: 16 }}>I&apos;m interested in this spa.</h2>
-              <p className="body-muted" style={{ margin: "12px 0 28px" }}>Send your details and we&apos;ll confirm by email with a quick booking link. To purchase now, ring {settings.phoneDisplay}.</p>
+              <p className="body-muted" style={{ margin: "12px 0 28px" }}>Send your details and we&apos;ll follow up, or walk in Tuesday to Saturday, 10 to 4, no appointment needed. To purchase now, ring {settings.phoneDisplay}.</p>
               <LeadForm unit={`${spa.title} (${spa.slug})`} unitLabel={spa.title} ctaLabel="I'm Interested" />
             </>
           )}

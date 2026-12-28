@@ -64,10 +64,11 @@ function useConversionListeners(excluded: boolean) {
       } else if (MAP_HOSTS.test(href)) {
         trackConversion("directions_click", { area: where });
       } else {
-        // Booking CTA: the booking form on /visit, or a same-page #book anchor (campaign pages).
+        // Visit CTA: a marked button to /visit, its contact form, or a same-page #book anchor (campaign pages).
+        // The event keeps its original name so reports and ad conversions stay comparable (SL-136).
         const u = new URL(a.href, location.href);
         const sameOrigin = u.origin === location.origin;
-        const toVisit = sameOrigin && u.pathname === "/visit" && (u.hash === "#book" || u.searchParams.has("interest"));
+        const toVisit = sameOrigin && u.pathname === "/visit" && (u.hash === "#book" || u.searchParams.has("interest") || a.hasAttribute("data-visit-cta"));
         const samePageBook = sameOrigin && u.hash === "#book" && u.pathname === location.pathname;
         if (toVisit || samePageBook) {
           trackConversion("booking_started", { via: "link", area: where, interest: u.searchParams.get("interest") ?? undefined });
@@ -75,10 +76,10 @@ function useConversionListeners(excluded: boolean) {
       }
     };
 
-    // Starting to fill in the booking form counts once per page view.
+    // Starting to fill in the contact form counts once per page view.
     const onFocusIn = (e: FocusEvent) => {
       if (bookingFocused.current) return;
-      const form = (e.target as Element | null)?.closest?.('form[aria-label="Book a visit"]');
+      const form = (e.target as Element | null)?.closest?.("form[data-lead-form]");
       if (!form) return;
       bookingFocused.current = true;
       trackConversion("booking_started", { via: "form" });

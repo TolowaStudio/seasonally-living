@@ -166,7 +166,7 @@ export const WELLNESS_ARTICLES: WellnessArticle[] = [
       { q: "Is infrared sauna research as strong as traditional sauna research?", a: "No. Most of the large studies are on traditional saunas. Direct research on infrared cabins is smaller and more limited." },
       { q: "How often do people in studies use a sauna?", a: "It varies widely between studies, and the numbers come from groups of mostly healthy adults. We don't recommend a schedule. Ask your clinician." },
       { q: "Who should avoid sauna use?", a: "Check with a clinician first if you are pregnant, take medication, or have any health condition. Stop and cool down if you feel unwell." },
-      { q: "Where can I see a Solara sauna?", a: "At the Seasonally Living showroom in Wenatchee. Book a visit and we'll have one ready." },
+      { q: "Where can I see a Solara sauna?", a: "At the Seasonally Living showroom in Wenatchee. Walk in Tuesday to Saturday, 10 to 4, no appointment needed. If there's a certain model you want to see, call first." },
     ],
     cta: CTA,
   },

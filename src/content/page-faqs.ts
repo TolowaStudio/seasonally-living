@@ -26,9 +26,9 @@ export const PAGE_FAQS: Record<string, PageFaqBlock> = {
     kicker: "Questions",
     title: "Quick answers about the showroom.",
     items: [
-      { q: "Where is Seasonally Living and when are you open?", a: "We're at {{address}}, next to Home Depot. Hours: {{hours}}. Call {{phone}} to set a time." },
+      { q: "Where is Seasonally Living and when are you open?", a: "We're at {{address}}, next to Home Depot. Hours: {{hours}}. No appointment needed, just walk in." },
       { q: "What do you sell?", a: "Cal Spas hot tubs and swim spas, pre-owned spas, swimming pool installation, pool and spa chemicals, Stûv, Kuma and Morsø wood stoves, Napoleon gas and electric fireplaces, inserts, and venting. Our own crew installs it." },
-      { q: "Can I try a hot tub before I buy one?", a: "Yes. Cal Spas models are filled and running in the showroom, so you can sit in them. Book a try-out and bring a swimsuit if you like." },
+      { q: "Can I try a hot tub before I buy one?", a: "Yes. Cal Spas models are filled and running in the showroom, so you can sit in them. No appointment needed. Bring a swimsuit if you like." },
       { q: "Do you deliver and install?", a: "Yes. Our crew delivers, places and starts up spas, and installs stoves, inserts and venting. We don't run new electrical wiring for a spa; hook-up or disconnect is an add-on only when the right circuit is already in place." },
       { q: "Which towns do you serve?", a: "Wenatchee, East Wenatchee, Leavenworth, Chelan, Cashmere and Manson." },
       { q: "Do you service what you sell?", a: "Yes. We do venting inspections and installs, and hot tub start-ups, repairs, water care help and winterizing, for the tubs we sell and many we don't." },
@@ -38,7 +38,7 @@ export const PAGE_FAQS: Record<string, PageFaqBlock> = {
     kicker: "Questions",
     title: "Buying a Cal Spas hot tub in Wenatchee.",
     items: [
-      { q: "Can I sit in a hot tub at the showroom before I buy?", a: "Yes. Models are filled and running at the showroom, so you can try a few. Book a try-out and we'll have them warm. Bring a swimsuit if you like." },
+      { q: "Can I sit in a hot tub at the showroom before I buy?", a: "Yes. Models are filled and running at the showroom, so you can try a few. No appointment needed. Bring a swimsuit if you like, and call {{phone}} first if you want to try a certain model." },
       { q: "Are you an official Cal Spas dealer?", a: "Yes. Seasonally Living is an official Cal Spas dealer in Wenatchee." },
       { q: "How many seats do I need?", a: "Compact tubs seat two to four and are easy to place on a deck or patio. Full-size tubs seat five to seven with a lounger. Hydrotherapy tubs have targeted jet seats for backs, shoulders and feet. We'll match seats, jets and size to how you'll actually use it." },
       { q: "Do you deliver and set up the tub?", a: "Yes. Our crew handles pad and access planning, delivery, placement and start-up, then walks you through water care, filters and settings." },
@@ -65,8 +65,8 @@ export const PAGE_FAQS: Record<string, PageFaqBlock> = {
       { q: "Which saunas do you carry?", a: "Cal Spas Cal Saunas: the Solara outdoor infrared sauna and the Solara-3 indoor infrared sauna, both 3-person and built in Canadian Hemlock, plus Cal Aura red-light therapy panels." },
       { q: "What is red light therapy, and does it work with the sauna?", a: "Cal Aura DuoTherapy panels mount inside either sauna and add red and near-infrared light after your heat session." },
       { q: "Can I put a sauna next to a hot tub?", a: "Yes. Many customers plan sauna heat beside a Cal Spas hot tub. We coordinate delivery, electrical and placement so everything lands ready to use." },
-      { q: "Do you handle delivery and power?", a: "We help size placement, power and delivery with you so the install stays easy. Book a sauna consult and we'll walk through your site." },
-      { q: "Can I see one before I decide?", a: "Book a sauna consult and we'll go through the models with you at the showroom, {{address}}. Hours: {{hours}}." },
+      { q: "Do you handle delivery and power?", a: "We help size placement, power and delivery with you so the install stays easy. Stop in or call and we'll talk through your site." },
+      { q: "Can I see one before I decide?", a: "Come by the showroom, {{address}}, and we'll go through the models with you. Hours: {{hours}}. No appointment needed. If there's a certain model you want to see, call {{phone}} first." },
     ],
   },
   "/pre-owned": {
@@ -113,7 +113,7 @@ export const PAGE_FAQS: Record<string, PageFaqBlock> = {
       { q: "Will I be able to use my stove on a burn-ban day?", a: "It depends on the appliance. Stage 1 burn bans stop uncertified stoves and Stage 2 stops nearly all burning. We'll walk you through which appliances are certified and what that means for your winter." },
       { q: "Do you install the venting too?", a: "Yes. We size the venting to the appliance and your home, handle the permit, and our crew installs the stove and venting, then lights the first fire with you." },
       { q: "Can I turn my open fireplace into a heater?", a: "Yes. A wood, gas or electric insert fits an existing fireplace, vented properly. We fit the insert and the venting." },
-      { q: "Can I see one burning?", a: "Yes. Book a fireplace consult and we'll have one lit when you arrive at {{address}}. Bring a photo of the room." },
+      { q: "Can I see one burning?", a: "Yes. Walk in Tuesday to Saturday, 10 to 4, at {{address}}, no appointment needed. If you want to see a certain model lit, call {{phone}} first. Bring a photo of the room." },
     ],
   },
   "/service": {
@@ -134,7 +134,7 @@ export const PAGE_FAQS: Record<string, PageFaqBlock> = {
     items: [
       { q: "Where is the showroom?", a: "{{address}}, next to Home Depot." },
       { q: "What are your hours?", a: "The showroom hours are {{hours}}." },
-      { q: "Do I need an appointment?", a: "Our hours are {{hours}}. If you book a try-out, consult or service visit, we confirm within one business day and have the right models running when you arrive." },
+      { q: "Do I need an appointment?", a: "No. Walk in any time we're open, Tuesday to Saturday, 10 to 4. If you'd like to see a certain model or have someone set time aside for you, call {{phone}} first." },
       { q: "What can I do on a visit?", a: "Sit in a running Cal Spas hot tub, see a stove burning, browse pre-owned spas, and pick up pool and spa chemicals." },
       { q: "How do I reach you?", a: "Call {{phone}}, or use the form on this page." },
     ],

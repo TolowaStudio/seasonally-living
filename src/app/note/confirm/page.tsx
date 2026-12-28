@@ -17,7 +17,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
               <span className="kicker">The Seasonally Living note</span>
               <h1 className="h-xl" style={{ marginTop: 18 }}>You&apos;re confirmed.</h1>
               <p className="lead" style={{ marginTop: 16 }}>Thanks. We send at most one note a month, and every one has an unsubscribe link.</p>
-              <Link href="/visit#book" className="btn btn-primary" style={{ marginTop: 26 }}>Book a visit</Link>
+              <Link href="/visit" data-visit-cta className="btn btn-primary" style={{ marginTop: 26 }}>Visit the showroom</Link>
             </>
           ) : valid ? (
             <>

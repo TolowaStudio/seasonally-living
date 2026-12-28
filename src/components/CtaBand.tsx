@@ -4,9 +4,9 @@ import { site } from "@/lib/site";
 
 export default function CtaBand({
   title = "Come sit by the fire. Or in the water.",
-  body = "The showroom is the fastest way to decide. Book a visit and we'll have the right models running when you arrive.",
-  cta = "Book a visit",
-  href = "/visit#book",
+  body = "The showroom is the fastest way to decide. Walk in Tuesday to Saturday, 10 to 4, no appointment needed. Want to see a certain model? Call ahead and we'll have it ready.",
+  cta = "Visit the showroom",
+  href = "/visit",
 }: {
   title?: string;
   body?: string;
@@ -21,7 +21,7 @@ export default function CtaBand({
           <p className="body-muted" style={{ marginTop: 12 }}>{body}</p>
         </div>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <Link href={href} className="btn btn-primary btn-lg">
+          <Link href={href} data-visit-cta className="btn btn-primary btn-lg">
             {cta} <Icon name="arrow" size={18} />
           </Link>
           <a href={`tel:${site.phoneTel}`} className="btn btn-outline btn-lg">

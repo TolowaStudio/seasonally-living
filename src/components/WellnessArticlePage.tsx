@@ -101,7 +101,7 @@ export default async function WellnessArticlePage({ slug }: { slug: string }) {
           <p style={{ marginTop: 36 }}><Link href="/saunas" className="ul-link" style={{ color: "var(--clay)" }}>See Solara saunas and Cal Aura light panels</Link></p>
         </div>
       </article>
-      <CtaBand title={a.cta.title} body={a.cta.body} href="/visit?interest=sauna#book" />
+      <CtaBand title={a.cta.title} body={a.cta.body} href="/visit?interest=sauna" />
     </main>
   );
 }

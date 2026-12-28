@@ -28,7 +28,7 @@ export default async function AboutPage() {
     <main>
       <Crumbs path="/about" />
       <PageHero kicker={c.hero.kicker} title={<RichTitle t={c.hero.title} />} lead={c.hero.lead} image={c.hero.image} alt={c.hero.alt} position={c.hero.position} art={HERO_ART["/about"]}>
-        <Link href="/visit#book" className="btn btn-primary btn-lg">{c.hero.cta} <Icon name="arrow" size={18} /></Link>
+        <Link href="/visit" data-visit-cta className="btn btn-primary btn-lg">{c.hero.cta} <Icon name="arrow" size={18} /></Link>
       </PageHero>
 
       {c.showroomExterior && (

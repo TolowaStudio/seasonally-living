@@ -1,6 +1,15 @@
 /** Shared copy for /visit and the visit auto-ack email (no imports — safe for check scripts). */
 
 export const VISIT_SMALL_BUSINESS_DISCLAIMER =
-  "Seasonally Living is a small family showroom in Wenatchee. Requesting a visit helps our team set aside dedicated time for you—we'd rather prepare well than rush you on a busy floor.";
+  "We're a small family showroom and walk-ins are always welcome. If you'd like one-on-one time, call ahead and we'll set it aside.";
 
 export const BOOKING_CALENDAR_CTA = "Pick a 15-minute time on our calendar";
+
+/**
+ * SL-136: where a CTA lands on /visit. An invitation to come in ("Visit...", "Come...", "See...") opens the top
+ * of the page: hours, map and phone. Anything else ("Ask about...", "Request service") goes to the contact form.
+ */
+export function visitHref(cta: string, query = ""): string {
+  const path = query ? `/visit?${query}` : "/visit";
+  return /^(visit|come|see)\b/i.test(cta.trim()) ? path : `${path}#book`;
+}

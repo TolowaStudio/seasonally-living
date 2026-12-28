@@ -127,7 +127,7 @@ export const HEAT_GUIDES: HeatGuide[] = [
     closing: {
       title: "Want a second opinion on size?",
       body: "Bring your floor plan to the showroom and we will talk it through with you, with a few stoves in front of you.",
-      cta: "Book a visit",
+      cta: "Visit the showroom",
     },
     todoConfirm: [
       "Whether the shop offers a heat-loss check as a standard service, and any charge for it (copy only promises a conversation)",
@@ -223,7 +223,7 @@ export const HEAT_GUIDES: HeatGuide[] = [
     closing: {
       title: "Not sure what your fireplace allows?",
       body: "Bring your fireplace measurements and any questions to the showroom and we will go through what fits before you spend anything.",
-      cta: "Book a visit",
+      cta: "Visit the showroom",
     },
     todoConfirm: ["Whether the shop could offer photo-based pre-checks of an existing fireplace (not promised on the page until confirmed)"],
   },
@@ -330,7 +330,7 @@ export const HEAT_GUIDES: HeatGuide[] = [
     closing: {
       title: "Want to see them side by side?",
       body: "The showroom lets you compare real wood, gas and electric units, and we can run your numbers with you.",
-      cta: "Book a visit",
+      cta: "Visit the showroom",
     },
     todoConfirm: [
       "Whether the shop sells pellet stoves today; the pellet section is general advice and does not promise stock",
