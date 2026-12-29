@@ -39,6 +39,30 @@ assert.ok(
 );
 assert.match(plist, /<key>PATH<\/key><string>[^<]*\/opt\/homebrew\/bin/, "plist must set a PATH that includes Homebrew");
 
+// The job must load the host's own sign-in (~/.zshenv) before the wrapper: run the template's own command
+// with a throwaway HOME whose .zshenv sets a marker, and a stand-in script that prints it.
+const argv = [...plist.match(/<key>ProgramArguments<\/key>\s*<array>([\s\S]*?)<\/array>/)![1].matchAll(/<string>([^<]*)<\/string>/g)].map((m) => m[1]);
+assert.deepEqual(argv.slice(0, 2), ["/bin/zsh", "-c"], "the job must start through zsh so ~/.zshenv is read");
+if (existsSync("/bin/zsh")) {
+  const home = mkdtempSync(join(tmpdir(), "sl-zshenv-"));
+  writeFileSync(join(home, ".zshenv"), "export SL_SIGNIN_MARKER=loaded\n");
+  const probe = join(home, "probe.sh");
+  writeFileSync(probe, 'echo "marker=$SL_SIGNIN_MARKER"\n');
+  const r = spawnSync(argv[0], [argv[1], argv[2], probe], { env: { HOME: home, PATH: "/usr/bin:/bin" }, encoding: "utf8" });
+  assert.match(r.stdout, /marker=loaded/, `the job command did not load ~/.zshenv: ${r.stderr}`);
+}
+
+// A real (non-dry) run must leave preview.md at <root>/<week>/, where people and the runbook look for it.
+const stubDir = mkdtempSync(join(tmpdir(), "sl-stub-"));
+const stub = join(stubDir, "claude");
+writeFileSync(stub, `#!/bin/bash\necho '{"title":"T","excerpt":"E","tags":["hearth"],"body_markdown":"","facebook":"f","instagram_caption":"i","instagram_hashtags":["#a"],"gbp_text":"g","gbp_cta":"LEARN_MORE","needs_confirm":[]}'\n`);
+chmodSync(stub, 0o755);
+const root = join(stubDir, "weekly");
+const real = spawnSync("bash", [sh], { env: { ...process.env, DRAFT_OUT_ROOT: root, SL_CLAUDE_BIN: stub, SL_TIERS: "claude" }, encoding: "utf8" });
+assert.equal(real.status, 0, real.stderr);
+const week = /week=(\d{4}-\d{2}-\d{2})/.exec(real.stdout)![1];
+assert.ok(existsSync(join(root, week, "preview.md")), `no preview.md at ${root}/${week}/`);
+
 // The installer renders the template with the real checkout path and home, leaves no placeholder, and
 // writes a valid plist. --no-load keeps the check from touching launchctl (a real job could be loaded).
 const installer = "scripts/content/install-weekly-schedule.sh";

@@ -105,7 +105,8 @@ the run exits non-zero and writes no drafts. It refuses Opus/Fable and is capped
 `automation/launchd/com.tolowa.seasonally-living.draft-week.plist` is a TEMPLATE (Sunday 18:00), **not
 installed**. launchd starts jobs with a bare `PATH`; the template and the wrapper both add Homebrew's
 directories, and the wrapper exits 3 naming `node` or `perl` if one is missing (it also needs
-Node 22+). Do not edit the template by hand. To enable, **on the Mini that should draft (not a laptop)**,
+Node 22+). The job starts through `/bin/zsh -c`, so it reads `~/.zshenv`, where the host keeps its
+Claude sign-in; without that the CLI finds only the login keychain, which a launchd job cannot refresh. Do not edit the template by hand. To enable, **on the Mini that should draft (not a laptop)**,
 from a checkout of this repo on `main`:
 
 ```
