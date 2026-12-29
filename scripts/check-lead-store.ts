@@ -129,6 +129,10 @@ async function provision(o: { fields?: string[]; apply?: boolean; key?: string; 
       return Response.json({ data: { objects } });
     }
     if (path === "/rest/metadata/objects") {
+      // These names are the REST paths the site writes to and the migration reads.
+      const created = JSON.parse(String(init.body)) as { nameSingular: string; namePlural: string };
+      assert.equal(created.nameSingular, "seasonallyLivingLead");
+      assert.equal(created.namePlural, "seasonallyLivingLeads");
       fields = ["name"];
       return new Response("{}", { status: 201 });
     }

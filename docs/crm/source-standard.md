@@ -63,7 +63,7 @@ The n8n flow below is no longer needed for website leads. It is kept for referen
 
 1. Webhook (POST, shared secret) receives `{ kind, interest, name, email, phone, when, attribution }`.
 2. Code node applies the mapping above and maps `interest` to `line`.
-3. HTTP Request to Twenty REST `POST /rest/seasonallyLivingLeads` (and `seasonallyLivingConsults` when `when` is set), token from a Twenty credential for the client workspace.
+3. HTTP Request to Twenty REST `POST /rest/seasonallyLivingLeads`, token from a Twenty credential for the client workspace. Consults are not posted: `seasonallyLivingConsult` is not in that workspace (see Objects).
 4. Failure goes to the existing n8n error workflow.
 
 The site side is a small change in `src/app/api/lead/route.ts` to forward the cleaned payload to that webhook after the staff email is sent. It sends visitor contact details to a third system, so it needs the privacy copy checked first. **Not wired in this PR.**
