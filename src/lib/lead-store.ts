@@ -4,10 +4,10 @@
 //
 // Runtime env (server only, Phase -> Cloud Run env at deploy; never in the repo):
 //   TWENTY_API_URL   e.g. https://crm.example.com (no trailing slash; the REST API lives under /rest)
-//   TWENTY_API_KEY   a Twenty API key with write access to seasonallyLivingLeads
+//   TWENTY_API_KEY   a key of the client's OWN Twenty workspace (WORKSPACE_ID); any other workspace's key is refused
 //
 // The object's original fields (TOL-2921) are name, email, phone, source, sourceDetail, line, stage, bookedAt.
-// The extra fields below are added by scripts/twenty-add-lead-fields.ts. Until they exist, a write that Twenty
+// scripts/twenty-add-lead-fields.ts creates the object and every field below. Until the extra ones exist, a write that Twenty
 // rejects with 400 is retried with the original fields only and the details packed into sourceDetail,
 // so nothing is lost while the data model catches up.
 
@@ -47,7 +47,36 @@ export type LeadInput = {
   submittedAt: Date;
 };
 
-/** The extra fields TS-4997 adds to seasonallyLivingLead. scripts/twenty-add-lead-fields.ts creates exactly these. */
+/** The Seasonally Living workspace on the shared Twenty instance (SL-139). Website leads go nowhere else. */
+export const WORKSPACE_ID = "98343976-a3b9-4fba-800e-aa515dc2fd8f";
+
+/**
+ * The workspace a Twenty API key belongs to, from the key's own JWT claims. Twenty routes a request by this
+ * claim and rejects a key whose signature doesn't match, so reading it here needs no verification or request.
+ */
+export function workspaceOfKey(key: string): string | undefined {
+  try {
+    const claims = JSON.parse(atob(key.trim().split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))) as { workspaceId?: unknown };
+    return typeof claims.workspaceId === "string" ? claims.workspaceId : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const SOURCES = ["LIST_WAVE", "GHOST_SEGMENT", "SOCIAL", "GOOGLE", "ADS", "BUILDER", "WALK_IN"] as const;
+
+/** The TOL-2921 fields of seasonallyLivingLead (Twenty adds `name` itself). */
+export const BASE_FIELDS = [
+  { name: "source", type: "SELECT", label: "Source", options: SOURCES },
+  { name: "line", type: "SELECT", label: "Line", options: ["FIREPLACES", "HOT_TUBS", "OUTDOOR_KITCHENS", "POOLS", "OTHER"] },
+  { name: "stage", type: "SELECT", label: "Stage", options: ["NEW", "BOOKED", "CONSULTED", "SOLD", "LOST"] },
+  { name: "email", type: "TEXT", label: "Email" },
+  { name: "phone", type: "TEXT", label: "Phone" },
+  { name: "sourceDetail", type: "TEXT", label: "Source detail" },
+  { name: "bookedAt", type: "DATE_TIME", label: "Booked at" },
+] as const;
+
+/** The extra fields TS-4997 adds to seasonallyLivingLead. */
 export const EXTENDED_FIELDS = [
   { name: "formType", type: "SELECT", label: "Form type", options: ["VISIT", "PRE_OWNED", "SELL_TRADE", "PRE_OWNED_ALERT", "FEEDBACK", "NOTE"] },
   { name: "message", type: "TEXT", label: "Message" },
@@ -68,7 +97,14 @@ export const EXTENDED_FIELDS = [
   { name: "submittedAt", type: "DATE_TIME", label: "Submitted at" },
 ] as const;
 
-export const leadStoreConfigured = () => !!(process.env.TWENTY_API_URL?.trim() && process.env.TWENTY_API_KEY?.trim());
+/** Why leads can't be stored, or undefined when the store is ready. */
+export function leadStoreProblem(): "not_configured" | "wrong_workspace" | undefined {
+  const key = process.env.TWENTY_API_KEY?.trim();
+  if (!process.env.TWENTY_API_URL?.trim() || !key) return "not_configured";
+  return workspaceOfKey(key) === WORKSPACE_ID ? undefined : "wrong_workspace";
+}
+
+export const leadStoreConfigured = () => !leadStoreProblem();
 
 export function formTypeOf(i: Pick<LeadInput, "kind" | "feedback" | "interests">): FormType {
   if (i.kind === "note") return "NOTE";
@@ -213,9 +249,14 @@ const idOf = async (res: Response, rid: string): Promise<string | undefined> => 
 
 /** Writes one lead. Never throws. Logs {"event":"lead.store_error"} on failure (TS-4978 alerts on it). */
 export async function storeLead(i: LeadInput): Promise<StoreResult> {
-  if (!leadStoreConfigured()) {
-    if (process.env.NODE_ENV === "production") console.error(JSON.stringify({ event: "lead.store_error", rid: i.rid, code: "not_configured" }));
+  const problem = leadStoreProblem();
+  if (problem === "not_configured") {
+    if (process.env.NODE_ENV === "production") console.error(JSON.stringify({ event: "lead.store_error", rid: i.rid, code: problem }));
     return { ok: false, skipped: true };
+  }
+  if (problem) {
+    console.error(JSON.stringify({ event: "lead.store_error", rid: i.rid, code: problem, note: "TWENTY_API_KEY is not a Seasonally Living workspace key; nothing sent" }));
+    return { ok: false };
   }
   try {
     const res = await post(fullRecord(i));
