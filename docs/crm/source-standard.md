@@ -4,18 +4,24 @@ No customer data lives in this repo. This file is the field list and the rules; 
 
 ## Where it lives
 
-Twenty (self-hosted, Railway) runs as **one workspace** with multi-workspace turned off (`GET /client-config` shows `isMultiWorkspaceEnabled: false`), so a separate "Seasonally Living workspace" is not possible without changing the Twenty deployment. The house pattern is venture-prefixed custom objects in the shared workspace (`tolowaCraftLead`, `kodeSuppression`). Seasonally Living follows it. No new service, no new bill. Created 2026-11-15 through the Twenty metadata API; objects are additive and removable in Settings > Data model.
+Seasonally Living has its **own workspace** on the shared Twenty instance (`crm.tolowastudio.com`), id `98343976-a3b9-4fba-800e-aa515dc2fd8f` (SL-139). Website leads go there. The app pins that id: a key of any other workspace is refused before anything is sent (`src/lib/lead-store.ts`). The key is Phase `seasonally-living-twenty-api-key`.
+
+Before SL-139 the objects lived, venture-prefixed, in the Tolowa workspace. Existing `seasonallyLivingLead` records are copied across (same id and created time) by `scripts/twenty-migrate-leads.ts`; the originals are left in place. Cutover and rollback steps: [docs/deploy.md](../deploy.md).
 
 ## Objects
 
+`seasonallyLivingLead` is in the client workspace, created by `scripts/twenty-add-lead-fields.ts`. The other three were empty when leads moved (2026-12-29) and are still only in the Tolowa workspace; nothing writes to them.
+
 | Object (API name) | Purpose | Fields (type) |
 | --- | --- | --- |
-| `seasonallyLivingLead` | A person who asked for something or was imported | source (select), line (select), stage (select), email, phone, sourceDetail (text), bookedAt (date-time) |
+| `seasonallyLivingLead` | A person who asked for something or was imported | source (select), line (select), stage (select), email, phone, sourceDetail (text), bookedAt (date-time), plus the website fields below |
 | `seasonallyLivingConsult` | A booked visit or consult, by line | source, line, consultAt (date-time), outcome (select: open/sold/lost), saleNote (text, Lightspeed sale note) |
 | `seasonallyLivingBuilderAccount` | A builder or trade account | source, line (main line), contactName, email, phone |
 | `seasonallyLivingPoolBuild` | The pool build list | source, builderName, siteAddress, buildStage (planned/under construction/done), expectedFinish (date) |
 
 Each object also has Twenty's standard `name`, created/updated stamps and creator.
+
+Website fields on `seasonallyLivingLead`: formType (select: visit/pre-owned/sell-trade/pre-owned alert/feedback/note), message, pageUrl, interests, unit, bestTime, utmSource, utmMedium, utmCampaign, utmTerm, utmContent, gclid, firstTouch, lastTouch, refId (text), optIn (boolean), submittedAt (date-time).
 
 **line**: Fireplaces, Hot tubs, Outdoor kitchens, Pools, Other. **stage** (lead): New, Booked visit, Consulted, Sold, Lost.
 
@@ -49,7 +55,7 @@ Twenty cannot make a select non-null without a default, so "required" is enforce
 
 ## Website leads: written straight to Twenty (TS-4997, built)
 
-`/api/lead` saves every valid submission to `seasonallyLivingLeads` **before** any email is sent (`src/lib/lead-store.ts`), applying the source rules above to the first touch. Extra fields (formType, message, pageUrl, UTM values, first/last touch, optIn, refId, submittedAt) are created by `scripts/twenty-add-lead-fields.ts`; until they exist, the original fields are written and the details are packed into `sourceDetail`. A failed write logs `{"event":"lead.store_error"}`. Env: `TWENTY_API_URL`, `TWENTY_API_KEY` (Phase, injected into Cloud Run at deploy).
+`/api/lead` saves every valid submission to `seasonallyLivingLeads` **before** any email is sent (`src/lib/lead-store.ts`), applying the source rules above to the first touch. The object and its fields are created by `scripts/twenty-add-lead-fields.ts`; until the website fields exist, the original fields are written and the details are packed into `sourceDetail`. A failed write logs `{"event":"lead.store_error"}`. Env: `TWENTY_API_URL`, `TWENTY_API_KEY` (Phase, injected into Cloud Run at deploy).
 
 The n8n flow below is no longer needed for website leads. It is kept for reference (Lightspeed import, consults).
 
@@ -57,7 +63,7 @@ The n8n flow below is no longer needed for website leads. It is kept for referen
 
 1. Webhook (POST, shared secret) receives `{ kind, interest, name, email, phone, when, attribution }`.
 2. Code node applies the mapping above and maps `interest` to `line`.
-3. HTTP Request to Twenty REST `POST /rest/seasonallyLivingLeads` (and `seasonallyLivingConsults` when `when` is set), token from the existing Twenty credential in n8n.
+3. HTTP Request to Twenty REST `POST /rest/seasonallyLivingLeads` (and `seasonallyLivingConsults` when `when` is set), token from a Twenty credential for the client workspace.
 4. Failure goes to the existing n8n error workflow.
 
 The site side is a small change in `src/app/api/lead/route.ts` to forward the cleaned payload to that webhook after the staff email is sent. It sends visitor contact details to a third system, so it needs the privacy copy checked first. **Not wired in this PR.**

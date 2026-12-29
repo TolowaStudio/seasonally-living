@@ -59,7 +59,7 @@ const label = (id: string) => (id === FEEDBACK_INTEREST ? "Private feedback for 
 export async function POST(req: NextRequest) {
   const isProd = process.env.NODE_ENV === "production";
   if (isProd && !mailConfigured() && !leadStoreConfigured()) {
-    console.error(JSON.stringify({ event: "lead.error", code: "not_configured", note: "neither BREVO_API_KEY nor TWENTY_API_URL/TWENTY_API_KEY is set" }));
+    console.error(JSON.stringify({ event: "lead.error", code: "not_configured", note: "no BREVO_API_KEY, and no TWENTY_API_URL/TWENTY_API_KEY for the client workspace" }));
     return fail(503, "not_configured", "The form is temporarily unavailable. Please call (509) 667-8833.");
   }
   // Twenty still saves the lead, so this is a degraded mode, not a lead error: warn instead of tripping the

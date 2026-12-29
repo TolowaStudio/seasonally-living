@@ -44,8 +44,8 @@ Current map (Phase key names differ from the env var names):
 | Env var | Phase app / env / path | Phase key | Needed for |
 | --- | --- | --- | --- |
 | `BREVO_API_KEY` | seasonally-living / Production / `/` (copied from shop) | `brevo-api-key` | staff and confirmation email (TS-4974) |
-| `TWENTY_API_URL` | seasonally-living / Production / `/` (copied from shop) | `motion-twenty-crm-api-url` | lead store of record (TS-4997) |
-| `TWENTY_API_KEY` | seasonally-living / Production / `/` (copied from shop) | `motion-twenty-crm-api-token` | lead store of record |
+| `TWENTY_API_URL` | seasonally-living / Production / `/` (copied from shop) | `motion-twenty-crm-api-url` | lead store of record (TS-4997): the shared Twenty instance |
+| `TWENTY_API_KEY` | seasonally-living / Production / `/` (copied from shop) | `seasonally-living-twenty-api-key` | the client's own Twenty workspace (SL-139); see the cutover below |
 | `SANITY_WRITE_TOKEN` | seasonally-living / Production / `/` (copied from shop) | `seasonally-living-sanity-write-token` | content engine |
 | `NOTE_SIGNING_SECRET` | seasonally-living / Production / `/` (copied from gcp-tolowa-studio `/gcp`) | `seasonally-living-note-signing-secret` | note confirm / unsubscribe links |
 | `KIT_API_KEY`, `CONTENT_APPROVE_SECRET` | add when they exist in Phase (TS-5173) | | |
@@ -58,6 +58,22 @@ Plain (non-secret) env, set on the revision:
 | `LEAD_TO_EMAIL` | `sales@seasonallyliving.com` |
 | `KIT_TAG_ID` | optional; tags website signups in Kit |
 | `TRUSTED_PROXY_HOPS` | `0` (Cloud Run serves directly through the domain mapping) |
+
+### One-time cutover to the client's Twenty workspace (SL-139)
+
+The app refuses any Twenty key that is not the Seasonally Living workspace's, so the new code and the new map entry must ship together. Releasing the new code with the old `phase-secret-map.json` shows `"crm":false` on the candidate's `/api/health`: do not move traffic.
+
+Run the two scripts with `TWENTY_API_URL` and `TWENTY_API_KEY` (the client key, Phase `shop` / `seasonally-living-twenty-api-key`) set; the migration also needs `TWENTY_SOURCE_API_KEY` (the old Tolowa key, `motion-twenty-crm-api-token`). Both are dry runs without `--apply`.
+
+1. Note the revision serving now (rollback target).
+2. Copy `seasonally-living-twenty-api-key` from Phase app `shop` into app `seasonally-living` (Production, `/`).
+3. `node --experimental-strip-types scripts/twenty-add-lead-fields.ts --apply` (safe to re-run).
+4. `node --experimental-strip-types scripts/twenty-migrate-leads.ts --apply` must end `count check passed`.
+5. Point `TWENTY_API_KEY` in the release machine's `phase-secret-map.json` at `seasonally-living-twenty-api-key`, then deploy as in section 2 and move traffic.
+6. Run the migration again with `--apply`: it picks up leads the old revision wrote between steps 4 and 5.
+7. Submit a test lead on the live form. It must appear in the client workspace and not in the Tolowa one. Delete it.
+
+Rollback: send traffic back to the revision from step 1 (old code and old key). If later releases make that revision too old, revert the SL-139 pull request, point the map entry back to `motion-twenty-crm-api-token` and redeploy. Either way, leads written to the client workspace stay there. The old leads are copied, not moved, so nothing needs restoring.
 
 To rotate a key: change it in Phase, then start new instances (deploy the same image again, or any redeploy). No
 value is copied into Cloud Run. Never run `gcloud run services describe` with `--format=json` or `yaml` without filtering

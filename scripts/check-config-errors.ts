@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { audienceChoice } from "../src/lib/audience-config.ts";
-import { storeLead, type LeadInput } from "../src/lib/lead-store.ts";
+import { storeLead, WORKSPACE_ID, type LeadInput } from "../src/lib/lead-store.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -49,7 +49,7 @@ assert.match(aud, /reported\.has\(note\)/, "dedupe is per reason, not one flag f
 
 // 2. Lead store: a create response with no id still counts as saved, and warns with the rid.
 process.env.TWENTY_API_URL = "https://crm.example.test/";
-process.env.TWENTY_API_KEY = "test-key";
+process.env.TWENTY_API_KEY = `x.${Buffer.from(JSON.stringify({ workspaceId: WORKSPACE_ID })).toString("base64url")}.x`;
 let body = "{}";
 globalThis.fetch = (async () => new Response(body, { status: 201 })) as typeof fetch;
 const logs: string[] = [];
