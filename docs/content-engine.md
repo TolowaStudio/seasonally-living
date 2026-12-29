@@ -11,6 +11,8 @@ with a human approving before anything goes out. The posting side is in `automat
 | Code-default posts (always render, even if Sanity is down) | `src/content/journal.ts` (`DEFAULT_POSTS`) |
 | Sanity `post` type (article, social versions, approval, results) | `studio/post-schema.ts` |
 | Weekly rhythm, seasonal lead lines, local hooks, vetted hero photos | `src/content/calendar.ts` |
+| Dated local events, with the organizer's page and the day it was checked | `LOCAL_EVENTS` in `src/content/calendar.ts` |
+| Calendar view Cam can read | `scripts/content/render-calendar.ts` |
 | Draft a week of posts (subscription CLIs, no API key) | `scripts/content/draft-week.ts` |
 | Draft a post from a video transcript (plain text, SRT or WebVTT) | `scripts/content/draft-from-transcript.ts` |
 | Clean up a video's captions (SRT/WebVTT in, platform-ready SRT + WebVTT + transcript + report out) | `scripts/content/caption-video.ts`, helpers in `captions.ts` |
@@ -56,6 +58,26 @@ with a human approving before anything goes out. The posting side is in `automat
 
 The generator cannot invent a photo (hero images come from the vetted pool in `calendar.ts`), cannot
 write to Sanity, and cannot post anywhere.
+
+## Calendar view for Cam
+
+One command prints the coming weeks as a plain page: the weekly posts, what each season leads with,
+the local hooks and the dated local events.
+
+```bash
+node --experimental-strip-types --no-warnings \
+  scripts/content/render-calendar.ts --week 2027-01-11 --weeks 4 --out out/calendar.md
+```
+
+- `--week` is a Monday (default: the coming Monday). `--weeks` is 1 to 53 (default 4).
+- Without `--out` it prints to the screen. It sends and posts nothing.
+- Events that have already ended are never listed, even for a week in the past.
+
+**Adding an event** (`LOCAL_EVENTS`): use only dates the organizer has published for that year, with
+their page and the day you read it. Never estimate or carry last year's date forward. If the dates are
+not published, leave the event out. `node --experimental-strip-types scripts/check-content-calendar.ts`
+checks the list (CI runs it). The draft writer does not see these events and is still told not to state
+dates.
 
 ## Video to content
 
@@ -126,4 +148,4 @@ choice, then point `DRAFT_OUT_ROOT` at it), and video upload and posting to Face
 ## Open items
 
 See the Linear follow-ups under TOL-3345 (newsletter send from the same posts, video upload and
-captioning, Facebook/Instagram video, a calendar view for Cam, unattended weekly generation on a Mini).
+captioning, Facebook/Instagram video, unattended weekly generation on a Mini).
