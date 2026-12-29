@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BASE_FIELDS, coreRecord, EXTENDED_FIELDS, formTypeOf, fullRecord, leadStoreConfigured, lineOf, packedRecord, sourceOf, storeLead, WORKSPACE_ID, type LeadInput } from "../src/lib/lead-store.ts";
+import { addLeadFields } from "./twenty-add-lead-fields.ts";
 import { migrateLeads } from "./twenty-migrate-leads.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -112,6 +113,56 @@ assert.match(route, /if \(!stored\.ok\) \{[\s\S]{0,200}delivery_failed/, "error 
 const schema = new Set<string>(["name", ...BASE_FIELDS.map((f) => f.name), ...EXTENDED_FIELDS.map((f) => f.name)]);
 for (const field of Object.keys(fullRecord(base))) assert.ok(schema.has(field), `schema lacks ${field}`);
 
+// SL-139: the schema script only touches the client workspace, writes nothing on a dry run, creates only what is
+// missing and stops at the first failure.
+const allFields = [...BASE_FIELDS, ...EXTENDED_FIELDS].map((f) => f.name);
+assert.equal(allFields.length, 24);
+async function provision(o: { fields?: string[]; apply?: boolean; key?: string; fieldStatus?: number; healthStatus?: number }) {
+  let fields = o.fields; // undefined: the object does not exist yet
+  const requests: string[] = [], posted: string[] = [];
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    const path = new URL(url).pathname;
+    requests.push(`${init?.method ?? "GET"} ${path}`);
+    if (path === "/healthz") return new Response("", { status: o.healthStatus ?? 200 });
+    if (init?.method !== "POST") {
+      const objects = fields ? [{ id: "obj-1", nameSingular: "seasonallyLivingLead", fields: fields.map((name) => ({ name })) }] : [];
+      return Response.json({ data: { objects } });
+    }
+    if (path === "/rest/metadata/objects") {
+      fields = ["name"];
+      return new Response("{}", { status: 201 });
+    }
+    const body = JSON.parse(String(init.body)) as { name: string; objectMetadataId: string };
+    assert.equal(body.objectMetadataId, "obj-1");
+    posted.push(body.name);
+    return new Response("{}", { status: o.fieldStatus ?? 201 });
+  }) as typeof fetch;
+  const result = await addLeadFields({ url: "https://crm.example.test/", key: o.key ?? keyFor(WORKSPACE_ID), apply: o.apply ?? true, pauseMs: 0, log: () => {} });
+  return { ...result, requests, posted, writes: requests.filter((r) => r.startsWith("POST")) };
+}
+
+for (const key of [keyFor(TOLOWA), "test-key"]) {
+  globalThis.fetch = (async () => assert.fail("no request may be sent with the wrong key")) as typeof fetch;
+  await assert.rejects(addLeadFields({ url: "https://crm.example.test", key, apply: true }), /nothing changed/);
+}
+assert.deepEqual((await provision({ apply: false })).writes, [], "a dry run writes nothing, even with no object");
+
+const fresh = await provision({});
+assert.equal(fresh.ok, true);
+assert.equal(fresh.writes[0], "POST /rest/metadata/objects");
+assert.deepEqual(fresh.posted, allFields);
+
+const partial = await provision({ fields: ["name", "source", "message"] });
+assert.ok(!partial.writes.includes("POST /rest/metadata/objects"), "an existing object is not recreated");
+assert.deepEqual(partial.posted, allFields.filter((f) => f !== "source" && f !== "message"));
+
+for (const failure of [{ fieldStatus: 502 }, { healthStatus: 502 }]) {
+  const stopped = await provision({ fields: ["name"], ...failure });
+  assert.equal(stopped.ok, false, `${JSON.stringify(failure)} signals failure`);
+  assert.deepEqual(stopped.posted, [allFields[0]], "nothing more is created after the first failure");
+  assert.equal(stopped.requests.at(-1), "fieldStatus" in failure ? "POST /rest/metadata/fields" : "GET /healthz");
+}
+
 // SL-139: the migration copies across pages, keeps ids, fails the count check on a lost record and re-runs cleanly.
 type Rec = Record<string, unknown> & { id: string };
 const src: Rec[] = Array.from({ length: 3 }, (_, n) => ({ id: `id-${n}`, createdAt: "2026-12-01T00:00:00.000Z", name: `Lead ${n}`, email: "", stage: "NEW", position: n }));
@@ -142,4 +193,4 @@ target.get("id-0")!.stage = "SOLD"; // edited by staff after the first run
 assert.deepEqual(await run(true), { ok: true, source: 3, copied: 1, missing: 0, different: 0 });
 assert.equal(target.get("id-0")!.stage, "SOLD", "a re-run never overwrites");
 
-console.log("ok: lead store (form types, source standard, fallback, workspace pin, migration, store-before-email)");
+console.log("ok: lead store (form types, source standard, fallback, workspace pin, schema script, migration, store-before-email)");
