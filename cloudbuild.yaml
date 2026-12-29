@@ -9,7 +9,7 @@ substitutions:
   _TAG: manual
   _SITE_URL: https://www.seasonallyliving.com
   _NOINDEX: "0"
-  _GA4_ID: ""
+  _GA4_ID: G-98Q2JGSYHZ
   _POSTHOG_KEY: ""
   _POSTHOG_HOST: https://us.i.posthog.com
   _GOOGLE_SITE_VERIFICATION: ""

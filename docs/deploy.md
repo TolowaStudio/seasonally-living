@@ -75,7 +75,7 @@ IMAGE=us-west1-docker.pkg.dev/tolowa-studio/cloud-run-source-deploy/seasonally-l
 
 # Build with the build args (cloudbuild.yaml passes them to docker build)
 gcloud builds submit --project=tolowa-studio --region=us-west1 --config=cloudbuild.yaml \
-  --substitutions=_TAG=$TAG,_GA4_ID="$GA4_ID",_POSTHOG_KEY="$POSTHOG_KEY"
+  --substitutions=_TAG=$TAG,_POSTHOG_KEY="$POSTHOG_KEY"
 
 # HOPS=0: Cloud Run serves directly (run.app or the domain mapping); there is no load balancer.
 # phase run puts the boot token in the environment of this one command only; node writes the env file (0600) so no

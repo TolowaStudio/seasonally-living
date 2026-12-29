@@ -75,6 +75,8 @@ const cloud = readFileSync(join(root, "cloudbuild.yaml"), "utf8");
 assert.match(cloud, /--build-arg=NEXT_PUBLIC_POSTHOG_KEY=\$\{_POSTHOG_KEY\}/);
 assert.match(cloud, /--build-arg=NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=\$\{_GOOGLE_SITE_VERIFICATION\}/);
 assert.match(cloud, /_POSTHOG_KEY: ""/, "cloudbuild substitution default must be empty (set on the trigger)");
+assert.match(cloud, /^  _GA4_ID: "?G-[A-Z0-9]+"?$/m, "cloudbuild _GA4_ID default must be a non-empty G- ID (SL-142)");
+assert.match(cloud, /--build-arg=NEXT_PUBLIC_GA4_ID=\$\{_GA4_ID\}/);
 assert.match(cloud, /id: require-analytics-substitutions/);
 assert.match(
   cloud,
