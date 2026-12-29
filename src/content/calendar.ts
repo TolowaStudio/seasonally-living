@@ -1,5 +1,5 @@
 // Content calendar: the weekly rhythm, seasonal lead lines, local hooks and the vetted hero photo pool.
-// Read by scripts/content/draft-week.ts only; the website itself never imports this file.
+// Read by scripts/content/draft-week.ts and render-calendar.ts; the website itself never imports this file.
 // Plain types and data, no enums, so Node can run it directly (--experimental-strip-types).
 
 import type { JournalSeason } from "./journal";
@@ -137,6 +137,70 @@ export const LOCAL_HOOKS: { months: number[]; hook: string }[] = [
   { months: [9, 10], hook: "Fall colour along the Columbia and the Wenatchee River" },
   { months: [1, 2, 3, 11, 12], hook: "Ski season in the Cascades, and coming home cold" },
 ];
+
+export type LocalEvent = {
+  name: string;
+  place: string;
+  /** First and last day, YYYY-MM-DD. */
+  start: string;
+  end: string;
+  /** The organizer's own page that prints these dates. */
+  url: string;
+  /** The day a person last read the dates on that page, YYYY-MM-DD. */
+  checked: string;
+};
+
+/**
+ * Dated local events, shown in Cam's calendar view (scripts/content/render-calendar.ts).
+ * Add one ONLY when the organizer has published that year's dates. Never estimate, never carry last
+ * year's date forward; not announced yet means leave it out. The draft writer never sees this list.
+ * scripts/check-content-calendar.ts checks every entry.
+ */
+export const LOCAL_EVENTS: LocalEvent[] = [
+  { name: "Village of Lights: Winter Karneval", place: "Leavenworth", start: "2027-01-01", end: "2027-01-31", url: "https://leavenworth.org/winterkarneval/", checked: "2026-12-28" },
+  { name: "Lake Chelan Winterfest: Ice Weekend", place: "Chelan", start: "2027-01-15", end: "2027-01-17", url: "https://lakechelan.com/winterfest/", checked: "2026-12-28" },
+  { name: "Lake Chelan Winterfest: Fire Weekend", place: "Manson", start: "2027-01-22", end: "2027-01-24", url: "https://lakechelan.com/winterfest/", checked: "2026-12-28" },
+  { name: "Mission Ridge Rails & Ales", place: "Downtown Wenatchee", start: "2027-03-13", end: "2027-03-13", url: "https://www.missionridge.com/event/rails-and-ales/", checked: "2026-12-28" },
+  { name: "Washington State Apple Blossom Festival", place: "Wenatchee", start: "2027-04-22", end: "2027-05-02", url: "https://www.appleblossom.org/festival-dates", checked: "2026-12-28" },
+  { name: "Leavenworth Maifest", place: "Leavenworth", start: "2027-05-08", end: "2027-05-09", url: "https://leavenworth.org/maifest/", checked: "2026-12-28" },
+  { name: "Washington State Autumn Leaf Festival", place: "Leavenworth", start: "2027-09-24", end: "2027-09-26", url: "https://www.leavenworthautumnleaf.org/", checked: "2026-12-28" },
+  { name: "Leavenworth Oktoberfest, first weekend", place: "Leavenworth", start: "2027-10-01", end: "2027-10-02", url: "https://leavenworth.org/oktoberfest/", checked: "2026-12-28" },
+  { name: "Leavenworth Oktoberfest, second weekend", place: "Leavenworth", start: "2027-10-08", end: "2027-10-09", url: "https://leavenworth.org/oktoberfest/", checked: "2026-12-28" },
+  { name: "Leavenworth Oktoberfest, third weekend", place: "Leavenworth", start: "2027-10-15", end: "2027-10-16", url: "https://leavenworth.org/oktoberfest/", checked: "2026-12-28" },
+];
+
+/** A full date with its year that exists on the calendar (no 2027-02-30). */
+function isDay(v: unknown): v is string {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(`${v}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+}
+
+/** Everything wrong with an event list, in plain words. Empty means it is good. */
+export function eventProblems(events: LocalEvent[]): string[] {
+  return events.flatMap((e) => {
+    const who = e.name?.trim() || "(unnamed event)";
+    const out: string[] = [];
+    if (!e.name?.trim()) out.push(`${who}: no name`);
+    if (!e.place?.trim()) out.push(`${who}: no place`);
+    if (!isDay(e.start)) out.push(`${who}: start must be a real date with its year (YYYY-MM-DD), got "${e.start ?? ""}"`);
+    if (!isDay(e.end)) out.push(`${who}: end must be a real date with its year (YYYY-MM-DD), got "${e.end ?? ""}"`);
+    if (!/^https:\/\/[^\s/]+\.[^\s]+$/.test(e.url ?? "")) out.push(`${who}: no https source page`);
+    if (!isDay(e.checked)) out.push(`${who}: no checked date (YYYY-MM-DD)`);
+    if (isDay(e.start) && isDay(e.end) && e.end < e.start) out.push(`${who}: ends before it starts`);
+    return out;
+  });
+}
+
+/**
+ * Events touching the days from..to (inclusive) that have not ended as of `today`, soonest first.
+ * All arguments are YYYY-MM-DD, so plain string order is date order, across New Year too.
+ */
+export function eventsBetween(from: string, to: string, today: string, events: LocalEvent[] = LOCAL_EVENTS): LocalEvent[] {
+  return events
+    .filter((e) => e.start <= to && e.end >= from && e.end >= today)
+    .sort((a, b) => a.start.localeCompare(b.start));
+}
 
 /**
  * Vetted hero photos (Cloudinary cloud tolowa-studio). The generator picks from here by line and
