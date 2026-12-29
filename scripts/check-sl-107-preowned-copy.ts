@@ -5,9 +5,10 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { PreOwnedSpa } from "../src/content/types.ts";
 import { PRE_OWNED_FLOOR_INTRO } from "../src/lib/pre-owned-floor-intro.ts";
+import { rewrite } from "./claims.ts";
 import { buildSpaSortOptions } from "../src/lib/pre-owned-ui.ts";
 
-const OLD_PATTERNS = [/price posted/i, /Open any spa for photos/i];
+const OLD_PATTERNS = [/price posted/i, /every price is posted/i, /Open any spa for photos/i];
 
 function walkSrc(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -18,7 +19,11 @@ function walkSrc(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-for (const file of walkSrc("src")) {
+// SL-144: the home page fix must not be undone by the Sanity rewrites, and prompts must not repeat the claim.
+assert.equal(rewrite("Pre-owned spas, every price posted."), "Pre-owned spas, inspected in our shop.");
+assert.ok(!/price (is )?posted/i.test(rewrite("Browse what's here now and ask about any spa.")));
+
+for (const file of [...walkSrc("src"), ...walkSrc("scripts/content")]) {
   const text = readFileSync(file, "utf8");
   for (const re of OLD_PATTERNS) {
     assert.ok(!re.test(text), `${file} still matches ${re}`);
