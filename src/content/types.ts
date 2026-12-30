@@ -152,6 +152,8 @@ export type SiteSettings = {
   geo?: { lat: number; lng: number };
   /** One honest line on how often trade-ins reach the floor, shown when the pre-owned floor is empty (TS-4998). */
   preOwnedArrivals?: string;
+  /** SL-146: owner-written trade-in screening rules. No code default: the block stays hidden while empty. */
+  tradeInRules?: string[];
   /** TS-5000: /journal and /guides are dark (out of nav and sitemap, noindex) until this is true. */
   contentSectionsLive?: boolean;
   navGroups: NavGroup[];
