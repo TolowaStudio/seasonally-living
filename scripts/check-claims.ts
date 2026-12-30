@@ -39,9 +39,12 @@ const samples = [
   "Pre-owned spas, every price posted.",
   "Browse what's here now, with every price posted.",
   "Every price is posted here, and the arrival alert is the best way to see new tubs first.",
+  "Every pre-owned spa on the floor shows its price; call us and we'll talk through the spa.",
+  "Every listing shows its price; call or stop in to purchase.",
 ];
 assert.equal(rewrite("Pre-owned spas, every price posted."), "Pre-owned spas, inspected in our shop.");
 for (const s of samples) assert.deepEqual(violations(rewrite(s)), [], `rewrite left a claim in: ${rewrite(s)}`);
+assert.ok(violations("Every pre-owned spa on the floor shows its price.").length, "the retired price claim is caught");
 assert.equal(rewrite("Family-owned since 1979."), "Family-owned since 1978.");
 assert.equal(rewrite("Spring 2027 install slots are limited. Getting on the list now holds your place in the design queue."), "");
 

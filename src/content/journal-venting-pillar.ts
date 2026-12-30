@@ -150,7 +150,7 @@ export const PILLAR_1_DRAFTS: JournalPost[] = [
     // - 3-2-10: "highest point where it passes through the roof" and "horizontal distance of 10 feet" are the qualifiers in NFPA 211 / IRC R1003.9 and DuraVent's DuraTech guidance (p. 7 figure); confirm against the current editions.
     // - Symptoms listed per failure are reader-friendly shorthand of the failure modes in src/content/venting-parts.ts and /venting; confirm wording with Cam or Susan.
     // - "Venting Counter is built for exactly this" (positioning line; matches /venting).
-    // - 3-2-10 wording ("any part of the building", not "anything") follows DuraVent DuraTech guidance p. 7; confirm against the current manual and NFPA 211. The 3-2-10 rule is attributed to NFPA 211 and repeated from the journal post "Why we design venting before we sell a stove" (TODO-confirm there too).
+    // - 3-2-10 wording ("any part of the building", not "anything") follows DuraVent DuraTech guidance p. 7; confirm against the current manual and NFPA 211. The 3-2-10 rule is attributed to NFPA 211 and repeated from the journal post why-we-design-venting-first.
     // - FAQ answers (flue never stepped down along the run; stop using the stove if you suspect a fault): general guidance, confirm against the stove manuals and DuraVent Installation Key.
     // - Tee, Cap and Tee Support is the exterior cleanout on the horizontal Class A run (venting-parts.ts); confirm that wording for the typical wall route.
     // - Elbow Strap per offset: DuraVent DuraTech 5-8" catalog (p. 6) specifies at least one Elbow Strap per offset (not a strap on every individual elbow); confirm against the current DuraTech manual before go-live.

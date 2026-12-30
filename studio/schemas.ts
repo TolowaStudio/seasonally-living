@@ -98,6 +98,7 @@ export const schemaTypes = [
       obj("geo", "Showroom coordinates", [defineField({ name: "lat", type: "number" }), defineField({ name: "lng", type: "number" })]),
       defineField({ name: "contentSectionsLive", title: "Journal and guides are live (in the nav and sitemap, indexable)", type: "boolean", initialValue: false, description: "Off at launch (TS-5000). Turn on once the content engine is publishing." }),
       txt("preOwnedArrivals", "Pre-owned: how often trade-ins arrive (shown when the floor is empty; keep it true)"),
+      defineField({ ...strings("tradeInRules", "Pre-owned: trade-in screening rules"), description: "One rule per line, shown in this order on the pre-owned and sell / trade-in pages. Leave empty to show nothing." }),
       defineField({
         name: "navGroups",
         title: "Navigation groups (first group leads the menu)",
