@@ -3,6 +3,7 @@ import PreOwnedAlertForm from "./PreOwnedAlertForm";
 import PreOwnedBrowser from "./PreOwnedBrowser";
 import PreOwnedSellForm from "./PreOwnedSellForm";
 import PreOwnedSold from "./PreOwnedSold";
+import TradeInRules from "./TradeInRules";
 import { PRE_OWNED_FLOOR_INTRO, PRE_OWNED_FLOOR_INTRO_PHONE } from "@/lib/pre-owned-floor-intro";
 import { getPreOwnedSpas, getSettings } from "@/lib/sanity";
 
@@ -40,6 +41,7 @@ export default async function PreOwnedGallery() {
                   <span className="kicker">Selling</span>
                   <h3 className="h-md" style={{ marginTop: 12 }}>Have a tub you&apos;re done with?</h3>
                   <p className="body-muted" style={{ marginTop: 8, marginBottom: 20 }}>Sell it or trade it toward another spa. We give you a straight number and haul the old one away.</p>
+                  <TradeInRules rules={settings.tradeInRules} />
                   <PreOwnedSellForm />
                 </div>
               </div>
@@ -68,6 +70,7 @@ export default async function PreOwnedGallery() {
               Shopping for a used tub? Read the{" "}
               <Link href="/pre-owned/inspection-checklist" style={{ color: "var(--clay)", fontWeight: 600 }}>inspection checklist</Link>.
             </p>
+            <TradeInRules rules={settings.tradeInRules} />
           </div>
           <div className="card" style={{ padding: "clamp(24px, 4vw, 40px)" }}>
             <PreOwnedAlertForm />

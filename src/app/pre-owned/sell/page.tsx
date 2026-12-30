@@ -6,6 +6,7 @@ import PageHero from "@/components/PageHero";
 import { HERO_ART } from "@/content/heroes";
 import PreOwnedSellForm from "@/components/PreOwnedSellForm";
 import RichTitle from "@/components/RichTitle";
+import TradeInRules from "@/components/TradeInRules";
 import { IMG } from "@/content/pages";
 import { SELL_FAQ, SELL_STEPS } from "@/content/pre-owned-sell";
 import { getSettings } from "@/lib/sanity";
@@ -98,6 +99,7 @@ export default async function SellPage() {
             </ul>
           </div>
           <div className="card" style={{ padding: "clamp(24px, 4vw, 40px)" }}>
+            <TradeInRules rules={settings.tradeInRules} />
             <PreOwnedSellForm />
           </div>
         </div>
