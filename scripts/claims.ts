@@ -9,6 +9,7 @@ export const BANNED: { re: RegExp; why: string }[] = [
   { re: /install slots are limited/i, why: "\"spring install slots are limited\" is unverified scarcity" },
   { re: /design queue/i, why: "\"holds your place in the design queue\" implies scarcity we can't show" },
   { re: /every price (is )?posted/i, why: "pre-owned prices are by phone while each tub is photographed (SL-144)" },
+  { re: /shows? (its|a|the|every) price/i, why: "not every pre-owned spa has a posted price (SL-144, SL-148)" },
 ];
 
 /** Rewrites applied to live Sanity strings, in order. Each turns a banned phrase into the code-default wording. */
@@ -25,6 +26,7 @@ export const REWRITES: { re: RegExp; to: string }[] = [
   { re: /,? with every price posted/gi, to: "" },
   { re: /Every price is posted here, and the arrival alert/gi, to: "Call us for pricing, and the arrival alert" },
   { re: /\s*[^.!?]*every price (is )?posted[^.!?]*[.!?]/gi, to: "" },
+  { re: /\s*[^.!?]*shows? (its|a|the|every) price[^.!?]*[.!?]/gi, to: "" },
 ];
 
 export function rewrite(s: string): string {
