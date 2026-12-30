@@ -32,7 +32,7 @@ export default async function JournalPage({ searchParams }: Props) {
           <span className="kicker">The journal</span>
           <h1 className="h-xl" style={{ marginTop: 18, maxWidth: "18ch" }}>Straight answers from the shop.</h1>
           <p className="lead" style={{ marginTop: 16, maxWidth: "52ch" }}>
-            Winter hot tub care, burn-ban basics, what to ask about a pre-owned spa, and why we think about venting first. Written by the people who do the work.
+            Winter hot tub care, burn-ban basics, what to ask about a pre-owned spa, and why venting comes first. Written by the people who do the work.
           </p>
 
           <nav className="jr-filters" aria-label="Filter by line">

@@ -75,10 +75,16 @@ const key = () => `s${(seq++).toString(36)}`;
 const span = (text: string): PortableSpan => ({ _type: "span", _key: key(), text });
 const block = (text: string, extra: Partial<PortableBlock> = {}): PortableBlock => ({ _type: "block", _key: key(), style: "normal", children: [span(text)], ...extra });
 const p = (text: string) => block(text);
+/** A paragraph ending in one link. */
+const linked = (before: string, label: string, href: string, after: string): PortableBlock => {
+  const _key = key();
+  return { ...block(""), children: [span(before), { ...span(label), marks: [_key] }, span(after)], markDefs: [{ _key, _type: "link", href }] };
+};
 const h2 = (text: string) => block(text, { style: "h2" });
 const ul = (items: string[]) => items.map((t) => block(t, { listItem: "bullet", level: 1 }));
 
 const PHONE = "(509) 667-8833";
+const ECOLOGY_BURN_BANS = "https://ecology.wa.gov/air-climate/air-quality/smoke-fire/burn-bans";
 
 export const DEFAULT_POSTS: JournalPost[] = [
   {
@@ -109,9 +115,9 @@ export const DEFAULT_POSTS: JournalPost[] = [
         "The cabinet: keep snow from piling against the side panels, and don't block the equipment access.",
       ]),
       h2("If the power goes out"),
-      p("A full tub with a good cover holds its heat for a long time. It will not hold it forever in a deep freeze. If the power is out and the temperature is going to stay well below freezing, don't wait to see what happens. Call the shop. Draining a tub and clearing the lines is the safe move for a long outage, and it is worth having someone walk you through it before you ever need it."),
+      p("A full tub with a good cover holds its heat for a long time. It will not hold it forever in a deep freeze. If the power is out and the temperature is going to stay well below freezing, don't wait to see what happens. Your owner's manual explains how to drain the tub and clear the lines for a long outage, and it is worth reading before you ever need it."),
       h2("If something has already frozen"),
-      p("Don't force anything, and don't switch the tub back on to see if it works. A pump running against a frozen line can be damaged. Turn the breaker off and call us."),
+      p("Don't force anything, and don't switch the tub back on to see if it works. A pump running against a frozen line can be damaged. Turn the breaker off and get help before you run it again."),
       p(`Questions about your own tub? Call the shop at ${PHONE} or stop by the showroom in Wenatchee.`),
     ],
     social: {
@@ -123,7 +129,7 @@ export const DEFAULT_POSTS: JournalPost[] = [
         hashtags: ["#wenatchee", "#wenatcheewa", "#hottub", "#hottubtips", "#winterready", "#seasonallyliving"],
       },
       gbp: {
-        text: "Cold snap coming? Keep your hot tub running. Leave it at its normal temperature, test the GFCI, keep the water above the skimmer and keep the cover latched and clear of heavy snow. If the power goes out for a long freeze, call the shop before anything freezes. Our full freeze checklist is on the journal.",
+        text: "Cold snap coming? Keep your hot tub running. Leave it at its normal temperature, test the GFCI, keep the water above the skimmer and keep the cover latched and clear of heavy snow. If the power could be out for a long freeze, check your owner's manual on draining before anything freezes. Our full freeze checklist is on the journal.",
         cta: "LEARN_MORE",
       },
     },
@@ -140,32 +146,33 @@ export const DEFAULT_POSTS: JournalPost[] = [
     heroAlt: "A Stûv wood stove",
     excerpt: "When the air stalls in the valley, a burn ban can shut down your fireplace overnight. Here is what the two stages mean, and which fires keep going.",
     body: [
-      p("Some winter days the air in the valley just sits. When it does, the state can call a burn ban to keep smoke from building up. If you heat with wood, or you're thinking about a stove, it helps to know what the stages mean before the first one is called."),
+      p("Some winter days the air in the valley just sits. When it does, the Washington Department of Ecology or a local clean air agency can call a burn ban to keep smoke from building up. If you heat with wood, or you're thinking about a stove, it helps to know what the stages mean before the first one is called."),
       h2("Stage 1"),
-      p("A Stage 1 ban stops burning in open fireplaces and in older, uncertified wood stoves. Stoves and inserts that are certified as clean-burning (EPA-certified, or certified by Washington State) can generally still be used."),
+      p("A Stage 1 ban stops the use of uncertified wood stoves and fireplaces, except when a wood stove is your only source of heat. It also stops outdoor, agricultural and forest burning."),
       h2("Stage 2"),
-      p("A Stage 2 ban is stricter. It covers almost all wood burning, including certified stoves and inserts. There are narrow exceptions, such as a home where a wood stove is the only adequate source of heat. If you think that's you, check the rules for your area and don't guess."),
+      p("A Stage 2 ban is stricter: no inside or outside burning, certified stoves and inserts included. Ecology says burn bans do not apply to homes with no other source of heat. If you think that's you, check the rules for your area and don't guess."),
       h2("What keeps going either way"),
-      p("Gas, propane and electric fireplaces and inserts are not part of a burn ban. That is the main reason many people add one: it is heat and a fire to sit by on the days wood is off the table."),
+      p("Burn bans are about wood smoke and outdoor burning. A gas or electric fireplace gives you heat and a fire to sit by on the days wood is off the table, which is why many people add one."),
       h2("Before you light anything"),
       ...ul([
-        "Check the current burn-ban status for your county on the Washington Department of Ecology website. Bans are called day by day, and the rules can change.",
+        "Check the current burn-ban status for your county before you light. Ecology calls air quality burn bans in counties with no local clean air agency, and it lists Chelan and Douglas among them. Bans can change from day to day.",
         "If you burn wood, burn it dry. Wet wood makes more smoke, whatever stove it goes in.",
         "Know whether your stove or insert is certified. The label on the back or the manual will say; if you can't find it, bring us a photo and we'll help you read it.",
       ]),
+      linked("Source for the stage rules: ", "Washington Department of Ecology, burn bans", ECOLOGY_BURN_BANS, "."),
       p("Not sure which fire fits how you live? Our fireplaces page walks through every kind we carry, and the showroom has them burning."),
     ],
-    // TODO-confirm: stage definitions against current WA Ecology rules and who calls bans in Chelan and Douglas counties.
+    // Stage wording and who calls bans checked against ECOLOGY_BURN_BANS on 2026-12-30 (SL-148).
     social: {
       facebook:
-        "Burn ban called and wondering what you can still use?\n\nStage 1: open fireplaces and uncertified stoves are out. Certified stoves and inserts can generally keep going.\nStage 2: almost all wood burning stops, certified stoves too (with narrow exceptions).\nGas, propane and electric fireplaces aren't part of a burn ban.\n\nAlways check today's status with the Washington Department of Ecology before you light. More on our journal.",
+        "Burn ban called and wondering what you can still use?\n\nStage 1: no uncertified wood stoves or fireplaces, unless a wood stove is your only heat.\nStage 2: no inside or outside burning, certified stoves too. Homes with no other heat source are exempt.\n\nAlways check today's status with the Washington Department of Ecology before you light. More on our journal.",
       instagram: {
         caption:
-          "Burn ban days, explained.\n\nStage 1: open fireplaces and uncertified stoves stop. Certified stoves and inserts can generally keep going.\nStage 2: almost all wood burning stops.\nGas, propane and electric: not part of a burn ban.\n\nCheck today's status with Washington Ecology before you light. Full guide on the journal (link in bio).",
+          "Burn ban days, explained.\n\nStage 1: no uncertified wood stoves or fireplaces, unless a wood stove is your only heat.\nStage 2: no inside or outside burning. Homes with no other heat source are exempt.\n\nCheck today's status with Washington Ecology before you light. Full guide on the journal (link in bio).",
         hashtags: ["#wenatchee", "#burnban", "#woodstove", "#fireplace", "#gasfireplace", "#seasonallyliving"],
       },
       gbp: {
-        text: "Burn ban called? Stage 1 stops open fireplaces and uncertified stoves; certified stoves and inserts can generally keep going. Stage 2 stops almost all wood burning. Gas, propane and electric fireplaces aren't part of a burn ban. Check today's status with the Washington Department of Ecology before you light. Our guide explains the stages.",
+        text: "Burn ban called? Stage 1 stops uncertified wood stoves and fireplaces, unless a wood stove is your only heat. Stage 2 stops all inside and outside burning; homes with no other heat source are exempt. Check today's status with the Washington Department of Ecology before you light. Our guide explains the stages.",
         cta: "LEARN_MORE",
       },
     },
@@ -193,22 +200,19 @@ export const DEFAULT_POSTS: JournalPost[] = [
         "What is the warranty, if any, and is it in writing?",
       ]),
       h2("Know what it needs at your house"),
-      p("Before you fall for a tub, check what it needs. Many full-size hot tubs run on 240 volts and need their own dedicated circuit, and a pad or deck that can carry the weight of a full tub. Ask for the electrical requirement and the dimensions. We list those, along with seats and year, on each spa's page."),
-      h2("What we put on each spa's page"),
-      p("On our pre-owned spa pages, the “What our shop did” section says what the shop inspected, tested or replaced on that spa. Every pre-owned spa on the floor shows its price; call us and we'll talk through the spa and your yard."),
-      p(`See what is on the floor right now, or call the shop at ${PHONE}.`),
+      p("Before you fall for a tub, check what it needs. Many full-size hot tubs run on 240 volts and need their own dedicated circuit, and a pad or deck that can carry the weight of a full tub. Ask for the electrical requirement and the dimensions. Check them against the spot you have in mind."),
+      p(`Questions about a pre-owned spa or your yard? Call the shop at ${PHONE}.`),
     ],
-    // TODO-confirm: that every pre-owned spa gets run/tested by the shop before listing, and what warranty (if any) the shop offers.
     social: {
       facebook:
-        "Thinking about a pre-owned hot tub? Good idea. Just ask the seller:\n\n- What was inspected, tested or replaced?\n- Was it filled and run for a few days?\n- Was it checked for leaks?\n- What shape is the cover in?\n- Is there a warranty, in writing?\n\nOur spa pages list what our shop did. See what's here this week on the journal.",
+        "Thinking about a pre-owned hot tub? Good idea. Just ask the seller:\n\n- What was inspected, tested or replaced?\n- Was it filled and run for a few days?\n- Was it checked for leaks?\n- What shape is the cover in?\n- Is there a warranty, in writing?\n\nMore questions worth asking are on our journal.",
       instagram: {
         caption:
-          "Pre-owned hot tub shopping? Ask these:\n\n1. What was inspected, tested or replaced?\n2. Was it filled and run?\n3. Checked for leaks?\n4. How's the cover?\n5. Warranty in writing?\n\nSee what's on our floor (link in bio).",
+          "Pre-owned hot tub shopping? Ask these:\n\n1. What was inspected, tested or replaced?\n2. Was it filled and run?\n3. Checked for leaks?\n4. How's the cover?\n5. Warranty in writing?\n\nMore on the journal (link in bio).",
         hashtags: ["#wenatchee", "#preowned", "#hottub", "#usedhottub", "#spa", "#seasonallyliving"],
       },
       gbp: {
-        text: "Buying a pre-owned hot tub? Ask what was inspected, tested or replaced, whether it was filled and run, whether it was checked for leaks, how the cover looks, and what the warranty is in writing. Our spa pages list what our shop did. See what's here this week.",
+        text: "Buying a pre-owned hot tub? Ask what was inspected, tested or replaced, whether it was filled and run, whether it was checked for leaks, how the cover looks, and what the warranty is in writing. Our journal explains why each one matters.",
         cta: "LEARN_MORE",
       },
     },
@@ -217,41 +221,39 @@ export const DEFAULT_POSTS: JournalPost[] = [
   },
   {
     _id: "post-default-why-we-design-venting-first",
-    title: "Why we design venting before we sell a stove",
+    title: "Why venting comes first when you choose a stove",
     slug: "why-we-design-venting-first",
     tags: ["venting", "hearth"],
     season: "fall",
     heroImage: "seasonally-living/brands/kuma/hero",
     heroAlt: "A Kuma wood stove",
-    excerpt: "The stove is the part you'll look at. The venting is the part that decides whether it works. It's why we start there.",
+    excerpt: "The stove is the part you'll look at. The venting is the part that decides whether it works. It pays to start there.",
     body: [
-      p("The stove is the part you'll look at every evening. The venting is the part that decides whether the stove works at all, whether it's safe, and whether it burns clean. So the venting comes first."),
+      p("The stove is the part you'll look at every evening. The venting is the part that decides whether the stove works at all, whether it's safe, and whether it burns clean. So it pays to look at the venting first."),
       h2("Venting decides which stove fits"),
       p("Every stove has a manufacturer's requirements for the chimney or vent it can use: the size, the type of pipe, how far it has to stay from walls and ceilings, and where it can come out. Your house decides what's possible. A low ceiling, a long run, or a wall that's too close can rule out a stove you love, and it's far better to learn that in the showroom than after delivery day."),
       h2("A rule of thumb worth knowing"),
       p("For a chimney going through a roof, the common rule is the 3-2-10 rule: the top of the chimney should be at least 3 feet above the point where it passes through the roof, and at least 2 feet higher than anything within 10 feet of it. It exists for a reason: height gives a stove its draw, and clearing the roof line keeps wind from pushing smoke back down."),
-      h2("What we look at first"),
+      h2("What to check first"),
       ...ul([
         "Is there existing venting, and what shape is it in?",
         "If not, what is the cleanest route up and out?",
         "What clearances does the stove you want need, and does the room give them?",
-        "What does the permit and inspection side look like?",
       ]),
       h2("Then the stove"),
-      p("Once we know what your house can take, choosing a stove is the fun part. We carry Stûv, Kuma, Morsø and Napoleon, and with the venting figured out we can tell you honestly which ones will work in your room."),
-      p(`Bring a photo of the room and the spot you're picturing. Or call the shop at ${PHONE}.`),
+      p("Once you know what your house can take, choosing a stove is the fun part. We carry Stûv, Kuma, Morsø and Napoleon."),
+      p(`A photo of the room and the spot you're picturing is a good start. Questions? Call the shop at ${PHONE}.`),
     ],
-    // TODO-confirm: that the shop's process is literally "design the venting before quoting a stove", and that the shop handles the permit.
     social: {
       facebook:
-        "Why do we start with the venting before we talk stoves?\n\nBecause the venting decides which stove fits your house, whether it's safe and whether it burns clean. A low ceiling, a long run or a wall that's too close can rule out a stove you love, and it's better to learn that before delivery day.\n\nBring a photo of your room and we'll take a look. More on our journal.",
+        "Why look at the venting before you pick a stove?\n\nBecause the venting decides which stove fits your house, whether it's safe and whether it burns clean. A low ceiling, a long run or a wall that's too close can rule out a stove you love, and it's better to learn that before delivery day.\n\nMore on our journal.",
       instagram: {
         caption:
-          "The stove is what you'll look at. The venting decides if it works.\n\nThat's why we start there: ceiling height, the route up and out, clearances to walls. Then we choose the stove.\n\nBring us a photo of your room. More on the journal (link in bio).",
+          "The stove is what you'll look at. The venting decides if it works.\n\nSo start there: ceiling height, the route up and out, clearances to walls. Then choose the stove.\n\nMore on the journal (link in bio).",
         hashtags: ["#wenatchee", "#woodstove", "#venting", "#chimney", "#fireplace", "#seasonallyliving"],
       },
       gbp: {
-        text: "Thinking about a wood stove? Start with the venting. It decides which stove fits your house, whether it is safe and whether it burns clean. Bring a photo of your room and the spot you have in mind, and we'll look at the route and the clearances with you.",
+        text: "Thinking about a wood stove? Start with the venting. It decides which stove fits your house, whether it is safe and whether it burns clean. Check the route and the clearances before you choose.",
         cta: "LEARN_MORE",
       },
     },
