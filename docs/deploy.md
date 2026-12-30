@@ -48,7 +48,8 @@ Current map (Phase key names differ from the env var names):
 | `TWENTY_API_KEY` | seasonally-living / Production / `/` (copied from shop) | `seasonally-living-twenty-api-key` | the client's own Twenty workspace (SL-139); see the cutover below |
 | `SANITY_WRITE_TOKEN` | seasonally-living / Production / `/` (copied from shop) | `seasonally-living-sanity-write-token` | content engine |
 | `NOTE_SIGNING_SECRET` | seasonally-living / Production / `/` (copied from gcp-tolowa-studio `/gcp`) | `seasonally-living-note-signing-secret` | note confirm / unsubscribe links |
-| `KIT_API_KEY`, `CONTENT_APPROVE_SECRET` | add when they exist in Phase (TS-5173) | | |
+| `KIT_API_KEY` | seasonally-living / Production / `/` (copied from shop) | `KIT_API_KEY` | newsletter list (SL-147) |
+| `CONTENT_APPROVE_SECRET` | add when it exists in Phase (TS-5173) | | |
 
 Plain (non-secret) env, set on the revision:
 
@@ -117,6 +118,8 @@ phase run --app seasonally-living --env production -- bash -c '
 
 Plain `gcloud builds submit --tag` cannot pass build args, which is why `cloudbuild.yaml` exists. The Dockerfile default already makes `NEXT_PUBLIC_SITE_URL` www, so a forgotten arg can't flip the canonical host.
 
+Before the first release that includes SL-147: confirm `KIT_API_KEY` is in Phase app `seasonally-living` (Production, `/`), copying it from `shop` if not (the boot token cannot read `shop`), and add its entry from `phase-secret-map.example.json` to the release machine's `phase-secret-map.json`. Without both, the candidate shows `"list":false` and reads incomplete.
+
 The deploy above never moves traffic. Check `https://candidate---seasonally-living-<hash>.us-west1.run.app/api/health`: it must say `"complete":true` and name the new revision. Check the revision's `phase.boot` log line too: `missing` and `mapErrors` must both be empty. Then pin traffic **by name**: `gcloud run services update-traffic seasonally-living --to-revisions=<new-revision>=100`.
 
 Cloud Run gotchas (2026-12-03): a revision deployed with `--no-traffic` and **no** tag never starts, so it never becomes "latest ready". Prefer pinning by name over `--to-latest`. To add a tag, use `update-traffic --update-tags`; `--set-tags` replaces every existing tag.
@@ -173,7 +176,7 @@ TTL is 300 from T-2 days, so the old site is back within about five minutes. Squ
    These are new names and do not touch the apex MX, SPF or `google._domainkey`. **Adding them is still a live DNS change: Jake's go-ahead first.**
 3. Wait for Brevo to show Authenticated. Add `noreply@seasonallyliving.com` as a sender. Save the Brevo API key in Phase as `BREVO_API_KEY`.
 4. Kit: save the Kit v4 API key in Phase as `KIT_API_KEY`. If newsletters will be sent from Kit as seasonallyliving.com, authenticate the domain in Kit too (Kit shows its own CNAMEs; same go-ahead rule).
-5. Set `LEAD_FROM_EMAIL` and `LEAD_TO_EMAIL` as above, deploy, run the form checks in section 3. `/api/health` shows `"mail":true` once `BREVO_API_KEY` is set.
+5. Set `LEAD_FROM_EMAIL` and `LEAD_TO_EMAIL` as above, deploy, run the form checks in section 3. `/api/health` shows `"mail":true` once `BREVO_API_KEY` is set, and `"list":true` with `"listProvider":"kit"` once `KIT_API_KEY` is (or `"brevo"` with `AUDIENCE_PROVIDER=brevo`, `BREVO_API_KEY` and `BREVO_LIST_ID`).
 
 ---
 
